@@ -1,0 +1,38 @@
+CYMATICA - ascolto di conferma - cymatica_ascolto_tre_2026-11-26
+
+data_ora: 2026-11-26 20:49
+apparecchiatura: Cuffie
+volume: Livello digitale nativo invariato per tutta la sessione; cursore al 100 %
+1_descrizione: Brano di circa tre minuti con una forma ternaria chiara (A–B–A'). La Parte 1 (0:00–1:04, in Re minore) espone un tema cantabile che respira bene grazie agli attacchi variati delle frasi intermedie (0:08, 0:16, 0:24, 0:48), entra nel groove pieno a 0:32 con una vera ripresa tematica e si raccoglie senza batteria a 0:56–1:04. La Parte 2 (1:04–1:59) cambia colore armonico (area di Sol minore / Mi bemolle / Fa) e accelera leggermente il passo con un carattere più serrato, tenendo vivo l'interesse salvo una lieve insistenza verso metà sezione (~1:35). La Parte 3 (1:59–3:03) riporta il tema principale e il passo iniziale, ritrova la spinta piena a ~2:31 e si spegne con naturalezza negli ultimi ~16 secondi senza batteria, chiudendo stabilmente sulla tonica.
+1_calo: 1:35, 2:15
+1_coerenza: 6
+1_interesse: 6
+1_ripetitivita: 3
+1_melodia: una frase con un inizio e una fine
+1_tempo_p1: sempre
+1_tempo_p2: sempre
+1_tempo_p3: sempre
+1_melodia_nuova: simile ma diversa
+1_stanca: 2
+1_kick: è giusto
+1_basso: lo sento ed è distinto dalla cassa
+1_basso_livello: giusto
+1_passaggio_12: naturale
+1_passaggio_23: brusco
+1_fuori_posto: no
+1_fuori_posto_dove: -
+2_c1_differenza: sì
+2_c1_preferita: la prima
+2_c1_perche: La prima: tra 0:07 e 0:12 scioglie la frase per grado congiunto (Si–La–Sol, La–Si–La, Fa–Mi–Re) in modo fluido e cantabile, mentre la seconda cade sul Mi grave e strappa sul Do acuto (0:09–0:11) spezzando la linea.
+2_c2_differenza: no
+2_c2_preferita: nessuna
+2_c2_perche: Non percepisco differenze tra i due estratti: melodia, ritmo e accompagnamento mi suonano identici dall'inizio alla fine.
+2_c3_differenza: sì
+2_c3_preferita: la seconda
+2_c3_perche: La seconda: nello snodo tra 0:07 e 0:12 collega la frase con lo stesso movimento morbido per grado congiunto (Si–La–Sol, La–Si–La), mentre la prima presenta lo scarto spigoloso Mi grave → Do acuto → Fa intorno a 0:09–0:11.
+3_scatti: Nessuno
+3_osservazioni: 1) [Problema lieve] Passaggio Parte 2 → Parte 3 a 1:59: mentre la transizione 1 → 2 (1:04) è ben preparata dallo svuotamento senza batteria tra 0:56 e 1:04, la Parte 2 mantiene passo più rapido e batteria piena fino a 1:58 per poi scendere di colpo a 1:59 al tempo più lento e alla trama spoglia della Parte 3; un breve respiro ritmico prima di 1:59 renderebbe la giunzione più morbida.
+2) [Gusto] Prima metà della Parte 3 (1:59–2:31): ricalca da vicino la densità spoglia dell'apertura (0:00–0:32), allentando un po' la tensione verso 2:15 prima del bel rientro pieno a 2:31 e dell'ottima chiusura finale (2:47–3:03).
+3) [Gusto / fase successiva] Timbro costante del lead: su tre minuti l'attacco e la brillantezza del synth principale restano invariati; il nuovo fraseggio regge già bene, ma in fase timbrica una lieve variazione dinamica o di filtro valorizzerà ancora di più la forma in tre parti.
+3_affaticamento: No, il formato più snello con il brano e sole tre coppie si ascolta con piacere e senza fatica.
+3_durata: circa 10 minuti
