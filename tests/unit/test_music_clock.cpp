@@ -567,3 +567,39 @@ TEST_CASE("MusicClock frameAtBeatStep is exact on the A-B-A' fixture grid", "[cl
     // stepsPerBeat == 0 degrades to the beat boundary.
     CHECK(clock.frameAtBeatStep(10, 3, 0) == clock.frameAtBeat(10));
 }
+
+TEST_CASE("MusicClock rejects an intra-bar meter change also when it overwrites the last segment (CORE-01)", "[clock][meter_change]") {
+    TempoMap map44;
+    map44.bpm = RationalBpm{120, 1};
+    map44.timeSignatureNum = 4;
+    map44.timeSignatureDen = 4;
+    map44.beatsPerBar = 4;
+    map44.barsPerPhrase = 4;
+    map44.subdivisionsPerBeat = 4;
+    auto clockOpt = MusicClock::create(48000, map44);
+    REQUIRE(clockOpt.has_value());
+    auto& clock = *clockOpt;
+
+    // Tempo change on beat 3 of bar 0 (same meter): accepted, the new segment starts inside the bar
+    TempoMap faster = map44;
+    faster.bpm = RationalBpm{140, 1};
+    REQUIRE(clock.setTempoMap(faster, 72000));
+    REQUIRE(clock.segmentCount() == 2);
+    const auto before = clock.frameAtBar(1);
+
+    // Overwriting that segment with a 2/4 map would change the meter inside the bar: rejected, clock unchanged
+    TempoMap twoFour = faster;
+    twoFour.timeSignatureNum = 2;
+    twoFour.beatsPerBar = 2;
+    REQUIRE_FALSE(clock.setTempoMap(twoFour, 72000));
+    REQUIRE(clock.segmentCount() == 2);
+    REQUIRE(clock.frameAtBar(1) == before);
+    REQUIRE(clock.frameAtBar(1) < UINT64_MAX);
+    REQUIRE(clock.positionAtFrame(72000).bar == 0);
+
+    // A same-meter overwrite of the intra-bar segment stays allowed
+    TempoMap slower = map44;
+    slower.bpm = RationalBpm{100, 1};
+    REQUIRE(clock.setTempoMap(slower, 72000));
+    REQUIRE(clock.segmentCount() == 2);
+}

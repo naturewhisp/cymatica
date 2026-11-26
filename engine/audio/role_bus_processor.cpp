@@ -65,9 +65,11 @@ void RoleBusProcessor::reset() noexcept {
     beginTelemetryWindow();
 }
 
-void RoleBusProcessor::onStop(std::uint32_t declickFrames) noexcept {
-    const float lastDelayedL = delayLineL_[delayReadIndex(delayLengthL_)];
-    const float lastDelayedR = delayLineR_[delayReadIndex(delayLengthR_)];
+void RoleBusProcessor::onStop(std::uint32_t declickFrames, float transportGain) noexcept {
+    // The echo output was heard scaled by the transport ramp: a paused (silent) output releases nothing (DSP-01)
+    const float gain = std::isfinite(transportGain) ? std::clamp(transportGain, 0.0f, 1.0f) : 0.0f;
+    const float lastDelayedL = delayLineL_[delayReadIndex(delayLengthL_)] * gain;
+    const float lastDelayedR = delayLineR_[delayReadIndex(delayLengthR_)] * gain;
 
     // Wipe circulating delay lines immediately to prevent echoes
     delayLineL_.fill(0.0f);

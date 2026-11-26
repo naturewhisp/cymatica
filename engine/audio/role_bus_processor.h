@@ -57,7 +57,8 @@ public:
     // Transport transition: extinguish circulating delay lines within 2 ms silence boundary without click (Inc-2).
     // The ducking follower and the smoothed bus gains are left untouched so that the stop tails, which still
     // flow through the buses, keep their pre-stop level.
-    void onStop(std::uint32_t declickFrames = 96) noexcept;
+    // transportGain: the transport ramp level at Stop; the echo tail starts from the output actually heard (DSP-01)
+    void onStop(std::uint32_t declickFrames = 96, float transportGain = 1.0f) noexcept;
 
     // Controls
     void setDuckingEnabled(bool enabled) noexcept { duckingEnabled_ = enabled; }

@@ -746,3 +746,31 @@ TEST_CASE("VoiceAllocator guarantees independent Left and Right continuity at St
     REQUIRE(std::abs(allocator.slot(2).stealTail.startAmplitude[1] - preStealR) < 1e-6f);
 }
 
+
+TEST_CASE("VoiceAllocator Stop after a completed Pause emits no Trama echo tail (DSP-01)", "[voice_allocator][pause_physical_declick]") {
+    VoiceAllocator allocator;
+    allocator.init(48000);
+    ScheduledAudioEvent note{
+        .eventId = 1,
+        .sampleFrame = 0,
+        .type = AudioEventType::NoteOn,
+        .role = MusicRole::Trama,
+        .valueA = 587.33f,
+        .valueB = 0.8f
+    };
+    REQUIRE(allocator.onNoteOn(note) >= 0);
+    std::vector<float> buf(4800 * 2, 0.0f);
+    allocator.renderBlock(buf.data(), 4800, 0, false); // fills the 11/17 ms echo lines
+
+    allocator.onPause();
+    allocator.renderBlock(buf.data(), 200, 4800, true); // 2 ms fade, then silence
+    allocator.renderBlock(buf.data(), 500, 5000, true);
+    for (std::size_t i = 0; i < 500 * 2; ++i) REQUIRE(buf[i] == 0.0f);
+
+    allocator.onStop(); // from a silent output: nothing may be released
+    std::fill(buf.begin(), buf.end(), 1.0f);
+    allocator.renderBlock(buf.data(), 200, 5500, true);
+    float peak = 0.0f;
+    for (std::size_t i = 0; i < 200 * 2; ++i) peak = (std::max)(peak, std::abs(buf[i]));
+    REQUIRE(peak == 0.0f);
+}

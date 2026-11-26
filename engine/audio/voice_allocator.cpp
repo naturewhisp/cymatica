@@ -531,7 +531,7 @@ void VoiceAllocator::onStop() noexcept {
     }
 
     // 2. Extinguish circulating delay lines within 2 ms silence boundary without click (Inc-2)
-    roleBusProcessor_.onStop(declickFrames_);
+    roleBusProcessor_.onStop(declickFrames_, effTransportGain);
     lastVettorePitchHz_ = 0.0f;
 
     // 3. Restore transport ramp to unity so steal tails decay linearly (1 - k/N)

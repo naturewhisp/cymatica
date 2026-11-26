@@ -83,7 +83,14 @@ bool MusicClock::setTempoMap(const TempoMap& map, std::uint64_t targetSampleFram
     }
 
     if (targetSampleFrame == segments_[segmentCount_ - 1].startFrame) {
-        segments_[segmentCount_ - 1].tempoMap = map;
+        auto& last = segments_[segmentCount_ - 1];
+        const bool meterChanged = (map.beatsPerBar != last.tempoMap.beatsPerBar ||
+                                   map.timeSignatureDen != last.tempoMap.timeSignatureDen ||
+                                   map.timeSignatureNum != last.tempoMap.timeSignatureNum);
+        if (meterChanged && last.beatOffsetInBar != 0) {
+            return false; // the last segment starts inside a bar: same policy as a new segment (CORE-01)
+        }
+        last.tempoMap = map;
         return true;
     }
 
