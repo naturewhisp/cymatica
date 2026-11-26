@@ -4007,3 +4007,9 @@ Il titolare precisa: avendogli esposto l'ipotesi «per esclusione», il suo asco
 **CP-3, I9 quinquies, versioni pronte (2026-11-25):** [risultati](research/M2_5_CP3_I9e_V_Leap_Results.md). Y1–Y6 confermate; V1 aumenta la quota sulla tonica (effetto non previsto); scostamento per la battuta 90 dichiarato. Dodici estratti ciechi consegnati; chiave non letta. Non committato.
 
 **CP-3, I9 quinquies, ascolto cieco del titolare (2026-11-25):** [risultati](research/M2_5_CP3_I9e_V_Leap_Results.md). S1 confermata (4 su 4); S2 e S3 **mancate**: V1 e V2 segnalate 4 su 4. Il punto è reale (12 istanti su 12), il salto non ne è la causa. Regola 4: R1 resta, V non si ritocca senza nuova pre-registrazione. Limite: nessun estratto senza V, nessuna intensità. Nulla adottato. Non committato.
+
+**CP-3, I9 sexies (ritmo delle frasi e V riscritta), pre-registrazione (2026-11-25)** [documento](research/M2_5_CP3_I9f_Rhythm_Preregistration.md), SHA-256 (LF) `82b26b69105c53d5a4e9fd51f6935ae5f9f144c0ac8b0933453a42b16a42c9dc`. K1–K7, G1–G5. I9 quinquies committata. Codice e misure non iniziati. Non committato.
+
+**CP-3, I9 sexies, versioni pronte (2026-11-26):** [risultati](research/M2_5_CP3_I9f_Rhythm_Results.md). K1–K7 confermate. Dodici estratti ciechi consegnati (8 + 4); chiave non letta. Non committato.
+
+**CP-3, I9 sexies, ascolto cieco del titolare (2026-11-26):** [risultati](research/M2_5_CP3_I9f_Rhythm_Results.md). G1 mancata (R1 a 74 fuori finestra; controllo di A′ segnalato), quindi parte 1 non informativa e, per la regola, nessuna candidata: R1 resta. G4 e G5 confermate (T2 < T1 = T1 < R1). Post hoc: salto «spigoloso» indicato solo in R1; tutte «figura che si ripete», causa indicata l'incipit identico ogni 8 s. Nulla adottato. Non committato.
