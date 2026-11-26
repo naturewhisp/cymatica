@@ -4013,3 +4013,9 @@ Il titolare precisa: avendogli esposto l'ipotesi «per esclusione», il suo asco
 **CP-3, I9 sexies, versioni pronte (2026-11-26):** [risultati](research/M2_5_CP3_I9f_Rhythm_Results.md). K1–K7 confermate. Dodici estratti ciechi consegnati (8 + 4); chiave non letta. Non committato.
 
 **CP-3, I9 sexies, ascolto cieco del titolare (2026-11-26):** [risultati](research/M2_5_CP3_I9f_Rhythm_Results.md). G1 mancata (R1 a 74 fuori finestra; controllo di A′ segnalato), quindi parte 1 non informativa e, per la regola, nessuna candidata: R1 resta. G4 e G5 confermate (T2 < T1 = T1 < R1). Post hoc: salto «spigoloso» indicato solo in R1; tutte «figura che si ripete», causa indicata l'incipit identico ogni 8 s. Nulla adottato. Non committato.
+
+**CP-3, I9 septies (inizio delle frasi), pre-registrazione (2026-11-26)** [documento](research/M2_5_CP3_I9g_Incipit_Preregistration.md), SHA-256 (LF) `d4ba96ec14c37184ccf9b54149333f86488818a1a59d8c56c0d347a8e9e6d866`. L1–L6, W1–W4. I9 sexies committata (0ac5feb). Codice e misure non iniziati. Non committato.
+
+**CP-3, I9 septies, versioni pronte (2026-11-26):** [risultati](research/M2_5_CP3_I9g_Incipit_Results.md). L1–L6 confermate; in T3 la tonica come inizio scende da 8 a 5 frasi (effetto non previsto). Quattro estratti ciechi consegnati; chiave non letta. Non committato.
+
+**CP-3, I9 septies, ascolto cieco del titolare (2026-11-26):** [risultati](research/M2_5_CP3_I9g_Incipit_Results.md). W1–W4 confermate: **T3 candidata** offline (meno ripetitiva, «frase con inizio e fine» due volte, stesso tema, duplicato riconosciuto). Salto di R1 indicato per la terza volta. Nulla adottato. Non committato.

@@ -1,0 +1,178 @@
+{
+ "versions": {
+  "R1": {
+   "boundary_AB": 5,
+   "boundary_BA": 5,
+   "max_leap": 9,
+   "conflicts": 0,
+   "above_min_share": 1.0,
+   "tonic_per_section": [
+    5,
+    5,
+    5
+   ],
+   "last_on_tonic": true,
+   "same_contour_B": 0.0,
+   "notes_per_section": [
+    81,
+    81,
+    79
+   ],
+   "empty_bars": [],
+   "tonic_openings": [
+    8,
+    8,
+    8
+   ],
+   "tonic_duration_share": [
+    0.22265625,
+    0.2187496914332763,
+    0.234375
+   ],
+   "moved": {
+    "0": 2,
+    "1": 13,
+    "2": 1
+   },
+   "peak_dbfs": -5.119615184462018,
+   "distinct_bar1_A": 1,
+   "original_bar1_A": 8,
+   "max_midi_A_Aprime": 88
+  },
+  "T2": {
+   "boundary_AB": 5,
+   "boundary_BA": 5,
+   "max_leap": 7,
+   "conflicts": 0,
+   "above_min_share": 1.0,
+   "tonic_per_section": [
+    5,
+    5,
+    5
+   ],
+   "last_on_tonic": true,
+   "same_contour_B": 0.0,
+   "notes_per_section": [
+    86,
+    86,
+    84
+   ],
+   "empty_bars": [],
+   "tonic_openings": [
+    8,
+    8,
+    8
+   ],
+   "tonic_duration_share": [
+    0.22265625,
+    0.2187496914332763,
+    0.234375
+   ],
+   "moved": {
+    "0": 2,
+    "1": 13,
+    "2": 1
+   },
+   "peak_dbfs": -5.1805226670127364,
+   "distinct_bar1_A": 1,
+   "original_bar1_A": 8,
+   "max_midi_A_Aprime": 84
+  },
+  "T3": {
+   "boundary_AB": 5,
+   "boundary_BA": 5,
+   "max_leap": 7,
+   "conflicts": 0,
+   "above_min_share": 1.0,
+   "tonic_per_section": [
+    5,
+    5,
+    5
+   ],
+   "last_on_tonic": true,
+   "same_contour_B": 0.08333333333333333,
+   "notes_per_section": [
+    87,
+    87,
+    85
+   ],
+   "empty_bars": [],
+   "tonic_openings": [
+    5,
+    5,
+    5
+   ],
+   "tonic_duration_share": [
+    0.17716535433070865,
+    0.17322751160734448,
+    0.1889763779527559
+   ],
+   "moved": {
+    "0": 2,
+    "1": 13,
+    "2": 1
+   },
+   "peak_dbfs": -5.119615184462018,
+   "distinct_bar1_A": 5,
+   "original_bar1_A": 4,
+   "max_midi_A_Aprime": 84
+  }
+ },
+ "clips_lufs_spread": 0.0003565448283460171,
+ "clips_peak_dbfs": -5.119615184462018,
+ "manifest": {
+  "reasons": [],
+  "renders": [
+   {
+    "backpressure_drops": 0,
+    "dispatched": 486,
+    "events": 243,
+    "max_gain_reduction_db": 0.0,
+    "name": "bass_line",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2242,
+    "events": 1121,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_R1",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2272,
+    "events": 1136,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_T2",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2278,
+    "events": 1139,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_T3",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   }
+  ],
+  "scenario": "warped_plan_render_v1",
+  "status": "MEASURED"
+ },
+ "outcome": {
+  "L1": true,
+  "L2": true,
+  "L3": true,
+  "L4": true,
+  "L5": true,
+  "L6": true
+ }
+}
