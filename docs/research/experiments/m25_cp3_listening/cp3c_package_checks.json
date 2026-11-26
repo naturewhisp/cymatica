@@ -1,0 +1,33 @@
+{
+ "V1": true,
+ "bass_difference_between_folders": 0.0,
+ "piece_peak_dbfs": -5.119988224864372,
+ "V2": true,
+ "pairs": {
+  "V": {
+   "gap": 0.00019949984569223034,
+   "peak": 16906,
+   "identical": false,
+   "raw_equal_before_V": true,
+   "raw_differs_after_V": true
+  },
+  "I": {
+   "gap": 0.0,
+   "peak": 17741,
+   "identical": true,
+   "raw_equal_before_V": true,
+   "raw_differs_after_V": false
+  },
+  "D": {
+   "gap": 0.00019949984569223034,
+   "peak": 16906,
+   "identical": false,
+   "raw_equal_before_V": true,
+   "raw_differs_after_V": true
+  }
+ },
+ "V3": true,
+ "labels_found": [],
+ "V4": true,
+ "files": 7
+}
