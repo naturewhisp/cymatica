@@ -38,9 +38,13 @@ struct BinauralSummary {
     bool defined{false};
 };
 
-// Binaural measures of an interleaved stereo buffer, summed over windows [start, start + windowFrames)
+// Group delay of one gammatone band at its centre, in frames: 4 one-pole stages of (1 - a) / a samples each (MEAS-07)
+[[nodiscard]] std::size_t gammatoneGroupDelayFrames(double fcHz, std::uint32_t sampleRate);
+// Binaural measures of an interleaved stereo buffer, summed over windows [start, start + windowFrames). With
+// alignGroupDelay each band is read shifted by its group delay (diagnostic of MEAS-07, not the binaural_v1 profile).
 [[nodiscard]] BinauralSummary binauralOverWindows(std::span<const float> stereo, std::span<const std::size_t> starts,
-                                                  std::size_t windowFrames, std::uint32_t sampleRate = 48000);
+                                                  std::size_t windowFrames, std::uint32_t sampleRate = 48000,
+                                                  bool alignGroupDelay = false);
 
 struct BinauralScenarioResult {
     std::string status{"NOT_RUN"};
@@ -49,8 +53,10 @@ struct BinauralScenarioResult {
     std::vector<int> c2DelayFrames{}, c2MeasuredFrames{};
     double c3IldDb{0.0}, c3Iacc{0.0};
     double c4FirstWavefrontIldDb{0.0}, c4NoteIldDb{0.0};
+    double c4FirstWavefrontAlignedIldDb{0.0};  // MEAS-07 diagnostic
     bool c6RepeatIdentical{false};
     BinauralSummary tramaFirstWavefront{}, tramaNote{};
+    BinauralSummary tramaFirstWavefrontAligned{};  // MEAS-07 diagnostic
     std::string goldenPcmStatus{};
     std::string manifestFilePath{};
     bool manifestWriteSuccess{false};

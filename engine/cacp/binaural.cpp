@@ -93,8 +93,13 @@ std::vector<float> gammatoneBand(std::span<const float> x, double fcHz, std::uin
     return out;
 }
 
+std::size_t gammatoneGroupDelayFrames(double fcHz, std::uint32_t sampleRate) {
+    const double a = 1.0 - std::exp(-2.0 * kPi * 1.019 * erb(fcHz) / static_cast<double>(sampleRate));
+    return static_cast<std::size_t>(std::llround(4.0 * (1.0 - a) / a));
+}
+
 BinauralSummary binauralOverWindows(std::span<const float> stereo, std::span<const std::size_t> starts, std::size_t windowFrames,
-                                    std::uint32_t sampleRate) {
+                                    std::uint32_t sampleRate, bool alignGroupDelay) {
     BinauralSummary s;
     const std::size_t frames = stereo.size() / 2;
     std::vector<float> l(frames), r(frames);
@@ -107,12 +112,13 @@ BinauralSummary binauralOverWindows(std::span<const float> stereo, std::span<con
         const auto br = gammatoneBand(r, fc, sampleRate);
         BandBinaural b;
         b.fcHz = fc;
+        const std::size_t d = alignGroupDelay ? gammatoneGroupDelayFrames(fc, sampleRate) : 0;
         // Normalised cross-correlation: for every lag the products and both energies cover the same pairs of samples
         // (left in the window, right shifted by the lag), so |rho| <= 1 also on short, non-stationary windows
         std::vector<double> xc(2 * kMaxLagFrames + 1, 0.0), eLk(xc.size(), 0.0), eRk(xc.size(), 0.0);
         for (const std::size_t st : starts) {
-            const std::size_t end = (std::min)(st + windowFrames, frames);
-            for (std::size_t n = st; n < end; ++n) {
+            const std::size_t end = (std::min)(st + d + windowFrames, frames);
+            for (std::size_t n = st + d; n < end; ++n) {
                 const double lv = bl[n];
                 b.energyL += lv * lv;
                 b.energyR += static_cast<double>(br[n]) * br[n];
@@ -238,6 +244,7 @@ BinauralScenarioResult runBinauralV1(const std::string& outputDir, bool writeFil
             const std::array<std::size_t, 1> at{t0};
             r.c4FirstWavefrontIldDb = binauralOverWindows(st, at, 240).ildWeightedDb;
             r.c4NoteIldDb = binauralOverWindows(st, at, 4800).ildWeightedDb;
+            r.c4FirstWavefrontAlignedIldDb = binauralOverWindows(st, at, 240, kFs, true).ildWeightedDb;
         }
         // Fixture: Trama stem, first wavefront and note windows from the applied NoteOns
         StemCapture cap(kFixtureCaptureFrames);
@@ -259,6 +266,7 @@ BinauralScenarioResult runBinauralV1(const std::string& outputDir, bool writeFil
         for (const double s : roleReferenceOnsetsS(applied, audio::MusicRole::Trama, kFs)) onsets.push_back(static_cast<std::size_t>(std::llround(s * kFs)));
         r.tramaFirstWavefront = binauralOverWindows(cap.stem(2), onsets, 240);
         r.tramaNote = binauralOverWindows(cap.stem(2), onsets, 4800);
+        r.tramaFirstWavefrontAligned = binauralOverWindows(cap.stem(2), onsets, 240, kFs, true);
     };
     BinauralScenarioResult r;
     once(r, writeFiles);
@@ -285,7 +293,9 @@ std::string BinauralScenarioResult::measuresJson() const {
               {"C3", {{"ild_db", c3IldDb}, {"iacc", c3Iacc}}},
               {"C4", {{"first_wavefront_ild_db", c4FirstWavefrontIldDb}, {"note_ild_db", c4NoteIldDb}}},
               {"trama_first_wavefront", summaryJson(tramaFirstWavefront)},
-              {"trama_note", summaryJson(tramaNote)}};
+              {"trama_note", summaryJson(tramaNote)},
+              {"diagnostic_meas07_group_delay_aligned", {{"c4_first_wavefront_ild_db", c4FirstWavefrontAlignedIldDb},
+                                                         {"trama_first_wavefront", summaryJson(tramaFirstWavefrontAligned)}}}};
     return j.dump(2);
 }
 

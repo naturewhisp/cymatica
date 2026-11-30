@@ -52,3 +52,31 @@ TEST_CASE("package 3: a 6 dB pan gives 6 dB ILD in every band and a centred copy
     REQUIRE(b.iaccWeighted > 0.999);
     REQUIRE(b.ildBandStdDb < 1e-3);
 }
+
+TEST_CASE("Binaural: gammatone group delay matches the analytic value and decreases with frequency (MEAS-07)", "[binaural]") {
+    using namespace cymatica::cacp;
+    const auto d100 = gammatoneGroupDelayFrames(100.0, 48000);
+    REQUIRE(d100 >= 840);
+    REQUIRE(d100 <= 846); // 4 / (2 pi 1.019 ERB(100 Hz)) = 17.6 ms
+    std::size_t prev = d100 + 1;
+    for (const double fc : erbSpacedCentres()) {
+        const auto d = gammatoneGroupDelayFrames(fc, 48000);
+        REQUIRE(d < prev);
+        prev = d;
+    }
+    // Without alignment the 5 ms window is the band's rise; with it, a stationary tone at fc reaches its full level
+    std::vector<float> st(2 * 48000, 0.0f);
+    for (std::size_t i = 4800; i < 48000; ++i) {
+        const float s = static_cast<float>(std::sin(2.0 * 3.14159265358979323846 * 206.25 * static_cast<double>(i) / 48000.0));
+        st[2 * i] = s;
+        st[2 * i + 1] = 0.5f * s;
+    }
+    const std::array<std::size_t, 1> at{4800};
+    const auto raw = binauralOverWindows(st, at, 240);
+    const auto aligned = binauralOverWindows(st, at, 240, 48000, true);
+    REQUIRE(std::abs(aligned.ildWeightedDb - 6.0206) < 0.1);
+    double eRaw = 0.0, eAligned = 0.0;
+    for (const auto& b : raw.bands) eRaw += b.energyL;
+    for (const auto& b : aligned.bands) eAligned += b.energyL;
+    REQUIRE(eAligned > 10.0 * eRaw);
+}
