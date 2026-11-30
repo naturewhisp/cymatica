@@ -239,6 +239,9 @@ struct ProportionCi {
 // Wilson score interval, z = 1.96 (95 %)
 [[nodiscard]] ProportionCi wilsonInterval(std::size_t successes, std::size_t trials) noexcept;
 
+// D-M2-54 D1: abstained + omitted pairs allowed per class: floor(expected / 10)
+inline constexpr std::size_t kAbstentionQuotaDivisor = 10;
+
 struct CheckReport {
     bool checked{false};
     std::string error{};
@@ -257,10 +260,20 @@ struct CheckReport {
     std::size_t duplicateWindows{0};       // D: consistency control, not an independent observation
     // role_signal_present against the measured truth (presence_stats_v1, 5e-09): perceptual claims only, test,
     // altered and removal windows (duplicate and catch excluded), musical groups as the unit
-    std::string presenceStatus{"NOT_RUN"}; // MEASURED, INSUFFICIENT_DATA, DESCRIPTIVE_ONLY, NOT_RUN, EXCLUDED_BY_CATCH_RULE
+    std::string presenceStatus{"NOT_RUN"}; // MEASURED, INSUFFICIENT_DATA, DESCRIPTIVE_ONLY, NOT_RUN, EXCLUDED_BY_CATCH_RULE, ABSTENTION_EXCESS
     std::string groupingRule{};
     PresenceStats presence{};
     std::size_t presenceAbstained{0};      // role_signal_present abstentions, counted apart
+    std::size_t presenceOmitted{0};        // measurable roles of the presence sample never claimed (CACP-01)
+    // D-M2-54 D1: measurable (window, role) pairs of the sample per class; abstained + omitted above
+    // floor(10 %) of a class void the primary statistics (ABSTENTION_EXCESS)
+    std::size_t presenceExpectedPositives{0};
+    std::size_t presenceExpectedNegatives{0};
+    bool abstentionExcess{false};
+    PresenceStats worstCasePresence{};     // abstentions and omissions counted as errors
+    // D-M2-54 D3: measurable roles of the duplicate windows, and those without an answer in both windows
+    std::size_t duplicatePairsExpected{0};
+    std::size_t duplicatePairsNotCompared{0};
     double worstCasePositiveRate{std::numeric_limits<double>::quiet_NaN()};   // abstentions counted as errors
     double worstCaseNegativeRate{std::numeric_limits<double>::quiet_NaN()};
 

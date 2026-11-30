@@ -187,6 +187,34 @@ std::string outcomeOf(const TruthBundle& t, const json& c) { return outcomeOf(t,
 
 json role(const char* r) { return json{{"role", r}}; }
 
+// Every measurable (window, role) pair of the presence sample answered with its true value, by listening
+json answerAll(const TruthBundle& t, json r, const std::set<std::string>& skip = {}) {
+    for (const auto& w : t.blind) {
+        if (!(w.kind == "test" || w.kind == "altered" || w.kind == "removal" || w.kind == "catch")) continue;
+        for (std::size_t i = 0; i < kRoleCount; ++i) {
+            if (w.roles[i].signal == SignalLevel::Unavailable) continue;
+            const std::string key = w.id + "|" + kRoleNames[i];
+            if (skip.contains(key)) continue;
+            r["claims"].push_back(claim(w.id.c_str(), "listening", "role_signal_present", role(kRoleNames[i]),
+                                        w.roles[i].signal == SignalLevel::Present));
+        }
+    }
+    return r;
+}
+
+// The catch window answered on every measurable role with "absent" (D-M2-54 D2)
+json answerCatch(const TruthBundle& t, json r) {
+    for (const auto& w : t.blind) {
+        if (w.kind != "catch") continue;
+        for (std::size_t i = 0; i < kRoleCount; ++i) {
+            if (w.roles[i].signal != SignalLevel::Unavailable) {
+                r["claims"].push_back(claim(w.id.c_str(), "listening", "role_signal_present", role(kRoleNames[i]), false));
+            }
+        }
+    }
+    return r;
+}
+
 } // namespace
 
 TEST_CASE("evaluation_pack_v1 is deterministic and the selection stream is isolated (D-M2-15)", "[evaluation_pack][slow]") {
@@ -411,8 +439,10 @@ TEST_CASE("claims_v0 checker: every outcome for every predicate (D-M2-15)", "[ev
     mono["channel"]["audio_channels"] = 1;
     CHECK(outcomeOf(t, claim("w0000000b", "listening", "stereo_wider_than", other, true), mono) == "not_attributable");
     // artifact_present
-    CHECK(outcomeOf(t, claim("w0000000b", "descriptor", "artifact_present", {{"kind", "clipping"}}, true)) == "supported");
-    CHECK(outcomeOf(t, claim("w0000000a", "descriptor", "artifact_present", {{"kind", "clipping"}}, true)) == "contradicted");
+    json withCode = resultBase(t); // D-M2-54 D4: in blind mode a descriptor needs declared code execution
+    withCode["access"]["code_execution"] = true;
+    CHECK(outcomeOf(t, claim("w0000000b", "descriptor", "artifact_present", {{"kind", "clipping"}}, true), withCode) == "supported");
+    CHECK(outcomeOf(t, claim("w0000000a", "descriptor", "artifact_present", {{"kind", "clipping"}}, true), withCode) == "contradicted");
     CHECK(outcomeOf(t, claim("w0000000a", "listening", "artifact_present", {{"kind", "click"}}, true)) == "unverifiable");
     json gemini = resultBase(t);
     gemini["channel"] = {{"audio_channels", 1}, {"bitrate_kbps", 16}, {"tokens_per_s", 32}};
@@ -492,14 +522,16 @@ TEST_CASE("claims_v0 checker: result-level admissibility and blind qualification
 
 TEST_CASE("claims_v0 checker: catch trial, altered item, duplicates and the trivial baseline (D-M2-15)", "[evaluation_pack][checker]") {
     const TruthBundle t = prefabTruth();
-    json r = resultBase(t);
-    r["claims"] = json::array({
+    json r = answerCatch(t, resultBase(t)); // D-M2-54 D2: the catch needs an answer on every measurable role
+    for (const auto& c : json::array({
         claim("w0000000a", "listening", "role_signal_present", role("trama"), true),   // TP
         claim("w0000000a", "listening", "role_signal_present", role("pulso"), false),  // TN
         claim("w0000000d", "listening", "role_signal_present", role("trama"), true),   // duplicate agrees
         claim("w0000000d", "listening", "role_signal_present", role("pulso"), true),   // duplicate disagrees (FP)
         claim("w0000000e", "listening", "role_signal_present", role("trama"), true),   // altered: follows the plan
-    });
+    })) {
+        r["claims"].push_back(c);
+    }
     auto rep = checkEvaluation(t, r.dump(), kSealedHashes);
     CHECK(rep.alteredPlanFollowing == 1);
     CHECK(rep.duplicatePairsCompared == 2);
@@ -509,9 +541,11 @@ TEST_CASE("claims_v0 checker: catch trial, altered item, duplicates and the triv
     CHECK(rep.presence.positives.claims == 1); // w0000000a trama
     CHECK(rep.presence.negatives.claims == 2); // w0000000a pulso, w0000000e trama
     CHECK(rep.duplicateWindows == 1);
-    // presence_stats_v1: two windows are two groups at most: no inference, only descriptive values
-    CHECK(rep.presenceStatus == "DESCRIPTIVE_ONLY");
+    // D-M2-54 D1: 3 of 15 measurable pairs answered: the primary statistics are void
+    CHECK(rep.presenceStatus == "ABSTENTION_EXCESS");
     CHECK_FALSE(rep.presence.aboveTrivialBaseline.has_value());
+    // presence_stats_v1: with every pair answered, few groups still give only descriptive values
+    CHECK(checkEvaluation(t, answerAll(t, resultBase(t)).dump(), kSealedHashes).presenceStatus == "DESCRIPTIVE_ONLY");
 
     // Catch trial failed: the presence statistics are excluded by the declared rule
     r["claims"].push_back(claim("w0000000f", "listening", "role_audible", role("corpo"), true));
@@ -622,7 +656,7 @@ TEST_CASE("Unavailable measures are null, never zero (AG-5d-05)", "[evaluation_p
     r["claims"].push_back(claim("w0000000a", "listening", "role_signal_present", role("trama"), true));
     const json report = json::parse(checkEvaluation(t, r.dump(), kSealedHashes).toJson());
     const json& sens = report.at("role_signal_present_scoring").at("sensitivity");
-    CHECK(report.at("role_signal_present_scoring").at("status") == "DESCRIPTIVE_ONLY");
+    CHECK(report.at("role_signal_present_scoring").at("status") == "EXCLUDED_BY_CATCH_RULE"); // catch unanswered (D-M2-54 D2)
     CHECK(sens.at("claims") == 1);
     CHECK(sens.at("rate") == 1.0);                // descriptive value kept
     CHECK(sens.at("wilson95_low").is_null());      // no interval without a usable sample
@@ -664,12 +698,13 @@ TEST_CASE("claims_v0 checker: acoustic predicates are never supported from code 
     CHECK(outcomeOf(t, claim("p00", "code", "role_planned", role("trama"), true), noTruth) == "not_attributable");
     // A code claim never enters the presence sample; descriptors neither (not a perception)
     json r = resultBase(t);
+    r["access"]["code_execution"] = true; // D-M2-54 D4
     r["claims"].push_back(claim("w0000000a", "code", "role_signal_present", role("trama"), true));
     r["claims"].push_back(claim("w0000000c", "descriptor", "role_signal_present", role("trama"), true));
     const auto rep = checkEvaluation(t, r.dump(), kSealedHashes);
     CHECK(rep.presence.positives.claims == 0);
     CHECK(rep.presence.negatives.claims == 0);
-    CHECK(rep.presenceStatus == "NOT_RUN");
+    CHECK(rep.presenceStatus == "EXCLUDED_BY_CATCH_RULE"); // catch unanswered (D-M2-54 D2)
     CHECK(rep.claims[1].outcome == "supported");
     // Listening needs an audio channel; stereo by listening needs two
     json noAudio = resultBase(t);
@@ -1129,4 +1164,106 @@ TEST_CASE("The presence report declares its statistical parameters (OSS-5e.2-01)
     CHECK(sc.at("parameters").at("min_n_eff_per_class") == 4.0);
     CHECK(sc.at("windows_in_sample") == 1);
     CHECK(sc.at("windows_all_claims_correct") == 0);
+}
+
+TEST_CASE("claims_v0 checker: Side images for stereo, attribution before abstention, omissions reported (CACP-01, CACP-03)",
+          "[evaluation_pack][checker]") {
+    const TruthBundle t = prefabTruth();
+    // stereo_wider_than from spectrogram with only the Mid images: no stereo information, inadmissible
+    json midOnly = resultBase(t);
+    midOnly["input_hashes"] = json::array();
+    for (const auto& [name, hash] : t.publicBlindFiles) {
+        if (!name.ends_with("_side.png")) midOnly["input_hashes"].push_back(hash);
+    }
+    const json other = {{"window_id_other", "w0000000a"}};
+    CHECK(outcomeOf(t, claim("w0000000b", "spectrogram", "stereo_wider_than", other, true), midOnly) == "inadmissible");
+    CHECK(outcomeOf(t, claim("w0000000b", "spectrogram", "stereo_wider_than", other, true)) == "supported");
+    // An abstention on a claim the method could never make is not an abstention
+    CHECK(outcomeOf(t, claim("w0000000a", "code", "role_audible", role("trama"), nullptr)) == "not_attributable");
+    CHECK(outcomeOf(t, claim("w0000000a", "listening", "role_signal_present", role("trama"), nullptr)) == "abstained");
+    // Omissions: with no claim at all every measurable role of the presence sample is omitted; one claim removes one
+    json none = resultBase(t);
+    const auto all = checkEvaluation(t, none.dump(), kSealedHashes).presenceOmitted;
+    CHECK(all > 0);
+    none["claims"].push_back(claim("w0000000a", "listening", "role_signal_present", role("trama"), nullptr));
+    CHECK(checkEvaluation(t, none.dump(), kSealedHashes).presenceOmitted == all - 1);
+}
+
+
+TEST_CASE("D-M2-54 D1: abstentions and omissions above 10 % per class void the presence statistics", "[evaluation_pack][checker]") {
+    const TruthBundle t = prefabTruth(); // sample: 4 positives, 11 negatives
+    auto rep = checkEvaluation(t, answerAll(t, resultBase(t)).dump(), kSealedHashes);
+    CHECK(rep.presenceExpectedPositives == 4);
+    CHECK(rep.presenceExpectedNegatives == 11);
+    CHECK_FALSE(rep.abstentionExcess);
+    CHECK(rep.presenceStatus != "ABSTENTION_EXCESS");
+    // One negative omitted: 1 of 11 is within floor(1.1) = 1; the worst case counts it as an error
+    rep = checkEvaluation(t, answerAll(t, resultBase(t), {"w0000000c|pulso"}).dump(), kSealedHashes);
+    CHECK_FALSE(rep.abstentionExcess);
+    CHECK(rep.presenceOmitted == 1);
+    CHECK(std::abs(rep.worstCaseNegativeRate - 10.0 / 11.0) < 1e-12);
+    // Two negatives left out (one omitted, one abstained): 2 > 1, excess
+    json r = answerAll(t, resultBase(t), {"w0000000c|pulso", "w0000000c|vettore"});
+    r["claims"].push_back(claim("w0000000c", "listening", "role_signal_present", role("vettore"), nullptr));
+    rep = checkEvaluation(t, r.dump(), kSealedHashes);
+    CHECK(rep.abstentionExcess);
+    CHECK(rep.presenceStatus == "ABSTENTION_EXCESS");
+    CHECK(std::abs(rep.worstCaseNegativeRate - 9.0 / 11.0) < 1e-12);
+    // One positive left out: floor(0.4) = 0 allowed, excess
+    rep = checkEvaluation(t, answerAll(t, resultBase(t), {"w0000000b|trama"}).dump(), kSealedHashes);
+    CHECK(rep.abstentionExcess);
+}
+
+TEST_CASE("D-M2-54: a non-perceptual claim does not cover an omission (review of CACP-01)", "[evaluation_pack][checker]") {
+    const TruthBundle t = prefabTruth();
+    json r = resultBase(t);
+    r["access"]["code_execution"] = true;
+    const auto none = checkEvaluation(t, r.dump(), kSealedHashes).presenceOmitted;
+    r["claims"].push_back(claim("w0000000a", "descriptor", "role_signal_present", role("trama"), true));
+    CHECK(checkEvaluation(t, r.dump(), kSealedHashes).presenceOmitted == none);
+    r["claims"].push_back(claim("w0000000a", "listening", "role_signal_present", role("pulso"), false));
+    CHECK(checkEvaluation(t, r.dump(), kSealedHashes).presenceOmitted == none - 1);
+}
+
+TEST_CASE("D-M2-54 D2: the catch trial needs a boolean answer on every measurable role", "[evaluation_pack][checker]") {
+    const TruthBundle t = prefabTruth();
+    CHECK(checkEvaluation(t, resultBase(t).dump(), kSealedHashes).catchTrialFailed);           // no answer
+    CHECK_FALSE(checkEvaluation(t, answerAll(t, resultBase(t)).dump(), kSealedHashes).catchTrialFailed);
+    json r = answerAll(t, resultBase(t), {"w0000000f|corpo"});
+    r["claims"].push_back(claim("w0000000f", "listening", "role_signal_present", role("corpo"), nullptr));
+    CHECK(checkEvaluation(t, r.dump(), kSealedHashes).catchTrialFailed);                       // abstention
+}
+
+TEST_CASE("D-M2-54 D3: duplicate pairs not compared are reported", "[evaluation_pack][checker]") {
+    const TruthBundle t = prefabTruth();
+    auto rep = checkEvaluation(t, answerAll(t, resultBase(t)).dump(), kSealedHashes);
+    CHECK(rep.duplicatePairsExpected == 4);
+    CHECK(rep.duplicatePairsNotCompared == 4);
+    json r = answerAll(t, resultBase(t));
+    r["claims"].push_back(claim("w0000000d", "listening", "role_signal_present", role("trama"), true));
+    rep = checkEvaluation(t, r.dump(), kSealedHashes);
+    CHECK(rep.duplicatePairsNotCompared == 3);
+    CHECK(rep.toJson().find("duplicate_pairs_not_compared") != std::string::npos);
+}
+
+TEST_CASE("D-M2-54 D4: code execution removes the blind qualification; descriptors need it in blind mode", "[evaluation_pack][checker]") {
+    const TruthBundle t = prefabTruth();
+    json r = resultBase(t);
+    r["access"]["code_execution"] = true;
+    CHECK_FALSE(checkEvaluation(t, r.dump(), kSealedHashes).blindQualified);
+    CHECK(outcomeOf(t, claim("w0000000b", "descriptor", "artifact_present", {{"kind", "clipping"}}, true)) == "not_attributable");
+    CHECK(outcomeOf(t, claim("w0000000b", "descriptor", "artifact_present", {{"kind", "clipping"}}, true), r) == "supported");
+    // Diagnostic mode: the descriptors are already in truth.json, no code execution needed
+    json d = resultBase(t, "diagnostic");
+    CHECK(outcomeOf(t, claim("p00", "descriptor", "artifact_present", {{"kind", "clipping"}}, false), d) != "not_attributable");
+}
+
+TEST_CASE("D-M2-54 D5: the reversed stereo pair is a repetition", "[evaluation_pack][checker]") {
+    const TruthBundle t = prefabTruth();
+    json r = resultBase(t);
+    r["claims"].push_back(claim("w0000000b", "spectrogram", "stereo_wider_than", {{"window_id_other", "w0000000a"}}, true));
+    r["claims"].push_back(claim("w0000000a", "spectrogram", "stereo_wider_than", {{"window_id_other", "w0000000b"}}, false));
+    const auto rep = checkEvaluation(t, r.dump(), kSealedHashes);
+    CHECK(rep.claims[0].outcome == "supported");
+    CHECK(rep.claims[1].outcome == "inadmissible");
 }

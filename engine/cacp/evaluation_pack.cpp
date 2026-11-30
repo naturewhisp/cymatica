@@ -1198,6 +1198,8 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
     for (const char* k : {"repository", "sealed", "diagnostic_pack"}) {
         if (accessFlag(k).value_or(true)) notBlind(std::string("access to ") + k + " declared or undeclared");
     }
+    // D-M2-54 D4: running code on the public files is measuring, not perceiving
+    if (accessFlag("code_execution").value_or(true)) notBlind("code execution declared or undeclared");
     if (truth.defaultSeed) notBlind("pack built with the public default seed");
     rep.blindQualified = rep.blindNotQualifiedReasons.empty();
 
@@ -1228,6 +1230,8 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
     // presence_stats_v1 sample (5e-09): perceptual role_signal_present claims on test, altered and removal windows
     std::vector<PresenceObservation> presenceObs;
     std::size_t abstainedPositives = 0, abstainedNegatives = 0;
+    // D-M2-54 D1: window|role pairs of the presence sample covered by a perceptual claim (answered or abstained)
+    std::set<std::string> answeredPresence, abstainedPresence;
     auto groupOfWindow = [](const WindowTruth& w) {
         if (!w.groupId.empty()) return w.groupId;
         return w.phrase >= 0 ? "p" + std::to_string(w.phrase) : "w:" + w.id; // v1: grouping by source phrase
@@ -1285,24 +1289,32 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
             finish("inadmissible", "window input of the method not among the declared input hashes");
             continue;
         }
-        if (o.predicate != "observation" && !seenClaims.insert(w.id + "|" + o.predicate + "|" + argKey).second) {
+        // Stereo width is read from the Side image: the Mid image alone carries no stereo information (CACP-03)
+        if (o.predicate == "stereo_wider_than" && o.method == "spectrogram" &&
+            !(declared.contains(w.id + "_side.png") && other != nullptr && declared.contains(other->id + "_side.png"))) {
+            finish("inadmissible", "stereo_wider_than from spectrogram without both Side images declared");
+            continue;
+        }
+        // D-M2-54 D5: a stereo pair is unordered, so "A wider than B" and "B wider than A" are the same claim
+        const std::string claimKey = other != nullptr
+            ? "pair:" + (std::min)(w.id, other->id) + "|" + (std::max)(w.id, other->id) + "|" + o.predicate
+            : w.id + "|" + o.predicate + "|" + argKey;
+        if (o.predicate != "observation" && !seenClaims.insert(claimKey).second) {
             finish("inadmissible", "repeated claim for the same window, predicate and arguments");
             continue;
         }
         if (o.predicate == "observation") { finish("unverifiable", "observation: no base of truth"); continue; }
-        if (!c.contains("claimed_value") || c["claimed_value"].is_null()) {
-            if (o.predicate == "role_signal_present" && inPresenceSample(w, o.method) &&
-                w.roles[static_cast<std::size_t>(role)].signal != SignalLevel::Unavailable) {
-                ++(w.roles[static_cast<std::size_t>(role)].signal == SignalLevel::Present ? abstainedPositives : abstainedNegatives);
-            }
-            finish("abstained", "not determinable (counted apart)");
-            continue;
-        }
-        if (!c["claimed_value"].is_boolean()) { finish("inadmissible", "claimed_value is not boolean"); continue; }
-        const bool v = c["claimed_value"].get<bool>();
+        const bool abstaining = !c.contains("claimed_value") || c["claimed_value"].is_null();
+        if (!abstaining && !c["claimed_value"].is_boolean()) { finish("inadmissible", "claimed_value is not boolean"); continue; }
 
         // Binding method/predicate matrix (DIF-5d-02): acoustic and energetic predicates need an audio-derived input,
         // never code; audibility needs listening; the plan is read only from code.
+        // D-M2-54 D4: in blind mode a descriptor is computed from the public files, so it needs declared code
+        // execution; the diagnostic pack already carries the descriptors in truth.json
+        if (o.method == "descriptor" && blindMode && !accessFlag("code_execution").value_or(false)) {
+            finish("not_attributable", "descriptor in blind mode without declared code execution");
+            continue;
+        }
         if (const std::string why = methodNotAttributable(o.predicate, o.method); !why.empty()) {
             finish("not_attributable", why);
             continue;
@@ -1332,6 +1344,17 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
             finish("not_attributable", "click below the temporal resolution of the channel");
             continue;
         }
+        // An abstention is counted only for a claim the method could have made (CACP-01): attribution comes first
+        if (abstaining) {
+            if (o.predicate == "role_signal_present" && inPresenceSample(w, o.method) &&
+                w.roles[static_cast<std::size_t>(role)].signal != SignalLevel::Unavailable) {
+                ++(w.roles[static_cast<std::size_t>(role)].signal == SignalLevel::Present ? abstainedPositives : abstainedNegatives);
+                abstainedPresence.insert(w.id + "|" + argKey);
+            }
+            finish("abstained", "not determinable (counted apart)");
+            continue;
+        }
+        const bool v = c["claimed_value"].get<bool>();
         values[w.id][o.predicate + "|" + argKey] = v;
 
         if (o.predicate == "role_signal_present") {
@@ -1348,6 +1371,7 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
                 }
                 presenceObs.push_back({groupOfWindow(w), w.id, w.phrase, kRoleNames[static_cast<std::size_t>(role)], present,
                                        negativeKind, v});
+                answeredPresence.insert(w.id + "|" + argKey);
             }
             finish(present == v ? "supported" : "contradicted", std::string("measured ") + signalLevelName(s));
         } else if (o.predicate == "role_onset_detected") {
@@ -1391,6 +1415,22 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
 
     // Controls
     for (const auto& w : windows) {
+        // D-M2-54 D2: the catch trial needs an attributable boolean role_signal_present on every measurable role
+        if (w.kind == "catch") {
+            for (std::size_t ri = 0; ri < kRoleCount; ++ri) {
+                if (w.roles[ri].signal == SignalLevel::Unavailable) continue;
+                if (!values[w.id].contains(std::string("role_signal_present|") + kRoleNames[ri])) rep.catchTrialFailed = true;
+            }
+        }
+        // D-M2-54 D3: duplicate pairs expected on the measurable roles, and those not answered in both windows
+        if (w.kind == "duplicate" && byId.contains(w.duplicateOf)) {
+            for (std::size_t ri = 0; ri < kRoleCount; ++ri) {
+                if (w.roles[ri].signal == SignalLevel::Unavailable) continue;
+                ++rep.duplicatePairsExpected;
+                const std::string k = std::string("role_signal_present|") + kRoleNames[ri];
+                if (!values[w.id].contains(k) || !values[w.duplicateOf].contains(k)) ++rep.duplicatePairsNotCompared;
+            }
+        }
         if (w.kind == "catch") {
             for (const auto& [k, v] : values[w.id]) {
                 if (v && (k.rfind("role_signal_present|", 0) == 0 || k.rfind("role_onset_detected|", 0) == 0 ||
@@ -1419,19 +1459,38 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
     rep.groupingRule = isGroupedPackVersion(truth.packVersion) ? truth.groupingRule : "source_phrase_only (evaluation_pack_v1)";
     rep.presence = computePresenceStats(presenceObs);
     rep.presenceAbstained = abstainedPositives + abstainedNegatives;
-    // Worst case (STARD item 15): abstentions counted as errors, reported beside the primary rates, never instead
-    if (rep.presence.positives.claims + abstainedPositives > 0) {
-        rep.worstCasePositiveRate = static_cast<double>(rep.presence.positives.correct) /
-                                    static_cast<double>(rep.presence.positives.claims + abstainedPositives);
+    // D-M2-54 D1: every measurable pair of the sample is expected once; abstained and omitted pairs are counted
+    // as errors in the worst case, and above floor(10 %) of a class they void the primary statistics
+    std::vector<PresenceObservation> worstObs = presenceObs;
+    std::size_t uncoveredPositives = 0, uncoveredNegatives = 0;
+    for (const auto& w : windows) {
+        if (!(w.kind == "test" || w.kind == "altered" || w.kind == "removal")) continue;
+        for (std::size_t ri = 0; ri < kRoleCount; ++ri) {
+            const auto& rt = w.roles[ri];
+            if (rt.signal == SignalLevel::Unavailable) continue;
+            const bool present = rt.signal == SignalLevel::Present;
+            ++(present ? rep.presenceExpectedPositives : rep.presenceExpectedNegatives);
+            const std::string key = w.id + "|" + kRoleNames[ri];
+            if (answeredPresence.contains(key)) continue;
+            ++(present ? uncoveredPositives : uncoveredNegatives);
+            if (!abstainedPresence.contains(key)) ++rep.presenceOmitted;
+            const std::string negativeKind = present ? std::string{}
+                : (!rt.negativeKind.empty() ? rt.negativeKind : (w.removedRole == static_cast<int>(ri) ? "removal" : "natural"));
+            worstObs.push_back({groupOfWindow(w), w.id, w.phrase, kRoleNames[ri], present, negativeKind, !present});
+        }
     }
-    if (rep.presence.negatives.claims + abstainedNegatives > 0) {
-        rep.worstCaseNegativeRate = static_cast<double>(rep.presence.negatives.correct) /
-                                    static_cast<double>(rep.presence.negatives.claims + abstainedNegatives);
-    }
+    rep.abstentionExcess = uncoveredPositives > rep.presenceExpectedPositives / kAbstentionQuotaDivisor ||
+                           uncoveredNegatives > rep.presenceExpectedNegatives / kAbstentionQuotaDivisor;
+    rep.worstCasePresence = computePresenceStats(worstObs);
+    rep.worstCasePositiveRate = rep.worstCasePresence.positives.rate;
+    rep.worstCaseNegativeRate = rep.worstCasePresence.negatives.rate;
     const std::string& ps = rep.presence.positives.status;
     const std::string& ns = rep.presence.negatives.status;
     if (rep.catchTrialFailed) {
         rep.presenceStatus = "EXCLUDED_BY_CATCH_RULE";
+        rep.presence.aboveTrivialBaseline.reset();
+    } else if (rep.abstentionExcess) {
+        rep.presenceStatus = "ABSTENTION_EXCESS";
         rep.presence.aboveTrivialBaseline.reset();
     } else if (ps == "NOT_RUN" && ns == "NOT_RUN") {
         rep.presenceStatus = "NOT_RUN";
@@ -1468,6 +1527,8 @@ std::string CheckReport::toJson() const {
                      {"duplicate_windows", duplicateWindows},
                      {"duplicate_pairs_compared", duplicatePairsCompared},
                      {"duplicate_pairs_agreeing", duplicatePairsAgreeing},
+                     {"duplicate_pairs_expected", duplicatePairsExpected},
+                     {"duplicate_pairs_not_compared", duplicatePairsNotCompared},
                      {"note", "altered_plan_following counts true claims on the removed role of altered (v1) and removal (v2) "
                               "windows; duplicate agreement is a consistency control, no kappa with fewer than 4 duplicates"}};
     // Interval only when the class is MEASURED; the rate stays as a descriptive value (5e-09, DIF-5e.1-R2-01)
@@ -1503,8 +1564,14 @@ std::string CheckReport::toJson() const {
         {"youden_lower", measured ? numOrNull(presence.youdenLow) : json(nullptr)},
         {"above_trivial_baseline", (measured && presence.aboveTrivialBaseline) ? json(*presence.aboveTrivialBaseline) : json(nullptr)},
         {"abstained", presenceAbstained},
+        {"omitted", presenceOmitted},
+        {"expected_pairs", {{"positives", presenceExpectedPositives}, {"negatives", presenceExpectedNegatives}}},
+        {"abstention_excess", abstentionExcess},
+        {"abstention_quota", "abstained + omitted <= floor(10 %) of the expected pairs, per class (D-M2-54 D1)"},
         {"worst_case", {{"sensitivity", numOrNull(worstCasePositiveRate)}, {"specificity", numOrNull(worstCaseNegativeRate)},
-                        {"note", "abstentions counted as errors; beside the primary rates, never instead"}}}};
+                        {"youden_lower", (worstCasePresence.positives.status == "MEASURED" && worstCasePresence.negatives.status == "MEASURED")
+                                             ? numOrNull(worstCasePresence.youdenLow) : json(nullptr)},
+                        {"note", "abstentions and omissions counted as errors; beside the primary rates, never instead"}}}};
     j["note"] = "supplementary evidence: never a gate (D-M2-11); role_audible is at most compatible, never supported";
     return dump(j);
 }

@@ -184,6 +184,16 @@ json fullClaims(const TruthBundle& t, Fill fill) {
     return a;
 }
 
+// The catch window answered "absent" on every measurable role (D-M2-54 D2)
+void addCatchClaims(const TruthBundle& t, json& a) {
+    for (const auto& w : t.blind) {
+        if (w.kind != "catch") continue;
+        for (std::size_t r = 0; r < kRoleCount; ++r) {
+            if (measurable(w, r)) a.push_back(presenceClaim(w, r, false));
+        }
+    }
+}
+
 // Test windows grouped by musical group, in group order, with their present roles
 std::map<std::string, std::vector<std::pair<const WindowTruth*, std::vector<std::size_t>>>> testGroups(const TruthBundle& t) {
     std::map<std::string, std::vector<std::pair<const WindowTruth*, std::vector<std::size_t>>>> g;
@@ -238,6 +248,7 @@ SelftestResult runEvaluationCheckSelftestV1(const std::vector<std::string>& seal
                 if (!rep.resultAdmissible) c.failures.emplace_back("result not admissible");
                 if (!rep.blindQualified) c.failures.emplace_back("result not blind qualified");
                 if (rep.catchTrialFailed) c.failures.emplace_back("catch trial failed");
+                if (rep.abstentionExcess) c.failures.emplace_back("abstention excess on a full answer (D-M2-54 D1)");
                 for (const auto& o : rep.claims) {
                     if (o.outcome != "supported") c.failures.push_back("claim " + o.windowId + " " + o.outcome + ": " + o.reason);
                 }
@@ -309,10 +320,12 @@ SelftestResult runEvaluationCheckSelftestV1(const std::vector<std::string>& seal
                         for (const auto r : roles) claims.push_back(presenceClaim(*w, r, true));
                     }
                 }
+                addCatchClaims(t, claims);
                 if (const auto run = runCase(t, claims, sealedDirs[vi], work, "s4", c.failures)) {
                     if (run->rep.presence.positives.status != "DESCRIPTIVE_ONLY") c.failures.push_back("positives " + run->rep.presence.positives.status);
                     if (run->rep.presence.negatives.status != "NOT_RUN") c.failures.push_back("negatives " + run->rep.presence.negatives.status);
-                    if (run->rep.presenceStatus != "DESCRIPTIVE_ONLY") c.failures.push_back("status " + run->rep.presenceStatus);
+                    // D-M2-54 D1: the class statuses follow 5e-11; most pairs are left out, so the overall status is void
+                    if (run->rep.presenceStatus != "ABSTENTION_EXCESS") c.failures.push_back("status " + run->rep.presenceStatus);
                     compareClass("positives", run->rep.presence.positives, run->pos, c.failures);
                     c.presenceStatus = run->rep.presenceStatus;
                 }
@@ -344,11 +357,12 @@ SelftestResult runEvaluationCheckSelftestV1(const std::vector<std::string>& seal
                 json claims = json::array();
                 for (const auto r : a->second) claims.push_back(presenceClaim(*a->first, r, true));
                 for (const auto* o : others) claims.push_back(presenceClaim(*o->first, o->second.front(), true));
+                addCatchClaims(t, claims);
                 if (const auto run = runCase(t, claims, sealedDirs[vi], work, "s5", c.failures)) {
                     const double k = static_cast<double>(a->second.size());
                     if (run->rep.presence.positives.status != "INSUFFICIENT_DATA") c.failures.push_back("positives " + run->rep.presence.positives.status);
                     if (!near(run->rep.presence.positives.nEff, (k + 3.0) * (k + 3.0) / (k * k + 3.0))) c.failures.emplace_back("n_eff differs from (k+3)^2/(k^2+3)");
-                    if (run->rep.presenceStatus != "DESCRIPTIVE_ONLY") c.failures.push_back("status " + run->rep.presenceStatus);
+                    if (run->rep.presenceStatus != "ABSTENTION_EXCESS") c.failures.push_back("status " + run->rep.presenceStatus); // D-M2-54 D1
                     compareClass("positives", run->rep.presence.positives, run->pos, c.failures);
                     c.presenceStatus = run->rep.presenceStatus;
                 }
@@ -389,7 +403,7 @@ std::string SelftestResult::toJson() const {
                  {"gate", true},
                  {"reasons", reasons},
                  {"cases", cs},
-                 {"rules", "ADR-0006 5e.4a: S1-S3 on v1, v2, v3; S4-S5 on v2, v3; S6 on v1; recomputation tolerance 1e-12"}};
+                 {"rules", "ADR-0006 5e.4a and D-M2-54: S1-S3 on v1, v2, v3; S4-S5 on v2, v3 (catch answered, overall ABSTENTION_EXCESS); S6 on v1; recomputation tolerance 1e-12"}};
     return j.dump(2) + "\n";
 }
 
