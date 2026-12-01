@@ -67,6 +67,8 @@ struct ModalScale {
 
 // --- 2. Symbolic Motif & Pure Transformations (Spec §16.4, ADR-0003 D-M2-05, INC3-R06) ---
 
+// D-M2-58 (ADR-0008): Pulso plays C2 (MIDI 36) in every section, independent of the section tonic
+inline constexpr std::int32_t kPulsoFixedMidi = 36;
 inline constexpr std::size_t kMaxMotifNotes = 16;
 
 struct MotifNote {

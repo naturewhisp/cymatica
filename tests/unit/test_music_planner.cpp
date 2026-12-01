@@ -553,13 +553,16 @@ TEST_CASE("Onset grid is derived from MusicClock (zero drift at 140 BPM) with or
         }
     }
 
-    // Pulso pitch: scale degree -14 (two octaves below the tonic), independent MIDI formula
-    for (const auto& e : run.intents[0]) {
-        if (e.role == MusicRole::Pulso) CHECK(e.pitchHz == oracleMidiHz(62 - 24));
+    // Pulso pitch: C2 (MIDI 36) in both sections, independent of the tonic (D-M2-58), independent MIDI formula
+    std::size_t pulsoNotes = 0;
+    for (const auto& phraseIntents : run.intents) {
+        for (const auto& e : phraseIntents) {
+            if (e.role != MusicRole::Pulso) continue;
+            CHECK(e.pitchHz == oracleMidiHz(36));
+            ++pulsoNotes;
+        }
     }
-    for (const auto& e : run.intents[1]) {
-        if (e.role == MusicRole::Pulso) CHECK(e.pitchHz == oracleMidiHz(55 - 24));
-    }
+    CHECK(pulsoNotes > 0);
 
     // Vettore pitches of the winner: tonic + Dorian intervals + octave/chromatic offsets
     constexpr std::array<int, 7> kDorian{0, 2, 3, 5, 7, 9, 10};
@@ -715,8 +718,9 @@ TEST_CASE("Golden regression: canonical event list + decision traces of the A->B
     // -> 0xb13b4a4e01a8fa6d (M2.5.3-4 contract point 3: canonical format 4, dominant register; D-M2-43)
     // -> 0x62600d91a28e15e3 (M2.5.3-4 contract point 5: canonical format 5, same events; D-M2-45)
     // -> 0x6497ef98eda7ac5f (M2.5.3-4 contract point 5b: scoring profile version 2 in the trace, same events; D-M2-46)
-    // -> 0x2edb6f713b792cdb (M2.5.3-4 pacchetto 6b: canonical format 6, same events; D-M2-48).
-    constexpr std::uint64_t kGoldenHash = 0x2edb6f713b792cdbULL;
+    // -> 0x2edb6f713b792cdb (M2.5.3-4 pacchetto 6b: canonical format 6, same events; D-M2-48)
+    // -> 0xc85f6dcd6589be97 (CP-3 D-M2-58: Pulso on C2 in every section, same decisions; ADR-0008).
+    constexpr std::uint64_t kGoldenHash = 0xc85f6dcd6589be97ULL;
     const PlannedRun run = planProbeForm(1337ULL);
     const std::uint64_t h = canonicalHash(run);
     INFO("canonical hash = 0x" << std::hex << h);
@@ -1124,7 +1128,8 @@ TEST_CASE("Golden regression: canonical plan of fixture-m2-4-v1", "[music_planne
     // M2.5.3-4 contract point 5: -> 0xf2ce734ee88095a7 (canonical format 5, derivation chain; D-M2-45)
     // M2.5.3-4 contract point 5b: -> 0x39017615657f1fbd (chain operations; D-M2-46)
     // M2.5.3-4 pacchetto 6b: -> 0x416d343bb5dc66b9 (canonical format 6, melodic sequence; D-M2-48)
-    constexpr std::uint64_t kGoldenFixtureHash = 0x416d343bb5dc66b9ULL;
+    // CP-3 D-M2-58: -> 0x12e8dc8a53fef221 (Pulso on C2 in every section, same decisions; ADR-0008)
+    constexpr std::uint64_t kGoldenFixtureHash = 0x12e8dc8a53fef221ULL;
     const PlannedRun run = planFixtureForm(1337ULL);
     const std::uint64_t h = canonicalHash(run);
     INFO("canonical fixture hash = 0x" << std::hex << h);

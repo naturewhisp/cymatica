@@ -308,8 +308,9 @@ inline constexpr std::uint64_t kFixtureProbeV1GoldenTraceHash = 4621366045011026
 // (M2.5.3-4 contract point 3, canonical format 4; D-M2-43) -> 0xeb6a2fd17e8f0722 (M2.5.3-4 contract point 4, role
 // masks; D-M2-44) -> 0xf2ce734ee88095a7 (M2.5.3-4 contract point 5, canonical format 5; D-M2-45)
 // -> 0x39017615657f1fbd (M2.5.3-4 contract point 5b, chain operations; D-M2-46) -> 0x416d343bb5dc66b9
-// (M2.5.3-4 pacchetto 6b, canonical format 6; D-M2-48).
-inline constexpr std::uint64_t kFixtureProbeV1GoldenPlanHash = 0x416d343bb5dc66b9ULL;
+// (M2.5.3-4 pacchetto 6b, canonical format 6; D-M2-48) -> 0x12e8dc8a53fef221 (CP-3 D-M2-58: Pulso on C2, MIDI 36,
+// in every section; same decisions, trace unchanged; ADR-0008).
+inline constexpr std::uint64_t kFixtureProbeV1GoldenPlanHash = 0x12e8dc8a53fef221ULL;
 // Regression golden of the fixture_probe_v1 PCM (seed 1337, nominal path; FNV-1a of the recorded float samples,
 // pcmContentHash). Verified separately from the plan (DIF-5e.1-01): a synthesis change that alters the audio
 // without changing events or decisions must fail. Recorded identically on the development machine and on the
@@ -329,8 +330,10 @@ inline constexpr std::uint64_t kFixtureProbeV1GoldenPlanHash = 0x416d343bb5dc66b
 // -> 871685324087719297 (M2.5.3-4 contract point 4: Trama out in 10-11 and 16-19, Pulso out in 22; D-M2-44)
 // -> 682170244392377824 (M2.5.3-4 contract point 5: derived variation chain and reprise; D-M2-45)
 // -> 16057152926442900680 (M2.5.3-4 contract point 5b: passing ornaments and liquidation in the chain; D-M2-46)
-// -> 13522047511299799422 (M2.5.3-4 pacchetto 6b: melodic sequence on the chord roots; D-M2-48).
-inline constexpr std::uint64_t kFixtureProbeV1GoldenPcmHash = 13522047511299799422ULL;
+// -> 13522047511299799422 (M2.5.3-4 pacchetto 6b: melodic sequence on the chord roots; D-M2-48)
+// -> 18187435926515335799 (CP-3 D-M2-58: kick on C2 with the click +3 dB; ADR-0008. Byte-identical to the offline
+// candidate kick of CP-3 I1-I2 rendered with build cac788c; trace unchanged).
+inline constexpr std::uint64_t kFixtureProbeV1GoldenPcmHash = 18187435926515335799ULL;
 // Minimum post-bus telemetry energy for a role to count as active in a section (D-M2-11)
 inline constexpr float kFixtureRoleActivityFloor = 1.0e-4f;
 

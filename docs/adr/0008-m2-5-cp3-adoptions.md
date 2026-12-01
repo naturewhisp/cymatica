@@ -39,6 +39,7 @@
 | **Deroga dichiarata** | La regola «Pulso sulla tonica» non vale più per l'altezza del kick; resta per i ruoli tonali |
 | **Contratti toccati** | Planner o voce di Pulso (altezza), click, golden PCM; l'override offline `k3_` diventa ridondante e si rimuove dal renderer con il suo test |
 | **Verifica** | Q100 e P_body rimisurati **con il basso di D-M2-57 attivo** nella versione integrata; margine dichiarato (era 0,004 in A); picco e limiter (D-M2-10) |
+| **Implementazione (2026-12-01)** | Altezza nel planner (`kPulsoFixedMidi = 36`, il piano dice ciò che suona), click `kPulsoClickGain` = 10^(3/20) nell'allocatore, override `k3_` tolto da `warped_plan_render_v1`. Render di produzione identico byte per byte al kick candidato offline di I1–I2 (mix e quattro stem); nel piano cambiano solo le altezze di Pulso; trace invariata. Golden aggiornati con motivo: piano e PCM della fixture, piano della forma A→B, PCM di `meter_change_v1`. Gli override offline del motore (`setPulsoFixedMidi`, `setPulsoClickScale`) restano per gli esperimenti storici, ora relativi alla nuova produzione. Q100 e P_body: dopo D-M2-57 |
 
 ## Ordine e chiusura
 

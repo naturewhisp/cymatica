@@ -14,6 +14,7 @@ constexpr float kPulsoClickSeconds = 0.015f;      // 15 ms deterministic click b
 constexpr float kPulsoClickMinHz = 1200.0f;       // click band-pass centre, scaled by timbreParam
 constexpr float kPulsoClickMaxHz = 3500.0f;
 constexpr float kPulsoClickQ = 0.9f;
+constexpr float kPulsoClickGain = 1.4125375446227544f; // D-M2-58 (ADR-0008): click +3 dB, 10^(3/20)
 constexpr float kVettoreGlideTauMs = 15.0f;       // one-pole portamento
 constexpr float kPulsoDecayBaseSec = 0.075f;     // 1.5 x 50 ms (F4c)
 constexpr float kPulsoDecayTimbreSec = 0.105f;   // 1.5 x 70 ms (F4c)
@@ -639,7 +640,7 @@ void VoiceAllocator::renderBlock(float* pOut, std::uint32_t frameCount, std::uin
                                     const float bp = chip ? 0.5f * noise : slot.filter.process(noise, fc, kPulsoClickQ, sampleRate_).bp;
                                     const float clickEnv = 1.0f - static_cast<float>(slot.noteFrameIndex) /
                                                                   static_cast<float>(pulsoClickFrames_);
-                                    click = bp * clickEnv * (0.6f + 0.6f * slot.timbreParam) * pulsoClickScale_;
+                                    click = bp * clickEnv * (0.6f + 0.6f * slot.timbreParam) * kPulsoClickGain * pulsoClickScale_;
                                 }
                                 if (!isTransportPaused) {
                                     slot.pitchSweepEnv = flushSubnormal(slot.pitchSweepEnv * pulsoSweepMul_);

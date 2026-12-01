@@ -1154,7 +1154,7 @@ void MusicPlanner::generateCandidates(const PhrasePlan& phrase,
 
     const auto& prof = kPlannerScoringProfileV2;
     const bool openPadPhrase = phrase.chords[0].openPadSustain;
-    const std::int32_t pulsoMidi = degreeToMidiNote(phrase.scale, -14);
+    const std::int32_t pulsoMidi = kPulsoFixedMidi; // D-M2-58
 
     std::int32_t anchorsTotal = 0;
     for (std::size_t i = 0; i < baseMotif.noteCount; ++i) {
@@ -1451,7 +1451,7 @@ void MusicPlanner::buildFallbackLevel(FallbackKind level,
 
     if (level == FallbackKind::RarefiedMotif) {
         // L1: Vettore motif anchors + Pulso downbeats, only at/after the committed horizon
-        const std::int32_t pulsoMidi = degreeToMidiNote(phrase.scale, -14);
+        const std::int32_t pulsoMidi = kPulsoFixedMidi; // D-M2-58
         for (std::uint32_t b = 0; b < grid.barCount; ++b) {
             const std::uint32_t steps = grid.stepsPerBar[b];
             const std::uint64_t downbeat = grid.stepFrame(b, 0);
