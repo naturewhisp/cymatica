@@ -26,6 +26,7 @@ struct HarmonyAlternativeStats {
     // melody t3-melody-v1 over the same harmony is counted apart (descriptive, never a gate)
     std::size_t t3FalseRelations{0};        // t3 notes on the natural pitch class of an altered third, in its bars
     std::size_t t3VettoreCorpoClashes{0};   // t3 onsets in B in interval class 1 or 6 with a sounding Corpo dyad note
+    std::size_t t3VettoreBassClashes{0};    // t3 onsets in B in interval class 1 or 6 with a sounding bass note
     std::size_t changeOnsets{0};            // H-CT: Vettore onsets on step 0 of a chord change (planner definition)
     std::size_t changeChordTones{0};
     std::size_t realChangeOnsets{0};        // descriptive: chord changes against the bar actually preceding

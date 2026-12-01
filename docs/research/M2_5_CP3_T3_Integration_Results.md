@@ -32,6 +32,18 @@
 - **Click del kick con T3: criterio J5 mancato.** P_click scende sotto 0 in A (−0,62 dB) e in A′ (−0,11 dB): la melodia T3 ha più energia fra 2 e 5 kHz del generatore. P_body (6,30 / 6,76 / 7,19 dB) e Q100 (0,754 / 0,761 / 0,759) restano sopra le soglie.
   - J5 è una soglia ragionata, non validata. Non la modifico a posteriori.
   - L'esperto ha già ascoltato questa stessa combinazione (W di I9 septies: T3, basso, kick Do2 con click +3 dB) e ha detto «è giusto». Al gate l'esperto decide; il rilievo resta aperto.
-- **Alternativa armonica 2 di B:** con T3, 384 false relazioni su 64 seed. In B la melodia usa il Fa naturale dell'eolio, mentre l'accordo di V ha Fa♯. Nelle alternative 0 e 1 sono zero, e zero sono anche gli scontri di T3 con la diade. Come per il basso, si aggiunge alla voce aperta per il gate.
+- **Alternativa armonica 2 di B (corretta il 2026-12-01, vedi sotto):** con T3, 384 false relazioni su 64 seed. In B la melodia usa il Fa naturale dell'eolio, mentre l'accordo di V ha Fa♯. Nelle alternative 0 e 1 sono zero, e zero sono anche gli scontri di T3 con la diade. Come per il basso, si aggiunge alla voce aperta per il gate.
 - **Misure del generatore:** H-* di `harmony_alternatives`, il punto di contratto 2 e i test della catena si misurano sull'alternativa 0 della melodia, perché sono contratti del generatore. I gruppi simbolici della fixture passano da 23 a 24.
 - **Seed procedurali:** circa metà dei seed estrae ora T3. Le misure di diversità e lignaggio su quei seed cambiano per costruzione; la suite resta PASS.
+
+## Correzione della sensibile (2026-12-01)
+
+Su proposta di Gemini (revisione dei tre passi), basso e T3 non suonano più la classe naturale di una terza alterata nelle battute del suo accordo: la nota sale alla terza alterata, cioè Fa♮ → Fa♯ sotto il Re maggiore di Sol eolio, prima del controllo dei conflitti con la diade. È la stessa regola H-FR di D-M2-49.
+
+Esito, verifiche dichiarate in `docs/progress.md`:
+- false relazioni 0 per il basso (erano 320) e per T3 (erano 384);
+- alternative 0 e 1 identiche;
+- golden della fixture invariati;
+- T3 contro il basso invariato (61 scontri nell'alternativa 2).
+
+Questa variante non è mai stata ascoltata.

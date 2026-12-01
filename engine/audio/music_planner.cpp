@@ -2074,6 +2074,25 @@ constexpr std::int32_t floorDiv7(std::int32_t g) noexcept { return (g >= 0) ? g 
 
 } // namespace
 
+namespace {
+// Pacchetto 6c rule H-FR (D-M2-49) for the authored lines (2026-12-01, harmony alternative 2): a note sounding in a
+// bar whose chord alters its third never takes the natural pitch class of that third; it rises to the altered one
+// (e.g. F natural -> F sharp under D major in G Aeolian)
+template <typename Grid>
+std::int32_t raiseToAlteredThird(const PhrasePlan& phrase, const Grid& grid, std::uint64_t on, std::uint64_t off,
+                                 std::int32_t midi) noexcept {
+    for (std::uint32_t b = 0; b < grid.barCount && b < phrase.chords.size(); ++b) {
+        const std::uint64_t barStart = grid.stepFrame(b, 0);
+        const std::uint64_t barEnd = grid.stepFrame(b, grid.stepsPerBar[b]);
+        if (on >= barEnd || off <= barStart) continue;
+        const std::int32_t natural = naturalThirdPitchClass(phrase.scale, phrase.chords[b]);
+        if (natural >= 0 && ((midi % 12) + 12) % 12 == natural) return midi + phrase.chords[b].thirdChromaticOffset;
+    }
+    return midi;
+}
+
+} // namespace
+
 bool MusicPlanner::applyMelodyTable(const PhrasePlan& phrase, const PhraseGrid& grid, std::uint64_t committedHorizonFrame,
                                     PhraseCandidate& winner, PhraseDecisionTrace& trace) const {
     if (phrase.melodyTablePhrase >= kT3PhraseCount || !grid.valid() || grid.barCount != 4) return false;
@@ -2135,10 +2154,11 @@ bool MusicPlanner::applyMelodyTable(const PhrasePlan& phrase, const PhraseGrid& 
         const T3Note& note = tp.notes[n];
         const std::uint64_t f = frameAt(note.start);
         if (f < committedHorizonFrame) continue;
-        std::int32_t m = degreeMidi(note.degree);
+        const std::uint64_t off = (std::min)(frameAt(static_cast<std::uint32_t>(note.start) + note.duration), lastEnd);
+        std::int32_t m = raiseToAlteredThird(phrase, grid, f, off, degreeMidi(note.degree));
         if (clash(f, m)) {
             for (const std::int32_t k : {-1, 1, -2, 2}) {
-                const std::int32_t alt = degreeMidi(note.degree + k);
+                const std::int32_t alt = raiseToAlteredThird(phrase, grid, f, off, degreeMidi(note.degree + k));
                 if (!clash(f, alt)) {
                     m = alt;
                     ++moved;
@@ -2270,6 +2290,7 @@ void MusicPlanner::commitBassLine(const PhrasePlan& phrase, const PhraseGrid& gr
         std::uint64_t dur = static_cast<std::uint64_t>(std::max(0.0, std::nearbyint(durSeconds * fs)));
         dur = std::min(dur, lastEnd - frame);
         if (dur == 0) return;
+        midi = raiseToAlteredThird(phrase, grid, frame, frame + dur, midi); // no false relation (H-FR, D-M2-49)
         const MusicIntentEvent intent{
             .eventId = nextBassEventId_++,
             .sampleFrame = frame,

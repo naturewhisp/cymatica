@@ -48,6 +48,7 @@ std::string HarmonyAlternativesResult::toJson() const {
                         {"vettore_bass_clashes", a.vettoreBassClashes},
                         {"t3_false_relations", a.t3FalseRelations},
                         {"t3_vettore_corpo_clashes", a.t3VettoreCorpoClashes},
+                        {"t3_vettore_bass_clashes", a.t3VettoreBassClashes},
                         {"change_onsets", a.changeOnsets},
                         {"change_chord_tones", a.changeChordTones},
                         {"real_change_onsets", a.realChangeOnsets},
@@ -183,14 +184,16 @@ HarmonyAlternativesResult runHarmonyAlternativesV1(const std::string& outputDir,
                     const std::int64_t bar = t.onset / kStepsPerBar;
                     if (bar < 0 || bar >= 96 || !inB(bar)) continue;
                     bool dyadClash = false;
+                    bool bassClash = false;
                     for (const auto& cc : tokensT3) {
-                        if (cc.role != kCorpo || cc.bass || cc.midi < 0) continue;
+                        if (cc.role != kCorpo || cc.midi < 0) continue;
                         if (cc.onset > t.onset || t.onset >= cc.onset + static_cast<std::int64_t>(cc.durationClass)) continue;
                         const int d = pitchClass(t.midi - cc.midi);
                         const int ic = d > 6 ? 12 - d : d;
-                        if (ic == 1 || ic == 6) dyadClash = true;
+                        if (ic == 1 || ic == 6) (cc.bass ? bassClash : dyadClash) = true;
                     }
                     st.t3VettoreCorpoClashes += dyadClash ? 1 : 0;
+                    st.t3VettoreBassClashes += bassClash ? 1 : 0;
                 }
             } else {
                 r.reasons.push_back("seed " + std::to_string(seed) + " alternative " + std::to_string(alt) + " (t3): " + planT3.error);
