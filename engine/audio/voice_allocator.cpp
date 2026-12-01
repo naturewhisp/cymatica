@@ -176,6 +176,7 @@ int VoiceAllocator::onNoteOn(const ScheduledAudioEvent& event) noexcept {
     }
 
     VoiceSlot& slot = slots_[static_cast<std::size_t>(idx)];
+    ++slotNoteOns_[static_cast<std::size_t>(idx)]; // D-M2-57 slot measurement
 
     // Release-experiment confounders (5e-08): the other voice of the role still releasing
     const std::size_t first = roleFirstSlot(event.role);

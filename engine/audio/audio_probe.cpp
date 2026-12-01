@@ -42,6 +42,7 @@ VoiceConfounders voiceConfoundersOf(const VoiceAllocator& va) noexcept {
         c.roleReleaseCuts[r] = va.releaseCutCount(role);
         c.roleReleaseOverlaps[r] = va.releaseOverlapCount(role);
     }
+    for (std::size_t s = 0; s < c.slotNoteOns.size(); ++s) c.slotNoteOns[s] = va.slotNoteOnCount(s);
     return c;
 }
 

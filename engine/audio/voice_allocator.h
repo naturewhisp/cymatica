@@ -231,6 +231,11 @@ public:
     [[nodiscard]] std::uint32_t voiceDropCount(MusicRole role) const noexcept { return perRole(roleVoiceDrops_, role); }
     [[nodiscard]] std::uint32_t releaseCutCount(MusicRole role) const noexcept { return perRole(roleReleaseCuts_, role); }
     [[nodiscard]] std::uint32_t releaseOverlapCount(MusicRole role) const noexcept { return perRole(roleReleaseOverlaps_, role); }
+    // NoteOns accepted per slot (D-M2-57 slot measurement, docs/research/M2_5_CP3_Slot_Occupancy_Preregistration.md).
+    // Out-of-range slots read 0.
+    [[nodiscard]] std::uint32_t slotNoteOnCount(std::size_t slotIndex) const noexcept {
+        return slotIndex < kTotalSlots ? slotNoteOns_[slotIndex] : 0U;
+    }
 
     // Measurement package 2b: offline fade-event log, null by default. Install and remove only in quiescence
     // (AudioEngine::setFadeEventLog, or a standalone allocator in tests); push never allocates.
@@ -269,6 +274,7 @@ private:
     std::array<std::uint32_t, kRoleCount> roleVoiceDrops_{};
     std::array<std::uint32_t, kRoleCount> roleReleaseCuts_{};
     std::array<std::uint32_t, kRoleCount> roleReleaseOverlaps_{};
+    std::array<std::uint32_t, kTotalSlots> slotNoteOns_{};
     FadeEventLog* fadeLog_{nullptr};
     float pulsoDecayScale_{1.0f};
     float pulsoFixedPitchHz_{0.0f};

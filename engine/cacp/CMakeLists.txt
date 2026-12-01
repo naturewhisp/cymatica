@@ -52,6 +52,8 @@ add_library(cymatica_cacp STATIC
     kick_presence_ab.h
     bass_prototype.cpp
     bass_prototype.h
+    slot_occupancy.cpp
+    slot_occupancy.h
     form_investigation.cpp
     form_investigation.h
     warped_plan_render.cpp

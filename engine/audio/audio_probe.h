@@ -525,6 +525,7 @@ struct VoiceConfounders {
     std::array<std::uint32_t, 4> roleVoiceDrops{};      // per MusicRole (Pulso, Corpo, Trama, Vettore)
     std::array<std::uint32_t, 4> roleReleaseCuts{};
     std::array<std::uint32_t, 4> roleReleaseOverlaps{};
+    std::array<std::uint32_t, 8> slotNoteOns{};         // NoteOns accepted per slot (D-M2-57 slot measurement)
 };
 class VoiceAllocator;
 // Confounders read from the allocator at the end of a run (totals and per-role values)

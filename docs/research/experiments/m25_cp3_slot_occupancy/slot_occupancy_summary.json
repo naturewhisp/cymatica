@@ -1,0 +1,132 @@
+{
+  "source": "artifacts/cacp/slot_occupancy_v1/slot_occupancy_v1_manifest.json + artifacts/cacp/tempo_ramp_v1/warped_plan_render_v1_manifest.json (I10 bis)",
+  "status": "MEASURED",
+  "c1_repeat_identical": true,
+  "max_per_slot": {
+    "C1": [
+      436,
+      0,
+      96,
+      96,
+      229,
+      23,
+      258,
+      258
+    ],
+    "C2": [
+      512,
+      0,
+      96,
+      96,
+      360,
+      35,
+      384,
+      302
+    ],
+    "C3": [
+      512,
+      0,
+      96,
+      96,
+      357,
+      27,
+      384,
+      300
+    ],
+    "C4": [
+      436,
+      0,
+      96,
+      96,
+      229,
+      23,
+      258,
+      258
+    ]
+  },
+  "predictions_C1_C4": {
+    "P1_slot1_zero_C1_C4": true,
+    "P2_slot5_used_C1": true,
+    "P3_slot5_C4_ge_C1": true,
+    "note": "P1 also needs C5 (warped_plan_render_v1 manifest)"
+  },
+  "runs": {
+    "C1": 2,
+    "C2": 768,
+    "C3": 64,
+    "C4": 1
+  },
+  "all_probes_passed": true,
+  "all_cross_checks": true,
+  "c1_slots": [
+    436,
+    0,
+    96,
+    96,
+    229,
+    23,
+    258,
+    258
+  ],
+  "c1_golden_pcm": "PASS",
+  "c4_slots": [
+    436,
+    0,
+    96,
+    96,
+    229,
+    23,
+    258,
+    258
+  ],
+  "slot5_runs_with_attacks": {
+    "C1": 2,
+    "C2": 732,
+    "C3": 59,
+    "C4": 1
+  },
+  "C5": {
+    "bass_line": [
+      0,
+      0,
+      243,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "k3_K2": [
+      428,
+      0,
+      96,
+      96,
+      219,
+      23,
+      131,
+      128
+    ],
+    "k3_K4": [
+      420,
+      0,
+      96,
+      96,
+      209,
+      23,
+      131,
+      128
+    ],
+    "k3_W": [
+      436,
+      0,
+      96,
+      96,
+      229,
+      23,
+      131,
+      128
+    ]
+  },
+  "C5_status": "MEASURED",
+  "C5_wav_unchanged_by_counter": true
+}

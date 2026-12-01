@@ -774,3 +774,30 @@ TEST_CASE("VoiceAllocator Stop after a completed Pause emits no Trama echo tail 
     for (std::size_t i = 0; i < 200 * 2; ++i) peak = (std::max)(peak, std::abs(buf[i]));
     REQUIRE(peak == 0.0f);
 }
+
+TEST_CASE("VoiceAllocator counts accepted NoteOns per slot (D-M2-57 slot measurement)", "[voice_allocator][slot_note_ons]") {
+    VoiceAllocator allocator;
+    allocator.init(48000);
+    for (std::size_t i = 0; i < VoiceAllocator::kTotalSlots; ++i) REQUIRE(allocator.slotNoteOnCount(i) == 0);
+    REQUIRE(allocator.slotNoteOnCount(VoiceAllocator::kTotalSlots) == 0); // out of range reads 0
+
+    const auto on = [](std::uint64_t id, MusicRole role) {
+        return ScheduledAudioEvent{.eventId = id, .sampleFrame = 100 * id, .type = AudioEventType::NoteOn, .role = role,
+                                   .valueA = 220.0f, .valueB = 0.8f};
+    };
+    REQUIRE(allocator.onNoteOn(on(1, MusicRole::Trama)) == 4);
+    REQUIRE(allocator.onNoteOn(on(2, MusicRole::Trama)) == 5);
+    REQUIRE(allocator.onNoteOn(on(3, MusicRole::Trama)) == 4); // steal of the older voice still counts as an attack
+    REQUIRE(allocator.onNoteOn(on(4, MusicRole::Pulso)) == 0);
+    REQUIRE(allocator.slotNoteOnCount(4) == 2);
+    REQUIRE(allocator.slotNoteOnCount(5) == 1);
+    REQUIRE(allocator.slotNoteOnCount(0) == 1);
+    REQUIRE(allocator.slotNoteOnCount(1) == 0);
+
+    ScheduledAudioEvent bad = on(5, MusicRole::Pulso);
+    bad.role = static_cast<MusicRole>(7); // rejected: no slot, no count
+    REQUIRE(allocator.onNoteOn(bad) == -1);
+    std::uint32_t total = 0;
+    for (std::size_t i = 0; i < VoiceAllocator::kTotalSlots; ++i) total += allocator.slotNoteOnCount(i);
+    REQUIRE(total == 4);
+}

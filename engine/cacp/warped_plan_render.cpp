@@ -124,6 +124,8 @@ std::string runWarpedPlanRenderV1(const std::string& outputDir) {
         wav.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
         const bool finite = std::all_of(pcm.begin(), pcm.end(), [](float x) { return std::isfinite(x); });
         const float gr = engine.masterLimiter().maxGainReductionDb();
+        json slotNoteOns = json::array(); // D-M2-57 slot measurement
+        for (std::size_t i = 0; i < audio::VoiceAllocator::kTotalSlots; ++i) slotNoteOns.push_back(engine.voiceAllocator().slotNoteOnCount(i));
         if (!wav.good() || !finite || scheduler.stagedEventCount() != 0 || scheduler.backpressureDrops() != 0) {
             out["reasons"].push_back(name + ": invalid render");
         }
@@ -134,6 +136,7 @@ std::string runWarpedPlanRenderV1(const std::string& outputDir) {
                                   {"backpressure_drops", scheduler.backpressureDrops()},
                                   {"voice_drops", engine.voiceAllocator().voiceDropCount()},
                                   {"orphans", engine.voiceAllocator().orphanNoteRecoveredCount()},
+                                  {"slot_note_ons", slotNoteOns},
                                   {"max_gain_reduction_db", gr}});
         engine.shutdown();
     }
