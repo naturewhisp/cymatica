@@ -226,6 +226,17 @@ enum class BassMode : std::uint8_t {
     Pedal = 1, // one root per bar, 0.95 bar long
     Cells = 2  // two cells of bass-v2-v1 per phrase, a b a b'
 };
+// D-M2-56 (ADR-0008): source of the Vettore line of a phrase. Generator: the motif generator and its chain (D-M2-45,
+// D-M2-46, D-M2-48). AuthoredT3: the authored table t3-melody-v1 (the N2 motif of four bars with its development,
+// confirmed by the expert at CP-3), which replaces the winner's Vettore after selection; everything else of the
+// winner, its motif memory and its score stay those of the generator.
+enum class MelodySource : std::uint8_t {
+    Generator  = 0,
+    AuthoredT3 = 1
+};
+inline constexpr std::size_t kT3PhraseCount = 24;    // 3 sections x 8 phrases of the fixture form
+inline constexpr std::size_t kT3MaxNotes = 12;
+
 inline constexpr std::uint32_t kBassPhraseMemory = 32;        // cell pairs remembered per fixture phrase number
 inline constexpr std::uint64_t kBassEventIdBase = 1ULL << 40; // own id space: the other events keep their ids
 inline constexpr float kBassTimbre = 0.40f;
@@ -263,6 +274,9 @@ struct PhrasePlan {
     std::int32_t pulsoDisplacementSteps{0};
     // Explicit planner release this many frames before endFrame (final phrase before Stop); 0 = none
     std::uint64_t releaseLeadFrames{0};
+    // D-M2-56: source of the Vettore line, and the phrase of t3-melody-v1 (section x 8 + phrase) when authored
+    MelodySource melodySource{MelodySource::Generator};
+    std::uint32_t melodyTablePhrase{0};
     // D-M2-57: bass line of the phrase
     BassMode bassMode{BassMode::None};
     std::uint32_t bassPhraseNumber{0};  // < kBassPhraseMemory: pair memory slot, O/F swap parity, previous pair
@@ -299,11 +313,14 @@ struct FixtureVariant {
     // Pacchetto 6c (D-M2-49): harmony of B. 0 = i-VI-VII-i (reference); 1 = i-VI-iv-v, cadence i-iv-v-i;
     // 2 = i-VI-iv-V with the leading tone, cadence i-iv-V-i
     std::uint8_t bHarmony{0};
+    // D-M2-56 (ADR-0008): melody of Vettore. 0 = the generator; 1 = the authored table t3-melody-v1 (reference)
+    std::uint8_t melody{1};
 
     [[nodiscard]] constexpr bool operator==(const FixtureVariant& other) const noexcept = default;
 };
 inline constexpr FixtureVariant kFixtureReferenceVariant{};
 inline constexpr std::uint8_t kVariantBHarmonyCount = 3;
+inline constexpr std::uint8_t kVariantMelodyCount = 2;
 inline constexpr std::array<std::uint8_t, 4> kVariantTramaEntries{4, 2, 6, 3};
 inline constexpr std::array<std::uint8_t, 4> kVariantDisplacementStarts{12, 10, 11, 13};
 inline constexpr std::array<std::int8_t, 4> kVariantKickRests{22, 21, 20, -1};
@@ -475,6 +492,11 @@ struct PhraseDecisionTrace {
     bool lineageReset{false};
     // Pacchetto 6b (D-M2-48): the phrase melody follows the chord roots bar by bar
     bool melodyFollowsChords{false};
+    // D-M2-56 (ADR-0008): origin of the committed Vettore line (0 = the generator, 1 = the authored table t3-melody-v1),
+    // table notes moved off a clash with the Corpo dyad, and whether the table phrase was refused by a hard constraint
+    std::uint8_t melodySource{0};
+    std::uint32_t melodyMovedNotes{0};
+    bool melodyTableRejected{false};
 
     [[nodiscard]] constexpr bool operator==(const PhraseDecisionTrace& other) const noexcept = default;
 };
@@ -669,6 +691,7 @@ public:
         std::optional<TriadVoicing> lastCorpoVoicing{};
         std::optional<std::array<std::int32_t, 4>> lastPatterns{};
         std::int32_t heldCorpoUpperMidi{-1};
+        std::array<std::int16_t, 4> heldCorpoPad{-1, -1, -1, -1};
         std::uint64_t heldCorpoUntilFrame{0};
         std::optional<Motif> lastWinnerMotif{};
         std::int32_t lastWinnerTrace{-1};
@@ -715,6 +738,8 @@ private:
     std::optional<std::array<std::int32_t, 4>> lastPatterns_{};
     // Contract point 3 (D-M2-43): upper voice of a Corpo open pad still sounding into the next phrase, and its end
     std::int32_t heldCorpoUpperMidi_{-1};
+    // D-M2-56: every Corpo dyad note of the open pad held into the next phrase (the T3 clash rule reads all of them)
+    std::array<std::int16_t, 4> heldCorpoPad_{-1, -1, -1, -1};
     std::uint64_t heldCorpoUntilFrame_{0};
     // Contract point 5 (D-M2-45): fixed-capacity motif memory, the previous winner and the opening winner per section
     std::optional<Motif> lastWinnerMotif_{};
@@ -728,6 +753,10 @@ private:
     std::uint32_t totalFallbacks_{0};
     std::vector<PhraseDecisionTrace> traces_{};
     std::vector<PlannedNoteOff> plannedNoteOffs_{};
+
+    // D-M2-56: replaces the winner's Vettore with the phrase of t3-melody-v1; false when refused (generator kept)
+    bool applyMelodyTable(const PhrasePlan& phrase, const PhraseGrid& grid, std::uint64_t committedHorizonFrame,
+                          PhraseCandidate& winner, PhraseDecisionTrace& trace) const;
 
     // D-M2-57: commits the bass line of the phrase after the winner (its kicks choose the cell pair)
     void commitBassLine(const PhrasePlan& phrase, const PhraseGrid& grid, const PhraseCandidate& winner,

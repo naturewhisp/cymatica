@@ -623,6 +623,7 @@ void MusicPlanner::reset(std::uint64_t newSeed) noexcept {
     lastCorpoVoicing_.reset();
     lastPatterns_.reset();
     heldCorpoUpperMidi_ = -1;
+    heldCorpoPad_.fill(-1);
     heldCorpoUntilFrame_ = 0;
     lastWinnerMotif_.reset();
     lastWinnerTrace_ = -1;
@@ -636,6 +637,7 @@ MusicPlanner::PlannerCheckpoint MusicPlanner::createCheckpoint() const noexcept 
         .lastCorpoVoicing = lastCorpoVoicing_,
         .lastPatterns = lastPatterns_,
         .heldCorpoUpperMidi = heldCorpoUpperMidi_,
+        .heldCorpoPad = heldCorpoPad_,
         .heldCorpoUntilFrame = heldCorpoUntilFrame_,
         .lastWinnerMotif = lastWinnerMotif_,
         .lastWinnerTrace = lastWinnerTrace_,
@@ -655,6 +657,7 @@ void MusicPlanner::restoreCheckpoint(const PlannerCheckpoint& cp) noexcept {
     lastCorpoVoicing_ = cp.lastCorpoVoicing;
     lastPatterns_ = cp.lastPatterns;
     heldCorpoUpperMidi_ = cp.heldCorpoUpperMidi;
+    heldCorpoPad_ = cp.heldCorpoPad;
     heldCorpoUntilFrame_ = cp.heldCorpoUntilFrame;
     lastWinnerMotif_ = cp.lastWinnerMotif;
     lastWinnerTrace_ = cp.lastWinnerTrace;
@@ -854,6 +857,9 @@ std::array<PhrasePlan, 24> MusicPlanner::makeFixtureM24V1Phrases(const MusicCloc
     for (std::uint32_t p = 0; p < 24; ++p) {
         auto& ph = phrases[p];
         const std::uint32_t s = p / 8;
+        // D-M2-56 (ADR-0008): the authored melody t3-melody-v1 in alternative 1 of the melody dimension (reference)
+        ph.melodySource = (variant.melody == 1) ? MelodySource::AuthoredT3 : MelodySource::Generator;
+        ph.melodyTablePhrase = p;
         const RationalBpm bpm = form.sections[s].tempoMap.bpm;
         ph.bassPhraseNumber = p;
         ph.bassMode = (p == 0) ? BassMode::None
@@ -1000,6 +1006,7 @@ FixtureVariant MusicPlanner::drawFixtureVariant(std::uint64_t runSeed, core::Pol
     v.auraMotifA = (draw(3) % 2) == 1;
     v.auraMotifB = (draw(4) % 2) == 1;
     v.bHarmony = static_cast<std::uint8_t>(draw(5) % kVariantBHarmonyCount); // pacchetto 6c (D-M2-49)
+    v.melody = static_cast<std::uint8_t>(draw(6) % kVariantMelodyCount);      // D-M2-56, drawn last: dims 0-5 unchanged
     return v;
 }
 
@@ -1866,6 +1873,16 @@ void MusicPlanner::planPhrase(const PhrasePlan& phrase,
                 trace.corpoDyadRepairRejected = true;
             }
         }
+        // D-M2-56 (ADR-0008): the authored melody replaces the winner's Vettore after the repairs
+        if (phrase.melodySource == MelodySource::AuthoredT3) {
+            PhraseCandidate t3 = winner;
+            if (applyMelodyTable(phrase, grid, committedHorizonFrame, t3, trace)) {
+                SimulatedVoiceTracker trackerCopy = voiceTracker_;
+                t3.simulatedStealsCount = simulateCandidate(t3, phrase, nextEventId_, trackerCopy);
+                winner = t3;
+                winnerTracker = trackerCopy;
+            }
+        }
         // Copy tie-break hashes back for the trace
         for (auto& cand : candidates) {
             for (const auto& v : validCandidates) {
@@ -1988,8 +2005,17 @@ void MusicPlanner::planPhrase(const PhrasePlan& phrase,
         if (e.role != MusicRole::Corpo || !e.isOpenPad) continue;
         const std::uint64_t off = phrase.isCrossSectionPadPhrase ? phrase.crossSectionNoteOffFrame : phrase.endFrame;
         if (off > phrase.endFrame) {
-            if (heldCorpoUntilFrame_ != off) heldCorpoUpperMidi_ = -1;
+            if (heldCorpoUntilFrame_ != off) {
+                heldCorpoUpperMidi_ = -1;
+                heldCorpoPad_.fill(-1);
+            }
             heldCorpoUpperMidi_ = std::max<std::int32_t>(heldCorpoUpperMidi_, e.midiNote);
+            for (auto& m : heldCorpoPad_) {
+                if (m < 0) {
+                    m = e.midiNote;
+                    break;
+                }
+            }
             heldCorpoUntilFrame_ = off;
         }
     }
@@ -1998,6 +2024,145 @@ void MusicPlanner::planPhrase(const PhrasePlan& phrase,
 
     trace.finalEventCount = winner.eventCount;
     traces_.push_back(trace);
+}
+
+namespace {
+
+// t3-melody-v1 (D-M2-56, ADR-0008): the Vettore line of I9 septies T3 confirmed by the expert at CP-3, one phrase per
+// (section x 8 + phrase) of the fixture form: start and duration in sixteenths from the phrase start, scale degree
+// from the tonic one octave above the section root (D5 Dorian in A and A', G4 Aeolian in B, the B degrees already
+// mirrored). Generated from docs/research/experiments/m25_cp3_motif/incipit.py, phrase(sec, p, 'T3'): motif N2,
+// forms S S' V S' S F V C (Z in A'), cells x y z, developed openings of phrases 1, 2, 3 and 6, full answer of F.
+struct T3Note {
+    std::uint8_t start{0};
+    std::uint8_t duration{0};
+    std::int8_t degree{0};
+};
+struct T3Phrase {
+    std::uint8_t count{0};
+    std::array<T3Note, kT3MaxNotes> notes{};
+};
+constexpr std::array<T3Phrase, kT3PhraseCount> kT3Melody{{
+    /* 0.0 S */ {10, {{{0, 8, 0}, {8, 4, 2}, {12, 4, 3}, {16, 8, 5}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 4}}}},
+    /* 0.1 SP */ {12, {{{0, 4, 1}, {4, 4, 0}, {8, 4, 2}, {12, 4, 3}, {16, 4, 5}, {20, 4, 4}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 0}}}},
+    /* 0.2 V */ {12, {{{4, 4, 0}, {8, 4, 2}, {12, 4, 3}, {16, 4, 5}, {20, 4, 4}, {24, 8, 3}, {32, 6, 6}, {38, 6, 5}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 0}}}},
+    /* 0.3 SP */ {10, {{{0, 8, 2}, {8, 4, 3}, {12, 4, 4}, {16, 8, 5}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 0}}}},
+    /* 0.4 S */ {10, {{{0, 8, 0}, {8, 4, 2}, {12, 4, 3}, {16, 8, 5}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 4}}}},
+    /* 0.5 F */ {11, {{{0, 8, 0}, {8, 4, 2}, {12, 4, 3}, {16, 8, 5}, {24, 8, 3}, {32, 8, 0}, {40, 4, 2}, {44, 4, 3}, {48, 6, 4}, {54, 2, 3}, {56, 8, 2}}}},
+    /* 0.6 V */ {12, {{{0, 8, 4}, {8, 4, 3}, {12, 4, 2}, {16, 4, 5}, {20, 4, 4}, {24, 8, 3}, {32, 6, 6}, {38, 6, 5}, {44, 4, 4}, {48, 4, 2}, {52, 4, 1}, {56, 8, 0}}}},
+    /* 0.7 C */ {10, {{{0, 8, 0}, {8, 4, 2}, {12, 4, 3}, {16, 8, 5}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 0}}}},
+    /* 1.0 S */ {10, {{{0, 8, 7}, {8, 4, 5}, {12, 4, 4}, {16, 8, 2}, {24, 8, 4}, {32, 12, 1}, {44, 4, 3}, {48, 6, 5}, {54, 2, 6}, {56, 8, 4}}}},
+    /* 1.1 SP */ {12, {{{0, 4, 6}, {4, 4, 7}, {8, 4, 5}, {12, 4, 4}, {16, 4, 2}, {20, 4, 3}, {24, 8, 4}, {32, 12, 1}, {44, 4, 3}, {48, 6, 5}, {54, 2, 6}, {56, 8, 7}}}},
+    /* 1.2 V */ {12, {{{4, 4, 7}, {8, 4, 5}, {12, 4, 4}, {16, 4, 2}, {20, 4, 3}, {24, 8, 4}, {32, 6, 1}, {38, 6, 2}, {44, 4, 3}, {48, 6, 5}, {54, 2, 6}, {56, 8, 7}}}},
+    /* 1.3 SP */ {10, {{{0, 8, 5}, {8, 4, 4}, {12, 4, 3}, {16, 8, 2}, {24, 8, 4}, {32, 12, 1}, {44, 4, 3}, {48, 6, 5}, {54, 2, 6}, {56, 8, 7}}}},
+    /* 1.4 S */ {10, {{{0, 8, 7}, {8, 4, 5}, {12, 4, 4}, {16, 8, 2}, {24, 8, 4}, {32, 12, 1}, {44, 4, 3}, {48, 6, 5}, {54, 2, 6}, {56, 8, 4}}}},
+    /* 1.5 F */ {11, {{{0, 8, 7}, {8, 4, 5}, {12, 4, 4}, {16, 8, 2}, {24, 8, 4}, {32, 8, 7}, {40, 4, 5}, {44, 4, 4}, {48, 6, 3}, {54, 2, 4}, {56, 8, 5}}}},
+    /* 1.6 V */ {12, {{{0, 8, 3}, {8, 4, 4}, {12, 4, 5}, {16, 4, 2}, {20, 4, 3}, {24, 8, 4}, {32, 6, 1}, {38, 6, 2}, {44, 4, 3}, {48, 4, 5}, {52, 4, 6}, {56, 8, 7}}}},
+    /* 1.7 C */ {10, {{{0, 8, 7}, {8, 4, 5}, {12, 4, 4}, {16, 8, 2}, {24, 8, 4}, {32, 12, 1}, {44, 4, 3}, {48, 6, 5}, {54, 2, 6}, {56, 8, 7}}}},
+    /* 2.0 S */ {10, {{{0, 8, 0}, {8, 4, 2}, {12, 4, 3}, {16, 8, 5}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 4}}}},
+    /* 2.1 SP */ {12, {{{0, 4, 1}, {4, 4, 0}, {8, 4, 2}, {12, 4, 3}, {16, 4, 5}, {20, 4, 4}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 0}}}},
+    /* 2.2 V */ {12, {{{4, 4, 0}, {8, 4, 2}, {12, 4, 3}, {16, 4, 5}, {20, 4, 4}, {24, 8, 3}, {32, 6, 6}, {38, 6, 5}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 0}}}},
+    /* 2.3 SP */ {10, {{{0, 8, 2}, {8, 4, 3}, {12, 4, 4}, {16, 8, 5}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 0}}}},
+    /* 2.4 S */ {10, {{{0, 8, 0}, {8, 4, 2}, {12, 4, 3}, {16, 8, 5}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 6, 2}, {54, 2, 1}, {56, 8, 4}}}},
+    /* 2.5 F */ {11, {{{0, 8, 0}, {8, 4, 2}, {12, 4, 3}, {16, 8, 5}, {24, 8, 3}, {32, 8, 0}, {40, 4, 2}, {44, 4, 3}, {48, 6, 4}, {54, 2, 3}, {56, 8, 2}}}},
+    /* 2.6 V */ {12, {{{0, 8, 4}, {8, 4, 3}, {12, 4, 2}, {16, 4, 5}, {20, 4, 4}, {24, 8, 3}, {32, 6, 6}, {38, 6, 5}, {44, 4, 4}, {48, 4, 2}, {52, 4, 1}, {56, 8, 0}}}},
+    /* 2.7 Z */ {8, {{{0, 8, 0}, {8, 4, 2}, {12, 4, 3}, {16, 8, 5}, {24, 8, 3}, {32, 12, 6}, {44, 4, 4}, {48, 16, 0}}}},
+}};
+
+// Floor division by 7 for scale degrees below the tonic
+constexpr std::int32_t floorDiv7(std::int32_t g) noexcept { return (g >= 0) ? g / 7 : -((-g + 6) / 7); }
+
+} // namespace
+
+bool MusicPlanner::applyMelodyTable(const PhrasePlan& phrase, const PhraseGrid& grid, std::uint64_t committedHorizonFrame,
+                                    PhraseCandidate& winner, PhraseDecisionTrace& trace) const {
+    if (phrase.melodyTablePhrase >= kT3PhraseCount || !grid.valid() || grid.barCount != 4) return false;
+    for (std::uint32_t b = 0; b < grid.barCount; ++b) {
+        if (grid.stepsPerBar[b] != 16) return false; // t3-melody-v1 is written for 4/4 in sixteenths
+    }
+    // Velocity and timbre of the generator's first Vettore note of the phrase (the prototype's template)
+    const CandidateEvent* tmpl = nullptr;
+    for (std::size_t i = 0; i < winner.eventCount; ++i) {
+        const auto& e = winner.events[i];
+        if (e.role == MusicRole::Vettore && (tmpl == nullptr || e.sampleFrame < tmpl->sampleFrame)) tmpl = &e;
+    }
+    if (tmpl == nullptr) return false;
+    const float velocity = tmpl->velocity;
+    const float timbre = tmpl->timbreParam;
+
+    const std::uint64_t padEnd = phrase.isCrossSectionPadPhrase ? phrase.crossSectionNoteOffFrame : phrase.endFrame;
+    const auto collides = [](std::int32_t m, std::int32_t c) noexcept {
+        const std::int32_t d = (((m - c) % 12) + 12) % 12;
+        return d == 1 || d == 6 || d == 11;
+    };
+    // Interval class 1 or 6 (or 11) with a Corpo dyad note sounding 24 frames after the onset (the prototype's clash)
+    const auto clash = [&](std::uint64_t f, std::int32_t m) noexcept {
+        const std::uint64_t t = f + 24;
+        if (t < heldCorpoUntilFrame_) {
+            for (const auto c : heldCorpoPad_) {
+                if (c >= 0 && collides(m, c)) return true;
+            }
+        }
+        for (std::size_t i = 0; i < winner.eventCount; ++i) {
+            const auto& e = winner.events[i];
+            if (e.role != MusicRole::Corpo) continue;
+            const std::uint64_t off = (e.durationFrames > 0) ? e.sampleFrame + e.durationFrames : padEnd;
+            if (e.sampleFrame <= t && t < off && collides(m, e.midiNote)) return true;
+        }
+        return false;
+    };
+    const auto degreeMidi = [&](std::int32_t g) noexcept {
+        const std::int32_t o = floorDiv7(g);
+        return phrase.scale.rootMidiNote + 12 + 12 * o + modeInterval(phrase.scale.mode, static_cast<std::uint8_t>(g - 7 * o));
+    };
+    const auto frameAt = [&](std::uint32_t step) noexcept {
+        const std::uint32_t bar = step / 16;
+        return (bar >= grid.barCount) ? grid.stepFrame(grid.barCount - 1, 16) : grid.stepFrame(bar, step % 16);
+    };
+
+    // Remove the generator's Vettore, then add the table phrase
+    std::size_t kept = 0;
+    for (std::size_t i = 0; i < winner.eventCount; ++i) {
+        if (winner.events[i].role != MusicRole::Vettore) winner.events[kept++] = winner.events[i];
+    }
+    winner.eventCount = kept;
+    winner.requestedEventCount = kept;
+    std::uint32_t moved = 0;
+    // The final phrase releases one simulation tick before Stop (D-M2-08): the last note of A' ends there
+    const std::uint64_t lastEnd = phrase.endFrame - std::min(phrase.releaseLeadFrames, phrase.endFrame);
+    const T3Phrase& tp = kT3Melody[phrase.melodyTablePhrase];
+    for (std::size_t n = 0; n < tp.count; ++n) {
+        const T3Note& note = tp.notes[n];
+        const std::uint64_t f = frameAt(note.start);
+        if (f < committedHorizonFrame) continue;
+        std::int32_t m = degreeMidi(note.degree);
+        if (clash(f, m)) {
+            for (const std::int32_t k : {-1, 1, -2, 2}) {
+                const std::int32_t alt = degreeMidi(note.degree + k);
+                if (!clash(f, alt)) {
+                    m = alt;
+                    ++moved;
+                    break;
+                }
+            }
+        }
+        const std::uint64_t end = (std::min)(frameAt(static_cast<std::uint32_t>(note.start) + note.duration), lastEnd);
+        if (end <= f) continue;
+        pushEvent(winner, makeEvent(f, end, MusicRole::Vettore, m, velocity, timbre, false));
+    }
+    if (winner.requestedEventCount > kMaxEventsPerPhrase) {
+        trace.melodyTableRejected = true;
+        return false;
+    }
+    canonicalizeEvents(winner);
+    winner.violation = validateHardConstraints(winner, phrase, committedHorizonFrame, false);
+    if (winner.violation != HardConstraintViolation::None) {
+        trace.melodyTableRejected = true;
+        return false;
+    }
+    trace.melodySource = static_cast<std::uint8_t>(MelodySource::AuthoredT3);
+    trace.melodyMovedNotes = moved;
+    return true;
 }
 
 namespace {

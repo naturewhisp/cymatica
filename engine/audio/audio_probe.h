@@ -297,8 +297,10 @@ struct PlannerProbeResult {
 // role masks fixture-orchestration-v1, new winners in phrases 10-11, 17-19 and 22; D-M2-44) -> 5749962721823883068
 // (M2.5.3-4 contract point 5: derivation chain fixture-lineage-v1, origin and reset in the trace; D-M2-45)
 // -> 92717741569625359 (M2.5.3-4 contract point 5b: chain operations, scoring profile version 2; D-M2-46)
-// -> 462136604501102608 (M2.5.3-4 pacchetto 6b: the phrase melody follows the chord roots; D-M2-48).
-inline constexpr std::uint64_t kFixtureProbeV1GoldenTraceHash = 462136604501102608ULL;
+// -> 462136604501102608 (M2.5.3-4 pacchetto 6b: the phrase melody follows the chord roots; D-M2-48)
+// -> 14195447651844631551 (CP-3 D-M2-56: t3-melody-v1 replaces the generator's Vettore after selection; the
+// selection, scores and winners are unchanged, the trace records the melody source and the moved notes; ADR-0008).
+inline constexpr std::uint64_t kFixtureProbeV1GoldenTraceHash = 14195447651844631551ULL;
 // Regression golden of the full canonical plan of fixture_probe_v1 (events + planner NoteOffs + decision traces,
 // canonicalPlanHash format version 1, DIF-INC4-R3-03). Same value as the [fixture_golden] test, which uses the
 // same shared serialization.
@@ -310,8 +312,10 @@ inline constexpr std::uint64_t kFixtureProbeV1GoldenTraceHash = 4621366045011026
 // -> 0x39017615657f1fbd (M2.5.3-4 contract point 5b, chain operations; D-M2-46) -> 0x416d343bb5dc66b9
 // (M2.5.3-4 pacchetto 6b, canonical format 6; D-M2-48) -> 0x12e8dc8a53fef221 (CP-3 D-M2-58: Pulso on C2, MIDI 36,
 // in every section; same decisions, trace unchanged; ADR-0008) -> 0xaee83875d65aa8b4 (CP-3 D-M2-57: the 243 notes of
-// the bass line bass-v2-v1, canonical format 7; the other events and the trace unchanged; ADR-0008).
-inline constexpr std::uint64_t kFixtureProbeV1GoldenPlanHash = 0xaee83875d65aa8b4ULL;
+// the bass line bass-v2-v1, canonical format 7; the other events and the trace unchanged; ADR-0008)
+// -> 0xcced6498e58e466c (CP-3 D-M2-56: the 259 notes of t3-melody-v1 in place of the generator's 516, canonical
+// format 8; every non-Vettore event unchanged; ADR-0008).
+inline constexpr std::uint64_t kFixtureProbeV1GoldenPlanHash = 0xcced6498e58e466cULL;
 // Regression golden of the fixture_probe_v1 PCM (seed 1337, nominal path; FNV-1a of the recorded float samples,
 // pcmContentHash). Verified separately from the plan (DIF-5e.1-01): a synthesis change that alters the audio
 // without changing events or decisions must fail. Recorded identically on the development machine and on the
@@ -335,8 +339,8 @@ inline constexpr std::uint64_t kFixtureProbeV1GoldenPlanHash = 0xaee83875d65aa8b
 // -> 18187435926515335799 (CP-3 D-M2-58: kick on C2 with the click +3 dB; ADR-0008. Byte-identical to the offline
 // candidate kick of CP-3 I1-I2 rendered with build cac788c; trace unchanged) -> 3930257675361224152 (CP-3 D-M2-57:
 // the bass line inside Corpo; Pulso, Trama and Vettore stems byte-identical, the bass within 1e-5 LU of the
-// prototype heard by the expert; ADR-0008).
-inline constexpr std::uint64_t kFixtureProbeV1GoldenPcmHash = 3930257675361224152ULL;
+// prototype heard by the expert; ADR-0008) -> 4079021555378856688 (CP-3 D-M2-56: the melody t3-melody-v1; ADR-0008).
+inline constexpr std::uint64_t kFixtureProbeV1GoldenPcmHash = 4079021555378856688ULL;
 // Minimum post-bus telemetry energy for a role to count as active in a section (D-M2-11)
 inline constexpr float kFixtureRoleActivityFloor = 1.0e-4f;
 

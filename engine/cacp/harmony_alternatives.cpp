@@ -46,6 +46,8 @@ std::string HarmonyAlternativesResult::toJson() const {
                         {"vettore_corpo_clashes", a.vettoreCorpoClashes},
                         {"bass_false_relations", a.bassFalseRelations},
                         {"vettore_bass_clashes", a.vettoreBassClashes},
+                        {"t3_false_relations", a.t3FalseRelations},
+                        {"t3_vettore_corpo_clashes", a.t3VettoreCorpoClashes},
                         {"change_onsets", a.changeOnsets},
                         {"change_chord_tones", a.changeChordTones},
                         {"real_change_onsets", a.realChangeOnsets},
@@ -88,6 +90,7 @@ HarmonyAlternativesResult runHarmonyAlternativesV1(const std::string& outputDir,
             st.alternative = alt;
             audio::FixtureVariant v = drawn;
             v.bHarmony = alt;
+            v.melody = 0; // D-M2-56: H-* are contracts of the generator's melody; t3-melody-v1 is counted apart below
             const FixturePlan plan = planFixtureVariant(seed, v);
             if (!plan.ok) {
                 r.reasons.push_back("seed " + std::to_string(seed) + " alternative " + std::to_string(alt) + ": " + plan.error);
@@ -160,6 +163,37 @@ HarmonyAlternativesResult runHarmonyAlternativesV1(const std::string& outputDir,
                 st.adaptedNotes += tr.vettoreAdaptedNotes;
                 st.repairedBars += tr.corpoDyadRepairedBars;
                 st.registerUnmet += tr.vettoreRegisterUnmet ? 1 : 0;
+            }
+            // D-M2-56, descriptive: the authored melody t3-melody-v1 over the same harmony (never a gate)
+            audio::FixtureVariant vt = v;
+            vt.melody = 1;
+            const FixturePlan planT3 = planFixtureVariant(seed, vt);
+            if (planT3.ok) {
+                const auto tokensT3 = planTokens(planT3);
+                for (const auto& t : tokensT3) {
+                    if (t.role != kVettore || t.midi < 0) continue;
+                    const std::int64_t end = t.onset + static_cast<std::int64_t>(std::max<std::uint32_t>(1, t.durationClass));
+                    bool falseRelation = false;
+                    for (std::int64_t bar = t.onset / kStepsPerBar; bar * kStepsPerBar < end; ++bar) {
+                        if (bar < 0 || bar >= 96 || !inB(bar)) continue;
+                        const int natural = audio::naturalThirdPitchClass(phraseOf(bar).scale, chordOf(bar));
+                        if (natural >= 0 && pitchClass(t.midi) == natural) falseRelation = true;
+                    }
+                    st.t3FalseRelations += falseRelation ? 1 : 0;
+                    const std::int64_t bar = t.onset / kStepsPerBar;
+                    if (bar < 0 || bar >= 96 || !inB(bar)) continue;
+                    bool dyadClash = false;
+                    for (const auto& cc : tokensT3) {
+                        if (cc.role != kCorpo || cc.bass || cc.midi < 0) continue;
+                        if (cc.onset > t.onset || t.onset >= cc.onset + static_cast<std::int64_t>(cc.durationClass)) continue;
+                        const int d = pitchClass(t.midi - cc.midi);
+                        const int ic = d > 6 ? 12 - d : d;
+                        if (ic == 1 || ic == 6) dyadClash = true;
+                    }
+                    st.t3VettoreCorpoClashes += dyadClash ? 1 : 0;
+                }
+            } else {
+                r.reasons.push_back("seed " + std::to_string(seed) + " alternative " + std::to_string(alt) + " (t3): " + planT3.error);
             }
             for (std::size_t i = 0; i < plan.phrases.size(); ++i) {
                 if (plan.phrases[i].section != kSectionB) continue;

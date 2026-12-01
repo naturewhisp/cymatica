@@ -69,6 +69,10 @@ std::uint64_t canonicalPlanHash(const std::vector<std::vector<MusicIntentEvent>>
         f.i32(t.baseSourcePhrase); f.byte(t.lineageReset ? 1 : 0);
         // Format 6 (pacchetto 6b, D-M2-48): the phrase melody follows the chord roots
         f.byte(t.melodyFollowsChords ? 1 : 0);
+        // Format 8 (D-M2-56): the authored melody, only when the phrase asked for it
+        if (t.melodySource != 0 || t.melodyTableRejected) {
+            f.byte(0xA3); f.byte(t.melodySource); f.u32(t.melodyMovedNotes); f.byte(t.melodyTableRejected ? 1 : 0);
+        }
     }
     return f.h;
 }

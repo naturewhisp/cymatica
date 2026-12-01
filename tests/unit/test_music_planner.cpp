@@ -9,6 +9,7 @@
 #include "plan_canonical_hash.h"
 
 #include <algorithm>
+#include <tuple>
 #include <bit>
 #include <cmath>
 #include <map>
@@ -940,11 +941,14 @@ TEST_CASE("Offline CACP fixture_probe_v1 validation", "[music_planner][fixture_p
 namespace {
 
 // Full fixture-m2-4-v1 planned offline (epoch = section + 1), same inputs as fixture_probe_v1
-PlannedRun planFixtureForm(std::uint64_t seed, bool vettoreReadsChord = true) {
+// melody: the D-M2-56 dimension, 1 = t3-melody-v1 (reference), 0 = the generator whose contracts 1-5 are tested
+PlannedRun planFixtureForm(std::uint64_t seed, bool vettoreReadsChord = true, std::uint8_t melody = 1) {
     const auto optClock = MusicPlanner::makeFixtureM24V1Clock();
     REQUIRE(optClock.has_value());
     const MusicClock& clock = *optClock;
-    const auto phrases = MusicPlanner::makeFixtureM24V1Phrases(clock);
+    FixtureVariant variant = kFixtureReferenceVariant;
+    variant.melody = melody;
+    const auto phrases = MusicPlanner::makeFixtureM24V1Phrases(clock, variant);
     MusicPlanner planner({.runSeed = seed, .candidateCount = 8, .sampleRate = 48000, .vettoreReadsChord = vettoreReadsChord});
     planner.setFormPlan(MusicPlanner::makeFixtureM24V1Form());
     PlannedRun run{};
@@ -1142,12 +1146,47 @@ TEST_CASE("Golden regression: canonical plan of fixture-m2-4-v1", "[music_planne
     // M2.5.3-4 pacchetto 6b: -> 0x416d343bb5dc66b9 (canonical format 6, melodic sequence; D-M2-48)
     // CP-3 D-M2-58: -> 0x12e8dc8a53fef221 (Pulso on C2 in every section, same decisions; ADR-0008)
     // CP-3 D-M2-57: -> 0xaee83875d65aa8b4 (bass line bass-v2-v1, canonical format 7; ADR-0008)
-    constexpr std::uint64_t kGoldenFixtureHash = 0xaee83875d65aa8b4ULL;
+    // CP-3 D-M2-56: -> 0xcced6498e58e466c (t3-melody-v1, canonical format 8; ADR-0008)
+    constexpr std::uint64_t kGoldenFixtureHash = 0xcced6498e58e466cULL;
     const PlannedRun run = planFixtureForm(1337ULL);
     const std::uint64_t h = canonicalHash(run);
     INFO("canonical fixture hash = 0x" << std::hex << h);
     CHECK(h == kGoldenFixtureHash);
     CHECK(canonicalHash(planFixtureForm(1337ULL)) == h);
+    // D-M2-56: alternative 0 of the melody dimension (the generator) keeps the plan of D-M2-57 bit for bit
+    CHECK(canonicalHash(planFixtureForm(1337ULL, true, 0)) == 0xaee83875d65aa8b4ULL);
+}
+
+TEST_CASE("t3-melody-v1 replaces only the Vettore of the fixture and records its source (D-M2-56)", "[music_planner][t3_melody]") {
+    const PlannedRun t3 = planFixtureForm(1337ULL);
+    const PlannedRun gen = planFixtureForm(1337ULL, true, 0);
+    REQUIRE(t3.traces.size() == 24);
+    std::size_t vettore = 0;
+    for (std::size_t i = 0; i < 24; ++i) {
+        INFO("phrase " << i);
+        CHECK(t3.traces[i].melodySource == 1);
+        CHECK_FALSE(t3.traces[i].melodyTableRejected);
+        CHECK(gen.traces[i].melodySource == 0);
+        CHECK(t3.traces[i].winningCandidateId == gen.traces[i].winningCandidateId); // selection unchanged
+        std::vector<std::tuple<int, std::uint64_t, std::uint32_t, float, int>> a, b;
+        for (const auto& e : t3.intents[i]) {
+            if (e.role == MusicRole::Vettore) { ++vettore; continue; }
+            a.emplace_back(static_cast<int>(e.role), e.sampleFrame, e.durationFrames, e.pitchHz, static_cast<int>(e.lane));
+        }
+        for (const auto& e : gen.intents[i]) {
+            if (e.role == MusicRole::Vettore) continue;
+            b.emplace_back(static_cast<int>(e.role), e.sampleFrame, e.durationFrames, e.pitchHz, static_cast<int>(e.lane));
+        }
+        std::sort(a.begin(), a.end());
+        std::sort(b.begin(), b.end());
+        CHECK(a == b); // every other role unchanged
+    }
+    CHECK(vettore == 259); // the notes of I9 septies T3, compared one by one with k3_T3.csv offline
+    // The melody dimension is drawn last: dimensions 0-5 of every seed are those of D-M2-49
+    for (std::uint64_t s = 1; s <= 64; ++s) {
+        const auto v = MusicPlanner::drawFixtureVariant(s, kPlannerPolicyVersion);
+        CHECK(v.melody < kVariantMelodyCount);
+    }
 }
 
 TEST_CASE("fixture_probe_v1 scheduling accounting rejects missing or extra engine events (DIF-INC4-R3-02)", "[music_planner][fixture_accounting]") {
@@ -1185,7 +1224,7 @@ TEST_CASE("fixture_probe_v1 scheduling accounting rejects missing or extra engin
 }
 
 TEST_CASE("Canonical plan hash: shared serialization is versioned and sensitive to every section (DIF-INC4-R3-03)", "[music_planner][canonical_plan_hash]") {
-    STATIC_REQUIRE(kCanonicalPlanHashFormatVersion == 7);
+    STATIC_REQUIRE(kCanonicalPlanHashFormatVersion == 8);
     PlannedRun run = planFixtureForm(1337ULL);
     const std::uint64_t h = canonicalPlanHash(run.intents, run.noteOffs, run.traces);
     CHECK(h == kFixtureProbeV1GoldenPlanHash);
@@ -1447,8 +1486,9 @@ TEST_CASE("Contract point 1, C1c: Corpo dyad repaired after selection (R-HAR-5, 
 }
 
 TEST_CASE("Contract point 2: Vettore reads the chord after selection, with ablation (R-HAR-1, D-M2-42)", "[music_planner][vettore_chord]") {
-    const PlannedRun on = planFixtureForm(1337ULL, true);
-    const PlannedRun off = planFixtureForm(1337ULL, false);
+    // D-M2-56: the chord reading is a contract of the generator's melody (alternative 0 of the melody dimension)
+    const PlannedRun on = planFixtureForm(1337ULL, true, 0);
+    const PlannedRun off = planFixtureForm(1337ULL, false, 0);
     REQUIRE(on.traces.size() == 24);
     REQUIRE(off.traces.size() == 24);
 

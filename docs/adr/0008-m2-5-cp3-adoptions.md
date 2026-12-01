@@ -16,6 +16,7 @@
 | **Contratti toccati** | `FixtureVariant` (nuovo campo), estrazione dal seed su `StreamId::Director` (una dimensione in più, **in coda**: `kVariantDecisionBase + 6`, dopo `bHarmony`, così le dimensioni esistenti restano bit-identiche nei test di lignaggio e diversità), hash canonico del piano (versione di formato), trace (origine della melodia), golden di piano, trace e PCM della fixture |
 | **Verifica** | Piano della fixture uguale nota per nota a `k3_T3.csv` di I9 septies sul Vettore (stessi frame, altezze, durate); fuori dal Vettore invariato rispetto a oggi; misure di lignaggio e diversità rieseguite con l'alternativa 0 invariate; render integrato MEASURED, limiter 0 |
 | **M6** | La generazione procedurale di motivi di 4 battute con queste operazioni è obiettivo dichiarato di M6 (F5), con T3 come riferimento d'ascolto. **Emendamento della specifica §32, riga M6**, nello stesso cambiamento |
+| **Implementazione (2026-12-01)** | [Risultati](../research/M2_5_CP3_T3_Integration_Results.md). Dimensione `melody` estratta per ultima; tabella di 24 frasi generata da `incipit.py`; sostituzione del Vettore del vincitore dopo le riparazioni, con la regola dei conflitti del prototipo; trace e hash canonico di formato 8. Verifiche confermate: 259 note uguali a `k3_T3.csv`, 1123 eventi fuori dal Vettore identici, alternativa 0 con l'hash di D-M2-57, render MEASURED e limiter 0. Una deviazione: l'ultima nota di A′ finisce 8 ms prima per il rilascio prima dello Stop (D-M2-08). Rilievi aperti per il gate: P_click del kick sotto 0 in A e A′ con T3 (J5 mancato; l'esperto ha già detto «è giusto» su W); 384 false relazioni di T3 nell'alternativa armonica 2 di B. Specifica §32, Milestone 6, emendata |
 
 ## D-M2-57 — A2, basso dentro Corpo su una voce libera
 
@@ -45,6 +46,6 @@
 ## Ordine e chiusura
 
 1. Misura dello slot libero (D-M2-57), prima del codice: fatta, slot 1.
-2. Implementazione in quest'ordine: D-M2-58, D-M2-57, D-M2-56; per ciascuna test, golden aggiornati con motivo, Release e Debug `/WX`, suite. D-M2-58 e D-M2-57 fatte.
+2. Implementazione in quest'ordine: D-M2-58, D-M2-57, D-M2-56; per ciascuna test, golden aggiornati con motivo, Release e Debug `/WX`, suite. D-M2-58, D-M2-57 e D-M2-56 fatte.
 3. Pacchetto del gate (dossier §2): due sessioni cieche di Gemini, poi l'esperto, con W contro K4 e il brano integrato.
 4. Stato `validated` solo dopo il gate; un esito contrario dell'esperto riapre la voce.

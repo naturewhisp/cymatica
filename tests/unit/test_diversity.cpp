@@ -195,17 +195,18 @@ TEST_CASE("Symbolic groups of fixture-m2-4-v1 follow the prediction registered i
     // D-M2-57 (ADR-0008): the bass line bass-v2-v1 changes its cell pair from one phrase to the next and pedals in
     // phrase 1: phrase 5 leaves {4, 6}, and 18 and 19 no longer equal 1 and 2 (pedal in 1, cell pairs of A recalled
     // one phrase later in A'). 23 groups.
-    const std::vector<int> predicted{0, 1, 2, 3, 4, 20, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 21, 22, 16, 17, 18, 19};
+    // D-M2-56 (ADR-0008): the authored melody makes phrase 6 (form V) differ from phrase 4 (form S). 24 groups.
+    const std::vector<int> predicted{0, 1, 2, 3, 4, 20, 23, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 21, 22, 16, 17, 18, 19};
     for (std::size_t i = 0; i < ids.size(); ++i) {
         for (std::size_t j = 0; j < ids.size(); ++j) {
             INFO("phrases " << i << " and " << j);
             CHECK((ids[i] == ids[j]) == (predicted[i] == predicted[j]));
         }
     }
-    CHECK(std::set<std::string>(ids.begin(), ids.end()).size() == 23); // 8 before M2.5.3-4 F1, 9 before point 4, 12 before point 5, 18 before 5b, 20 before D-M2-57
+    CHECK(std::set<std::string>(ids.begin(), ids.end()).size() == 24); // 8 before M2.5.3-4 F1, 9 before point 4, 12 before point 5, 18 before 5b, 20 before D-M2-57, 23 before D-M2-56
     // The frame rule of v2 stays readable (14 groups before point 4, 16 after)
     const auto frameIds = phraseGroupIds(p);
-    CHECK(std::set<std::string>(frameIds.begin(), frameIds.end()).size() == 23); // 14 before point 4 (D-M2-44), 16 before point 5, 19 before 5b, 20 before D-M2-57
+    CHECK(std::set<std::string>(frameIds.begin(), frameIds.end()).size() == 24); // 14 before point 4 (D-M2-44), 16 before point 5, 19 before 5b, 20 before D-M2-57, 23 before D-M2-56
 }
 
 TEST_CASE("M4 bit-parallel Levenshtein equals the dynamic programme (Myers 1999)", "[diversity][metrics][m4_bitparallel]") {

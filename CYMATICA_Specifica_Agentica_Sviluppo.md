@@ -3339,7 +3339,8 @@ Deliverable:
 - planning/commit horizon;
 - planning worker/deadline;
 - explanation trace;
-- preset Standard e Pure Seed.
+- preset Standard e Pure Seed;
+- **generazione procedurale di motivi di quattro battute con il loro sviluppo** (emendamento del 2026-12-01, D-M2-56, [ADR-0008](docs/adr/0008-m2-5-cp3-adoptions.md)): motivo, forme di frase, cellule ricorrenti, inizi sviluppati, risposta piena, specchio in modo minore e regola dei conflitti con Corpo, come le operazioni della tabella d'autore `t3-melody-v1`. La tabella è il riferimento d'ascolto confermato dall'esperto a CP-3 e resta l'alternativa 1 della fixture finché il generatore non la eguaglia all'ascolto (obiettivo F5 di D-M2-56).
 
 Accettazione:
 
@@ -3350,7 +3351,8 @@ Accettazione:
 - System 1 non ammette mai un candidato senza System 2: test che lo dimostrano anche con retriever volutamente errato;
 - top-K identico a parità di input, policy e catalogo, indipendente dall'ordine di caricamento;
 - Pure Seed produce replay stabile;
-- target pressure e pressione misurata convergono entro tolleranza definita.
+- target pressure e pressione misurata convergono entro tolleranza definita;
+- i motivi generati di quattro battute non sono giudicati peggiori di `t3-melody-v1` all'ascolto dell'esperto, con lo stesso protocollo di CP-3 (D-M2-56).
 
 **Estensione agentica (§31.5, AC-AO-06):** esposizione read-only di PlayerModel/retrieval/scoring/trace, correlazione di input, scelte e interventi; exact replay completo. Spike bounded sul video/audio continuo (D-AO-06): report con costo readback/codifica, età osservazioni, gap/skew e supporto reale del client. Accettazione dello spike è un esito documentato, non l'obbligo di introdurre un codec o promettere riflessi LLM.
 

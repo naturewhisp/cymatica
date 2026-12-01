@@ -20,7 +20,9 @@ namespace cymatica::audio {
 // Format 6: adds the melodic-sequence flag of the phrase (D-M2-48).
 // Format 7: adds the voice lane of an event when it is not the default one (marker 0xB5, then the lane; D-M2-57), so a
 // plan without a bass line keeps its format-6 hash.
-inline constexpr std::uint32_t kCanonicalPlanHashFormatVersion = 7;
+// Format 8: adds the melody source of a trace with its moved notes and refusal flag when the phrase did not keep the
+// generator's melody (marker 0xA3; D-M2-56), so a plan with the generator melody keeps its earlier hash.
+inline constexpr std::uint32_t kCanonicalPlanHashFormatVersion = 8;
 
 [[nodiscard]] std::uint64_t canonicalPlanHash(const std::vector<std::vector<MusicIntentEvent>>& intentsPerPhrase,
                                               const std::vector<PlannedNoteOff>& noteOffs,
