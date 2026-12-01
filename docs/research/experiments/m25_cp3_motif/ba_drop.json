@@ -1,0 +1,66 @@
+{
+ "events_removed": {
+  "K2": 18,
+  "K4": 36
+ },
+ "peaks_dbfs": {
+  "W": -5.119615184462018,
+  "K2": -5.119615184462018,
+  "K4": -5.119615184462018
+ },
+ "clips_lufs_spread": 0.0015388611818956122,
+ "clips_peak_dbfs": -5.741009808676585,
+ "manifest": {
+  "reasons": [],
+  "renders": [
+   {
+    "backpressure_drops": 0,
+    "dispatched": 486,
+    "events": 243,
+    "max_gain_reduction_db": 0.0,
+    "name": "bass_line",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2242,
+    "events": 1121,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_K2",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2206,
+    "events": 1103,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_K4",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2278,
+    "events": 1139,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_W",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   }
+  ],
+  "scenario": "warped_plan_render_v1",
+  "status": "MEASURED"
+ },
+ "outcome": {
+  "F1": true,
+  "F2": true,
+  "F3": true
+ },
+ "zip_sha256": "b319a55fd64a68fe19263e7dc03184dde19d06b97d6f63fdb96968def8b05aab"
+}

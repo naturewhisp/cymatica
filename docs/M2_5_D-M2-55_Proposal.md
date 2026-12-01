@@ -65,3 +65,7 @@ Gemini dice anche che il «simile ma diversa» del terzo ascolto viene da un eff
 - **Apertura della sessione cieca:** il messaggio d'apertura elenca i nomi dei file e chiede di leggerli senza usare il terminale; altrimenti un semplice elenco della cartella fa dichiarare `code_execution: true`.
 - **R4:** entrambe le sessioni devono essere fuori dal progetto. Una sessione nel progetto non conta, nemmeno come seconda.
 - **Risoluzione:** differenze limitate alla Trama per pochi secondi sono rimaste sotto soglia; Gemini ha detto «non so» invece di inventarle (R3). Per varianti così sottili l'ascoltatore agente non decide.
+
+## 8. Taratura in corso (I10 bis, 2026-12-01)
+
+Prime due sessioni cieche valide sullo stesso pacchetto: una accurata su ogni fatto verificabile, l'altra con due errori di fatto (pausa inesistente, accelerazione al posto di un rallentamento). La regola R4 ha funzionato: il giudizio non coincidente non è diventato una decisione. Il cambio di tempo, in tre sessioni su tre, non è stato colto. **Approvato dal titolare (2026-12-01):** i cambi di tempo sono fuori ambito (R6) finché un ascolto cieco non dimostri il contrario.
