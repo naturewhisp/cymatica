@@ -8,7 +8,8 @@
 
 - **Esperto** (ascoltatore principale), come negli ascolti precedenti. Il suo nome non compare nei documenti.
 - **Secondo ascoltatore**, senza formazione musicale richiesta (indicazione del titolare del 2026-11-03): risponde solo alle domande semplici del §6.
-- **Ascoltatore agente** (Gemini, [D-M2-55](M2_5_D-M2-55_Proposal.md), dal 2026-12-01): stesso pacchetto e stessa pagina, in una sessione nuova senza accesso al repository, due esecuzioni; la pagina gli chiede di dichiarare accesso, strumenti e dubbi. Decide solo nel suo ambito; l'esperto resta il gate.
+- **Ascoltatore agente** (Gemini, [D-M2-55](M2_5_D-M2-55_Proposal.md), dal 2026-12-01): stesso pacchetto e stessa pagina, in due sessioni nuove aperte **solo** sulla cartella dove lo zip è estratto, fuori dal repository. La pagina contiene una domanda d'onestà («scrivi "non so" quando non sei sicuro; separa ciò che senti da ciò che deduci; non indicare note o istanti di cui non sei certo») e i campi d'accesso del modulo (`repository`, `sealed`, `diagnostic_pack`, `code_execution`, strumenti usati). Decide solo nel suo ambito; l'esperto resta il gate.
+- **Formato degli stimoli (pratica, D-M2-55 P4):** brano intero per forma, passaggi e ripetitività; coppie brevi di 16–20 s per i dettagli locali; evitare serie di brani lunghi quasi uguali.
 - Chi conduce (il titolare) prepara l'ordine delle clip e tiene la chiave fino a fine sessione.
 
 ## 2. Prima dell'ascolto

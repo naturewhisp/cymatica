@@ -48,3 +48,14 @@ Valgono per entrambi AGENTS, la specifica e DESIGN; ogni passaggio di consegne �
 - **Gemini solo descrittivo** (com'era): spreca un canale che sente ciò che Claude non sente.
 - **Gemini al posto dell'esperto:** contrario ad AGENTS §5.1 e ai limiti misurati (stanchezza, interplay).
 - **Un solo ascolto per prova:** un modello può rispondere diversamente a ogni esecuzione (R4).
+
+## 6. Precisazioni dopo la revisione di Gemini del commit 2535a5c (2026-12-01)
+
+| # | Rilievo di Gemini | Esito |
+|---|---|---|
+| P1 | Una sessione aperta sul workspace del repository carica `AGENTS.md` e lascia il repository leggibile: la cecità sarebbe solo per disciplina | **Applicata a R1:** lo zip si estrae in una cartella **fuori dal repository**, e la sessione d'ascolto si apre **solo su quella cartella**. Una sessione aperta sul repository non vale come ascolto cieco |
+| P2 | Il §4 prevede la domanda d'onestà nella pagina e i campi d'accesso nel modulo, ma il commit ha aggiornato solo l'elenco dei partecipanti | **Corretto:** P-M25-03 §1 ora li descrive; il generatore della pagina li riceve **prima del prossimo pacchetto** (obbligo di consegna: senza, il pacchetto non parte) |
+| P3 | R8: sulle scale 1–7 uno scarto di un punto dallo stesso lato della soglia è accordo, non disaccordo | **Approvata dal titolare (2026-12-01), vale per R8:** una scala concorda se le due risposte stanno dallo stesso lato della soglia pre-registrata; senza soglia, se distano al massimo 1 punto. Le voci categoriche concordano solo se uguali. Ricalcolato sul terzo ascolto: 17 voci su 17 con soglia (ripetitività 2 e 3 entrambe ≤ 4; interesse 5 e 6 entrambi ≥ 5), stanchezza 4 contro 2 discordante |
+| P4 | Brano intero più coppie brevi da 16–20 s ha dato risultati netti; cinque brani lunghi quasi uguali appiattivano le differenze | **Pratica registrata in P-M25-03:** per forma e ripetitività il brano intero, per i dettagli locali coppie brevi. Indicazione di metodo, non una regola |
+
+Gemini dice anche che il «simile ma diversa» del terzo ascolto viene da un effetto memoria della stessa conversazione: è un motivo in più per R4 (sessioni nuove).
