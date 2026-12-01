@@ -1,0 +1,65 @@
+{
+ "trama_added_in_phrase_16": 8,
+ "trama_removed_bars_62_63": 10,
+ "peaks_dbfs": {
+  "W": -5.119615184462018,
+  "Wa": -5.119615184462018,
+  "Wb": -5.119615184462018
+ },
+ "clips_lufs_spread": 0.0010607744228607885,
+ "clips_peak_dbfs": -5.741009808676585,
+ "manifest": {
+  "reasons": [],
+  "renders": [
+   {
+    "backpressure_drops": 0,
+    "dispatched": 486,
+    "events": 243,
+    "max_gain_reduction_db": 0.0,
+    "name": "bass_line",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2278,
+    "events": 1139,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_W",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2294,
+    "events": 1147,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_Wa",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2258,
+    "events": 1129,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_Wb",
+    "orphans": 0,
+    "staged_at_end": 0,
+    "voice_drops": 0
+   }
+  ],
+  "scenario": "warped_plan_render_v1",
+  "status": "MEASURED"
+ },
+ "outcome": {
+  "E1": true,
+  "E2": true,
+  "E3": true,
+  "E4": true
+ },
+ "zip_sha256": "e8ec3b44bf0989cb57941ce70487ff362a20e1b97e11d9b1016c600802c8a63c"
+}

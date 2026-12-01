@@ -59,3 +59,9 @@ Valgono per entrambi AGENTS, la specifica e DESIGN; ogni passaggio di consegne �
 | P4 | Brano intero più coppie brevi da 16–20 s ha dato risultati netti; cinque brani lunghi quasi uguali appiattivano le differenze | **Pratica registrata in P-M25-03:** per forma e ripetitività il brano intero, per i dettagli locali coppie brevi. Indicazione di metodo, non una regola |
 
 Gemini dice anche che il «simile ma diversa» del terzo ascolto viene da un effetto memoria della stessa conversazione: è un motivo in più per R4 (sessioni nuove).
+
+## 7. Prima applicazione (I10, 2026-12-01)
+
+- **Apertura della sessione cieca:** il messaggio d'apertura elenca i nomi dei file e chiede di leggerli senza usare il terminale; altrimenti un semplice elenco della cartella fa dichiarare `code_execution: true`.
+- **R4:** entrambe le sessioni devono essere fuori dal progetto. Una sessione nel progetto non conta, nemmeno come seconda.
+- **Risoluzione:** differenze limitate alla Trama per pochi secondi sono rimaste sotto soglia; Gemini ha detto «non so» invece di inventarle (R3). Per varianti così sottili l'ascoltatore agente non decide.
