@@ -1,0 +1,324 @@
+{
+ "manifest": {
+  "reasons": [],
+  "renders": [
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2764,
+    "events": 1382,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_G0",
+    "orphans": 0,
+    "slot_note_ons": [
+     436,
+     243,
+     96,
+     96,
+     229,
+     23,
+     131,
+     128
+    ],
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 486,
+    "events": 243,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_G0bass",
+    "orphans": 0,
+    "slot_note_ons": [
+     0,
+     243,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 872,
+    "events": 436,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_G0kick",
+    "orphans": 0,
+    "slot_note_ons": [
+     436,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2346,
+    "events": 1173,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_G1",
+    "orphans": 0,
+    "slot_note_ons": [
+     218,
+     252,
+     96,
+     96,
+     229,
+     23,
+     131,
+     128
+    ],
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 504,
+    "events": 252,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_G1bass",
+    "orphans": 0,
+    "slot_note_ons": [
+     0,
+     252,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 436,
+    "events": 218,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_G1kick",
+    "orphans": 0,
+    "slot_note_ons": [
+     218,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 2488,
+    "events": 1244,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_G2",
+    "orphans": 0,
+    "slot_note_ons": [
+     218,
+     323,
+     96,
+     96,
+     229,
+     23,
+     131,
+     128
+    ],
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 646,
+    "events": 323,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_G2bass",
+    "orphans": 0,
+    "slot_note_ons": [
+     0,
+     323,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "staged_at_end": 0,
+    "voice_drops": 0
+   },
+   {
+    "backpressure_drops": 0,
+    "dispatched": 436,
+    "events": 218,
+    "max_gain_reduction_db": 0.0,
+    "name": "k3_G2kick",
+    "orphans": 0,
+    "slot_note_ons": [
+     218,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "staged_at_end": 0,
+    "voice_drops": 0
+   }
+  ],
+  "scenario": "warped_plan_render_v1",
+  "status": "MEASURED"
+ },
+ "versions": {
+  "G0": {
+   "Da_accents_with_kick": 0.7621951219512195,
+   "Da_chance": 0.4076086956521739,
+   "Da_excess": 0.35458642629904563,
+   "Db_A1_excess": 0.04273504273504275,
+   "A1_kicks_with_bass": 0.2403846153846154,
+   "bass_on_kick": 0.3640776699029126,
+   "Dc_lhl_kick": 0.8717948717948718,
+   "Dc_lhl_bass": 0.7669902912621359,
+   "kicks": 436,
+   "bass_notes": 243,
+   "bars_measured": 64,
+   "A": {
+    "P_body_db": 6.3033257322172265,
+    "P_click_db": -0.6223815306398208,
+    "Q100": 0.753706112899212,
+    "R_coincident_db": 10.772242426504366,
+    "coincident": 33,
+    "kicks": 148
+   },
+   "B": {
+    "P_body_db": 6.757207876287673,
+    "P_click_db": 2.875101779883586,
+    "Q100": 0.7611626197040009,
+    "R_coincident_db": 11.956771566813403,
+    "coincident": 35,
+    "kicks": 152
+   },
+   "C": {
+    "P_body_db": 7.18858831608749,
+    "P_click_db": -0.10520468894498158,
+    "Q100": 0.7585751061074791,
+    "R_coincident_db": 11.524209088430084,
+    "coincident": 31,
+    "kicks": 136
+   },
+   "peak_dbfs": -5.219487343116934,
+   "lufs": -18.32076447909502,
+   "kick_bars_kept_equal": true
+  },
+  "G1": {
+   "Da_accents_with_kick": 0.926829268292683,
+   "Da_chance": 0.296195652173913,
+   "Da_excess": 0.63063361611877,
+   "Db_A1_excess": 0.30683760683760686,
+   "A1_kicks_with_bass": 0.5,
+   "bass_on_kick": 0.35944700460829493,
+   "Dc_lhl_kick": 0.4230769230769231,
+   "Dc_lhl_bass": 0.695852534562212,
+   "kicks": 218,
+   "bass_notes": 252,
+   "bars_measured": 64,
+   "A": {
+    "P_body_db": 7.196090859277753,
+    "P_click_db": 0.7949185750094472,
+    "Q100": 0.753122793654567,
+    "R_coincident_db": 11.241284567451562,
+    "coincident": 32,
+    "kicks": 71
+   },
+   "B": {
+    "P_body_db": 6.969890322274225,
+    "P_click_db": 3.8161370022133596,
+    "Q100": 0.7618614075149912,
+    "R_coincident_db": 12.10397912600612,
+    "coincident": 37,
+    "kicks": 85
+   },
+   "C": {
+    "P_body_db": 7.782065994623851,
+    "P_click_db": 1.1896820309209328,
+    "Q100": 0.7588616619458224,
+    "R_coincident_db": 11.858387667652677,
+    "coincident": 33,
+    "kicks": 62
+   },
+   "peak_dbfs": -4.287964502289832,
+   "lufs": -18.535351134958283,
+   "kick_bars_kept_equal": true
+  },
+  "G2": {
+   "Da_accents_with_kick": 0.926829268292683,
+   "Da_chance": 0.296195652173913,
+   "Da_excess": 0.63063361611877,
+   "Db_A1_excess": 0.2213675213675214,
+   "A1_kicks_with_bass": 0.5,
+   "bass_on_kick": 0.2708333333333333,
+   "Dc_lhl_kick": 0.4230769230769231,
+   "Dc_lhl_bass": 0.8819444444444444,
+   "kicks": 218,
+   "bass_notes": 323,
+   "bars_measured": 64,
+   "A": {
+    "P_body_db": 7.198719715319804,
+    "P_click_db": 0.7949185750094472,
+    "Q100": 0.753122793654567,
+    "R_coincident_db": 11.241284567450926,
+    "coincident": 32,
+    "kicks": 71
+   },
+   "B": {
+    "P_body_db": 8.835053958460762,
+    "P_click_db": 3.8161370022133596,
+    "Q100": 0.7618614075149912,
+    "R_coincident_db": 12.103979126007614,
+    "coincident": 37,
+    "kicks": 85
+   },
+   "C": {
+    "P_body_db": 8.01435696603033,
+    "P_click_db": 1.1690248174497295,
+    "Q100": 0.7588616619458224,
+    "R_coincident_db": 11.858387667653322,
+    "coincident": 33,
+    "kicks": 62
+   },
+   "peak_dbfs": -4.879601526879457,
+   "lufs": -18.634607779585664,
+   "kick_bars_kept_equal": true
+  }
+ },
+ "clip_lufs_before_alignment": {
+  "G0": -18.23059650555079,
+  "G1": -18.405467220005782,
+  "G2": -18.482956272071792
+ },
+ "outcome": {
+  "Da": true,
+  "Db": false,
+  "Dc": false,
+  "Dd": true,
+  "De": true,
+  "Df": true
+ }
+}
