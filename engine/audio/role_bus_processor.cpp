@@ -57,6 +57,7 @@ void RoleBusProcessor::reset() noexcept {
         buf.fill(0.0f);
     }
     tramaNoDelayBuffer_.fill(0.0f);
+    bassBuffer_.fill(0.0f);
     for (auto& sm : busGainSmoothers_) {
         sm.snapTo(1.0f);
     }
@@ -79,6 +80,7 @@ void RoleBusProcessor::onStop(std::uint32_t declickFrames, float transportGain) 
         buf.fill(0.0f);
     }
     tramaNoDelayBuffer_.fill(0.0f);
+    bassBuffer_.fill(0.0f);
 
     // Capture instantaneous delay output into anti-click tail
     const bool hasTail = (std::abs(lastDelayedL) > 1e-6f || std::abs(lastDelayedR) > 1e-6f);
@@ -99,6 +101,13 @@ void RoleBusProcessor::beginBlock(std::uint32_t frameCount) noexcept {
         std::memset(busBuffers_[r].data(), 0, samplesToClear * sizeof(float));
     }
     std::memset(tramaNoDelayBuffer_.data(), 0, samplesToClear * sizeof(float));
+    std::memset(bassBuffer_.data(), 0, samplesToClear * sizeof(float));
+}
+
+void RoleBusProcessor::accumulateBassSample(std::uint32_t frameIndex, float sampleL, float sampleR) noexcept {
+    if (frameIndex >= kMaxBlockFrames) return;
+    bassBuffer_[frameIndex * 2] += sampleL;
+    bassBuffer_[frameIndex * 2 + 1] += sampleR;
 }
 
 void RoleBusProcessor::accumulateRoleSample(MusicRole role, std::uint32_t frameIndex, float sampleL, float sampleR,
@@ -219,8 +228,9 @@ void RoleBusProcessor::processAndMix(float* pDestInterleaved,
         // 2. Corpo (scaled by nominal gain + micro-ducking)
         const float inL_corpo = busC[iL];
         const float inR_corpo = busC[iR];
-        const float outL_corpo = inL_corpo * gainC * duckGain;
-        const float outR_corpo = inR_corpo * gainC * duckGain;
+        // D-M2-57: the bass sub-bus joins Corpo after the ducking, which it does not undergo
+        const float outL_corpo = inL_corpo * gainC * duckGain + bassBuffer_[iL] * kBassSubBusGain;
+        const float outR_corpo = inR_corpo * gainC * duckGain + bassBuffer_[iR] * kBassSubBusGain;
 
         // 3. Trama (scaled by nominal gain + stereo micro-delay)
         const float inL_trama = busT[iL];

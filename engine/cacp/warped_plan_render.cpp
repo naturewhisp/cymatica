@@ -43,7 +43,8 @@ std::vector<Row> readRows(const std::filesystem::path& path) {
         std::stringstream ss(line);
         for (std::string cell; std::getline(ss, cell, ',');) f.push_back(cell);
         if (f.size() == 7) f.emplace_back();
-        if (f.size() != 8) return {};
+        if (f.size() == 8) f.emplace_back("0"); // optional 9th field: voice lane (D-M2-57), 0 = default
+        if (f.size() != 9) return {};
         try {
             Row r;
             const unsigned long role = std::stoul(f[1]);
@@ -57,6 +58,9 @@ std::vector<Row> readRows(const std::filesystem::path& path) {
             r.event.timbreParam = std::stof(f[6]);
             r.event.transportEpoch = 1;
             r.noteOff = f[7].empty() ? 0 : std::stoull(f[7]);
+            const unsigned long lane = std::stoul(f[8]);
+            if (lane > 1 || (lane == 1 && role != 1)) return {};
+            r.event.lane = static_cast<audio::VoiceLane>(lane);
             if (r.event.sampleFrame > kMaxFrames || r.noteOff > kMaxFrames || !(r.event.pitchHz > 0.0f)) return {};
             rows.push_back(r);
         } catch (const std::exception&) {

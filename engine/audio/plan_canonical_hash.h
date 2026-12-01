@@ -18,7 +18,9 @@ namespace cymatica::audio {
 // Format 4: adds the register shift of the dominant Vettore and its unmet flag (D-M2-43).
 // Format 5: adds the origin of the base motif and the lineage reset flag (D-M2-45).
 // Format 6: adds the melodic-sequence flag of the phrase (D-M2-48).
-inline constexpr std::uint32_t kCanonicalPlanHashFormatVersion = 6;
+// Format 7: adds the voice lane of an event when it is not the default one (marker 0xB5, then the lane; D-M2-57), so a
+// plan without a bass line keeps its format-6 hash.
+inline constexpr std::uint32_t kCanonicalPlanHashFormatVersion = 7;
 
 [[nodiscard]] std::uint64_t canonicalPlanHash(const std::vector<std::vector<MusicIntentEvent>>& intentsPerPhrase,
                                               const std::vector<PlannedNoteOff>& noteOffs,

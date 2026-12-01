@@ -104,7 +104,7 @@ int VoiceAllocator::selectSlotForRole(MusicRole role) noexcept {
         return -1;
     }
     const std::size_t s0 = roleFirstSlot(role);
-    const std::size_t s1 = s0 + 1;
+    const std::size_t s1 = s0 + roleSlotCount(role) - 1; // Pulso: s1 == s0 (slot 1 belongs to the bass, D-M2-57)
 
     // Rule 0: Free (Idle) slot. Slot 0 prioritised before 1.
     if (slots_[s0].state == VoiceState::Idle) {
@@ -171,7 +171,12 @@ void VoiceAllocator::logFade(std::size_t slotIndex, FadeCause cause, std::uint64
 }
 
 int VoiceAllocator::onNoteOn(const ScheduledAudioEvent& event) noexcept {
-    const int idx = selectSlotForRole(event.role);
+    const bool bass = (event.flags & kEventFlagBassLane) != 0;
+    if (bass && event.role != MusicRole::Corpo) {
+        return -1; // only Corpo has a bass lane (D-M2-57)
+    }
+    // The bass line always takes its reserved slot: never a dyad voice, never a selection rule (D-M2-57)
+    const int idx = bass ? static_cast<int>(kBassSlot) : selectSlotForRole(event.role);
     if (idx < 0 || idx >= static_cast<int>(kTotalSlots)) {
         return -1;
     }
@@ -179,10 +184,10 @@ int VoiceAllocator::onNoteOn(const ScheduledAudioEvent& event) noexcept {
     VoiceSlot& slot = slots_[static_cast<std::size_t>(idx)];
     ++slotNoteOns_[static_cast<std::size_t>(idx)]; // D-M2-57 slot measurement
 
-    // Release-experiment confounders (5e-08): the other voice of the role still releasing
+    // Release-experiment confounders (5e-08): the other voice of the role still releasing (not for the mono bass)
     const std::size_t first = roleFirstSlot(event.role);
     const std::size_t roleIndex = static_cast<std::size_t>(event.role); // valid: a slot of the role was found
-    for (std::size_t s = first; s < first + kSlotsPerRole; ++s) {
+    for (std::size_t s = first; !bass && s < first + roleSlotCount(event.role); ++s) {
         if (s != static_cast<std::size_t>(idx) && slots_[s].state == VoiceState::Release) {
             ++releaseOverlapCount_;
             ++roleReleaseOverlaps_[roleIndex];
@@ -249,6 +254,7 @@ int VoiceAllocator::onNoteOn(const ScheduledAudioEvent& event) noexcept {
     // Initialize slot for new note with defensive input sanitization
     ++slot.generationToken;
     slot.role = event.role;
+    slot.bassLane = bass;
     slot.eventId = event.eventId;
     slot.transportEpoch = event.transportEpoch;
     slot.startFrame = event.sampleFrame;
@@ -370,8 +376,11 @@ int VoiceAllocator::onNoteOff(const ScheduledAudioEvent& event) noexcept {
     if (static_cast<std::size_t>(event.role) >= kRoleCount) {
         return -1;
     }
-    const std::size_t s0 = roleFirstSlot(event.role);
-    const std::size_t s1 = s0 + 1;
+    // D-M2-57: a bass NoteOff looks only at the bass slot; Pulso has slot 0 only
+    const bool bass = (event.flags & kEventFlagBassLane) != 0;
+    if (bass && event.role != MusicRole::Corpo) return -1;
+    const std::size_t s0 = bass ? kBassSlot : roleFirstSlot(event.role);
+    const std::size_t s1 = bass ? kBassSlot : s0 + roleSlotCount(event.role) - 1;
 
     int matched = -1;
     if (slots_[s0].state != VoiceState::Idle && slots_[s0].state != VoiceState::Release &&
@@ -666,8 +675,11 @@ void VoiceAllocator::renderBlock(float* pOut, std::uint32_t frameCount, std::uin
                             s = slot.filter.processLowpass(saw, cutoff, q, fs);
                             }
                             const float scaled = s * slot.velocity * slot.envelopeLevel * kNominalVoiceScale;
-                            // Subtle stereo spread
-                            if (slot.slotIndex == 2) {
+                            // Subtle stereo spread; the bass line is centred (D-M2-57)
+                            if (slot.bassLane) {
+                                sampleL = scaled * kBassCentreGain;
+                                sampleR = sampleL;
+                            } else if (slot.slotIndex == 2) {
                                 sampleL = scaled;
                                 sampleR = scaled * 0.85f;
                             } else {
@@ -803,7 +815,11 @@ void VoiceAllocator::renderBlock(float* pOut, std::uint32_t frameCount, std::uin
                 slot.lastOutput[0] = sampleL;
                 slot.lastOutput[1] = sampleR;
 
-                roleBusProcessor_.accumulateRoleSample(slot.role, f, sampleL, sampleR);
+                if (slot.bassLane) {
+                    roleBusProcessor_.accumulateBassSample(f, sampleL, sampleR); // D-M2-57 sub-bus
+                } else {
+                    roleBusProcessor_.accumulateRoleSample(slot.role, f, sampleL, sampleR);
+                }
 
                 // Steal / stop tail: linear 2 ms decay fed into the role bus input (pre bus gain, ducking and
                 // Trama dry/wet), so its first sample equals the stolen voice's actual post-bus contribution.
@@ -821,7 +837,11 @@ void VoiceAllocator::renderBlock(float* pOut, std::uint32_t frameCount, std::uin
                         if (!std::isfinite(tailL)) { tailL = 0.0f; ++dspAnomalyCount_; }
                         if (!std::isfinite(tailR)) { tailR = 0.0f; ++dspAnomalyCount_; }
 
-                        roleBusProcessor_.accumulateRoleSample(slot.role, f, tailL, tailR, slot.stealTail.feedsDelay);
+                        if (slot.bassLane) {
+                            roleBusProcessor_.accumulateBassSample(f, tailL, tailR);
+                        } else {
+                            roleBusProcessor_.accumulateRoleSample(slot.role, f, tailL, tailR, slot.stealTail.feedsDelay);
+                        }
 
                         if (--slot.stealTail.remainingSamples == 0) {
                             slot.stealTail.active = false;
@@ -835,22 +855,19 @@ void VoiceAllocator::renderBlock(float* pOut, std::uint32_t frameCount, std::uin
         std::array<float, kRoleCount> rolePitches{};
         std::array<std::uint32_t, kRoleCount> roleActive{};
         std::array<float, kRoleCount> roleTimbres{};
+        // D-M2-57: the bass slot is not a voice of Pulso nor of the Corpo dyad (density, pitch and bus target)
         for (std::size_t r = 0; r < kRoleCount; ++r) {
             const auto role = static_cast<MusicRole>(r);
             const std::size_t s0 = roleFirstSlot(role);
-            const std::size_t s1 = s0 + 1;
             std::uint32_t active = 0;
             float pitch = 220.0f;
             float timbre = 0.0f;
-            if (slots_[s0].state != VoiceState::Idle) {
-                ++active;
-                pitch = slots_[s0].pitchHz;
-                timbre = slots_[s0].timbreParam;
-            }
-            if (slots_[s1].state != VoiceState::Idle) {
-                ++active;
-                pitch = slots_[s1].pitchHz;
-                timbre = slots_[s1].timbreParam;
+            for (std::size_t s = s0; s < s0 + roleSlotCount(role); ++s) {
+                if (slots_[s].state != VoiceState::Idle && !slots_[s].bassLane) {
+                    ++active;
+                    pitch = slots_[s].pitchHz;
+                    timbre = slots_[s].timbreParam;
+                }
             }
             roleActive[r] = active;
             rolePitches[r] = pitch;

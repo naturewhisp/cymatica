@@ -393,33 +393,44 @@ TEST_CASE("Triad voicing, per-bar chord realization, Corpo durations and open-pa
 TEST_CASE("Simulated voice tracking and voice stealing simulation", "[music_planner][voice_stealing_simulation]") {
     SimulatedVoiceTracker tracker;
 
-    // Slot allocation on Pulso (role index 0: slots 0, 1)
+    // D-M2-57: Pulso has slot 0 only (slot 1 is the bass slot): a second overlapping kick steals slot 0
+    {
+        SimulatedVoiceTracker pulso;
+        bool s = false;
+        CHECK(pulso.simulateNoteOn(MusicRole::Pulso, 1, 0, 1000, 65.4f, s) == 0);
+        CHECK(!s);
+        CHECK(pulso.simulateNoteOn(MusicRole::Pulso, 2, 200, 1000, 65.4f, s) == 0);
+        CHECK(s);
+        CHECK(pulso.activeCountForRole(MusicRole::Pulso, 200) == 1);
+    }
+
+    // Slot allocation on Trama (role index 2: slots 4, 5); the two-slot rules were tested on Pulso before D-M2-57
     bool stolen = false;
-    const int slot0 = tracker.simulateNoteOn(MusicRole::Pulso, 101, 0, 1000, 110.0f, stolen);
-    CHECK(slot0 == 0);
+    const int slot0 = tracker.simulateNoteOn(MusicRole::Trama, 101, 0, 1000, 110.0f, stolen);
+    CHECK(slot0 == 4);
     CHECK(!stolen);
-    CHECK(tracker.activeCountForRole(MusicRole::Pulso, 0) == 1);
+    CHECK(tracker.activeCountForRole(MusicRole::Trama, 0) == 1);
 
-    const int slot1 = tracker.simulateNoteOn(MusicRole::Pulso, 102, 200, 1000, 220.0f, stolen);
-    CHECK(slot1 == 1);
+    const int slot1 = tracker.simulateNoteOn(MusicRole::Trama, 102, 200, 1000, 220.0f, stolen);
+    CHECK(slot1 == 5);
     CHECK(!stolen);
-    CHECK(tracker.activeCountForRole(MusicRole::Pulso, 200) == 2);
+    CHECK(tracker.activeCountForRole(MusicRole::Trama, 200) == 2);
 
-    // Third note exceeds 2-slot budget: Rule 2 steal of the oldest held note (slot 0)
-    const int slotSteal = tracker.simulateNoteOn(MusicRole::Pulso, 103, 400, 1000, 330.0f, stolen);
-    CHECK(slotSteal == 0); // Stole slot 0
+    // Third note exceeds 2-slot budget: Rule 2 steal of the oldest held note (slot 4)
+    const int slotSteal = tracker.simulateNoteOn(MusicRole::Trama, 103, 400, 1000, 330.0f, stolen);
+    CHECK(slotSteal == 4); // Stole slot 4
     CHECK(stolen == true);
     CHECK(tracker.heldVoiceSteals() == 1);
-    CHECK(tracker.activeCountForRole(MusicRole::Pulso, 400) == 2);
+    CHECK(tracker.activeCountForRole(MusicRole::Trama, 400) == 2);
 
     // Release note 102 at 600 (enters 2 ms / 96-sample de-click tail until 696)
-    tracker.simulateNoteOff(MusicRole::Pulso, 102, 600);
+    tracker.simulateNoteOff(MusicRole::Trama, 102, 600);
     tracker.updateAtFrame(700);
-    CHECK(tracker.activeCountForRole(MusicRole::Pulso, 700) == 1);
+    CHECK(tracker.activeCountForRole(MusicRole::Trama, 700) == 1);
 
     // Nominal NoteOff of note 103 at 1400
     tracker.updateAtFrame(1400);
-    CHECK(tracker.activeCountForRole(MusicRole::Pulso, 1400) == 0);
+    CHECK(tracker.activeCountForRole(MusicRole::Trama, 1400) == 0);
 
     // Rule 1: both slots in release at a same-frame onset -> release steal, not a held-voice steal
     SimulatedVoiceTracker t2;
@@ -1087,10 +1098,11 @@ TEST_CASE("Fixture M2.4 V1: planned content honours role masks, recipes, pad lea
             CHECK(off->sampleFrame > pc.boundary);
         }
         CHECK(pads == 2);
-        // First Corpo onset of the next phrase coincides with the pad NoteOff (beat 1 of bar 0)
+        // First Corpo dyad onset of the next phrase coincides with the pad NoteOff (beat 1 of bar 0); the bass line
+        // (D-M2-57) starts on the downbeat
         std::uint64_t firstCorpo = UINT64_MAX;
         for (const auto& e : run.intents[pc.phrase + 1]) {
-            if (e.role == MusicRole::Corpo) firstCorpo = (std::min)(firstCorpo, e.sampleFrame);
+            if (e.role == MusicRole::Corpo && e.lane == VoiceLane::Default) firstCorpo = (std::min)(firstCorpo, e.sampleFrame);
         }
         CHECK(firstCorpo == pc.offFrame);
     }
@@ -1129,7 +1141,8 @@ TEST_CASE("Golden regression: canonical plan of fixture-m2-4-v1", "[music_planne
     // M2.5.3-4 contract point 5b: -> 0x39017615657f1fbd (chain operations; D-M2-46)
     // M2.5.3-4 pacchetto 6b: -> 0x416d343bb5dc66b9 (canonical format 6, melodic sequence; D-M2-48)
     // CP-3 D-M2-58: -> 0x12e8dc8a53fef221 (Pulso on C2 in every section, same decisions; ADR-0008)
-    constexpr std::uint64_t kGoldenFixtureHash = 0x12e8dc8a53fef221ULL;
+    // CP-3 D-M2-57: -> 0xaee83875d65aa8b4 (bass line bass-v2-v1, canonical format 7; ADR-0008)
+    constexpr std::uint64_t kGoldenFixtureHash = 0xaee83875d65aa8b4ULL;
     const PlannedRun run = planFixtureForm(1337ULL);
     const std::uint64_t h = canonicalHash(run);
     INFO("canonical fixture hash = 0x" << std::hex << h);
@@ -1172,7 +1185,7 @@ TEST_CASE("fixture_probe_v1 scheduling accounting rejects missing or extra engin
 }
 
 TEST_CASE("Canonical plan hash: shared serialization is versioned and sensitive to every section (DIF-INC4-R3-03)", "[music_planner][canonical_plan_hash]") {
-    STATIC_REQUIRE(kCanonicalPlanHashFormatVersion == 6);
+    STATIC_REQUIRE(kCanonicalPlanHashFormatVersion == 7);
     PlannedRun run = planFixtureForm(1337ULL);
     const std::uint64_t h = canonicalPlanHash(run.intents, run.noteOffs, run.traces);
     CHECK(h == kFixtureProbeV1GoldenPlanHash);
@@ -1180,6 +1193,21 @@ TEST_CASE("Canonical plan hash: shared serialization is versioned and sensitive 
     PlannedRun event = run;                         // a single event field
     event.intents[5][0].sampleFrame += 1;
     CHECK(canonicalPlanHash(event.intents, event.noteOffs, event.traces) != h);
+
+    // Format 7 (D-M2-57): the lane of a bass event is part of the plan; the fixture has 243 bass notes
+    std::size_t bassNotes = 0;
+    for (const auto& ph : run.intents) {
+        for (const auto& e : ph) bassNotes += (e.lane == VoiceLane::Bass) ? 1 : 0;
+    }
+    CHECK(bassNotes == 243);
+    PlannedRun lane = run;
+    for (auto& e : lane.intents[5]) {
+        if (e.lane == VoiceLane::Bass) {
+            e.lane = VoiceLane::Default;
+            break;
+        }
+    }
+    CHECK(canonicalPlanHash(lane.intents, lane.noteOffs, lane.traces) != h);
 
     PlannedRun noteOff = run;                       // a planner NoteOff
     noteOff.noteOffs[0].sampleFrame += 1;
@@ -1400,7 +1428,7 @@ TEST_CASE("Contract point 1, C1c: Corpo dyad repaired after selection (R-HAR-5, 
         std::map<std::uint64_t, std::vector<int>> corpo;
         std::map<std::uint64_t, std::uint64_t> corpoEnd;
         for (const auto& e : run.intents[i]) {
-            if (e.role != MusicRole::Corpo) continue;
+            if (e.role != MusicRole::Corpo || e.lane != VoiceLane::Default) continue; // the dyad (D-M2-57: not the bass)
             corpo[e.sampleFrame].push_back(midiOf(e.pitchHz));
             corpoEnd[e.sampleFrame] = (e.durationFrames > 0) ? e.sampleFrame + e.durationFrames : phrases[i].endFrame;
         }

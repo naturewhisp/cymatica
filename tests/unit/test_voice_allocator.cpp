@@ -48,18 +48,19 @@ TEST_CASE("VoiceAllocator enforces deterministic slot selection rules (Rules 0, 
     VoiceAllocator allocator;
     allocator.init(48000);
 
-    // Rule 0: Free (Idle) slots. Slot 0 chosen before slot 1.
+    // D-M2-57: the two-slot rules on Trama (slots 4, 5); Pulso keeps slot 0 only, slot 1 is the bass slot
+    // Rule 0: Free (Idle) slots. First slot chosen before the second.
     ScheduledAudioEvent e1{
         .eventId = 1,
         .sampleFrame = 1000,
         .transportEpoch = 1,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Trama,
         .valueA = 220.0f,
         .valueB = 0.8f
     };
     int slotIdx1 = allocator.onNoteOn(e1);
-    REQUIRE(slotIdx1 == 0);
+    REQUIRE(slotIdx1 == 4);
     REQUIRE(allocator.activeVoiceCount() == 1);
 
     ScheduledAudioEvent e2{
@@ -67,12 +68,12 @@ TEST_CASE("VoiceAllocator enforces deterministic slot selection rules (Rules 0, 
         .sampleFrame = 2000,
         .transportEpoch = 1,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Trama,
         .valueA = 330.0f,
         .valueB = 0.8f
     };
     int slotIdx2 = allocator.onNoteOn(e2);
-    REQUIRE(slotIdx2 == 1);
+    REQUIRE(slotIdx2 == 5);
     REQUIRE(allocator.activeVoiceCount() == 2);
 
     // Rule 1: Slot in Release picked over active slot.
@@ -82,23 +83,23 @@ TEST_CASE("VoiceAllocator enforces deterministic slot selection rules (Rules 0, 
         .sampleFrame = 3000,
         .transportEpoch = 1,
         .type = AudioEventType::NoteOff,
-        .role = MusicRole::Pulso
+        .role = MusicRole::Trama
     };
     int relIdx = allocator.onNoteOff(off1);
-    REQUIRE(relIdx == 0);
-    REQUIRE(allocator.slot(0).state == VoiceState::Release);
+    REQUIRE(relIdx == 4);
+    REQUIRE(allocator.slot(4).state == VoiceState::Release);
 
     ScheduledAudioEvent e3{
         .eventId = 3,
         .sampleFrame = 3500,
         .transportEpoch = 1,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Trama,
         .valueA = 440.0f,
         .valueB = 0.8f
     };
     int slotIdx3 = allocator.onNoteOn(e3);
-    REQUIRE(slotIdx3 == 0); // Slot 0 reused because it was in Release!
+    REQUIRE(slotIdx3 == 4); // Slot 4 reused because it was in Release!
     REQUIRE(allocator.voiceDropCount() == 0); // Not a steal!
 
     // Rule 2: Voice Stealing when both slots are active.
@@ -109,14 +110,14 @@ TEST_CASE("VoiceAllocator enforces deterministic slot selection rules (Rules 0, 
         .sampleFrame = 5000,
         .transportEpoch = 1,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Trama,
         .valueA = 550.0f,
         .valueB = 0.8f
     };
     int slotIdx4 = allocator.onNoteOn(e4);
-    REQUIRE(slotIdx4 == 1); // Older slot 1 stolen!
+    REQUIRE(slotIdx4 == 5); // Older slot 5 stolen!
     REQUIRE(allocator.voiceDropCount() == 1); // Rule 2 increments voiceDropCount
-    REQUIRE(allocator.slot(1).stealTail.active); // Steal tail active
+    REQUIRE(allocator.slot(5).stealTail.active); // Steal tail active
 }
 
 TEST_CASE("VoiceAllocator handles rapid successive voice steals with composite snapshot decay", "[voice_allocator][rapid_steals]") {
@@ -572,16 +573,16 @@ TEST_CASE("VoiceAllocator sanitizes out-of-range roles, NaN/Inf inputs, and non-
         .eventId = 2,
         .sampleFrame = 100,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Trama,
         .valueA = infVal,
         .valueB = nanVal,
         .timbreParam = -infVal
     };
-    REQUIRE(allocator.onNoteOn(badParams) == 0);
+    REQUIRE(allocator.onNoteOn(badParams) == 4); // two-slot role (D-M2-57: not Pulso)
     REQUIRE(allocator.dspAnomalyCount() >= 3);
-    REQUIRE(std::isfinite(allocator.slot(0).pitchHz));
-    REQUIRE(std::isfinite(allocator.slot(0).velocity));
-    REQUIRE(std::isfinite(allocator.slot(0).timbreParam));
+    REQUIRE(std::isfinite(allocator.slot(4).pitchHz));
+    REQUIRE(std::isfinite(allocator.slot(4).velocity));
+    REQUIRE(std::isfinite(allocator.slot(4).timbreParam));
 
     float buf[128 * 2]{};
     allocator.renderBlock(buf, 128, 100, false);
@@ -590,37 +591,37 @@ TEST_CASE("VoiceAllocator sanitizes out-of-range roles, NaN/Inf inputs, and non-
     }
 
     // 3. Non-finite envelopeLevel in Release comparator sanitized to 0.0f and counted (ADR-0003 D-M2-04 §5)
-    ScheduledAudioEvent secondPulso{
+    ScheduledAudioEvent secondTrama{
         .eventId = 3,
         .sampleFrame = 300,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Trama,
         .valueA = 330.0f,
         .valueB = 0.8f
     };
-    REQUIRE(allocator.onNoteOn(secondPulso) == 1);
+    REQUIRE(allocator.onNoteOn(secondTrama) == 5);
     allocator.renderBlock(buf, 64, 300, false);
 
-    ScheduledAudioEvent off0{.eventId = 2, .sampleFrame = 400, .type = AudioEventType::NoteOff, .role = MusicRole::Pulso};
-    ScheduledAudioEvent off1{.eventId = 3, .sampleFrame = 400, .type = AudioEventType::NoteOff, .role = MusicRole::Pulso};
-    REQUIRE(allocator.onNoteOff(off0) == 0);
-    REQUIRE(allocator.onNoteOff(off1) == 1);
+    ScheduledAudioEvent off0{.eventId = 2, .sampleFrame = 400, .type = AudioEventType::NoteOff, .role = MusicRole::Trama};
+    ScheduledAudioEvent off1{.eventId = 3, .sampleFrame = 400, .type = AudioEventType::NoteOff, .role = MusicRole::Trama};
+    REQUIRE(allocator.onNoteOff(off0) == 4);
+    REQUIRE(allocator.onNoteOff(off1) == 5);
 
-    // Inject NaN into slot 1's envelopeLevel while both are in Release
-    allocator.slot(0).envelopeLevel = 0.5f;
-    allocator.slot(1).envelopeLevel = nanVal;
+    // Inject NaN into slot 5's envelopeLevel while both are in Release
+    allocator.slot(4).envelopeLevel = 0.5f;
+    allocator.slot(5).envelopeLevel = nanVal;
     const std::uint32_t anomaliesBefore = allocator.dspAnomalyCount();
 
-    ScheduledAudioEvent thirdPulso{
+    ScheduledAudioEvent thirdTrama{
         .eventId = 4,
         .sampleFrame = 450,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Trama,
         .valueA = 440.0f,
         .valueB = 0.8f
     };
-    // Slot 1 had NaN -> sanitized to 0.0f < 0.5f -> Slot 1 must be selected and dspAnomalyCount incremented!
-    REQUIRE(allocator.onNoteOn(thirdPulso) == 1);
+    // Slot 5 had NaN -> sanitized to 0.0f < 0.5f -> Slot 5 must be selected and dspAnomalyCount incremented!
+    REQUIRE(allocator.onNoteOn(thirdTrama) == 5);
     REQUIRE(allocator.dspAnomalyCount() == anomaliesBefore + 1);
 }
 
@@ -800,4 +801,72 @@ TEST_CASE("VoiceAllocator counts accepted NoteOns per slot (D-M2-57 slot measure
     std::uint32_t total = 0;
     for (std::size_t i = 0; i < VoiceAllocator::kTotalSlots; ++i) total += allocator.slotNoteOnCount(i);
     REQUIRE(total == 4);
+}
+
+TEST_CASE("The Corpo bass lane owns slot 1, never takes a dyad voice and skips the ducking (D-M2-57)", "[voice_allocator][bass_lane]") {
+    VoiceAllocator allocator;
+    allocator.init(48000);
+    const auto on = [](std::uint64_t id, std::uint64_t frame, MusicRole role, bool bass) {
+        return ScheduledAudioEvent{.eventId = id, .sampleFrame = frame, .type = AudioEventType::NoteOn, .role = role,
+                                   .valueA = 55.0f, .valueB = 0.85f, .timbreParam = 0.4f,
+                                   .flags = bass ? kEventFlagBassLane : 0U};
+    };
+    // The dyad takes slots 2 and 3, the bass slot 1, even with both dyad voices held
+    REQUIRE(allocator.onNoteOn(on(1, 0, MusicRole::Corpo, false)) == 2);
+    REQUIRE(allocator.onNoteOn(on(2, 0, MusicRole::Corpo, false)) == 3);
+    REQUIRE(allocator.onNoteOn(on(3, 0, MusicRole::Corpo, true)) == 1);
+    CHECK(allocator.slot(1).bassLane);
+    CHECK(allocator.slot(1).role == MusicRole::Corpo);
+    CHECK(allocator.voiceDropCount() == 0);
+    // Only Corpo has a bass lane
+    CHECK(allocator.onNoteOn(on(4, 0, MusicRole::Trama, true)) == -1);
+    // Pulso selects slot 0 only: a second kick steals slot 0, never the bass slot
+    REQUIRE(allocator.onNoteOn(on(5, 0, MusicRole::Pulso, false)) == 0);
+    REQUIRE(allocator.onNoteOn(on(6, 10, MusicRole::Pulso, false)) == 0);
+    CHECK(allocator.slot(1).eventId == 3);
+    // A bass NoteOff reaches the bass slot; a dyad NoteOff with the same id does not
+    ScheduledAudioEvent off{.eventId = 3, .sampleFrame = 100, .type = AudioEventType::NoteOff, .role = MusicRole::Corpo};
+    CHECK(allocator.onNoteOff(off) == -1);
+    off.flags = kEventFlagBassLane;
+    CHECK(allocator.onNoteOff(off) == 1);
+    CHECK(allocator.slot(1).state == VoiceState::Release);
+}
+
+TEST_CASE("The bass sub-bus is centred, outside Pulso's telemetry and summed into the Corpo stem (D-M2-57)", "[voice_allocator][bass_lane]") {
+    constexpr std::uint32_t kFrames = 512;
+    const auto render = [&](bool withKick, std::vector<float>& corpoStem) {
+        VoiceAllocator allocator;
+        allocator.init(48000);
+        std::vector<float> stems(4 * kFrames * 2, 0.0f), mix(kFrames * 2, 0.0f);
+        RoleStemSink sink{};
+        for (std::size_t r = 0; r < 4; ++r) sink.stems[r] = stems.data() + r * kFrames * 2;
+        sink.busMix = mix.data();
+        sink.capacityFrames = kFrames;
+        allocator.roleBusProcessor().setStemSink(&sink);
+        REQUIRE(allocator.onNoteOn(ScheduledAudioEvent{.eventId = 1, .sampleFrame = 0, .type = AudioEventType::NoteOn,
+                                                       .role = MusicRole::Corpo, .valueA = 55.0f, .valueB = 0.85f,
+                                                       .timbreParam = 0.4f, .flags = kEventFlagBassLane}) == 1);
+        if (withKick) {
+            REQUIRE(allocator.onNoteOn(ScheduledAudioEvent{.eventId = 2, .sampleFrame = 0, .type = AudioEventType::NoteOn,
+                                                           .role = MusicRole::Pulso, .valueA = 65.4f, .valueB = 1.0f,
+                                                           .timbreParam = 0.4f}) == 0);
+        }
+        std::vector<float> out(kFrames * 2, 0.0f);
+        allocator.renderBlock(out.data(), kFrames, 0, false);
+        const auto& t = allocator.latestTelemetry();
+        CHECK(t.pulse.density == (withKick ? 0.5f : 0.0f)); // the bass slot is not a Pulso voice
+        CHECK(t.body.density == 0.0f);                       // nor a voice of the dyad
+        CHECK(t.body.energy > 0.0f);                         // but it sounds in Corpo
+        corpoStem.assign(stems.begin() + kFrames * 2, stems.begin() + 2 * kFrames * 2);
+    };
+    std::vector<float> alone, withKick;
+    render(false, alone);
+    render(true, withKick);
+    float peak = 0.0f;
+    for (std::size_t i = 0; i < alone.size(); i += 2) {
+        CHECK(alone[i] == alone[i + 1]); // centred
+        peak = (std::max)(peak, std::abs(alone[i]));
+    }
+    CHECK(peak > 0.0f);
+    CHECK(withKick == alone); // no ducking from the kick
 }

@@ -61,6 +61,7 @@ struct StealTail {
 struct VoiceSlot {
     std::uint8_t slotIndex{0};       // Global slot index: 0..7
     MusicRole role{MusicRole::Pulso};
+    bool bassLane{false};            // D-M2-57: the Corpo bass line (reserved slot, sub-bus without ducking)
     VoiceState state{VoiceState::Idle};
 
     std::uint64_t eventId{0};
@@ -122,6 +123,7 @@ struct VoiceSlot {
 
     void reset(std::uint32_t declickFrames = StealTail::kDefaultTailLength) noexcept {
         state = VoiceState::Idle;
+        bassLane = false;
         eventId = 0;
         transportEpoch = 1;
         ++generationToken;
@@ -161,6 +163,15 @@ public:
     static constexpr std::uint32_t kMaxLeaseDurationFrames = 3456000;
     static constexpr std::uint32_t kDefaultTransportDeclickFrames = 96; // 2 ms @ 48 kHz
     static constexpr std::uint32_t kTransportDeclickFrames = kDefaultTransportDeclickFrames;
+    // D-M2-57 (ADR-0008): the Corpo bass line always sounds on slot 1, reserved by the measurement of
+    // docs/research/M2_5_CP3_Slot_Occupancy_Results.md; Pulso keeps slot 0 only. The bass voice is centred with the
+    // mean of the two Corpo slot gains (1.0 and 0.85), as the mono prototype heard by the expert.
+    static constexpr std::size_t kBassSlot = 1;
+    static constexpr float kBassCentreGain = 0.925f;
+    // Slots a role selects from: Pulso has one (slot 0), the other roles two
+    [[nodiscard]] static constexpr std::size_t roleSlotCount(MusicRole role) noexcept {
+        return role == MusicRole::Pulso ? 1U : kSlotsPerRole;
+    }
 
     VoiceAllocator() noexcept;
 

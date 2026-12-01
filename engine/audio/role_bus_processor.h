@@ -38,6 +38,12 @@ public:
     static constexpr float kTramaGain   = 0.3548133892f; // -9.0 dB (M2.5.2: loudness alignment of the 1:1 FM ratio; was -10.0 dB)
     static constexpr float kVettoreGain = 0.5011872336f; // -6.0 dB
 
+    // D-M2-57 (ADR-0008): Corpo bass sub-bus, without ducking, summed into the Corpo output (stem, telemetry, mix).
+    // Gain = Corpo bus gain x 10^(1.9778700563168066 / 20), the level calibrated for section A of the prototype heard
+    // by the expert (bass -3 LU under Corpo); B and A' are scaled by the planner velocities of bass-v2-v1.
+    static constexpr float kBassLevelGain = 1.2557219992592579f;
+    static constexpr float kBassSubBusGain = kCorpoGain * kBassLevelGain;
+
     // Micro-ducking parameters (-3.0 dB attenuation on Corpo from Pulso)
     static constexpr float kMaxDuckingAttenDb = -3.0f;
     static constexpr float kMinDuckingGain = 0.7079457844f; // 10^(-3/20)
@@ -76,6 +82,8 @@ public:
     // the echo line (used for transport-stop tails, which must not re-emit echoes after the silence boundary).
     void accumulateRoleSample(MusicRole role, std::uint32_t frameIndex, float sampleL, float sampleR,
                               bool feedsDelay = true) noexcept;
+    // D-M2-57: the bass voice (and its tails) accumulate into the Corpo bass sub-bus
+    void accumulateBassSample(std::uint32_t frameIndex, float sampleL, float sampleR) noexcept;
 
     // Starts a telemetry accumulation window. processAndMix accumulates sums of squares and peaks across all
     // slices rendered inside the window and publishes the window-wide values on every call, so the telemetry
@@ -136,6 +144,8 @@ private:
     std::array<std::array<float, kMaxBlockFrames * 2>, kRoleCount> busBuffers_{};
     // Trama contributions that bypass the echo line (stop tails)
     std::array<float, kMaxBlockFrames * 2> tramaNoDelayBuffer_{};
+    // D-M2-57 Corpo bass sub-bus input
+    std::array<float, kMaxBlockFrames * 2> bassBuffer_{};
 
     // Smoothed per-role bus gains and Trama wet amount (one-pole, tau = 5 ms)
     std::array<OnePoleSmoother, kRoleCount> busGainSmoothers_{};

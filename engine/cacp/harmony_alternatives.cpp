@@ -44,6 +44,8 @@ std::string HarmonyAlternativesResult::toJson() const {
                         {"plans_ok", a.plansOk},
                         {"false_relations", a.falseRelations},
                         {"vettore_corpo_clashes", a.vettoreCorpoClashes},
+                        {"bass_false_relations", a.bassFalseRelations},
+                        {"vettore_bass_clashes", a.vettoreBassClashes},
                         {"change_onsets", a.changeOnsets},
                         {"change_chord_tones", a.changeChordTones},
                         {"real_change_onsets", a.realChangeOnsets},
@@ -114,7 +116,8 @@ HarmonyAlternativesResult runHarmonyAlternativesV1(const std::string& outputDir,
                     const int natural = audio::naturalThirdPitchClass(phraseOf(bar).scale, chordOf(bar));
                     if (natural >= 0 && pitchClass(t.midi) == natural) falseRelation = true;
                 }
-                st.falseRelations += falseRelation ? 1 : 0;
+                (t.bass ? st.bassFalseRelations : st.falseRelations) += falseRelation ? 1 : 0;
+                if (t.bass) continue; // D-M2-57: H-LT, H-IC and H-CT keep their registered definition
 
                 const std::int64_t bar = t.onset / kStepsPerBar;
                 if (bar < 0 || bar >= 96 || !inB(bar)) continue;
@@ -127,16 +130,17 @@ HarmonyAlternativesResult runHarmonyAlternativesV1(const std::string& outputDir,
                 }
                 if (t.role != kVettore) continue;
                 // H-IC: interval class 1 or 6 with a Corpo note sounding at the onset
+                bool dyadClash = false;
+                bool bassClash = false;
                 for (const auto& c : tokens) {
                     if (c.role != kCorpo || c.midi < 0) continue;
                     if (c.onset > t.onset || t.onset >= c.onset + static_cast<std::int64_t>(c.durationClass)) continue;
                     const int d = pitchClass(t.midi - c.midi);
                     const int ic = d > 6 ? 12 - d : d;
-                    if (ic == 1 || ic == 6) {
-                        ++st.vettoreCorpoClashes;
-                        break;
-                    }
+                    if (ic == 1 || ic == 6) (c.bass ? bassClash : dyadClash) = true;
                 }
+                st.vettoreCorpoClashes += dyadClash ? 1 : 0;
+                st.vettoreBassClashes += bassClash ? 1 : 0;
                 // H-CT: step 0 of a chord change, with the planner definition (bar 0 compares with bar 3 of the phrase)
                 if (t.onset % kStepsPerBar != 0) continue;
                 const std::int64_t b = bar % 4;

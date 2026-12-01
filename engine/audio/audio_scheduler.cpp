@@ -39,7 +39,7 @@ void AudioScheduler::scheduleIntent(const MusicIntentEvent& intent, std::uint64_
         .valueB = intent.velocity,
         .durationFrames = intent.durationFrames,
         .timbreParam = intent.timbreParam,
-        .flags = 0
+        .flags = eventFlagsOf(intent.lane)
     };
     stageEvent(onEvt);
 
@@ -60,7 +60,7 @@ void AudioScheduler::scheduleIntent(const MusicIntentEvent& intent, std::uint64_
             .valueB = 0.0f,
             .durationFrames = 0,
             .timbreParam = 0.0f,
-            .flags = 0
+            .flags = eventFlagsOf(intent.lane)
         };
         stageEvent(offEvt);
     }

@@ -34,9 +34,10 @@ TEST_CASE("The Corpo octave option lowers only the Corpo bass voice", "[bass_pro
         CHECK(base[i].role == down[i].role);
         CHECK(base[i].sampleFrame == down[i].sampleFrame);
         CHECK(base[i].durationFrames == down[i].durationFrames);
-        if (base[i].role == MusicRole::Corpo) ++corpo;
+        if (base[i].role == MusicRole::Corpo && base[i].lane == VoiceLane::Default) ++corpo; // the dyad (D-M2-57)
         if (base[i].pitchHz != down[i].pitchHz) {
             CHECK(base[i].role == MusicRole::Corpo);
+            CHECK(base[i].lane == VoiceLane::Default); // the D-M2-57 bass line keeps its own register
             CHECK(std::abs(down[i].pitchHz * 2.0f - base[i].pitchHz) < 0.01f);
             ++lowered;
         }

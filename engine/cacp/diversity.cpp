@@ -177,11 +177,12 @@ std::vector<NoteToken> planTokens(const FixturePlan& plan) {
                          ? static_cast<int>(std::lround(69.0 + 12.0 * std::log2(static_cast<double>(e.pitchHz) / 440.0)))
                          : -1;
             t.durationClass = static_cast<std::uint32_t>((std::min<long long>)(kDiversityMaxDurationClass, (std::max)(1LL, std::llround(dur / sixteenth))));
+            t.bass = e.lane == audio::VoiceLane::Bass;
             tokens.push_back(t);
         }
     }
     std::sort(tokens.begin(), tokens.end(), [](const NoteToken& a, const NoteToken& b) {
-        return std::tie(a.role, a.onset, a.midi, a.durationClass) < std::tie(b.role, b.onset, b.midi, b.durationClass);
+        return std::tie(a.role, a.onset, a.midi, a.durationClass, a.bass) < std::tie(b.role, b.onset, b.midi, b.durationClass, b.bass);
     });
     return tokens;
 }

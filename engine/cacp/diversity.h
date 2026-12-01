@@ -73,6 +73,7 @@ struct NoteToken {
     std::int64_t onset{0};        // sixteenths from the start of the piece
     int midi{0};                  // rounded MIDI note (69 = 440 Hz)
     std::uint32_t durationClass{0};
+    bool bass{false};             // D-M2-57: a note of the Corpo bass line (role Corpo, bass lane)
 };
 [[nodiscard]] std::vector<NoteToken> planTokens(const FixturePlan& plan);
 

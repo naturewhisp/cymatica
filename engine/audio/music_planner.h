@@ -217,6 +217,19 @@ enum class MotifSource : std::uint8_t {
 // than this many milli-degrees (7 degrees per octave) restarts from the section motif (lineage reset, D-M2-45)
 inline constexpr std::int32_t kLineageDriftBoundMilliDegrees = 3000;
 
+// D-M2-57 (ADR-0008): the Corpo bass line bass-v2-v1, the prototype V2 heard by the expert
+// (docs/research/experiments/m25_cp3_bass/bass_prototype.py, `line`). Declared per phrase by the phrase expander;
+// only the fixture declares it. Cells: one of the six eighth-note cells per bar (R root, O octave, F fifth, N passing
+// note towards the next root), the pair of cells of the phrase chosen on the coincidence with the kick (target 0.36).
+enum class BassMode : std::uint8_t {
+    None  = 0, // no bass in the phrase
+    Pedal = 1, // one root per bar, 0.95 bar long
+    Cells = 2  // two cells of bass-v2-v1 per phrase, a b a b'
+};
+inline constexpr std::uint32_t kBassPhraseMemory = 32;        // cell pairs remembered per fixture phrase number
+inline constexpr std::uint64_t kBassEventIdBase = 1ULL << 40; // own id space: the other events keep their ids
+inline constexpr float kBassTimbre = 0.40f;
+
 struct PhrasePlan {
     std::uint32_t sectionIndex{0};
     std::uint32_t phraseIndex{0};
@@ -250,6 +263,12 @@ struct PhrasePlan {
     std::int32_t pulsoDisplacementSteps{0};
     // Explicit planner release this many frames before endFrame (final phrase before Stop); 0 = none
     std::uint64_t releaseLeadFrames{0};
+    // D-M2-57: bass line of the phrase
+    BassMode bassMode{BassMode::None};
+    std::uint32_t bassPhraseNumber{0};  // < kBassPhraseMemory: pair memory slot, O/F swap parity, previous pair
+    std::int32_t bassCopyPairFrom{-1};  // reuse the cell pair of this phrase number when it has one (A' recalls A)
+    float bassVelocity{0.85f};          // the calibrated level of the section (bass -3 LU under Corpo)
+    double bassBarSeconds{2.0};         // 4 x 60 / BPM, the prototype's bar length (note durations)
 };
 
 // Pacchetto 6b (D-M2-48): scale-degree offset of bar `bar` when the melody follows the chords: the chord root of the
@@ -656,6 +675,8 @@ public:
         std::array<std::optional<Motif>, kMaxSections> sectionOpeningMotif{};
         std::array<std::int32_t, kMaxSections> sectionOpeningTrace{};
         std::uint64_t nextEventId{1};
+        std::array<std::optional<std::array<std::uint8_t, 2>>, kBassPhraseMemory> bassPairs{};
+        std::uint64_t nextBassEventId{kBassEventIdBase};
         std::uint32_t totalFallbacks{0};
         std::size_t traceCount{0};
         std::size_t plannedNoteOffCount{0};
@@ -701,9 +722,17 @@ private:
     std::array<std::optional<Motif>, kMaxSections> sectionOpeningMotif_{};
     std::array<std::int32_t, kMaxSections> sectionOpeningTrace_{};
     std::uint64_t nextEventId_{1};
+    // D-M2-57: cell pair of each fixture phrase number, and the id space of the bass events
+    std::array<std::optional<std::array<std::uint8_t, 2>>, kBassPhraseMemory> bassPairs_{};
+    std::uint64_t nextBassEventId_{kBassEventIdBase};
     std::uint32_t totalFallbacks_{0};
     std::vector<PhraseDecisionTrace> traces_{};
     std::vector<PlannedNoteOff> plannedNoteOffs_{};
+
+    // D-M2-57: commits the bass line of the phrase after the winner (its kicks choose the cell pair)
+    void commitBassLine(const PhrasePlan& phrase, const PhraseGrid& grid, const PhraseCandidate& winner,
+                        std::uint64_t committedHorizonFrame, std::uint64_t currentTransportEpoch,
+                        std::vector<MusicIntentEvent>& outIntents, AudioScheduler* scheduler);
 
     // repairDyadOfCandidate >= 0: generate only that candidate index, with the Corpo dyad repair of contract point 1
     // (variant C1c, D-M2-41); -1: every candidate, without repair (selection)

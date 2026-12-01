@@ -471,7 +471,9 @@ int SimulatedVoiceTracker::simulateNoteOn(MusicRole role, std::uint64_t eventId,
     updateAtFrame(sampleFrame);
 
     const std::size_t s0 = rIdx * kSlotsPerRole;
-    const std::size_t s1 = s0 + 1;
+    // D-M2-57: Pulso has slot 0 only, as in the VoiceAllocator; the bass slot is reserved and never contended, so the
+    // tracker does not simulate it (the bass line never takes or loses a voice of another role)
+    const std::size_t s1 = (role == MusicRole::Pulso) ? s0 : s0 + 1;
     const SimulatedVoiceSlot fresh{
         .active = true,
         .role = role,
@@ -612,6 +614,8 @@ void MusicPlanner::reset(std::uint64_t newSeed) noexcept {
         config_.runSeed = newSeed;
     }
     nextEventId_ = 1;
+    bassPairs_.fill(std::nullopt);
+    nextBassEventId_ = kBassEventIdBase;
     totalFallbacks_ = 0;
     traces_.clear();
     plannedNoteOffs_.clear();
@@ -638,6 +642,8 @@ MusicPlanner::PlannerCheckpoint MusicPlanner::createCheckpoint() const noexcept 
         .sectionOpeningMotif = sectionOpeningMotif_,
         .sectionOpeningTrace = sectionOpeningTrace_,
         .nextEventId = nextEventId_,
+        .bassPairs = bassPairs_,
+        .nextBassEventId = nextBassEventId_,
         .totalFallbacks = totalFallbacks_,
         .traceCount = traces_.size(),
         .plannedNoteOffCount = plannedNoteOffs_.size()
@@ -655,6 +661,8 @@ void MusicPlanner::restoreCheckpoint(const PlannerCheckpoint& cp) noexcept {
     sectionOpeningMotif_ = cp.sectionOpeningMotif;
     sectionOpeningTrace_ = cp.sectionOpeningTrace;
     nextEventId_ = cp.nextEventId;
+    bassPairs_ = cp.bassPairs;
+    nextBassEventId_ = cp.nextBassEventId;
     totalFallbacks_ = cp.totalFallbacks;
     if (cp.traceCount < traces_.size()) {
         traces_.resize(cp.traceCount);
@@ -837,6 +845,23 @@ std::array<PhrasePlan, 24> MusicPlanner::makeFixtureM24V1Phrases(const MusicCloc
 
     // Pacchetto 6b (D-M2-48): the melody of every fixture phrase follows the chord roots (melodic sequence)
     for (auto& ph : phrases) ph.melodyFollowsChords = true;
+
+    // D-M2-57 (ADR-0008): bass line bass-v2-v1. Phrase 0 without bass, pedals in 1, 7, 8, 15, 16 and 23, cells
+    // elsewhere; A' reuses the cell pairs of A. Velocity per section from the calibrated prototype levels (GAIN_DB of
+    // docs/research/experiments/m25_cp3_motif/new_motif.py: 1.978, 1.347, 1.491 dB, bass -3 LU under Corpo), with
+    // A at 0.85 and the A level in RoleBusProcessor::kBassLevelGain.
+    constexpr std::array<float, 3> kBassVelocity{0.85f, 0.7904081343438277f, 0.8036633091043935f};
+    for (std::uint32_t p = 0; p < 24; ++p) {
+        auto& ph = phrases[p];
+        const std::uint32_t s = p / 8;
+        const RationalBpm bpm = form.sections[s].tempoMap.bpm;
+        ph.bassPhraseNumber = p;
+        ph.bassMode = (p == 0) ? BassMode::None
+                    : (p == 1 || p == 7 || p == 8 || p == 15 || p == 16 || p == 23) ? BassMode::Pedal : BassMode::Cells;
+        ph.bassCopyPairFrom = (p >= 16) ? static_cast<std::int32_t>(p - 16) : -1;
+        ph.bassVelocity = kBassVelocity[s];
+        ph.bassBarSeconds = (4.0 * 60.0 * static_cast<double>(bpm.denominator)) / static_cast<double>(bpm.numerator);
+    }
     return phrases;
 }
 
@@ -1939,6 +1964,9 @@ void MusicPlanner::planPhrase(const PhrasePlan& phrase,
         }
     }
 
+    // D-M2-57: the bass line follows the committed winner (its kicks choose the cell pair), in its own id space
+    commitBassLine(phrase, grid, winner, committedHorizonFrame, currentTransportEpoch, outIntents, scheduler);
+
     // Simulated voice state advances only with the committed winner, independent of the scheduler pointer
     voiceTracker_ = winnerTracker;
     if (winner.lastCorpoVoicing.has_value()) {
@@ -1970,6 +1998,158 @@ void MusicPlanner::planPhrase(const PhrasePlan& phrase,
 
     trace.finalEventCount = winner.eventCount;
     traces_.push_back(trace);
+}
+
+namespace {
+
+// bass-v2-v1 (D-M2-57): the six cells of the prototype V2, one character per eighth note
+constexpr std::array<std::array<char, 8>, 6> kBassCells{{
+    {'R', '-', '-', 'R', '-', '-', 'O', '-'},
+    {'R', '-', 'R', '-', '-', 'F', '-', 'O'},
+    {'R', '-', '-', 'F', '-', 'O', '-', 'N'},
+    {'-', 'R', '-', '-', 'R', '-', 'O', '-'},
+    {'R', '-', '-', '-', '-', '-', '-', 'N'},
+    {'-', 'R', '-', 'F', '-', '-', 'R', 'N'},
+}};
+
+// Cells of the four bars from the pair (a, b): a, b, a, b' with b' = b + 1 (mod 6), skipping a
+std::array<std::uint8_t, 4> bassPhraseCells(std::uint8_t a, std::uint8_t b) noexcept {
+    std::uint8_t bs = static_cast<std::uint8_t>((b + 1) % 6);
+    if (bs == a) bs = static_cast<std::uint8_t>((bs + 1) % 6);
+    return {a, b, a, bs};
+}
+
+// Bass register of a pitch class: MIDI 28..39 (E1..D#2)
+std::int32_t foldBass(std::int32_t pc) noexcept { return 28 + (((pc - 28) % 12) + 12) % 12; }
+
+std::int32_t pitchClassOf(std::int32_t midi) noexcept { return ((midi % 12) + 12) % 12; }
+
+bool inScale(const ModalScale& scale, std::int32_t pc) noexcept {
+    for (std::int32_t d = 0; d < 7; ++d) {
+        if (pitchClassOf(degreeToMidiNote(scale, d)) == pc) return true;
+    }
+    return false;
+}
+
+} // namespace
+
+void MusicPlanner::commitBassLine(const PhrasePlan& phrase, const PhraseGrid& grid, const PhraseCandidate& winner,
+                                  std::uint64_t committedHorizonFrame, std::uint64_t currentTransportEpoch,
+                                  std::vector<MusicIntentEvent>& outIntents, AudioScheduler* scheduler) {
+    if (phrase.bassPhraseNumber >= kBassPhraseMemory) return;
+    bassPairs_[phrase.bassPhraseNumber].reset();
+    if (phrase.bassMode == BassMode::None || !grid.valid() || grid.barCount != 4 || !(phrase.bassBarSeconds > 0.0)) return;
+    for (std::uint32_t b = 0; b < grid.barCount; ++b) {
+        if (grid.stepsPerBar[b] != 16) return; // bass-v2-v1 is written for 4/4 in sixteenths
+    }
+
+    // Kicks of the committed winner on the sixteenth grid
+    std::array<std::array<bool, 16>, 4> kick{};
+    for (std::size_t i = 0; i < winner.eventCount; ++i) {
+        const auto& e = winner.events[i];
+        if (e.role != MusicRole::Pulso) continue;
+        for (std::uint32_t b = 0; b < 4; ++b) {
+            for (std::uint32_t s = 0; s < 16; ++s) {
+                if (grid.stepFrame(b, s) == e.sampleFrame) kick[b][s] = true;
+            }
+        }
+    }
+
+    std::array<std::uint8_t, 4> cells{};
+    if (phrase.bassMode == BassMode::Cells) {
+        std::optional<std::array<std::uint8_t, 2>> pair{};
+        if (phrase.bassCopyPairFrom >= 0 && static_cast<std::uint32_t>(phrase.bassCopyPairFrom) < kBassPhraseMemory) {
+            pair = bassPairs_[static_cast<std::size_t>(phrase.bassCopyPairFrom)];
+        }
+        if (!pair.has_value()) {
+            const auto prev = (phrase.bassPhraseNumber > 0) ? bassPairs_[phrase.bassPhraseNumber - 1]
+                                                            : std::optional<std::array<std::uint8_t, 2>>{};
+            // Distance |h/n - 0.36| as the exact fraction |100 h - 36 n| / (100 n); the first strict minimum wins
+            std::int64_t bestNum = 0;
+            std::int64_t bestDen = 0;
+            for (std::uint8_t a = 0; a < 6; ++a) {
+                for (std::uint8_t b = 0; b < 6; ++b) {
+                    if (a == b || (prev.has_value() && (*prev)[0] == a && (*prev)[1] == b)) continue;
+                    std::int64_t h = 0;
+                    std::int64_t n = 0;
+                    const auto pc = bassPhraseCells(a, b);
+                    for (std::uint32_t k = 0; k < 4; ++k) {
+                        for (std::uint32_t q = 0; q < 8; ++q) {
+                            if (kBassCells[pc[k]][q] == '-') continue;
+                            ++n;
+                            if (kick[k][2 * q]) ++h;
+                        }
+                    }
+                    const std::int64_t num = std::abs(100 * h - 36 * n);
+                    const std::int64_t den = 100 * n;
+                    if (bestDen == 0 || num * bestDen < bestNum * den) {
+                        bestNum = num;
+                        bestDen = den;
+                        pair = std::array<std::uint8_t, 2>{a, b};
+                    }
+                }
+            }
+        }
+        if (!pair.has_value()) return;
+        bassPairs_[phrase.bassPhraseNumber] = pair;
+        cells = bassPhraseCells((*pair)[0], (*pair)[1]);
+    }
+
+    const core::FixedStepAccumulator tickMap{core::FixedStepConfig{
+        .internalSampleRate = config_.sampleRate, .simulationHz = config_.simulationHz}};
+    const double bar = phrase.bassBarSeconds;
+    const double fs = static_cast<double>(config_.sampleRate);
+    const std::uint64_t lastEnd = phrase.endFrame - std::min(phrase.releaseLeadFrames, phrase.endFrame);
+    const auto emit = [&](std::uint64_t frame, double durSeconds, std::int32_t midi) {
+        if (frame < committedHorizonFrame || frame >= lastEnd) return;
+        std::uint64_t dur = static_cast<std::uint64_t>(std::max(0.0, std::nearbyint(durSeconds * fs)));
+        dur = std::min(dur, lastEnd - frame);
+        if (dur == 0) return;
+        const MusicIntentEvent intent{
+            .eventId = nextBassEventId_++,
+            .sampleFrame = frame,
+            .tick = tickMap.sampleFrameToTick(frame),
+            .transportEpoch = currentTransportEpoch,
+            .role = MusicRole::Corpo,
+            .lane = VoiceLane::Bass,
+            .pitchHz = midiNoteToPitchHz(midi),
+            .velocity = phrase.bassVelocity,
+            .durationFrames = static_cast<std::uint32_t>(dur),
+            .timbreParam = kBassTimbre
+        };
+        outIntents.push_back(intent);
+        if (scheduler != nullptr) scheduler->scheduleIntent(intent, currentTransportEpoch);
+    };
+
+    for (std::uint32_t k = 0; k < 4; ++k) {
+        const std::int32_t root = foldBass(pitchClassOf(degreeToMidiNote(phrase.scale, phrase.chords[k].rootDegree)));
+        if (phrase.bassMode == BassMode::Pedal) {
+            emit(grid.stepFrame(k, 0), 0.95 * bar, root);
+            continue;
+        }
+        std::array<char, 8> cell = kBassCells[cells[k]];
+        if (phrase.bassPhraseNumber % 2 == 1 && k == 0) {
+            for (char& ch : cell) ch = (ch == 'O') ? 'F' : (ch == 'F') ? 'O' : ch;
+        }
+        const std::int32_t next = foldBass(pitchClassOf(degreeToMidiNote(phrase.scale, phrase.chords[(k + 1) % 4].rootDegree)));
+        for (std::uint32_t q = 0; q < 8; ++q) {
+            if (cell[q] == '-') continue;
+            std::uint32_t nq = q + 1;
+            while (nq < 8 && cell[nq] == '-') ++nq;
+            const double gap = static_cast<double>(nq - q) * bar / 8.0;
+            std::int32_t midi = root;
+            if (cell[q] == 'O') {
+                midi = root + 12;
+            } else if (cell[q] == 'F') {
+                midi = root + 7;
+                if (midi > 45) midi -= 12;
+            } else if (cell[q] == 'N') {
+                midi = next - 1;
+                for (int guard = 0; guard < 12 && !inScale(phrase.scale, pitchClassOf(midi)); ++guard) --midi;
+            }
+            emit(grid.stepFrame(k, 2 * q), std::min(0.8 * gap, bar / 2.0), midi);
+        }
+    }
 }
 
 } // namespace cymatica::audio

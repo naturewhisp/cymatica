@@ -28,6 +28,8 @@ std::uint64_t canonicalPlanHash(const std::vector<std::vector<MusicIntentEvent>>
             f.u64(e.eventId); f.u64(e.sampleFrame); f.u64(e.tick); f.u64(e.transportEpoch);
             f.byte(static_cast<std::uint8_t>(e.role)); f.f32(e.pitchHz); f.f32(e.velocity);
             f.u32(e.durationFrames); f.f32(e.timbreParam);
+            // Format 7 (D-M2-57): the lane, only when it is not the default one
+            if (e.lane != VoiceLane::Default) { f.byte(0xB5); f.byte(static_cast<std::uint8_t>(e.lane)); }
         }
     }
     f.u64(noteOffs.size());

@@ -1,0 +1,73 @@
+{
+ "same_stems": {
+  "pulso": true,
+  "trama": true,
+  "vettore": true
+ },
+ "B3_bass_minus_prototype_lu": [
+  8.111874720384549e-06,
+  2.291984465330188e-06,
+  4.013546998749007e-06
+ ],
+ "B4_mix_lufs": -18.632257903932576,
+ "B4_offline_sum_lufs": -18.633965966516637,
+ "B4_diff_lu": 0.0017080625840613095,
+ "mix_peak_dbfs": -4.918739814836032,
+ "B5_bass_subbus_input_peak_dbfs": -12.146351185648246,
+ "A": {
+  "with_bass": {
+   "P_body_db": 6.303178851713243,
+   "P_click_db": 0.5557889233496311
+  },
+  "without_bass": {
+   "P_body_db": 23.60570265144964,
+   "P_click_db": 0.6088515422791474
+  },
+  "Q100": 0.753859929108622,
+  "E_K_db": -18.791987665694077,
+  "J4_R_coincident_db": 10.770950315765251,
+  "coincident": 33,
+  "kicks": 148
+ },
+ "B": {
+  "with_bass": {
+   "P_body_db": 6.75713483362836,
+   "P_click_db": 7.600465580736113
+  },
+  "without_bass": {
+   "P_body_db": 14.640263648287787,
+   "P_click_db": 7.814545648314635
+  },
+  "Q100": 0.7613099282753882,
+  "E_K_db": -18.769392437604584,
+  "J4_R_coincident_db": 11.963877385005068,
+  "coincident": 35,
+  "kicks": 152
+ },
+ "C": {
+  "with_bass": {
+   "P_body_db": 7.189600948655427,
+   "P_click_db": 0.9589418162197934
+  },
+  "without_bass": {
+   "P_body_db": 23.60532233126987,
+   "P_click_db": 0.9735914908935506
+  },
+  "Q100": 0.7585166799371453,
+  "E_K_db": -18.714105107455598,
+  "J4_R_coincident_db": 11.51948997841699,
+  "coincident": 31,
+  "kicks": 136
+ },
+ "criteria": {
+  "J3_P_body_ge_6": true,
+  "J4_R_ge_6": true,
+  "J5_P_click_ge_0": true,
+  "J5_click_drop_le_0_5": true,
+  "J7_Q100_ge_0_75": true,
+  "B3_within_0_1_lu": true,
+  "B4_within_0_5_lu": true,
+  "B5_subbus_le_minus_6": true,
+  "stems_identical": true
+ }
+}

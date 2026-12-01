@@ -720,39 +720,40 @@ VoiceProbeResult runVoiceProbeV1Offline(const std::string& outputDir, bool write
     constexpr std::uint32_t kFramesPerTick = 400; // 48000 / 120
     float tickBuffer[kFramesPerTick * 2]{};
 
-    // 0.0s (tick 0, frame 0): Note 1 on Pulso (220 Hz)
+    // D-M2-57 (ADR-0008): the two-slot stealing test runs on Vettore (slots 6, 7); Pulso has slot 0 only
+    // 0.0s (tick 0, frame 0): Note 1 on Vettore (220 Hz)
     ScheduledAudioEvent n1{
         .eventId = 101,
         .sampleFrame = 0,
         .transportEpoch = 1,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Vettore,
         .valueA = 220.0f,
         .valueB = 0.8f,
         .durationFrames = 0
     };
     engine.scheduleAudioEvent(n1);
 
-    // 0.083s (tick 10, frame 4000): Note 2 on Pulso (330 Hz)
+    // 0.083s (tick 10, frame 4000): Note 2 on Vettore (330 Hz)
     ScheduledAudioEvent n2{
         .eventId = 102,
         .sampleFrame = 4000,
         .transportEpoch = 1,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Vettore,
         .valueA = 330.0f,
         .valueB = 0.8f,
         .durationFrames = 0
     };
     engine.scheduleAudioEvent(n2);
 
-    // 0.5s (tick 60, frame 24000): Note 3 on Pulso (440 Hz) -> Voice Stealing on slot 0
+    // 0.5s (tick 60, frame 24000): Note 3 on Vettore (440 Hz) -> Voice Stealing on slot 6
     ScheduledAudioEvent n3{
         .eventId = 103,
         .sampleFrame = 24000,
         .transportEpoch = 1,
         .type = AudioEventType::NoteOn,
-        .role = MusicRole::Pulso,
+        .role = MusicRole::Vettore,
         .valueA = 440.0f,
         .valueB = 0.8f,
         .durationFrames = 0
@@ -3047,9 +3048,16 @@ ProfileWorkloadRun runProfileWorkload(ProfileWorkload workload, bool cacpEnabled
                                        .type = AudioEventType::NoteOn, .role = role, .valueA = hz, .valueB = 1.0f,
                                        .durationFrames = 0, .timbreParam = 0.5f};
         };
+        // D-M2-57 (ADR-0008): Pulso has slot 0 only; its second voice of the workload is the Corpo bass line on slot 1,
+        // so the 8 held voices stay 1 Pulso + bass + 2 Corpo + 2 Trama + 2 Vettore
         for (std::size_t r = 0; r < roles.size(); ++r) {
             for (int v = 0; v < 2; ++v) {
-                if (!engine.scheduleAudioEvent(noteOn(roles[r], 0, 220.0f + static_cast<float>(r * 50 + v * 25)))) {
+                ScheduledAudioEvent on = noteOn(roles[r], 0, 220.0f + static_cast<float>(r * 50 + v * 25));
+                if (roles[r] == MusicRole::Pulso && v == 1) {
+                    on.role = MusicRole::Corpo;
+                    on.flags = kEventFlagBassLane;
+                }
+                if (!engine.scheduleAudioEvent(on)) {
                     run.stressConditionsMet = false;
                 }
             }
@@ -3065,7 +3073,14 @@ ProfileWorkloadRun runProfileWorkload(ProfileWorkload workload, bool cacpEnabled
                 stealsBefore = engine.telemetry().voiceDropCount;
             }
             const std::uint64_t frame = static_cast<std::uint64_t>(b) * kProfileBlockFrames;
-            if (!engine.scheduleAudioEvent(noteOn(roles[b % roles.size()], frame, 220.0f + static_cast<float>((b % 4) * 50)))) {
+            // D-M2-57: the rotation includes the bass lane (every fifth block), which would otherwise be held past the
+            // 72 s open-pad lease backstop; still one steal per block
+            ScheduledAudioEvent next = noteOn(roles[b % roles.size()], frame, 220.0f + static_cast<float>((b % 4) * 50));
+            if (b % 5 == 4) {
+                next.role = MusicRole::Corpo;
+                next.flags = kEventFlagBassLane;
+            }
+            if (!engine.scheduleAudioEvent(next)) {
                 run.stressConditionsMet = false;
             }
             renderBlock();

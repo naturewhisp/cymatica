@@ -18,6 +18,10 @@ struct HarmonyAlternativeStats {
     std::size_t plansOk{0};
     std::size_t falseRelations{0};          // H-FR: notes on the natural pitch class of an altered third, in its bars
     std::size_t vettoreCorpoClashes{0};     // H-IC: Vettore onsets in interval class 1 or 6 with a sounding Corpo note
+    // D-M2-57: H-FR and H-IC keep their registered definition on the Corpo dyad; the bass line, added after them, is
+    // counted apart (descriptive, never a gate)
+    std::size_t bassFalseRelations{0};      // bass notes on the natural pitch class of an altered third, in its bars
+    std::size_t vettoreBassClashes{0};      // Vettore onsets in interval class 1 or 6 with a sounding bass note
     std::size_t changeOnsets{0};            // H-CT: Vettore onsets on step 0 of a chord change (planner definition)
     std::size_t changeChordTones{0};
     std::size_t realChangeOnsets{0};        // descriptive: chord changes against the bar actually preceding
