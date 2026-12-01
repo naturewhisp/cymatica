@@ -1,0 +1,48 @@
+CYMATICA - ascolto di conferma - cymatica_ascolto_tre_2026-11-26
+
+data_ora: 30-11-2026, in attesa dello stipendio, 23:10
+apparecchiatura: Audio Technica ATH-M50x + Behringer UMC 204 HD
+volume: 100% su Winzozz, potenziometro scheda audio a 1/4
+1_descrizione: Una buona traccia con una struttura molto caruccia, un buon mix e una decente dose di variazione.
+
+Come al solito ci sono: un basso, un kick, una tastiera, due lead
+1_calo: -
+1_coerenza: 6
+1_interesse: 5
+1_ripetitivita: 2
+1_melodia: una frase con un inizio e una fine
+1_tempo_p1: sempre
+1_tempo_p2: sempre
+1_tempo_p3: sempre
+1_melodia_nuova: nuova
+1_stanca: 4
+1_kick: è giusto
+1_basso: lo sento ed è distinto dalla cassa
+1_basso_livello: giusto
+1_passaggio_12: naturale
+1_passaggio_23: brusco
+1_fuori_posto: no
+1_fuori_posto_dove: -
+2_c1_differenza: sì
+2_c1_preferita: la prima
+2_c1_perche: Gradisco poco il registro adottato nella seconda clip sulla lead con questo suono.
+2_c2_differenza: no
+2_c2_preferita: nessuna
+2_c2_perche: -
+2_c3_differenza: sì
+2_c3_preferita: la seconda
+2_c3_perche: non c'è una ragione specifica, semplicemente la melodia mi sembra più "comunicativa"
+3_scatti: no.
+3_osservazioni: Molto meglio a livello di struttura generale.
+
+Gusto personale:
+- Gradirei un po' più di groove sul basso
+
+Problemino:
+- Il kick e il resto dell'arrangiamento non sono "incollati", a volte sembra che il kick vada per cazzi suoi.
+
+Per capire che cosa intendo, cercate quanto più materiale ed informazioni possibili su uno dei pezzi che ha rivoluzionato l'hip-hop (il break di batteria è stato campionato fino alla morte).
+
+"James Brown - Funky Drummer", porre particolare attenzione a come la batteria ascolta gli accenti che pone la band e segue l'arrangiamento generale. Il break solo batteria poi è spettacolare...
+3_affaticamento: No in realtà.
+3_durata: 15 minuti

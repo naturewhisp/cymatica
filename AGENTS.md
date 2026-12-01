@@ -134,3 +134,17 @@ Risks or follow-up
 ### 5.3 Suggerimenti degli esperti
 
 Non perdere i consigli degli ascoltatori esperti nella documentazione. Ogni suggerimento entra subito come voce nominata nell'ADR della milestone attiva (oggi ADR-0007 §8.1), con una destinazione verificabile. Ogni checkpoint riesamina le voci con quella scadenza e registra l'esito: adottata, rinviata con nuova destinazione, o scartata con motivo. Un suggerimento non è una decisione finché non viene verificato.
+
+### 5.4 Ascoltatore agente (D-M2-55)
+
+Gemini è l'**ascoltatore agente**: decide le scelte musicali che può sentire; l'esperto resta il gate a ogni checkpoint. Regole complete nella [proposta approvata](docs/M2_5_D-M2-55_Proposal.md):
+
+1. **Cieco per costruzione:** sessione nuova con il solo pacchetto, senza repository, chiavi, ipotesi o registro; accesso dichiarato con i campi del verificatore. Chi ha scritto il materiale non lo ascolta.
+2. **Stesso protocollo degli umani:** pre-registrazione, controlli B0, risposte trascritte prima della chiave, lettura secondo D-M2-52.
+3. **Onestà:** «non so» sempre ammesso; separare ciò che si sente da ciò che si deduce; nessuna nota, istante o causa inventati; strumenti e limiti dichiarati.
+4. **Due esecuzioni** in sessioni nuove; le voci che non coincidono sono dubbie.
+5. **Ambito:** forma, frasi, melodia, altezze, armonia, ripetitività, passaggi, come decisioni intermedie e reversibili (`accepted for implementation`, mai `validated`). **Fuori ambito**, all'esperto: stanchezza, groove e interplay ritmico, registro e timbro, istanti sotto 1 s, click e transitori, ogni voce dubbia.
+6. **Gate e taratura:** a ogni checkpoint l'esperto ascolta; una sua indicazione contraria riapre la decisione. Sotto l'80 % di concordanza sulle voci chiuse, l'ambito si riduce alle voci concordanti fino al gate successivo.
+7. **Nessuno giudica da solo il proprio lavoro;** mai inviare produzione dell'esperto, chiavi o nomi; dove si chiede evidenza umana, l'ascolto agente non la sostituisce.
+
+**Da M3:** musica a Gemini, grafica a Claude, il resto intercambiabile; ciascuno rivede l'altro (anche per §5.1.1).

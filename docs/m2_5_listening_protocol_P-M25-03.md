@@ -8,6 +8,7 @@
 
 - **Esperto** (ascoltatore principale), come negli ascolti precedenti. Il suo nome non compare nei documenti.
 - **Secondo ascoltatore**, senza formazione musicale richiesta (indicazione del titolare del 2026-11-03): risponde solo alle domande semplici del §6.
+- **Ascoltatore agente** (Gemini, [D-M2-55](M2_5_D-M2-55_Proposal.md), dal 2026-12-01): stesso pacchetto e stessa pagina, in una sessione nuova senza accesso al repository, due esecuzioni; la pagina gli chiede di dichiarare accesso, strumenti e dubbi. Decide solo nel suo ambito; l'esperto resta il gate.
 - Chi conduce (il titolare) prepara l'ordine delle clip e tiene la chiave fino a fine sessione.
 
 ## 2. Prima dell'ascolto

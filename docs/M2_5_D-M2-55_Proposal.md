@@ -1,0 +1,50 @@
+# Proposta D-M2-55 — Gemini come ascoltatore agente e ripartizione del lavoro
+
+- **Stato:** **approvata** dal titolare il 2026-12-01. Applicata: AGENTS §5.4, P-M25-03 §1, ADR-0007 D-M2-55.
+- **Origine:** idea del titolare (2026-12-01) dopo il terzo ascolto: usare Gemini per prendere le decisioni musicali su ciò che sente, così da arrivare all'esperto con un lavoro completo e un gate finale; da M3 la parte musicale a Gemini e quella grafica a Claude, intercambiabili altrove e revisori l'uno dell'altro.
+- **Evidenza:** [terzo ascolto](m2_5_cp3_expert_listening_2026-11-30.md), §5 e §7. Una sessione: 16 risposte chiuse su 17 uguali a quelle dell'esperto, coppie identiche nei verdetti, controlli B0 superati; altezze e armonia riconosciute bene, registro e istanti meno affidabili (circa 1 s); sottostima della stanchezza (2 contro 4) e dell'interplay fra kick e accenti, che Gemini stesso ha indicato come limiti.
+- **Cecità della sessione del 2026-11-26:** verificata dal titolare sul ragionamento e sul log d'accesso ai file: Gemini ha usato solo lo zip e la pagina, senza leggere chiave, ipotesi o registro.
+- **Regole toccate:** D-M2-51 e D-M2-52 (peso dell'esperto, classi delle indicazioni), D-M2-53 (Gemini non usato come ascoltatore), D-M2-30, P-M25-03, AGENTS §5.1 (l'evidenza umana richiesta non si sostituisce), §5.1.1 (revisione indipendente), D-M2-54 (verificatore).
+
+## 1. Ruolo
+
+Gemini diventa **ascoltatore agente**: il primo giudice di ciò che può sentire. L'esperto resta il **gate** a ogni checkpoint e il giudice dei punti che Gemini non copre o su cui dichiara dubbio. Emenda D-M2-53 nella parte «Gemini non è usato come ascoltatore».
+
+## 2. Regole
+
+| # | Regola |
+|---|---|
+| R1 | **Cieco per costruzione.** Ogni ascolto si fa in una sessione nuova con il solo pacchetto (zip e pagina), senza accesso al repository, a chiavi, ipotesi o registro. L'accesso si dichiara con i campi del verificatore (`repository`, `sealed`, `diagnostic_pack`, `code_execution`); il titolare conserva il log. La sessione che ascolta non è quella che ha scritto il materiale |
+| R2 | **Stesso protocollo degli umani.** Pre-registrazione con hash, controlli B0 (coppia identica, duplicato), risposte trascritte prima di aprire la chiave, lettura secondo D-M2-52 |
+| R3 | **Onestà.** «Non so» è sempre ammesso; si separa ciò che si sente da ciò che si deduce; nessuna nota, istante o causa inventati per sembrare precisi; si dichiara ogni strumento usato; si riportano i propri limiti. Il pacchetto lo chiede esplicitamente |
+| R4 | **Due esecuzioni.** Ogni ascolto si ripete in due sessioni nuove. Le voci che non coincidono sono dubbie |
+| R5 | **Ambito delle decisioni.** Gemini decide da solo scelte intermedie e reversibili fra candidati: forma, frasi, melodia, altezze, armonia, ripetitività, passaggi. Esito: `accepted for implementation`, mai `validated` |
+| R6 | **Fuori ambito**, all'esperto o aperto: stanchezza e sensazione d'insieme, interplay ritmico e groove, registro e timbro, istanti più precisi di 1 s, click e transitori brevi, ogni voce dichiarata dubbia o non coincidente in R4 |
+| R7 | **Gate dell'esperto.** A ogni checkpoint l'esperto ascolta il risultato con il protocollo P-M25-03. Una sua indicazione contraria riapre la decisione; vale D-M2-52 |
+| R8 | **Taratura.** A ogni gate si confrontano voce per voce Gemini e l'esperto. Se la concordanza sulle voci chiuse scende sotto l'80 % in un gate, l'ambito di R5 si riduce alle voci concordanti fino al gate successivo |
+| R9 | **Nessuno giudica da solo il proprio lavoro.** Il materiale scritto da Gemini è valutato da un'altra sessione cieca e dall'esperto al gate; lo stesso vale per Claude sulla grafica |
+| R10 | **Riservatezza.** Mai inviare la produzione dell'esperto, chiavi, nomi o materiale non nostro; solo pacchetti generati dal repository |
+| R11 | **Evidenza umana.** Dove specifica, DESIGN o AGENTS chiedono un ascolto o un playtest umano, l'ascolto agente non lo sostituisce |
+
+## 3. Ripartizione del lavoro (da M3)
+
+| Area | Responsabile | Revisore |
+|---|---|---|
+| Musica: composizione, forma, timbri, ascolti agente | Gemini | Claude (misure, contratti, codice) ed esperto al gate |
+| Grafica: VisualProbe, fotogrammi, accessibilità visiva | Claude | Gemini |
+| Altro (runtime, misure, CACP, documenti) | intercambiabili | l'altro agente |
+
+Valgono per entrambi AGENTS, la specifica e DESIGN; ogni passaggio di consegne è un documento nel repository. La revisione indipendente di AGENTS §5.1.1 si fa con l'altro agente.
+
+## 4. Che cosa cambia
+
+- **AGENTS.md:** nuovo §5.4 «Ascoltatore agente» (R1–R11) e la ripartizione del §3 come riferimento.
+- **P-M25-03:** partecipanti (ascoltatore agente accanto all'esperto e al secondo ascoltatore), domanda d'onestà nella pagina, campi d'accesso nel modulo.
+- **ADR-0007:** riga D-M2-55; emenda D-M2-53 e precisa D-M2-51/52.
+- **Fino a M3:** Gemini è ascoltatore agente; la ripartizione del lavoro parte da M3.
+
+## 5. Alternative scartate
+
+- **Gemini solo descrittivo** (com'era): spreca un canale che sente ciò che Claude non sente.
+- **Gemini al posto dell'esperto:** contrario ad AGENTS §5.1 e ai limiti misurati (stanchezza, interplay).
+- **Un solo ascolto per prova:** un modello può rispondere diversamente a ogni esecuzione (R4).
