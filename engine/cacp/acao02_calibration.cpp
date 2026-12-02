@@ -212,6 +212,16 @@ audio::MusicalContentFingerprint fixturePlanFingerprint(std::uint64_t seed) {
 
 } // namespace
 
+std::array<RoleSetEvaluation, kRoleCount> evaluateStemCapture(const StemCapture& cap, const std::vector<AppliedEventRecord>& applied,
+                                                              const std::array<RoleOnsetProfile, kRoleCount>& profile) {
+    return evaluateCapture(cap, applied, profile);
+}
+
+CaptureCheck stemProbeCaptureCheck(bool passed, const std::string& failure, std::uint64_t expectedFrames, const StemCapture& cap,
+                                   std::uint64_t appliedOverflow) {
+    return probeCaptureCheck(passed, failure, expectedFrames, cap, appliedOverflow);
+}
+
 std::string captureInvalidReason(const CaptureCheck& c) {
     std::ostringstream s;
     if (!c.rendered) s << "render not executed" << (c.probeFailure.empty() ? "" : " (" + c.probeFailure + ")") << "; ";

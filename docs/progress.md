@@ -4220,5 +4220,22 @@ Release e Debug `/WX`, 345 test. Committato (a0e8859).
 - Le soglie che la fase d di M2.4 proporrebbe sono solo diagnostiche; la verifica è E3.
 - **`full_m2_suite`: verdetto PASS**, il primo in M2.5: `acao02_v1` non è più `INCONCLUSIVE`.
 
-Release e Debug `/WX`, 346 test. Non committato.
+Release e Debug `/WX`, 346 test. Committato (c07ce9e).
+
+**M2.5.5, E3, pre-registrazione (2026-12-02)** [documento](research/M2_5_5_E3_Threshold_Verification_Preregistration.md), SHA-256 (LF) `f440d99d4bf11768df5aba997e6d52d5156ad0743b3001749bd1922e10b9d19d`. Soglie H-01 e H-02 verificate senza ritocchi su tutti i **64** seed 1–64 con la variante estratta, profilo v2. **Erratum su D-M2-62:** i seed 1–64 diversi dal 1337 sono 64, non 63 (ADR-0009 e ingresso di M2.5.5). Una soglia regge se vale su tutti i seed validi; con più di 6 seed non validi l'esito è `INCONCLUSIVE`; le alternative per CP-5 sono dichiarate. Predizioni V1–V6. Non committato.
+
+**E3, precisazioni prima dei numeri (2026-12-02).** Il documento firmato non dice come si misura né come si legge la seconda parte di V3 (rilascio della Trama a 80 ms contro 2 ms). Le fisso qui, prima di eseguire, senza modificare il documento: ogni seed si rende anche con tutti i rilasci ordinari a 2 ms (override offline, 96 frame, cioè la Trama di prima di D-M2-59); la parte è confermata se la precisione della Trama su tutte le rilevazioni è più alta a 80 ms **in ogni** seed confrontato. Scenario `threshold_verification_v1` scritto; Release `/WX`, 346 test.
+
+**M2.5.5, E3, risultati (2026-12-02)** [documento](research/M2_5_5_E3_Threshold_Verification_Results.md), [manifest](research/experiments/m25_5_e3/threshold_verification_v1_manifest.json).
+- `threshold_verification_v1`: `MEASURED`, 64 seed, nessuno non valido (melodia 33/31, armonie 19/27/18).
+- **Le soglie H-01 e H-02 reggono su tutti i 64 seed.** Minimi:
+  - Pulso 0,997/1,000;
+  - Corpo 0,862/0,944;
+  - Trama 1,000/1,000;
+  - Vettore 0,933/0,764 (il minimo viene dal generatore; con T3 0,996/0,985);
+  - H-02 a 1,000 ovunque.
+- La Trama a 80 ms ha precisione più alta che a 2 ms in tutti i 64 seed (differenza minima 0,70).
+- Predizioni V1–V6 confermate.
+- Scelte per CP-5, non fatte qui: H-01 o le soglie più strette della regola di M2.4; H-02.
+- Release e Debug `/WX`, 346 test. Committato (commit di E3).
 

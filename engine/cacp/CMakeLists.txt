@@ -56,6 +56,8 @@ add_library(cymatica_cacp STATIC
     slot_occupancy.h
     cp3_check_piece.cpp
     cp3_check_piece.h
+    threshold_verification.cpp
+    threshold_verification.h
     form_investigation.cpp
     form_investigation.h
     warped_plan_render.cpp

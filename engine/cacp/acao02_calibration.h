@@ -142,6 +142,15 @@ struct VerificationSet {
 [[nodiscard]] VerificationSet verificationSetFromCaptures(std::string name, const std::vector<CaptureCheck>& checks,
                                                          const std::array<RoleSetEvaluation, kRoleCount>& roles);
 
+// The per-role evaluation of one capture with a given profile and the capture check of a scenario probe render: the
+// code of phases b-d, public for threshold_verification_v1 (M2.5.5 E3) so that the verification measures exactly
+// what acao02_v1 measures
+[[nodiscard]] std::array<RoleSetEvaluation, kRoleCount> evaluateStemCapture(const StemCapture& cap,
+                                                                           const std::vector<AppliedEventRecord>& applied,
+                                                                           const std::array<RoleOnsetProfile, kRoleCount>& profile);
+[[nodiscard]] CaptureCheck stemProbeCaptureCheck(bool passed, const std::string& failure, std::uint64_t expectedFrames,
+                                                 const StemCapture& cap, std::uint64_t appliedOverflow);
+
 struct Acao02Result {
     bool completed{false};
     // MEASURED only when every capture is valid, the reconstruction is exact and the calibrated profile equals

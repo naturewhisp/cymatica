@@ -1,0 +1,4620 @@
+{
+  "b_harmony_counts": [
+    19,
+    27,
+    18
+  ],
+  "golden_pcm": "NOT_APPLICABLE",
+  "invalid_seeds": 0,
+  "melody_counts": [
+    33,
+    31
+  ],
+  "per_role": {
+    "corpo": {
+      "precision50": {
+        "all": {
+          "holds": true,
+          "median": 0.9582541191381495,
+          "min": 0.9435483870967742,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.5
+        },
+        "melody0": {
+          "holds": true,
+          "median": 0.9606299212598425,
+          "min": 0.9435483870967742,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.5
+        },
+        "melody1": {
+          "holds": true,
+          "median": 0.9565217391304348,
+          "min": 0.9437751004016064,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.5
+        }
+      },
+      "precision_excl_releases": {
+        "all": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody0": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody1": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.95
+        }
+      },
+      "recall50": {
+        "all": {
+          "holds": true,
+          "median": 0.9440534376018247,
+          "min": 0.8622047244094488,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.75
+        },
+        "melody0": {
+          "holds": true,
+          "median": 0.933852140077821,
+          "min": 0.8962655601659751,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.75
+        },
+        "melody1": {
+          "holds": true,
+          "median": 0.9543726235741445,
+          "min": 0.8622047244094488,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.75
+        }
+      }
+    },
+    "pulso": {
+      "precision50": {
+        "all": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody0": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody1": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.95
+        }
+      },
+      "precision_excl_releases": {
+        "all": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody0": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody1": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.95
+        }
+      },
+      "recall50": {
+        "all": {
+          "holds": true,
+          "median": 0.9977477477477478,
+          "min": 0.9974226804123711,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.9
+        },
+        "melody0": {
+          "holds": true,
+          "median": 0.9977477477477478,
+          "min": 0.9975728155339806,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.9
+        },
+        "melody1": {
+          "holds": true,
+          "median": 0.9977678571428571,
+          "min": 0.9974226804123711,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.9
+        }
+      }
+    },
+    "trama": {
+      "precision50": {
+        "all": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.4
+        },
+        "melody0": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.4
+        },
+        "melody1": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.4
+        }
+      },
+      "precision_excl_releases": {
+        "all": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody0": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody1": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.95
+        }
+      },
+      "recall50": {
+        "all": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.7
+        },
+        "melody0": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.7
+        },
+        "melody1": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.7
+        }
+      }
+    },
+    "vettore": {
+      "precision50": {
+        "all": {
+          "holds": true,
+          "median": 0.9847328244274809,
+          "min": 0.7641752577319587,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.45
+        },
+        "melody0": {
+          "holds": true,
+          "median": 0.8259109311740891,
+          "min": 0.7641752577319587,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.45
+        },
+        "melody1": {
+          "holds": true,
+          "median": 0.9847328244274809,
+          "min": 0.9847328244274809,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.45
+        }
+      },
+      "precision_excl_releases": {
+        "all": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody0": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.95
+        },
+        "melody1": {
+          "holds": true,
+          "median": 1.0,
+          "min": 1.0,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.95
+        }
+      },
+      "recall50": {
+        "all": {
+          "holds": true,
+          "median": 0.9938246536072624,
+          "min": 0.9330065359477124,
+          "passing": 64,
+          "seeds": 64,
+          "share": 1.0,
+          "threshold": 0.9
+        },
+        "melody0": {
+          "holds": true,
+          "median": 0.9794776119402985,
+          "min": 0.9330065359477124,
+          "passing": 33,
+          "seeds": 33,
+          "share": 1.0,
+          "threshold": 0.9
+        },
+        "melody1": {
+          "holds": true,
+          "median": 0.9961389961389961,
+          "min": 0.9961389961389961,
+          "passing": 31,
+          "seeds": 31,
+          "share": 1.0,
+          "threshold": 0.9
+        }
+      }
+    }
+  },
+  "predictions": {
+    "V1": true,
+    "V2": true,
+    "V3": true,
+    "V3_release": true,
+    "V3_thresholds": true,
+    "V4": true,
+    "V5": true,
+    "V6": true
+  },
+  "preregistration": "docs/research/M2_5_5_E3_Threshold_Verification_Preregistration.md",
+  "profile": "stem_onset_profile_v2",
+  "profile_sha256": "37fb44b64bc12eec74efd842e7a23a111cf694358aeea5a19d4e85a3be816f1f",
+  "scenario": "threshold_verification_v1",
+  "seeds": [
+    {
+      "roles": {
+        "corpo": {
+          "detections": 270,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.9703703703703703,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9458483754512635,
+          "references": 277,
+          "release_detections": 8,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 411,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9975728155339806,
+          "references": 412,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 320,
+          "err_median_ms": 0.09375000000844125,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 320,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 548,
+          "err_median_ms": 0.3749999996784936,
+          "precision50": 0.9142335766423357,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.978515625,
+          "references": 512,
+          "release_detections": 47,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 1,
+      "trama_2ms": {
+        "detections": 320,
+        "err_median_ms": 84.20833333333633,
+        "precision50": 0.0,
+        "precision_excl_releases": 0.0,
+        "recall50": 0.0,
+        "references": 320,
+        "release_detections": 320,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 1.0,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 253,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.9565217391304348,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9063670411985019,
+          "references": 267,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 439,
+          "err_median_ms": -0.29166666666924357,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977272727272727,
+          "references": 440,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 324,
+          "err_median_ms": 0.2395833333324049,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 324,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 2,
+      "trama_2ms": {
+        "detections": 324,
+        "err_median_ms": 83.64583333333542,
+        "precision50": 0.06481481481481481,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.06481481481481481,
+        "references": 324,
+        "release_detections": 303,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9351851851851852,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 2,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 13,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 261,
+          "err_median_ms": -0.6666666663193155,
+          "precision50": 0.9731800766283525,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9584905660377359,
+          "references": 265,
+          "release_detections": 7,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 451,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977876106194691,
+          "references": 452,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 280,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 280,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 562,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.9181494661921709,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9923076923076923,
+          "references": 520,
+          "release_detections": 46,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 3,
+      "trama_2ms": {
+        "detections": 281,
+        "err_median_ms": 82.07291666666805,
+        "precision50": 0.1708185053380783,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.17142857142857143,
+        "references": 280,
+        "release_detections": 233,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8291814946619217,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 0,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 260,
+          "err_median_ms": 0.37500000033219294,
+          "precision50": 0.9653846153846154,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9330855018587361,
+          "references": 269,
+          "release_detections": 9,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 415,
+          "err_median_ms": 0.1041666666594665,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9975961538461539,
+          "references": 416,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 184,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 184,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 819,
+          "err_median_ms": 0.18749999966871655,
+          "precision50": 0.7863247863247863,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9817073170731707,
+          "references": 656,
+          "release_detections": 175,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 4,
+      "trama_2ms": {
+        "detections": 190,
+        "err_median_ms": 83.88541666666782,
+        "precision50": 0.07368421052631578,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.07608695652173914,
+        "references": 184,
+        "release_detections": 176,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9263157894736842,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 6,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 12,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 259,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.9691119691119691,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9194139194139194,
+          "references": 273,
+          "release_detections": 8,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 427,
+          "err_median_ms": -0.1874999999955662,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976635514018691,
+          "references": 428,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 292,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 292,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 5,
+      "trama_2ms": {
+        "detections": 293,
+        "err_median_ms": 82.6875000000058,
+        "precision50": 0.13993174061433447,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.1404109589041096,
+        "references": 292,
+        "release_detections": 252,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8600682593856656,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 249,
+          "err_median_ms": -0.6666666663193155,
+          "precision50": 0.9437751004016064,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9670781893004116,
+          "references": 243,
+          "release_detections": 14,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 495,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9979838709677419,
+          "references": 496,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 136,
+          "err_median_ms": -0.37499999999823785,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 136,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 6,
+      "trama_2ms": {
+        "detections": 136,
+        "err_median_ms": 83.78125000000125,
+        "precision50": 0.10294117647058823,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.10294117647058823,
+        "references": 136,
+        "release_detections": 122,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8970588235294118,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 264,
+          "err_median_ms": -0.20833333299918877,
+          "precision50": 0.9696969696969697,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9516728624535316,
+          "references": 269,
+          "release_detections": 8,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 439,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977272727272727,
+          "references": 440,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 296,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 296,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 578,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.9083044982698962,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9794776119402985,
+          "references": 536,
+          "release_detections": 53,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 7,
+      "trama_2ms": {
+        "detections": 296,
+        "err_median_ms": 83.78125000000125,
+        "precision50": 0.0472972972972973,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.0472972972972973,
+        "references": 296,
+        "release_detections": 282,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9527027027027027,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 263,
+          "err_median_ms": -0.531249999660588,
+          "precision50": 0.9581749049429658,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9581749049429658,
+          "references": 263,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 443,
+          "err_median_ms": -0.29166666666924357,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977477477477478,
+          "references": 444,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 320,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 320,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 776,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.7641752577319587,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9883333333333333,
+          "references": 600,
+          "release_detections": 183,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 8,
+      "trama_2ms": {
+        "detections": 320,
+        "err_median_ms": 82.83333333334042,
+        "precision50": 0.0875,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.0875,
+        "references": 320,
+        "release_detections": 292,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9125,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 2,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 12,
+        "b_harmony": 0,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 258,
+          "err_median_ms": 0.6666666670014365,
+          "precision50": 0.9612403100775194,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.8985507246376812,
+          "references": 276,
+          "release_detections": 10,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 435,
+          "err_median_ms": -0.1874999999955662,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977064220183486,
+          "references": 436,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 252,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 252,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 468,
+          "err_median_ms": 0.3749999996784936,
+          "precision50": 0.9978632478632479,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9491869918699187,
+          "references": 492,
+          "release_detections": 1,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 9,
+      "trama_2ms": {
+        "detections": 253,
+        "err_median_ms": 83.27083333334429,
+        "precision50": 0.16205533596837945,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.1626984126984127,
+        "references": 252,
+        "release_detections": 212,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8379446640316206,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 4,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 13,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 252,
+          "err_median_ms": 0.0833333336700548,
+          "precision50": 0.9523809523809523,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9411764705882353,
+          "references": 255,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 439,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977272727272727,
+          "references": 440,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 184,
+          "err_median_ms": -0.37499999999823785,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 184,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 10,
+      "trama_2ms": {
+        "detections": 190,
+        "err_median_ms": 84.02083333334076,
+        "precision50": 0.07368421052631578,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.07608695652173914,
+        "references": 184,
+        "release_detections": 176,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9263157894736842,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 2,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 231,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.9653679653679653,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9102040816326531,
+          "references": 245,
+          "release_detections": 8,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 483,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9979338842975206,
+          "references": 484,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 192,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 192,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 11,
+      "trama_2ms": {
+        "detections": 192,
+        "err_median_ms": 83.31250000000523,
+        "precision50": 0.14583333333333334,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.14583333333333334,
+        "references": 192,
+        "release_detections": 164,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8541666666666666,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 3,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 261,
+          "err_median_ms": -0.6666666663264209,
+          "precision50": 0.9731800766283525,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9584905660377359,
+          "references": 265,
+          "release_detections": 7,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 443,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977477477477478,
+          "references": 444,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 292,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 292,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 12,
+      "trama_2ms": {
+        "detections": 293,
+        "err_median_ms": 82.50000000001023,
+        "precision50": 0.13993174061433447,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.1404109589041096,
+        "references": 292,
+        "release_detections": 252,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8600682593856656,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 12,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 273,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.9597069597069597,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9390681003584229,
+          "references": 279,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 407,
+          "err_median_ms": 0.1041666666594665,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9975490196078431,
+          "references": 408,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 204,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 204,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 13,
+      "trama_2ms": {
+        "detections": 210,
+        "err_median_ms": 83.88541666666782,
+        "precision50": 0.06666666666666667,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.06862745098039216,
+        "references": 204,
+        "release_detections": 196,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9333333333333333,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 6,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 2,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 269,
+          "err_median_ms": 0.4583333336665163,
+          "precision50": 0.9591078066914498,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9314079422382672,
+          "references": 277,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 411,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9975728155339806,
+          "references": 412,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 276,
+          "err_median_ms": -0.21874999999482725,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 276,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 572,
+          "err_median_ms": 0.562499999665178,
+          "precision50": 0.9178321678321678,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9794776119402985,
+          "references": 536,
+          "release_detections": 47,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 14,
+      "trama_2ms": {
+        "detections": 277,
+        "err_median_ms": 83.64583333333542,
+        "precision50": 0.09747292418772563,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.09782608695652174,
+        "references": 276,
+        "release_detections": 250,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9025270758122743,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 4,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 12,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 240,
+          "err_median_ms": -0.20833333299918877,
+          "precision50": 0.9625,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.8988326848249028,
+          "references": 257,
+          "release_detections": 9,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 451,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977876106194691,
+          "references": 452,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 136,
+          "err_median_ms": 3.552713678800501e-12,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 136,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 730,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.8232876712328767,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9449685534591195,
+          "references": 636,
+          "release_detections": 129,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 15,
+      "trama_2ms": {
+        "detections": 136,
+        "err_median_ms": 83.68750000000347,
+        "precision50": 0.10294117647058823,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.10294117647058823,
+        "references": 136,
+        "release_detections": 122,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8970588235294118,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 6,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 12,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 259,
+          "err_median_ms": -0.20833333299918877,
+          "precision50": 0.972972972972973,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9197080291970803,
+          "references": 274,
+          "release_detections": 7,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 419,
+          "err_median_ms": -0.1874999999955662,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976190476190476,
+          "references": 420,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 304,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 304,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 475,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.9978947368421053,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9556451612903226,
+          "references": 496,
+          "release_detections": 1,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 16,
+      "trama_2ms": {
+        "detections": 305,
+        "err_median_ms": 83.21875000000745,
+        "precision50": 0.11147540983606558,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.1118421052631579,
+        "references": 304,
+        "release_detections": 271,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8885245901639345,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 12,
+        "b_harmony": 0,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 272,
+          "err_median_ms": 0.4583333336665163,
+          "precision50": 0.9558823529411765,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9454545454545454,
+          "references": 275,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 387,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9974226804123711,
+          "references": 388,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 368,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 368,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 17,
+      "trama_2ms": {
+        "detections": 369,
+        "err_median_ms": 83.72916666667152,
+        "precision50": 0.05420054200542006,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.05434782608695652,
+        "references": 368,
+        "release_detections": 349,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.94579945799458,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 2,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 2,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 231,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.9653679653679653,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9139344262295082,
+          "references": 244,
+          "release_detections": 8,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 463,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978448275862069,
+          "references": 464,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 212,
+          "err_median_ms": 0.20833333333314386,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 212,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 18,
+      "trama_2ms": {
+        "detections": 212,
+        "err_median_ms": 83.64583333333542,
+        "precision50": 0.09905660377358491,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.09905660377358491,
+        "references": 212,
+        "release_detections": 191,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9009433962264151,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 3,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 11,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 222,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.972972972972973,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.8962655601659751,
+          "references": 241,
+          "release_detections": 6,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 471,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978813559322034,
+          "references": 472,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 200,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 200,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 692,
+          "err_median_ms": 0.3749999996784936,
+          "precision50": 0.8251445086705202,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9330065359477124,
+          "references": 612,
+          "release_detections": 121,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 19,
+      "trama_2ms": {
+        "detections": 200,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.145,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.145,
+        "references": 200,
+        "release_detections": 171,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.855,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 3,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 13,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 243,
+          "err_median_ms": -0.7187499996632596,
+          "precision50": 0.9547325102880658,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9547325102880658,
+          "references": 243,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 511,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.998046875,
+          "references": 512,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 124,
+          "err_median_ms": -0.4270833333279711,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 124,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 20,
+      "trama_2ms": {
+        "detections": 124,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.1693548387096774,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.1693548387096774,
+        "references": 124,
+        "release_detections": 103,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8306451612903226,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 243,
+          "err_median_ms": 0.45833333366829265,
+          "precision50": 0.9506172839506173,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9094488188976378,
+          "references": 254,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 455,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978070175438597,
+          "references": 456,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 172,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 172,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 710,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.8183098591549296,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9493464052287581,
+          "references": 612,
+          "release_detections": 129,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 21,
+      "trama_2ms": {
+        "detections": 178,
+        "err_median_ms": 83.64583333333542,
+        "precision50": 0.11797752808988764,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.12209302325581395,
+        "references": 172,
+        "release_detections": 157,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8820224719101124,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 11,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 268,
+          "err_median_ms": -0.20833333299918877,
+          "precision50": 0.9477611940298507,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9657794676806084,
+          "references": 263,
+          "release_detections": 14,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 427,
+          "err_median_ms": -0.3749999999911324,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976635514018691,
+          "references": 428,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 320,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 320,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 22,
+      "trama_2ms": {
+        "detections": 320,
+        "err_median_ms": 83.02083333333599,
+        "precision50": 0.0875,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.0875,
+        "references": 320,
+        "release_detections": 292,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9125,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 2,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 249,
+          "err_median_ms": -0.6666666663193155,
+          "precision50": 0.9437751004016064,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9670781893004116,
+          "references": 243,
+          "release_detections": 14,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 471,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978813559322034,
+          "references": 472,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 160,
+          "err_median_ms": -0.11458333332825532,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 160,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 23,
+      "trama_2ms": {
+        "detections": 166,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.1686746987951807,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.175,
+        "references": 160,
+        "release_detections": 138,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8313253012048193,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 234,
+          "err_median_ms": -0.8645833329907759,
+          "precision50": 0.9658119658119658,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9535864978902954,
+          "references": 237,
+          "release_detections": 8,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 491,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9979674796747967,
+          "references": 492,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 188,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 188,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 771,
+          "err_median_ms": 0.3749999996784936,
+          "precision50": 0.7898832684824902,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9886363636363636,
+          "references": 616,
+          "release_detections": 162,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 24,
+      "trama_2ms": {
+        "detections": 188,
+        "err_median_ms": 82.6875000000058,
+        "precision50": 0.18617021276595744,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.18617021276595744,
+        "references": 188,
+        "release_detections": 153,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8138297872340425,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 3,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 0,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 269,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.9591078066914498,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9314079422382672,
+          "references": 277,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 431,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976851851851852,
+          "references": 432,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 180,
+          "err_median_ms": -0.45833333332723214,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 180,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 600,
+          "err_median_ms": 0.18749999966871655,
+          "precision50": 0.9216666666666666,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9804964539007093,
+          "references": 564,
+          "release_detections": 47,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 25,
+      "trama_2ms": {
+        "detections": 180,
+        "err_median_ms": 84.16666666666828,
+        "precision50": 0.0,
+        "precision_excl_releases": 0.0,
+        "recall50": 0.0,
+        "references": 180,
+        "release_detections": 180,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 1.0,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 6,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 12,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 266,
+          "err_median_ms": 0.18750000033662673,
+          "precision50": 0.9548872180451128,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.951310861423221,
+          "references": 267,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 423,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976415094339622,
+          "references": 424,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 332,
+          "err_median_ms": 0.16666666667219943,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 332,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 771,
+          "err_median_ms": -0.052083333663688336,
+          "precision50": 0.7652399481193255,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9768211920529801,
+          "references": 604,
+          "release_detections": 181,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 26,
+      "trama_2ms": {
+        "detections": 332,
+        "err_median_ms": 83.64583333333542,
+        "precision50": 0.06325301204819277,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.06325301204819277,
+        "references": 332,
+        "release_detections": 311,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9367469879518072,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 2,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 263,
+          "err_median_ms": 0.45833333366829265,
+          "precision50": 0.9543726235741445,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.916058394160584,
+          "references": 274,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 427,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976635514018691,
+          "references": 428,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 336,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 336,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 27,
+      "trama_2ms": {
+        "detections": 336,
+        "err_median_ms": 83.78125000000125,
+        "precision50": 0.041666666666666664,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.041666666666666664,
+        "references": 336,
+        "release_detections": 322,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9583333333333334,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 2,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 11,
+        "b_harmony": 2,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 261,
+          "err_median_ms": 0.45833333366829265,
+          "precision50": 0.9540229885057471,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9188191881918819,
+          "references": 271,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 419,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976190476190476,
+          "references": 420,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 332,
+          "err_median_ms": 0.20833333333314386,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 332,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 643,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.7993779160186625,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9448529411764706,
+          "references": 544,
+          "release_detections": 129,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 28,
+      "trama_2ms": {
+        "detections": 332,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.06325301204819277,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.06325301204819277,
+        "references": 332,
+        "release_detections": 311,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9367469879518072,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 2,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 264,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.9583333333333334,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9547169811320755,
+          "references": 265,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 455,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978070175438597,
+          "references": 456,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 156,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 156,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 29,
+      "trama_2ms": {
+        "detections": 162,
+        "err_median_ms": 1.2708333333364408,
+        "precision50": 0.25925925925925924,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.2692307692307692,
+        "references": 156,
+        "release_detections": 120,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.7407407407407407,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 6,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 251,
+          "err_median_ms": -0.20833333299208334,
+          "precision50": 0.9561752988047809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.933852140077821,
+          "references": 257,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 463,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978448275862069,
+          "references": 464,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 160,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 160,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 819,
+          "err_median_ms": 0.18749999966871655,
+          "precision50": 0.7863247863247863,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9817073170731707,
+          "references": 656,
+          "release_detections": 175,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 30,
+      "trama_2ms": {
+        "detections": 160,
+        "err_median_ms": 84.16666666666828,
+        "precision50": 0.0,
+        "precision_excl_releases": 0.0,
+        "recall50": 0.0,
+        "references": 160,
+        "release_detections": 160,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 1.0,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 254,
+          "err_median_ms": 0.45833333366829265,
+          "precision50": 0.9606299212598425,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9070631970260223,
+          "references": 269,
+          "release_detections": 10,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 443,
+          "err_median_ms": 0.1041666666594665,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977477477477478,
+          "references": 444,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 156,
+          "err_median_ms": -0.3124999999997158,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 156,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 526,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.9980988593155894,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9375,
+          "references": 560,
+          "release_detections": 1,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 31,
+      "trama_2ms": {
+        "detections": 156,
+        "err_median_ms": 83.78125000000125,
+        "precision50": 0.08974358974358974,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.08974358974358974,
+        "references": 156,
+        "release_detections": 142,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9102564102564102,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 6,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 13,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 236,
+          "err_median_ms": -0.6666666663335263,
+          "precision50": 0.961864406779661,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9578059071729957,
+          "references": 237,
+          "release_detections": 9,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 475,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978991596638656,
+          "references": 476,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 200,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 200,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 788,
+          "err_median_ms": 0.18749999966871655,
+          "precision50": 0.7855329949238579,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9794303797468354,
+          "references": 632,
+          "release_detections": 169,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 32,
+      "trama_2ms": {
+        "detections": 200,
+        "err_median_ms": 83.35416666666617,
+        "precision50": 0.145,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.145,
+        "references": 200,
+        "release_detections": 171,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.855,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 3,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 12,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 238,
+          "err_median_ms": -0.6666666663264209,
+          "precision50": 0.957983193277311,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9620253164556962,
+          "references": 237,
+          "release_detections": 10,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 475,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978991596638656,
+          "references": 476,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 188,
+          "err_median_ms": 0.3958333333358155,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 188,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 33,
+      "trama_2ms": {
+        "detections": 188,
+        "err_median_ms": 82.6875000000058,
+        "precision50": 0.19148936170212766,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.19148936170212766,
+        "references": 188,
+        "release_detections": 152,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8085106382978724,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 3,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 263,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.9657794676806084,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9372693726937269,
+          "references": 271,
+          "release_detections": 9,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 419,
+          "err_median_ms": -0.1874999999955662,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976190476190476,
+          "references": 420,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 160,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 160,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 819,
+          "err_median_ms": 0.18749999966871655,
+          "precision50": 0.7863247863247863,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9817073170731707,
+          "references": 656,
+          "release_detections": 175,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 34,
+      "trama_2ms": {
+        "detections": 160,
+        "err_median_ms": 84.16666666666828,
+        "precision50": 0.0,
+        "precision_excl_releases": 0.0,
+        "recall50": 0.0,
+        "references": 160,
+        "release_detections": 160,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 1.0,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 6,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 273,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.9597069597069597,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9390681003584229,
+          "references": 279,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 427,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976635514018691,
+          "references": 428,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 268,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 268,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 568,
+          "err_median_ms": 0.562499999665178,
+          "precision50": 0.9172535211267606,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9793233082706767,
+          "references": 532,
+          "release_detections": 47,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 35,
+      "trama_2ms": {
+        "detections": 268,
+        "err_median_ms": 84.02083333334076,
+        "precision50": 0.026119402985074626,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.026119402985074626,
+        "references": 268,
+        "release_detections": 261,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9738805970149254,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 4,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 266,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.9586466165413534,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9550561797752809,
+          "references": 267,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 447,
+          "err_median_ms": -0.29166666666924357,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977678571428571,
+          "references": 448,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 324,
+          "err_median_ms": 0.2395833333324049,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 324,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 36,
+      "trama_2ms": {
+        "detections": 324,
+        "err_median_ms": 83.27083333334429,
+        "precision50": 0.06481481481481481,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.06481481481481481,
+        "references": 324,
+        "release_detections": 303,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9351851851851852,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 2,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 254,
+          "err_median_ms": -0.6666666663193155,
+          "precision50": 0.9645669291338582,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.953307392996109,
+          "references": 257,
+          "release_detections": 9,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 463,
+          "err_median_ms": -0.1874999999955662,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978448275862069,
+          "references": 464,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 136,
+          "err_median_ms": -0.3124999999997158,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 136,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 812,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.7894088669950738,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9953416149068323,
+          "references": 644,
+          "release_detections": 171,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 37,
+      "trama_2ms": {
+        "detections": 142,
+        "err_median_ms": 1.7708333333246173,
+        "precision50": 0.29577464788732394,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.3088235294117647,
+        "references": 136,
+        "release_detections": 100,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.704225352112676,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 6,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 0,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 263,
+          "err_median_ms": 0.45833333366829265,
+          "precision50": 0.9543726235741445,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9194139194139194,
+          "references": 273,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 455,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978070175438597,
+          "references": 456,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 156,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 156,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 503,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.9980119284294234,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9507575757575758,
+          "references": 528,
+          "release_detections": 1,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 38,
+      "trama_2ms": {
+        "detections": 156,
+        "err_median_ms": 83.68750000000347,
+        "precision50": 0.08974358974358974,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.08974358974358974,
+        "references": 156,
+        "release_detections": 142,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9102564102564102,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 6,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 264,
+          "err_median_ms": -0.6666666663193155,
+          "precision50": 0.9583333333333334,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9547169811320755,
+          "references": 265,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 479,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9979166666666667,
+          "references": 480,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 132,
+          "err_median_ms": -0.46874999999602096,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 132,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 39,
+      "trama_2ms": {
+        "detections": 132,
+        "err_median_ms": 82.4479166666734,
+        "precision50": 0.21212121212121213,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.21212121212121213,
+        "references": 132,
+        "release_detections": 104,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.7878787878787878,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 6,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 271,
+          "err_median_ms": -0.20833333299918877,
+          "precision50": 0.948339483394834,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.969811320754717,
+          "references": 265,
+          "release_detections": 14,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 451,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977876106194691,
+          "references": 452,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 240,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 240,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 576,
+          "err_median_ms": 0.18749999966871655,
+          "precision50": 0.9236111111111112,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9851851851851852,
+          "references": 540,
+          "release_detections": 44,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 40,
+      "trama_2ms": {
+        "detections": 241,
+        "err_median_ms": 82.64583333333775,
+        "precision50": 0.1991701244813278,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.2,
+        "references": 240,
+        "release_detections": 193,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8008298755186722,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 4,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 246,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.9634146341463414,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9011406844106464,
+          "references": 263,
+          "release_detections": 9,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 435,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977064220183486,
+          "references": 436,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 152,
+          "err_median_ms": -0.37499999999823785,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 152,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 723,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.8215767634854771,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9834437086092715,
+          "references": 604,
+          "release_detections": 129,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 41,
+      "trama_2ms": {
+        "detections": 152,
+        "err_median_ms": 83.5000000000079,
+        "precision50": 0.11842105263157894,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.11842105263157894,
+        "references": 152,
+        "release_detections": 134,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.881578947368421,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 6,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 10,
+        "b_harmony": 0,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 238,
+          "err_median_ms": -0.6666666663264209,
+          "precision50": 0.957983193277311,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9620253164556962,
+          "references": 237,
+          "release_detections": 10,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 475,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978991596638656,
+          "references": 476,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 188,
+          "err_median_ms": 0.3958333333358155,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 188,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 749,
+          "err_median_ms": 0.3749999996784936,
+          "precision50": 0.7917222963951935,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9883333333333333,
+          "references": 600,
+          "release_detections": 156,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 42,
+      "trama_2ms": {
+        "detections": 188,
+        "err_median_ms": 82.6875000000058,
+        "precision50": 0.19148936170212766,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.19148936170212766,
+        "references": 188,
+        "release_detections": 152,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8085106382978724,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 3,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 265,
+          "err_median_ms": -0.531249999660588,
+          "precision50": 0.9584905660377359,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9584905660377359,
+          "references": 265,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 463,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978448275862069,
+          "references": 464,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 144,
+          "err_median_ms": -0.5416666666633319,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 144,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 43,
+      "trama_2ms": {
+        "detections": 144,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.14583333333333334,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.14583333333333334,
+        "references": 144,
+        "release_detections": 123,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8541666666666666,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 6,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 241,
+          "err_median_ms": -0.5833333329974266,
+          "precision50": 0.9543568464730291,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9126984126984127,
+          "references": 252,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 463,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978448275862069,
+          "references": 464,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 160,
+          "err_median_ms": -0.37499999999823785,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 160,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 741,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.8259109311740891,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9622641509433962,
+          "references": 636,
+          "release_detections": 129,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 44,
+      "trama_2ms": {
+        "detections": 166,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.1686746987951807,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.175,
+        "references": 160,
+        "release_detections": 138,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8313253012048193,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 12,
+        "b_harmony": 0,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 271,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.948339483394834,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.969811320754717,
+          "references": 265,
+          "release_detections": 14,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 459,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978260869565218,
+          "references": 460,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 244,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 244,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 45,
+      "trama_2ms": {
+        "detections": 244,
+        "err_median_ms": 83.64583333333542,
+        "precision50": 0.0860655737704918,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.0860655737704918,
+        "references": 244,
+        "release_detections": 223,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9139344262295082,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 4,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 268,
+          "err_median_ms": -0.20833333299918877,
+          "precision50": 0.9477611940298507,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9657794676806084,
+          "references": 263,
+          "release_detections": 14,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 427,
+          "err_median_ms": -0.3749999999911324,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976635514018691,
+          "references": 428,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 320,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 320,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 46,
+      "trama_2ms": {
+        "detections": 320,
+        "err_median_ms": 83.02083333333599,
+        "precision50": 0.0875,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.0875,
+        "references": 320,
+        "release_detections": 292,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9125,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 2,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 262,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.9580152671755725,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9543726235741445,
+          "references": 263,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 435,
+          "err_median_ms": -0.29166666666924357,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977064220183486,
+          "references": 436,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 320,
+          "err_median_ms": 0.16666666667219943,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 320,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 47,
+      "trama_2ms": {
+        "detections": 321,
+        "err_median_ms": -20.64583333333303,
+        "precision50": 0.14953271028037382,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.15,
+        "references": 320,
+        "release_detections": 273,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8504672897196262,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 2,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 250,
+          "err_median_ms": 3.410605131648481e-10,
+          "precision50": 0.956,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9018867924528302,
+          "references": 265,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 451,
+          "err_median_ms": -0.1874999999955662,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977876106194691,
+          "references": 452,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 240,
+          "err_median_ms": -0.06249999999852207,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 240,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 48,
+      "trama_2ms": {
+        "detections": 241,
+        "err_median_ms": 82.50000000001023,
+        "precision50": 0.1991701244813278,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.2,
+        "references": 240,
+        "release_detections": 193,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8008298755186722,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 4,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 12,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 270,
+          "err_median_ms": -0.3020833330005246,
+          "precision50": 0.9481481481481482,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9660377358490566,
+          "references": 265,
+          "release_detections": 14,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 463,
+          "err_median_ms": -0.1874999999955662,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978448275862069,
+          "references": 464,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 144,
+          "err_median_ms": -0.21874999999482725,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 144,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 49,
+      "trama_2ms": {
+        "detections": 144,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.14583333333333334,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.14583333333333334,
+        "references": 144,
+        "release_detections": 123,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8541666666666666,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 6,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 273,
+          "err_median_ms": 0.45833333366473994,
+          "precision50": 0.9560439560439561,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9422382671480144,
+          "references": 277,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 387,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9974226804123711,
+          "references": 388,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 368,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 368,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 50,
+      "trama_2ms": {
+        "detections": 369,
+        "err_median_ms": 83.88541666666782,
+        "precision50": 0.05420054200542006,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.05434782608695652,
+        "references": 368,
+        "release_detections": 349,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.94579945799458,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 2,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 2,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 246,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.9512195121951219,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9473684210526315,
+          "references": 247,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 467,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978632478632479,
+          "references": 468,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 160,
+          "err_median_ms": -0.11458333332825532,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 160,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 51,
+      "trama_2ms": {
+        "detections": 166,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.1686746987951807,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.175,
+        "references": 160,
+        "release_detections": 138,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8313253012048193,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 249,
+          "err_median_ms": -0.6666666663193155,
+          "precision50": 0.9437751004016064,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9670781893004116,
+          "references": 243,
+          "release_detections": 14,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 495,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9979838709677419,
+          "references": 496,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 136,
+          "err_median_ms": -0.37499999999823785,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 136,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 821,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.7904993909866017,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9833333333333333,
+          "references": 660,
+          "release_detections": 172,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 52,
+      "trama_2ms": {
+        "detections": 136,
+        "err_median_ms": 83.78125000000125,
+        "precision50": 0.10294117647058823,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.10294117647058823,
+        "references": 136,
+        "release_detections": 122,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8970588235294118,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 273,
+          "err_median_ms": 0.45833333366829265,
+          "precision50": 0.9597069597069597,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9390681003584229,
+          "references": 279,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 419,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976190476190476,
+          "references": 420,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 264,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 264,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 53,
+      "trama_2ms": {
+        "detections": 265,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.12830188679245283,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.12878787878787878,
+        "references": 264,
+        "release_detections": 231,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8716981132075472,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 4,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 2,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 243,
+          "err_median_ms": -0.6666666663264209,
+          "precision50": 0.9547325102880658,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9547325102880658,
+          "references": 243,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 487,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9979508196721312,
+          "references": 488,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 148,
+          "err_median_ms": -0.39583333332871007,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 148,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 54,
+      "trama_2ms": {
+        "detections": 154,
+        "err_median_ms": 82.6875000000058,
+        "precision50": 0.22727272727272727,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.23648648648648649,
+        "references": 148,
+        "release_detections": 119,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.7727272727272727,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 266,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.9624060150375939,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9660377358490566,
+          "references": 265,
+          "release_detections": 10,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 427,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976635514018691,
+          "references": 428,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 292,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 292,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 538,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.9256505576208178,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9880952380952381,
+          "references": 504,
+          "release_detections": 40,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 55,
+      "trama_2ms": {
+        "detections": 293,
+        "err_median_ms": 82.50000000001023,
+        "precision50": 0.13993174061433447,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.1404109589041096,
+        "references": 292,
+        "release_detections": 252,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8600682593856656,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 275,
+          "err_median_ms": 3.410605131648481e-10,
+          "precision50": 0.9563636363636364,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.942652329749104,
+          "references": 279,
+          "release_detections": 12,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 431,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976851851851852,
+          "references": 432,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 180,
+          "err_median_ms": -0.499999999995282,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 180,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 56,
+      "trama_2ms": {
+        "detections": 180,
+        "err_median_ms": 84.26041666667317,
+        "precision50": 0.0,
+        "precision_excl_releases": 0.0,
+        "recall50": 0.0,
+        "references": 180,
+        "release_detections": 180,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 1.0,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 6,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 2,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 250,
+          "err_median_ms": 3.410605131648481e-10,
+          "precision50": 0.956,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9018867924528302,
+          "references": 265,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 443,
+          "err_median_ms": -0.1874999999955662,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977477477477478,
+          "references": 444,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 252,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 252,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 489,
+          "err_median_ms": 0.562499999665178,
+          "precision50": 0.9979550102249489,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9457364341085271,
+          "references": 516,
+          "release_detections": 1,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 57,
+      "trama_2ms": {
+        "detections": 253,
+        "err_median_ms": 82.6875000000058,
+        "precision50": 0.16205533596837945,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.1626984126984127,
+        "references": 252,
+        "release_detections": 212,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8379446640316206,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 22,
+        "a_trama_entry": 4,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 12,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 227,
+          "err_median_ms": 0.45833333366829265,
+          "precision50": 0.9647577092511013,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.8622047244094488,
+          "references": 254,
+          "release_detections": 8,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 455,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978070175438597,
+          "references": 456,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 172,
+          "err_median_ms": -0.37499999999823785,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 172,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 58,
+      "trama_2ms": {
+        "detections": 178,
+        "err_median_ms": 83.64583333333542,
+        "precision50": 0.11797752808988764,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.12209302325581395,
+        "references": 172,
+        "release_detections": 157,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8820224719101124,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": false,
+        "b_displacement_start": 12,
+        "b_harmony": 2,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 261,
+          "err_median_ms": -0.10416666632906413,
+          "precision50": 0.9578544061302682,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9259259259259259,
+          "references": 270,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 423,
+          "err_median_ms": -0.29166666666924357,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976415094339622,
+          "references": 424,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 348,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 348,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 418,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9976076555023924,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9742990654205608,
+          "references": 428,
+          "release_detections": 1,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 59,
+      "trama_2ms": {
+        "detections": 348,
+        "err_median_ms": 84.12500000000023,
+        "precision50": 0.020114942528735632,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.020114942528735632,
+        "references": 348,
+        "release_detections": 341,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9798850574712644,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 2,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 13,
+        "b_harmony": 0,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 259,
+          "err_median_ms": 0.45833333366829265,
+          "precision50": 0.972972972972973,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9197080291970803,
+          "references": 274,
+          "release_detections": 7,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 423,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9976415094339622,
+          "references": 424,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 308,
+          "err_median_ms": 0.20833333333314386,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 308,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 439,
+          "err_median_ms": 0.3749999996784936,
+          "precision50": 0.9977220956719818,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9690265486725663,
+          "references": 452,
+          "release_detections": 1,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 60,
+      "trama_2ms": {
+        "detections": 309,
+        "err_median_ms": 83.45833333333985,
+        "precision50": 0.061488673139158574,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.06168831168831169,
+        "references": 308,
+        "release_detections": 290,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9385113268608414,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 10,
+        "b_harmony": 2,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 267,
+          "err_median_ms": -0.6666666663193155,
+          "precision50": 0.9625468164794008,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.969811320754717,
+          "references": 265,
+          "release_detections": 10,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 443,
+          "err_median_ms": 0.0,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977477477477478,
+          "references": 444,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 296,
+          "err_median_ms": 0.2708333333316659,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 296,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -3.268496584496461e-10,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 61,
+      "trama_2ms": {
+        "detections": 296,
+        "err_median_ms": 83.78125000000125,
+        "precision50": 0.0472972972972973,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.0472972972972973,
+        "references": 296,
+        "release_detections": 282,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.9527027027027027,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": -1,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 11,
+        "b_harmony": 1,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 264,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.9734848484848485,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9553903345724907,
+          "references": 269,
+          "release_detections": 7,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 447,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9977678571428571,
+          "references": 448,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 280,
+          "err_median_ms": 0.06249999999852207,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 280,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 590,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.9067796610169492,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9907407407407407,
+          "references": 540,
+          "release_detections": 55,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 62,
+      "trama_2ms": {
+        "detections": 281,
+        "err_median_ms": 81.97916666667027,
+        "precision50": 0.1708185053380783,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.17142857142857143,
+        "references": 280,
+        "release_detections": 233,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8291814946619217,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 3,
+        "aura_motif_a": false,
+        "aura_motif_b": true,
+        "b_displacement_start": 13,
+        "b_harmony": 0,
+        "melody": 0
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 254,
+          "err_median_ms": -0.3958333330018604,
+          "precision50": 0.9566929133858267,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9033457249070632,
+          "references": 269,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 403,
+          "err_median_ms": -0.3749999999911324,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9975247524752475,
+          "references": 404,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 360,
+          "err_median_ms": 0.125000000011255,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 360,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 262,
+          "err_median_ms": -0.1875000003295213,
+          "precision50": 0.9847328244274809,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 63,
+      "trama_2ms": {
+        "detections": 361,
+        "err_median_ms": 82.9270833333382,
+        "precision50": 0.10526315789473684,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.10555555555555556,
+        "references": 360,
+        "release_detections": 323,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.8947368421052632,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 21,
+        "a_trama_entry": 2,
+        "aura_motif_a": false,
+        "aura_motif_b": false,
+        "b_displacement_start": 10,
+        "b_harmony": 0,
+        "melody": 1
+      }
+    },
+    {
+      "roles": {
+        "corpo": {
+          "detections": 248,
+          "err_median_ms": -0.6666666663193155,
+          "precision50": 0.9435483870967742,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9629629629629629,
+          "references": 243,
+          "release_detections": 14,
+          "status": "MEASURED"
+        },
+        "pulso": {
+          "detections": 471,
+          "err_median_ms": -0.22916666665651064,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9978813559322034,
+          "references": 472,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "trama": {
+          "detections": 148,
+          "err_median_ms": 0.0625000000056275,
+          "precision50": 1.0,
+          "precision_excl_releases": 1.0,
+          "recall50": 1.0,
+          "references": 148,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "vettore": {
+          "detections": 805,
+          "err_median_ms": 0.10416666631840599,
+          "precision50": 0.7913043478260869,
+          "precision_excl_releases": 1.0,
+          "recall50": 0.9891304347826086,
+          "references": 644,
+          "release_detections": 168,
+          "status": "MEASURED"
+        }
+      },
+      "seed": 64,
+      "trama_2ms": {
+        "detections": 154,
+        "err_median_ms": 82.6875000000058,
+        "precision50": 0.22727272727272727,
+        "precision_excl_releases": 1.0,
+        "recall50": 0.23648648648648649,
+        "references": 148,
+        "release_detections": 119,
+        "status": "MEASURED"
+      },
+      "trama_precision_80_minus_2ms": 0.7727272727272727,
+      "valid": true,
+      "variant": {
+        "a_prime_kick_rest": 20,
+        "a_trama_entry": 4,
+        "aura_motif_a": true,
+        "aura_motif_b": true,
+        "b_displacement_start": 10,
+        "b_harmony": 1,
+        "melody": 0
+      }
+    }
+  ],
+  "seeds_first": 1,
+  "seeds_last": 64,
+  "status": "MEASURED",
+  "trama_release_comparison": {
+    "higher_at_80ms": 64,
+    "median_difference": 0.8916307161345989,
+    "min_difference": 0.704225352112676,
+    "seeds": 64
+  }
+}
