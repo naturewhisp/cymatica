@@ -50,3 +50,27 @@ I fatti li ho controllati contro il piano: B comincia a 1:04,0 e A′ a 1:58,9, 
 Una coppia sola non basta a scegliere. In questa coppia il livello basso ha inventato quattro istanti, mentre il medio ha dichiarato «non so». Anche in I10 bis una delle due sessioni era accurata e l'altra sbagliava fatti.
 
 Le due sessioni di un controllo devono avere **lo stesso livello**, altrimenti la concordanza (R4, R8) mescola due strumenti. Il livello si sceglie per tutti i controlli successivi e si registra.
+
+## Controllo della scala sul seed 1337 (2026-12-02)
+
+- **Pre-registrazione:** [documento](M2_5_CP3_Gemini_Control_Preregistration.md), `71f7ba75…958a`.
+- **Risposte:** [trascrizione](experiments/m25_cp3_gemini_check/risposte_gemini_controllo_2026-12-02.txt), salvata prima della lettura (SHA-256 LF `1d412c76…0211`).
+- **Sessioni:** due sessioni nuove, entrambe a ragionamento medio, valide. Hanno ascoltato la copia della cartella estratta, con file identici al pacchetto (`9028596e…`, `a6eaba30…`).
+
+| Voce | Seed 1337, sessione 1 | Seed 1337, sessione 2 | Seed 34 (sessioni 1 e 2) |
+|---|---|---|---|
+| Coerenza | 6 | 6 | 6 / 6 |
+| Interesse | 5 | 5 | 5 / 5 |
+| **Ripetitività** | **5** | **5** | 5 / 5 |
+| Melodia | frase | frase | figura / frase |
+| Fuori posto | no | no | no / no |
+
+**Esito: caso C1.** Entrambe le ripetitività del seed 1337 sono ≥ 4. Il brano approvato dall'esperto riceve gli stessi punteggi del seed 34, quindi la mancata N2 viene dalla scala non tarata, non dal seed 34.
+- Il nuovo riferimento della ripetitività per i controlli agente è **5**.
+- Anche le motivazioni sono le stesse sui due brani: timbro solista e dinamica fissi, batteria uniforme. Sono limiti già destinati a M7 e a D1.
+- Il 3 del 26/11 veniva da una sola sessione e da un'altra pagina: non era un riferimento.
+- **CP-3 si chiude** secondo la regola, e si apre CP-4.
+
+**Fatti:** nel seed 1337 B comincia a 1:04, A′ a 1:59, la fine è a 3:04 e il kick tace nella frase 22 (2:47–2:55).
+- La sessione 1, a ragionamento medio, dà istanti approssimati con «circa» (1:07, 2:05, 3:10, svuotamento 2:38–2:55), sbagliati di 3–9 s. Sono meno lontani di quelli della sessione a ragionamento basso, ma anche il livello medio non è esente: va annotato per la taratura.
+- La sessione 2 non dà istanti.
