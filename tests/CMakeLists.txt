@@ -28,6 +28,7 @@ add_executable(cymatica_tests
     unit/test_procedural.cpp
     unit/test_diversity.cpp
     unit/test_presence_stats.cpp
+    unit/test_presence_stats_v2.cpp
     unit/test_release_ab.cpp
     unit/test_kick_level_ab.cpp
     unit/test_trama_stereo.cpp

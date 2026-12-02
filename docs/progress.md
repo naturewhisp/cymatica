@@ -4198,3 +4198,17 @@ Due domande al titolare: l'ordine dei lavori e chi esegue la sessione alla cieca
 
 **M2.5.5 aperta.** Committato.
 
+**M2.5.5, E1: `presence_stats_v2` (2026-12-02):** `engine/cacp/presence_stats_v2.{h,cpp}`, implementazione di D-M2-64.
+- **Cosa fa:** collassa le osservazioni in unità (super-gruppo, ruolo, verità); calcola `BA_u` non pesata; permuta per ruolo, esatto sotto 1000 assegnazioni e Monte Carlo sopra, con seed dichiarato e un flusso SplitMix64 portabile per ruolo; aggiunge il p globale sui ruoli `MEASURED`. `INSUFFICIENT_DATA` sotto 4 unità per classe. Conta per ruolo i negativi solo da rimozione. `t3SuperGroup(phrase)` dà la forma × sezione, con A e A′ insieme.
+- **Sei test nuovi:**
+  - super-gruppi e binomiali;
+  - verificatore perfetto (BA 1, p esatto 1/715);
+  - Monte Carlo riproducibile;
+  - duplicati che non contano due volte;
+  - soglia `INSUFFICIENT_DATA`;
+  - **p uniforme con affermazioni indipendenti dalla verità**: su 400 insiemi, rifiuti a 0,05 entro la banda di un test valido.
+- **Errore mio nella prima versione del test globale:** attendevo p ≤ 1/2001, ma con 715 assegnazioni una permutazione casuale su 715 dà BA 1, quindi p ≈ 1/715. Era sbagliata l'attesa, non il codice; corretta.
+- **Il conteggio delle unità sul pacchetto reale** si fa in E4, prima della sessione; `pack_structure.py` resta il riferimento indipendente.
+
+Release e Debug `/WX`, 345 test. Non committato.
+

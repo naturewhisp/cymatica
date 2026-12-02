@@ -64,6 +64,8 @@ add_library(cymatica_cacp STATIC
     png_writer.h
     presence_stats.cpp
     presence_stats.h
+    presence_stats_v2.cpp
+    presence_stats_v2.h
     procedural_scenario.cpp
     procedural_scenario.h
     release_ab.cpp
