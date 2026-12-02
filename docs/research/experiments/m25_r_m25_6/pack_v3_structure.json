@@ -1,0 +1,74 @@
+{
+ "pack": "evaluation_pack_v3",
+ "blind_windows": 44,
+ "observations": 172,
+ "super_groups": [
+  "AA:F",
+  "AA:S",
+  "AA:SP",
+  "AA:V",
+  "AA:Z",
+  "B:C",
+  "B:S",
+  "B:SP",
+  "B:V"
+ ],
+ "design_I_within_cell": {
+  "cells": 36,
+  "informative_cells": 20,
+  "informative_cells_by_role": {
+   "corpo": 4,
+   "pulso": 6,
+   "trama": 6,
+   "vettore": 4
+  },
+  "informative_cells_negatives_removal_only": 15,
+  "distinct_permutations": 103558855576780800,
+  "p_min": 9.656344640257038e-18
+ },
+ "design_II_collapsed_units": {
+  "per_role": {
+   "corpo": {
+    "units": 13,
+    "positive_units": 9,
+    "negative_units": 4,
+    "negative_units_with_natural": 0,
+    "negative_units_removal_only": 4,
+    "distinct_assignments": 715
+   },
+   "pulso": {
+    "units": 15,
+    "positive_units": 9,
+    "negative_units": 6,
+    "negative_units_with_natural": 1,
+    "negative_units_removal_only": 5,
+    "distinct_assignments": 5005
+   },
+   "trama": {
+    "units": 15,
+    "positive_units": 8,
+    "negative_units": 7,
+    "negative_units_with_natural": 5,
+    "negative_units_removal_only": 2,
+    "distinct_assignments": 6435
+   },
+   "vettore": {
+    "units": 13,
+    "positive_units": 9,
+    "negative_units": 4,
+    "negative_units_with_natural": 0,
+    "negative_units_removal_only": 4,
+    "distinct_assignments": 715
+   }
+  },
+  "distinct_permutations": 16465113039375,
+  "p_min": 6.07344752270197e-14
+ },
+ "duplicates": [
+  {
+   "id": "w8ca27297",
+   "of": "w380b47ff",
+   "phrase": 18
+  }
+ ]
+}

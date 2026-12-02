@@ -4156,3 +4156,45 @@ Release e Debug `/WX`, 338 test; `full_m2_suite` come prima.
 
 **Revisione di Gemini del passo 2 (2026-12-02):** OK per il commit. Aggiunto il test sul rilascio di produzione della Trama: 3840 frame a 48 kHz, 3528 a 44,1 kHz, 2 ms in modalità di prova e per gli altri ruoli; 339 test in Release e Debug. Annotata nei risultati la base di `release_null_v1` dopo D-M2-59. **Rilievo su H-05 accolto:** permutare dentro le celle tratta come indipendenti i duplicati della stessa frase e, nella fixture, lascia informative quasi solo le celle con clip di rimozione (Pulso, Corpo e Vettore non hanno negativi naturali). Prima di promuovere K4: lettura integrale di PMC5507602 e di Ojala e Garriga 2010, e confronto nel dossier fra la permutazione dentro le celle e quella fra super-gruppi collassati per ruolo. Revisione di `scripts/export_notebook_bundle.ps1`: elenco da git, solo gli header di engine e apps, divisione in parti sotto il limite di NotebookLM. Committato.
 
+**R-M25-6, lettura delle fonti e confronto dei disegni (2026-12-02):** [dossier](research/M2_5_R-M25-6_Group_Statistics.md) §2 e §4.2.
+- **Letto nel testo:** Wang e De Gruttola 2017 (PMC5507602) fino al §2.3, e Ojala e Garriga 2010 alle pp. 1835–1841. Le altre quattro fonti solo nei riassunti.
+- **Correzione:** il Test 2 di Ojala e Garriga permuta le caratteristiche dentro le classi, non le etichette dentro blocchi; la prima versione del dossier lo descriveva male.
+- **Struttura di `evaluation_pack_v3`**, calcolata dalla sola verità sigillata, senza risposte ([script](research/experiments/m25_r_m25_6/pack_structure.py)):
+  - con la permutazione dentro le celle (disegno I), 15 delle 20 celle informative hanno negativi solo da rimozione e il duplicato conta due volte;
+  - con le unità collassate permutate per ruolo (disegno II, proposta di Gemini), tutte le unità partecipano e il duplicato è collassato. Il p minimo è ≈ 6·10⁻¹⁴.
+- **Proposta aggiornata:** il disegno II, con statistica non pesata come raccomandato da Hayes e Moulton (citati da Wang e De Gruttola). Il confondente delle rimozioni (Corpo e Vettore senza negativi naturali) non dipende dal disegno e si dichiara per ruolo. Validità per scambiabilità dichiarata, non per randomizzazione.
+
+K4 resta `proposed` fino alla scelta del titolare.
+
+**Revisione di Gemini di R-M25-6 (2026-12-02):** OK per il disegno II, approvato dal titolare. Ripuliti i residui del dossier: la frase sul Test 2, la riga C delle opzioni e la soglia `INSUFFICIENT_DATA` per ruolo. Aggiunti i due livelli di p-value: per ruolo (esatto sotto 1000 assegnazioni, come Corpo e Vettore in v3) e globale. **D-M2-64** in ADR-0009, `accepted for implementation`.
+
+**CP-4, voci in scadenza (2026-12-02):**
+- **F2b chiusa definitivamente.**
+- **D-M2-53, correzione di una premessa:** la condizione di riapertura **era soddisfatta** (synth «entrambi» il 25/11), non mancava. Il riesame propone la **conferma a M7**, con queste ragioni: contenuto congelato, opzione A, indicazione del titolare di non anticipare. Il rilievo diventa input prioritario di R-M25-9, e al gate di M2.5.6 si chiede di nuovo una riga sul timbro. Da confermare dal titolare.
+
+**CP-4 chiuso (2026-12-02), salvo la conferma del riesame di D-M2-53:**
+- H-03 applicata: D-M2-59;
+- H-04 decisa: D-M2-60;
+- contenuto congelato: D-M2-61;
+- statistica: D-M2-64;
+- dati: D-M2-62;
+- adapter: D-M2-63.
+
+**Ingresso di M2.5.5 (proposta):** [documento](M2_5_5_Entry.md), con i lavori E1–E6:
+- `presence_stats_v2`;
+- ricalibrazione di δ;
+- verifica delle soglie sui 63 seed;
+- pacchetto con un seed nuovo;
+- sessione alla cieca;
+- adapter.
+
+Due domande al titolare: l'ordine dei lavori e chi esegue la sessione alla cieca.
+
+**Conferme del titolare (2026-12-02), sulla revisione di Gemini:**
+- **D-M2-53 confermato a M7**, con le ragioni corrette. **CP-4 chiuso.**
+- **M2.5.5 approvato:** ordine E1–E6.
+- **E5 a Gemini**, ragionamento medio, sessioni cieche sulla sola cartella pubblica del pacchetto.
+- E4 chiude anche AG-ADR-03 (separazione di dominio dell'impegno del seed per versione) e OSS-5e.2-R2-01 (staging dei pacchetti).
+
+**M2.5.5 aperta.** Committato.
+
