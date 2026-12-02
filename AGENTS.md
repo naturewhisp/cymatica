@@ -142,7 +142,7 @@ Gemini è l'**ascoltatore agente**: decide le scelte musicali che può sentire; 
 1. **Cieco per costruzione:** sessione nuova aperta solo sulla cartella dove lo zip è estratto, fuori dal repository, con il solo pacchetto, senza repository, chiavi, ipotesi o registro; accesso dichiarato con i campi del verificatore. Chi ha scritto il materiale non lo ascolta.
 2. **Stesso protocollo degli umani:** pre-registrazione, controlli B0, risposte trascritte prima della chiave, lettura secondo D-M2-52.
 3. **Onestà:** «non so» sempre ammesso; separare ciò che si sente da ciò che si deduce; nessuna nota, istante o causa inventati; strumenti e limiti dichiarati.
-4. **Due esecuzioni** in sessioni nuove; le voci che non coincidono sono dubbie.
+4. **Due esecuzioni** in sessioni nuove, **allo stesso livello di ragionamento (medio, dal 2026-12-02)**, registrato; le voci che non coincidono sono dubbie.
 5. **Ambito:** forma, frasi, melodia, altezze, armonia, ripetitività, passaggi, come decisioni intermedie e reversibili (`accepted for implementation`, mai `validated`). **Fuori ambito**, all'esperto: stanchezza, groove e interplay ritmico, registro e timbro, cambi di tempo, istanti sotto 1 s, click e transitori, ogni voce dubbia.
 6. **Gate e taratura:** a ogni checkpoint l'esperto ascolta; una sua indicazione contraria riapre la decisione. Sotto l'80 % di concordanza sulle voci chiuse (scale: stesso lato della soglia pre-registrata o, senza soglia, entro 1 punto; voci categoriche: uguali), l'ambito si riduce alle voci concordanti fino al gate successivo.
 7. **Nessuno giudica da solo il proprio lavoro;** mai inviare produzione dell'esperto, chiavi o nomi; dove si chiede evidenza umana, l'ascolto agente non la sostituisce.

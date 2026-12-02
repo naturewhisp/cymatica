@@ -1,0 +1,10 @@
+{
+ "zip": "artifacts\\expert_listening\\cymatica_ascolto_agente_cp3b_2026-12-02.zip",
+ "zip_sha256": "ef4f6de1b489360e425ce4bdabf8b698482d2e039b70bf91b4697a59e8c3f554",
+ "brano_sha256": "9028596e9a8e76eef26a594738b2a4446b4d4f991aaf88a1c0c21dd82956c80d",
+ "files": [
+  "LEGGIMI.txt",
+  "brano.wav"
+ ],
+ "extracted_to": "C:\\Users\\dendo\\Desktop\\cymatica_ascolto_agente_cp3b_2026-12-02"
+}

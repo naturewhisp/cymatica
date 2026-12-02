@@ -69,3 +69,8 @@ Gemini dice anche che il «simile ma diversa» del terzo ascolto viene da un eff
 ## 8. Taratura in corso (I10 bis, 2026-12-01)
 
 Prime due sessioni cieche valide sullo stesso pacchetto: una accurata su ogni fatto verificabile, l'altra con due errori di fatto (pausa inesistente, accelerazione al posto di un rallentamento). La regola R4 ha funzionato: il giudizio non coincidente non è diventato una decisione. Il cambio di tempo, in tre sessioni su tre, non è stato colto. **Approvato dal titolare (2026-12-01):** i cambi di tempo sono fuori ambito (R6) finché un ascolto cieco non dimostri il contrario.
+
+## 9. Livello di ragionamento (2026-12-02)
+
+Nel controllo cieco di chiusura di CP-3 ([risultati](research/M2_5_CP3_Gemini_Check_Results.md)) la sessione a ragionamento basso ha dato quattro istanti sbagliati con sicurezza (R3); quella a ragionamento medio ha dichiarato «non so». Con livelli diversi, inoltre, la concordanza di R4 e R8 confronta due strumenti diversi. **Da allora le due sessioni usano lo stesso livello, medio**, e il livello si registra con le risposte. Su proposta di Gemini, con il via libera del titolare. Una coppia sola non prova che il medio sia migliore: si riesamina alla taratura del gate successivo.
+
