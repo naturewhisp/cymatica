@@ -1,0 +1,30 @@
+{
+  "canonical_plan_hash": 5848956152559524212,
+  "duration_s": 183.85833333333332,
+  "golden_pcm_status": "NOT_APPLICABLE",
+  "integrated_lufs": -18.32596397481992,
+  "max_gain_reduction_db": 0.0,
+  "melody_used": 1,
+  "orphan_note_recovered": 0,
+  "pcm_content_hash": 7467791776616922279,
+  "preregistration": "docs/research/M2_5_CP3_Gemini_Check_Preregistration.md",
+  "probe_passed": true,
+  "reasons": [],
+  "scenario": "cp3_check_piece_v1",
+  "seed": 34,
+  "status": "MEASURED",
+  "t3_moved_notes": 17,
+  "t3_phrases": 24,
+  "t3_rejected_phrases": 0,
+  "true_peak_dbtp": -4.930176258087158,
+  "variant_drawn": {
+    "a_prime_kick_rest": 20,
+    "a_trama_entry": 6,
+    "aura_motif_a": true,
+    "aura_motif_b": true,
+    "b_displacement_start": 13,
+    "b_harmony": 2,
+    "melody": 0
+  },
+  "voice_drop_count": 0
+}

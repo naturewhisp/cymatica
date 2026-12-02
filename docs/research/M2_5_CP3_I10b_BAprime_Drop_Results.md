@@ -40,3 +40,5 @@
 - **K4 è il candidato più promettente**, ma lo dice una sessione su due.
 
 **Destinazione:** coppia W contro K4 al gate dell'esperto di CP-3, con il contesto (40 s) e il duplicato. Se l'esperto preferisce K4 e sente il passaggio naturale, K4 diventa candidata; un'adozione richiede una maschera di Pulso sulla frase 15 e la riga relativa in ADR (D-M2-44).
+
+**Destinazione (2026-12-02):** con l'opzione A del titolare il confronto di W con K4 non va all'esperto in CP-3. Il passaggio 2→3 passa a **M6**; il materiale (`artifacts/cacp/tempo_ramp_v1_i10b`) resta archiviato.

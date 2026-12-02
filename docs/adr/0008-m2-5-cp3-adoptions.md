@@ -1,6 +1,6 @@
 # ADR-0008 — Adozioni di CP-3 (M2.5.3–4): melodia T3, basso dentro Corpo, kick fisso
 
-- **Stato:** `accepted for implementation` (approvato dal titolare il 2026-12-01, con le quattro precisioni tecniche di Gemini dello stesso giorno, integrate qui sotto); nessuna voce è `validated` prima del gate dell'esperto di CP-3.
+- **Stato:** `accepted for implementation` (approvato dal titolare il 2026-12-01, con le quattro precisioni tecniche di Gemini dello stesso giorno, integrate qui sotto); implementate il 2026-12-01; nessuna voce è `validated` prima del gate finale di M2.5.6 (opzione A del titolare, 2026-12-02).
 - **Data:** 2026-12-01. **Milestone:** M2.5, fase M2.5.3–4, CP-3.
 - **Origine:** [dossier delle adozioni](../M2_5_CP3_Adoption_Dossier.md), approvato dal titolare il 2026-12-01 (opzione c per A1, ii per A2, precisazioni del §6).
 - **Relazioni:** emenda D-M2-26 (ADR-0007, riassegnazione delle voci libere «fuori da M2.5»); estende D-M2-47 (tabella `fixture-variants-v1`); deroga alla regola «Pulso sulla tonica della sezione»; non cambia i quattro ruoli di specifica e DESIGN, il budget di 8 voci (D-M2-03) né AC-AO-02. **ABI:** `ScheduledAudioEvent` ha già `flags` (nessun cambiamento); `MusicIntentEvent` riceve un campo di sotto-canale nel padding dopo `role` (`sizeof` invariato), quindi la nota di allineamento M2 della specifica (§7.4) si aggiorna nello stesso cambiamento di D-M2-57.
@@ -47,5 +47,6 @@
 
 1. Misura dello slot libero (D-M2-57), prima del codice: fatta, slot 1.
 2. Implementazione in quest'ordine: D-M2-58, D-M2-57, D-M2-56; per ciascuna test, golden aggiornati con motivo, Release e Debug `/WX`, suite. D-M2-58, D-M2-57 e D-M2-56 fatte.
-3. Pacchetto del gate (dossier §2): due sessioni cieche di Gemini, poi l'esperto, con W contro K4 e il brano integrato.
-4. Stato `validated` solo dopo il gate; un esito contrario dell'esperto riapre la voce.
+3. ~~Pacchetto del gate dopo le implementazioni~~: **ritirato** dal titolare il 2026-12-02 (opzione A, D-M2-18 e D-M2-30). A1–A3 sono già state ascoltate e approvate insieme il 30/11 su W, identico per misura al motore. CP-3 si chiude con un controllo cieco di non regressione di Gemini sul brano del seed 34 con T3 ([pre-registrazione](../research/M2_5_CP3_Gemini_Check_Preregistration.md)).
+4. A1–A3 restano `accepted for implementation`, valide per CP-4 e per il congelamento di M2.5.5. Diventano `validated` solo all'ascolto formale del gate finale di M2.5.6; un esito contrario dell'esperto riapre la voce.
+5. W contro K4 (2→3) e D1 (kick sugli accenti, spinta del basso) passano a **M6** (D-M2-18), con i materiali di I10 bis e D1 bis archiviati; si possono ascoltare in coda a M2.5.6 come orientamento, senza riaprire M2.5.5.

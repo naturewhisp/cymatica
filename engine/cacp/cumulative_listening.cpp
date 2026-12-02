@@ -26,7 +26,7 @@ constexpr std::size_t kStemCaptureFrames = 8'900'000; // > 8,825,200 frames of f
 json variantJson(const audio::FixtureVariant& v) {
     return json{{"a_trama_entry", v.aTramaEntry},   {"b_displacement_start", v.bDisplacementStart},
                 {"a_prime_kick_rest", v.aPrimeKickRest}, {"aura_motif_a", v.auraMotifA},
-                {"aura_motif_b", v.auraMotifB},     {"b_harmony", v.bHarmony}};
+                {"aura_motif_b", v.auraMotifB},     {"b_harmony", v.bHarmony}, {"melody", v.melody}};
 }
 
 json pieceJson(const ListeningPiece& p) {

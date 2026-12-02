@@ -513,7 +513,7 @@ std::string diversityJson(const DiversityResult& d) {
     for (std::size_t i = 0; i < d.variants.size() && i < d.seeds.size(); ++i) {
         const auto& v = d.variants[i];
         variantsJson.push_back({{"seed", d.seeds[i]}, {"a_trama_entry", v.aTramaEntry}, {"b_displacement_start", v.bDisplacementStart},
-                                {"a_prime_kick_rest", v.aPrimeKickRest}, {"aura_motif_a", v.auraMotifA}, {"aura_motif_b", v.auraMotifB}, {"b_harmony", v.bHarmony}});
+                                {"a_prime_kick_rest", v.aPrimeKickRest}, {"aura_motif_a", v.auraMotifA}, {"aura_motif_b", v.auraMotifB}, {"b_harmony", v.bHarmony}, {"melody", v.melody}});
     }
     json j{{"status", d.status},
            {"gate", false},

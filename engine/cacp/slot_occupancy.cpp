@@ -64,7 +64,7 @@ CaseRun runOne(const std::string& outputDir, std::uint64_t seed, std::optional<a
 
 json variantJson(const audio::FixtureVariant& v) {
     return {{"a_trama_entry", v.aTramaEntry}, {"b_displacement_start", v.bDisplacementStart}, {"a_prime_kick_rest", v.aPrimeKickRest},
-            {"aura_motif_a", v.auraMotifA}, {"aura_motif_b", v.auraMotifB}, {"b_harmony", v.bHarmony}};
+            {"aura_motif_a", v.auraMotifA}, {"aura_motif_b", v.auraMotifB}, {"b_harmony", v.bHarmony}, {"melody", v.melody}};
 }
 
 } // namespace

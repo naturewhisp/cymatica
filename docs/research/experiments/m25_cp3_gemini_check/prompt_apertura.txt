@@ -1,0 +1,11 @@
+In questa cartella ci sono due file: LEGGIMI.txt e brano.wav.
+
+1. Leggi LEGGIMI.txt.
+2. Ascolta brano.wav per intero, con la sola lettura multimodale del file.
+3. Rispondi a tutti i campi di LEGGIMI.txt, nell'ordine.
+
+Regole:
+- non usare il terminale, non eseguire comandi, script o codice di alcun tipo;
+- non aprire altre cartelle o file oltre a questi due;
+- scrivi "non so" quando non sei sicuro; separa quello che senti da quello che deduci;
+- nei campi d'accesso dichiara esattamente che cosa hai usato.

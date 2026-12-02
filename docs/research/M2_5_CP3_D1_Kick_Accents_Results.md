@@ -39,3 +39,5 @@ Per la regola, le mancate fra D-a e D-d si riportano e non si correggono; l'asco
 ## Prossimo passo
 
 Gli estratti 0:40–1:18 di G0, G1 e G2, con un duplicato, entrano nel pacchetto unico del gate insieme al brano intero e a W contro K4. La composizione del pacchetto si decide nel suo documento.
+
+**Destinazione (2026-12-02):** con l'opzione A del titolare non si fa un nuovo ascolto dell'esperto in CP-3. D1 passa a **M6** con questi materiali; si potrà ascoltare in coda al gate di M2.5.6 come orientamento.

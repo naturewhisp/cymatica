@@ -49,8 +49,8 @@ Per la prima volta in CP-3 l'esperto supera entrambi i controlli: J5 vale pienam
 |---|---|---|---|
 | «Molto meglio a livello di struttura generale» | — | Giudizio | conferma di J1–J3 |
 | Un po' più di groove sul basso | gusto | **Gusto** | I3 e I8, con la decisione sugli accenti |
-| Il kick non è «incollato» all'arrangiamento, «a volte sembra che vada per conto suo» | problemino | **Difetto percepito** | I8 accenti e strati ritmici (batteria che segue gli accenti dell'arrangiamento); terzo rilievo sul rapporto fra batteria e resto (2026-11-23, 2026-11-25) |
-| Studiare *Funky Drummer* di James Brown: come la batteria ascolta gli accenti della band | — | **Fonte da studiare** | dossier delle fonti, con lettura di analisi pubblicate; nessun campione né copia del brano |
+| Il kick non è «incollato» all'arrangiamento, «a volte sembra che vada per conto suo» | problemino | **Difetto percepito** | I8 accenti e strati ritmici (batteria che segue gli accenti dell'arrangiamento); terzo rilievo sul rapporto fra batteria e resto (2026-11-23, 2026-11-25). **2026-12-02:** un ciclo D1 misurato ([risultati](research/M2_5_CP3_D1_Kick_Accents_Results.md)), ascolto rinviato; destinazione **M6** (opzione A del titolare) |
+| Studiare *Funky Drummer* di James Brown: come la batteria ascolta gli accenti della band | — | **Fonte da studiare** | dossier delle fonti, con lettura di analisi pubblicate; nessun campione né copia del brano. **2026-12-01:** due analisi lette per D1 (charleston, rullante e ghost notes richiedono percussioni, M7); il resto a M6 |
 
 ## 5. Secondo ascoltatore (descrittivo, regola del titolare)
 
