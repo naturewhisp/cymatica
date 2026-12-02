@@ -7,6 +7,7 @@
 #include "check_selftest.h"
 #include "evaluation_pack.h"
 #include "music_planner.h"
+#include "presence_stats_v2.h"
 #include "sha256.h"
 
 #include <nlohmann/json.hpp>
@@ -1266,4 +1267,206 @@ TEST_CASE("D-M2-54 D5: the reversed stereo pair is a repetition", "[evaluation_p
     const auto rep = checkEvaluation(t, r.dump(), kSealedHashes);
     CHECK(rep.claims[0].outcome == "supported");
     CHECK(rep.claims[1].outcome == "inadmissible");
+}
+
+TEST_CASE("evaluation_pack_v4: super-groups, per-version commitments, unit structure; v3 unchanged (M2.5.5 E4)", "[evaluation_pack][v4][slow]") {
+    auto ps = plannerSource();
+    PackSource src = ps->src;
+    src.fixtureSeed = 4242424242ULL;
+    const PackBuild v3 = buildEvaluationPackV3(ps->src, 77);
+    const PackBuild v4 = buildEvaluationPackV4(src, 77);
+    INFO((v4.errors.empty() ? std::string{} : v4.errors.front()));
+    REQUIRE(v3.ok);
+    REQUIRE(v4.ok);
+    CHECK(v4.truth.packVersion == kEvaluationPackVersionV4);
+    CHECK(isGroupedPackVersion(v4.truth.packVersion));
+    CHECK(v4.truth.groupingRule == "per_phrase_symbolic_fingerprint");
+    // AG-ADR-03: v4 commitments carry their own version; v1-v3 keep the historical prefix
+    CHECK(v4.truth.seedSha256 == sha256Hex(std::string_view("evaluation_pack_v4|selection_seed|77")));
+    CHECK(v4.truth.seedSha256 != packSeedCommitment(77));
+    CHECK(v3.truth.seedSha256 == packSeedCommitment(77));
+    CHECK(packSeedCommitmentFor(kEvaluationPackVersionV3, 77) == packSeedCommitment(77));
+    CHECK(packSeedCommitment(77) == sha256Hex(std::string_view("evaluation_pack_v1|selection_seed|77")));
+    CHECK(v4.truth.fixtureSeedSha256 == sha256Hex(std::string_view("evaluation_pack_v4|fixture_seed|4242424242")));
+    CHECK(v4.truth.fixtureSeed == std::optional<std::uint64_t>{4242424242ULL});
+    // v3 truth carries no super-group, so its bytes do not change
+    for (const auto& w : v3.truth.blind) CHECK(w.superGroup.empty());
+    CHECK(str(v3.sealed.at("evaluation_truth.json")).find("super_group") == std::string::npos);
+    // Every blind window but the catch trial has the super-group of its source phrase (D-M2-64)
+    for (const auto& w : v4.truth.blind) {
+        if (w.kind == "catch") {
+            CHECK(w.superGroup.empty());
+            continue;
+        }
+        CHECK(w.superGroup == t3SuperGroup(w.phrase));
+    }
+    // The public blind pack carries the commitments, never the fixture seed
+    const std::string pub = str(v4.publicBlind.at("pack.json"));
+    CHECK(pub.find(v4.truth.fixtureSeedSha256) != std::string::npos);
+    CHECK(pub.find("4242424242") == std::string::npos);
+    for (const auto& [name, bytes] : v4.publicBlind) CHECK(str(bytes).find("super_group") == std::string::npos);
+    // The sealed truth round-trips; the unit structure is recomputed from the windows
+    const auto truth = truthFromJson(str(v4.sealed.at("evaluation_truth.json")));
+    REQUIRE(truth.has_value());
+    CHECK(truth->packVersion == kEvaluationPackVersionV4);
+    CHECK(truth->fixtureSeed == v4.truth.fixtureSeed);
+    CHECK(truth->fixtureSeedSha256 == v4.truth.fixtureSeedSha256);
+    REQUIRE(truth->blind.size() == v4.truth.blind.size());
+    for (std::size_t i = 0; i < truth->blind.size(); ++i) CHECK(truth->blind[i].superGroup == v4.truth.blind[i].superGroup);
+    for (std::size_t r = 0; r < kRoleCount; ++r) {
+        const auto& a = truth->unitStructure[r];
+        const auto& b = v4.truth.unitStructure[r];
+        CHECK(a.units == b.units);
+        CHECK(a.positiveUnits == b.positiveUnits);
+        CHECK(a.negativeUnits == b.negativeUnits);
+        CHECK(a.units == a.positiveUnits + a.negativeUnits);
+        CHECK(a.distinctAssignments == presenceV2Binomial(a.units, a.positiveUnits));
+        CHECK(a.ok == (a.positiveUnits >= kPackMinUnitsPerClass && a.negativeUnits >= kPackMinUnitsPerClass && a.pMin <= kPackMaxPMin));
+    }
+    json r = resultBase(*truth);
+    for (const auto& w : truth->blind) {
+        if (w.kind == "catch") continue;
+        r["claims"].push_back(claim(w.id.c_str(), "listening", "role_signal_present", role("pulso"),
+                                    w.roles[0].signal == SignalLevel::Present));
+    }
+    const auto rep = checkEvaluation(*truth, r.dump(), kSealedHashes);
+    CHECK(rep.checked);
+    CHECK(rep.resultAdmissible);
+}
+
+TEST_CASE("Unit structure of a hand-made truth: units, removal-only negatives, exact p minimum (M2.5.5 E4)", "[evaluation_pack][v4]") {
+    TruthBundle t;
+    t.packVersion = kEvaluationPackVersionV4;
+    // Pulso present in five super-groups, absent (removal) in four of them; one natural negative in a fifth
+    const std::vector<std::pair<std::string, bool>> cells{{"AA:S", true}, {"AA:SP", true}, {"AA:V", true}, {"B:S", true}, {"B:V", true},
+                                                          {"AA:S", false}, {"AA:SP", false}, {"AA:V", false}, {"B:S", false}, {"B:F", false}};
+    for (std::size_t i = 0; i < cells.size(); ++i) {
+        WindowTruth w;
+        w.id = "w" + std::to_string(i);
+        w.kind = cells[i].second ? "test" : "removal";
+        w.superGroup = cells[i].first;
+        w.roles[0].signal = cells[i].second ? SignalLevel::Present : SignalLevel::ExactSilence;
+        w.roles[0].negativeKind = cells[i].second ? "" : (cells[i].first == "B:F" ? "natural" : "removal");
+        t.blind.push_back(w);
+        // a duplicate of the first window collapses into the same unit
+        if (i == 0) {
+            w.id = "dup";
+            w.kind = "duplicate";
+            t.blind.push_back(w);
+        }
+    }
+    WindowTruth c;
+    c.id = "catch";
+    c.kind = "catch";
+    t.blind.push_back(c);
+    const auto us = packUnitStructure(t);
+    CHECK(us[0].units == 10);
+    CHECK(us[0].positiveUnits == 5);
+    CHECK(us[0].negativeUnits == 5);
+    CHECK(us[0].negativeUnitsRemovalOnly == 4);
+    CHECK(us[0].distinctAssignments == 252.0);
+    CHECK(us[0].pMin == 1.0 / 252.0);
+    CHECK(us[0].ok);
+    // Roles never set: every unit negative, no positive class
+    CHECK(us[1].positiveUnits == 0);
+    CHECK_FALSE(us[1].ok);
+}
+
+namespace {
+
+std::map<std::string, std::string> readPackDir(const std::filesystem::path& d) {
+    std::map<std::string, std::string> out;
+    std::error_code ec;
+    for (const auto& e : std::filesystem::directory_iterator(d, ec)) {
+        std::ifstream in(e.path(), std::ios::binary);
+        out[e.path().filename().string()] = std::string(std::istreambuf_iterator<char>(in), {});
+    }
+    return out;
+}
+
+std::map<std::string, std::vector<std::uint8_t>> packFiles(const std::string& marker) {
+    auto bytes = [](const std::string& s) { return std::vector<std::uint8_t>(s.begin(), s.end()); };
+    std::map<std::string, std::vector<std::uint8_t>> f{{"pack.json", bytes("{\"pack_version\": \"evaluation_pack_v4\"}\n")},
+                                                       {"data.txt", bytes(marker)}};
+    std::string sums;
+    for (const auto& [name, b] : f) sums += sha256Hex(std::string_view(reinterpret_cast<const char*>(b.data()), b.size())) + "  " + name + "\n";
+    f["SHA256SUMS"] = bytes(sums);
+    return f;
+}
+
+} // namespace
+
+TEST_CASE("Staged pack write: all old or all new under every injected failure (OSS-5e.2-R2-01)", "[evaluation_pack][dirs][staging]") {
+    namespace fs = std::filesystem;
+    const fs::path base = fs::temp_directory_path() / "cymatica_pack_staging_test";
+    std::error_code ec;
+    fs::remove_all(base, ec);
+    fs::create_directories(base, ec);
+    const auto oldFiles = packFiles("old"), newFiles = packFiles("new");
+    const std::array<std::string, 3> dirs{(base / "public_blind").string(), (base / "public_diagnostic").string(), (base / "sealed").string()};
+    auto targets = [&](const std::map<std::string, std::vector<std::uint8_t>>& files) {
+        std::vector<PackDirectoryTarget> t;
+        for (const auto& d : dirs) t.push_back({d, &files});
+        return t;
+    };
+    auto allHold = [&](const std::string& marker) {
+        for (const auto& d : dirs) {
+            if (readPackDir(d)["data.txt"] != marker) return false;
+            if (fs::exists(d + ".staging") || fs::exists(d + ".previous")) return false;
+        }
+        return true;
+    };
+    std::vector<std::string> notes;
+    REQUIRE(writePackDirectoriesStaged(targets(oldFiles), &notes).empty());
+    CHECK(allHold("old"));
+    CHECK(notes.empty());
+    // Every failure point, staging (0..2) and swap (3..5): the three directories stay the old pack
+    for (int k = 0; k < 6; ++k) {
+        INFO("injected failure at " << k);
+        CHECK_FALSE(writePackDirectoriesStaged(targets(newFiles), &notes, k).empty());
+        CHECK(allHold("old"));
+    }
+    REQUIRE(writePackDirectoriesStaged(targets(newFiles), &notes).empty());
+    CHECK(allHold("new"));
+    // An intact leftover staging of the generator is replaced; a foreign one refuses the write, nothing changes
+    REQUIRE(writePackDirectory(dirs[1] + ".staging", oldFiles).empty());
+    CHECK(writePackDirectoriesStaged(targets(oldFiles), &notes).empty());
+    CHECK(allHold("old"));
+    fs::create_directories(dirs[2] + ".previous", ec);
+    std::ofstream(fs::path(dirs[2] + ".previous") / "foreign.txt") << "not ours";
+    CHECK_FALSE(writePackDirectoriesStaged(targets(newFiles), &notes).empty());
+    for (const auto& d : dirs) CHECK(readPackDir(d)["data.txt"] == "old");
+    CHECK(fs::exists(fs::path(dirs[2] + ".previous") / "foreign.txt"));
+    // A target that is not an intact pack directory is refused before anything is written
+    fs::remove_all(dirs[2] + ".previous", ec);
+    std::ofstream(fs::path(dirs[0]) / "extra.txt") << "x";
+    CHECK_FALSE(writePackDirectoriesStaged(targets(newFiles), &notes).empty());
+    CHECK(readPackDir(dirs[1])["data.txt"] == "old");
+    CHECK_FALSE(fs::exists(dirs[1] + ".staging"));
+    fs::remove_all(base, ec);
+}
+
+TEST_CASE("evaluation_pack_v4 removal role: uncovered super-group first, then least covered, removals, index (E4 bis)",
+          "[evaluation_pack][v4]") {
+    std::array<std::set<std::string>, kRoleCount> cov{};
+    std::array<std::size_t, kRoleCount> rem{};
+    // Nothing covered: the role index decides
+    CHECK(chooseRemovalRoleV4({0, 1, 2, 3}, "AA:S", cov, rem) == 0);
+    // Pulso already negative in this super-group: Corpo, not yet covered there, wins over it
+    cov[0] = {"AA:S"};
+    CHECK(chooseRemovalRoleV4({0, 1}, "AA:S", cov, rem) == 1);
+    // Both uncovered here: fewer covered super-groups wins, even with more removals
+    cov[0] = {"B:V"};
+    cov[1] = {"B:V", "AA:F"};
+    rem = {5, 0, 0, 0};
+    CHECK(chooseRemovalRoleV4({0, 1}, "AA:S", cov, rem) == 0);
+    // Same coverage: fewer removals wins
+    cov[1] = {"AA:F"};
+    CHECK(chooseRemovalRoleV4({0, 1}, "AA:S", cov, rem) == 1);
+    // Covered here beats nothing: an uncovered role with larger coverage still wins over a covered one
+    cov[2] = {"AA:S"};
+    cov[3] = {"B:S", "B:V", "B:F"};
+    CHECK(chooseRemovalRoleV4({2, 3}, "AA:S", cov, rem) == 3);
+    // Only present roles are candidates
+    CHECK(chooseRemovalRoleV4({2}, "AA:S", cov, rem) == 2);
 }

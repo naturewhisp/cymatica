@@ -79,6 +79,8 @@ int main(int argc, char** argv) {
     std::uint64_t packSeed = cymatica::cacp::kDefaultPackSeed;
     std::string sealedDir = "artifacts/sealed/evaluation_pack_v1";
     bool sealedDirGiven = false;
+    std::uint64_t fixtureSeed = 0;    // evaluation_pack_v4 only (M2.5.5 E4): mandatory, no default
+    bool fixtureSeedGiven = false;
     std::string reportPath;
     auto deviceUsage = cymatica::audio::AudioDeviceUsage::Default; // device_probe_v1 only (M2.5.1)
     bool deviceCapturePcm = false;                                 // device_probe_v1 only (M2.5.1d)
@@ -97,7 +99,8 @@ int main(int argc, char** argv) {
                 return 2;
             }
         }
-        const bool valueOption = std::strcmp(argv[i], "--pack-seed") == 0 || std::strcmp(argv[i], "--sealed-dir") == 0 ||
+        const bool valueOption = std::strcmp(argv[i], "--pack-seed") == 0 || std::strcmp(argv[i], "--fixture-seed") == 0 ||
+                                 std::strcmp(argv[i], "--sealed-dir") == 0 ||
                                  std::strcmp(argv[i], "--report") == 0 || std::strcmp(argv[i], "--cacp-check-evaluation") == 0;
         if (valueOption && i + 1 >= argc) {
             std::fprintf(stderr, "[cacp] ERROR: %s requires a value\n", argv[i]);
@@ -114,6 +117,19 @@ int main(int argc, char** argv) {
                 return 2;
             }
             packSeed = parsed;
+        }
+        if (std::strcmp(argv[i], "--fixture-seed") == 0) {
+            // Same rule as --pack-seed: decimal digits only, within uint64 (evaluation_pack_v4, M2.5.5 E4)
+            const std::string v = argv[i + 1];
+            errno = 0;
+            char* end = nullptr;
+            const unsigned long long parsed = std::strtoull(v.c_str(), &end, 10);
+            if (v.empty() || v.find_first_not_of("0123456789") != std::string::npos || errno == ERANGE || *end != '\0') {
+                std::fprintf(stderr, "[cacp] ERROR: --fixture-seed needs an unsigned decimal integer, got '%s'\n", v.c_str());
+                return 2;
+            }
+            fixtureSeed = parsed;
+            fixtureSeedGiven = true;
         }
         if (std::strcmp(argv[i], "--sealed-dir") == 0) {
             sealedDir = argv[i + 1];
@@ -227,6 +243,21 @@ int main(int argc, char** argv) {
                 // v3 has its own sealed default, so that it never overwrites the v1 or v2 truth
                 const std::string sealedV3 = sealedDirGiven ? sealedDir : std::string("artifacts/sealed/evaluation_pack_v3");
                 auto res = cymatica::cacp::runEvaluationPackV3("artifacts/cacp/evaluation_pack_v3", sealedV3, packSeed);
+                std::printf("[cacp] Verdict: %s\n", res.status.c_str());
+                std::printf("%s\n", res.toJson().c_str());
+                return (res.ok && res.manifestWriteSuccess) ? 0 : 1;
+            } else if (std::strcmp(scenario, "evaluation_pack_v4") == 0) {
+                std::printf("[cacp] Running scenario '%s' (M2.5.5 E4 evaluation_pack_v4, new fixture seed, not a gate)...\n", scenario);
+                if (!fixtureSeedGiven) {
+                    std::fprintf(stderr, "[cacp] ERROR: evaluation_pack_v4 needs --fixture-seed (the new seed of E4)\n");
+                    return 2;
+                }
+                if (packSeed == cymatica::cacp::kDefaultPackSeed) {
+                    std::printf("[cacp] Default public selection seed: the pack is reproducible but never valid for a blind session "
+                                "(pass --pack-seed)\n");
+                }
+                const std::string sealedV4 = sealedDirGiven ? sealedDir : std::string("artifacts/sealed/evaluation_pack_v4");
+                auto res = cymatica::cacp::runEvaluationPackV4("artifacts/cacp/evaluation_pack_v4", sealedV4, packSeed, fixtureSeed);
                 std::printf("[cacp] Verdict: %s\n", res.status.c_str());
                 std::printf("%s\n", res.toJson().c_str());
                 return (res.ok && res.manifestWriteSuccess) ? 0 : 1;
@@ -408,7 +439,7 @@ int main(int argc, char** argv) {
                 return (res.completed && res.inputValid) ? 0 : 1;
             } else {
                 std::fprintf(stderr, "[cacp] ERROR: unknown scenario '%s' (known: tone_test, voice_test, "
-                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite "
+                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, evaluation_pack_v4, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite "
                                      "and their *_v* aliases)\n",
                              scenario);
                 return 2;

@@ -13,6 +13,7 @@
 #include <limits>
 #include <map>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
@@ -33,9 +34,14 @@ inline constexpr const char* kEvaluationPackVersionV2 = "evaluation_pack_v2";
 // v3 (ADR-0006 5e.3c, AG-MM-07): v2 with the musical groups of the symbolic per-phrase fingerprint
 // (per_phrase_symbolic_fingerprint) instead of the frame-relative one; v1 and v2 stay generable and readable.
 inline constexpr const char* kEvaluationPackVersionV3 = "evaluation_pack_v3";
-// Versions with musical groups in the sealed truth (v2, v3)
+// v4 (M2.5.5 E4, docs/research/M2_5_5_E4_New_Seed_Pack_Preregistration.md): v3 on a new fixture seed with its drawn
+// variant and the melody set to t3-melody-v1, frozen stem_onset_profile_v2, the D-M2-64 super-group of every blind
+// window and the unit structure per role in the sealed truth, seed commitments with a per-version domain prefix
+// (AG-ADR-03). v1-v3 keep the historical evaluation_pack_v1 prefix, so that their sealed packs stay verifiable.
+inline constexpr const char* kEvaluationPackVersionV4 = "evaluation_pack_v4";
+// Versions with musical groups in the sealed truth (v2, v3, v4)
 [[nodiscard]] inline bool isGroupedPackVersion(const std::string& v) noexcept {
-    return v == kEvaluationPackVersionV2 || v == kEvaluationPackVersionV3;
+    return v == kEvaluationPackVersionV2 || v == kEvaluationPackVersionV3 || v == kEvaluationPackVersionV4;
 }
 inline constexpr const char* kEvaluationResultSchema = "evaluation_result_v0";
 inline constexpr const char* kClaimsVersion = "claims_v0";
@@ -101,6 +107,7 @@ struct PackSource {
     std::string onsetProfileSha256{};
     std::vector<audio::MusicIntentEvent> intents{};   // the plan (musical groups, staff view); optional for v1
     std::vector<audio::PlannedNoteOff> noteOffs{};
+    std::optional<std::uint64_t> fixtureSeed{};       // v4: fixture seed of the render (sealed; committed in public)
 };
 
 // Ground truth of one role in one delivered window (the four truth levels of D-M2-15, kept distinct)
@@ -139,6 +146,7 @@ struct WindowTruth {
     std::string melMidStatus{"NOT_RUN"};
     std::string melSideStatus{"NOT_RUN"};
     std::string groupId{};                 // v2: musical group (DIF-5e.0-02); empty in v1 (grouping by phrase)
+    std::string superGroup{};              // v4: D-M2-64 super-group of the source phrase (t3SuperGroup); empty before v4
 };
 
 // What is delivered for one window: frames [start, end), included roles, gain and fades
@@ -161,6 +169,21 @@ struct OnsetIndex {
 // Measures the truth of a delivered window and optionally returns its audio (interleaved stereo)
 [[nodiscard]] WindowTruth measureWindow(const PackSource& src, const OnsetIndex& onsets, const WindowRender& w,
                                         const PresenceProfile& profile, std::vector<float>* audioOut = nullptr);
+
+// Unit structure of one role under presence_stats_v2 (D-M2-64), from the sealed truth only (no answer): units
+// (super-group, truth) over the blind windows except the catch trial, truth = signal Present. Checked before the
+// session: at least kPackMinUnitsPerClass units per class and pMin <= kPackMaxPMin (E4 pre-registration §4).
+inline constexpr std::size_t kPackMinUnitsPerClass = 4;
+inline constexpr double kPackMaxPMin = 0.01;
+struct PackRoleUnits {
+    std::size_t units{0};
+    std::size_t positiveUnits{0};
+    std::size_t negativeUnits{0};
+    std::size_t negativeUnitsRemovalOnly{0};   // declared confounder: negatives that exist only as removal clips
+    double distinctAssignments{0.0};           // C(units, positive units)
+    double pMin{1.0};                          // exact below 1000 assignments: 1 / C; otherwise 1 / (1 + 10000)
+    bool ok{false};                            // enough units per class and pMin <= kPackMaxPMin
+};
 
 // Sealed truth of a pack, as read by the checker
 struct TruthBundle {
@@ -185,11 +208,27 @@ struct TruthBundle {
     std::array<std::size_t, kRoleCount> removalsPerRole{};
     std::map<std::string, std::string> publicBlindFiles{};       // file name -> SHA-256
     std::map<std::string, std::string> publicDiagnosticFiles{};
+    // v4 only
+    std::optional<std::uint64_t> fixtureSeed{};
+    std::string fixtureSeedSha256{};
+    std::array<PackRoleUnits, kRoleCount> unitStructure{};
 };
+// Removal role of evaluation_pack_v4 (E4 bis): among the present roles of the clip, the minimum of the key (super-group
+// already negative for the role, number of super-groups already negative, removals so far, role index)
+[[nodiscard]] std::size_t chooseRemovalRoleV4(const std::vector<std::size_t>& presentRoles, const std::string& superGroup,
+                                              const std::array<std::set<std::string>, kRoleCount>& negativeCoverage,
+                                              const std::array<std::size_t, kRoleCount>& removals);
+// Unit structure per role of a sealed truth (v4 super-groups; empty super-groups give no units)
+[[nodiscard]] std::array<PackRoleUnits, kRoleCount> packUnitStructure(const TruthBundle& t);
 [[nodiscard]] std::string truthToJson(const TruthBundle& t);
 [[nodiscard]] std::optional<TruthBundle> truthFromJson(std::string_view json, std::string* error = nullptr);
-// Commitment published in the blind pack instead of the seed
+// Commitment published in the blind pack instead of the seed: SHA-256("evaluation_pack_v1|selection_seed|" || S), the
+// historical prefix kept by v1-v3
 [[nodiscard]] std::string packSeedCommitment(std::uint64_t seed);
+// Per-version commitment (AG-ADR-03): v1-v3 the historical one above; v4 and later "<pack version>|selection_seed|S"
+[[nodiscard]] std::string packSeedCommitmentFor(const std::string& packVersion, std::uint64_t seed);
+// Fixture seed commitment of v4: SHA-256("<pack version>|fixture_seed|" || S_f)
+[[nodiscard]] std::string fixtureSeedCommitment(const std::string& packVersion, std::uint64_t seed);
 
 struct PackBuild {
     bool ok{false};
@@ -207,6 +246,8 @@ struct PackBuild {
 [[nodiscard]] PackBuild buildEvaluationPackV2(const PackSource& src, std::uint64_t packSeed, const PackConfig& cfg = {},
                                               const PresenceProfile& profile = presenceProfileV1());
 [[nodiscard]] PackBuild buildEvaluationPackV3(const PackSource& src, std::uint64_t packSeed, const PackConfig& cfg = {},
+                                              const PresenceProfile& profile = presenceProfileV1());
+[[nodiscard]] PackBuild buildEvaluationPackV4(const PackSource& src, std::uint64_t packSeed, const PackConfig& cfg = {},
                                               const PresenceProfile& profile = presenceProfileV1());
 // Musical group of every phrase of a source: per-phrase content fingerprint of its plan, or "p<index>" when the
 // source carries no plan (rule source_phrase_only, the v1 compatibility case). With a plan, a fingerprint that
@@ -311,6 +352,15 @@ struct EvaluationPackRun {
     std::size_t referenceGroups{0};
     double expectedPositiveNeff{0.0};
     double expectedNegativeNeff{0.0};
+    // v4 only: generator checks (E4 pre-registration §4) and the unit structure (counts and pMin, never the key)
+    std::string fixtureSeedCommitment{};
+    std::size_t t3Phrases{0};
+    std::size_t t3RejectedPhrases{0};
+    float maxGainReductionDb{0.0f};
+    std::uint64_t voiceDropCount{0};
+    std::array<PackRoleUnits, kRoleCount> unitStructure{};
+    bool structureOk{false};
+    std::vector<std::string> notes{};   // non-fatal: e.g. a .previous directory that could not be removed
 
     [[nodiscard]] std::string toJson() const;
 };
@@ -326,6 +376,19 @@ struct EvaluationPackRun {
 // then verifies that the directory holds exactly the built files with their hashes. Empty on success.
 [[nodiscard]] std::string writePackDirectory(const std::string& dir, const std::map<std::string, std::vector<std::uint8_t>>& files);
 
+// Staged write of the directories of one pack (OSS-5e.2-R2-01): every directory is first written and verified in
+// "<dir>.staging"; only when all are staged, each existing "<dir>" becomes "<dir>.previous" and the staging becomes
+// "<dir>"; a failure undoes the swaps already made, so the directories are all old or all new; finally the
+// .previous directories are removed (a failure there is only a note). A leftover .staging or .previous is replaced
+// only when it is an intact directory of the same pack version written by this generator. injectFailureAt (tests):
+// k in [0, n) fails the staging of target k, k in [n, 2n) fails the swap of target k - n; -1 = no fault.
+struct PackDirectoryTarget {
+    std::string dir;
+    const std::map<std::string, std::vector<std::uint8_t>>* files{nullptr};
+};
+[[nodiscard]] std::string writePackDirectoriesStaged(const std::vector<PackDirectoryTarget>& targets, std::vector<std::string>* notes = nullptr,
+                                                     int injectFailureAt = -1);
+
 // Renders fixture_probe_v1 (seed 1337) with stems, builds the pack, writes public_blind/ and
 // public_diagnostic/ under publicRoot and the sealed part under sealedDir (outside artifacts/cacp by default),
 // then renders and builds again and checks that every file hash is identical.
@@ -335,6 +398,10 @@ struct EvaluationPackRun {
                                                     std::uint64_t packSeed);
 [[nodiscard]] EvaluationPackRun runEvaluationPackV3(const std::string& publicRoot, const std::string& sealedDir,
                                                     std::uint64_t packSeed);
+// v4: the fixture of fixtureSeed with its drawn variant and melody 1 (E4); every generator check of the
+// pre-registration §4 must pass for GENERATED
+[[nodiscard]] EvaluationPackRun runEvaluationPackV4(const std::string& publicRoot, const std::string& sealedDir,
+                                                    std::uint64_t packSeed, std::uint64_t fixtureSeed);
 
 // Reads the sealed truth (verified against sealed/SHA256SUMS) and a result file, checks it, writes the report
 [[nodiscard]] CheckReport runEvaluationCheck(const std::string& resultPath, const std::string& sealedDir,

@@ -1,0 +1,77 @@
+{
+  "blind_windows": 44,
+  "build_id": "b7096d3",
+  "default_seed": false,
+  "diagnostic_windows": 21,
+  "errors": [],
+  "expected_n_eff": {
+    "negatives": 18.4468085106383,
+    "positives": 20.46188340807175
+  },
+  "fixture_seed_commitment_sha256": "34a8a3c13f8e7ab3978594f2e6fbe9c5d952f353023182847f606cf9280d1fe6",
+  "gate": false,
+  "generator_checks": {
+    "max_gain_reduction_db": 0.0,
+    "t3_phrases": 24,
+    "t3_rejected_phrases": 0,
+    "voice_drop_count": 0
+  },
+  "grouping_rule": "per_phrase_symbolic_fingerprint",
+  "manifest_version": "1.0",
+  "musical_groups": 24,
+  "note": "hand only public_blind/ to a blind evaluator; sealed/ is for the checker (D-M2-15)",
+  "notes": [],
+  "public_blind_dir": "artifacts\\cacp\\evaluation_pack_v4\\public_blind",
+  "public_blind_files": 146,
+  "public_diagnostic_dir": "artifacts\\cacp\\evaluation_pack_v4\\public_diagnostic",
+  "public_diagnostic_files": 171,
+  "reference_groups": 3,
+  "references": 12,
+  "repeat_identical": true,
+  "scenario": "evaluation_pack_v4",
+  "sealed_dir": "artifacts\\sealed\\evaluation_pack_v4",
+  "seed_commitment_sha256": "429f4b4625c515c7be150b60fcebd6332bc2c4b75dd09e6e18fddb29cdbc0580",
+  "unit_structure": {
+    "ok": true,
+    "per_role": {
+      "corpo": {
+        "distinct_assignments": 5005.0,
+        "negative_units": 6,
+        "negative_units_removal_only": 6,
+        "ok": true,
+        "p_min": 9.999000099990002e-05,
+        "positive_units": 9,
+        "units": 15
+      },
+      "pulso": {
+        "distinct_assignments": 5005.0,
+        "negative_units": 6,
+        "negative_units_removal_only": 6,
+        "ok": true,
+        "p_min": 9.999000099990002e-05,
+        "positive_units": 9,
+        "units": 15
+      },
+      "trama": {
+        "distinct_assignments": 792.0,
+        "negative_units": 7,
+        "negative_units_removal_only": 1,
+        "ok": true,
+        "p_min": 0.0012626262626262627,
+        "positive_units": 5,
+        "units": 12
+      },
+      "vettore": {
+        "distinct_assignments": 5005.0,
+        "negative_units": 6,
+        "negative_units_removal_only": 6,
+        "ok": true,
+        "p_min": 9.999000099990002e-05,
+        "positive_units": 9,
+        "units": 15
+      }
+    },
+    "statistic": "presence_stats_v2"
+  },
+  "verdict": "GENERATED"
+}

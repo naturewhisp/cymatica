@@ -8,6 +8,7 @@
 #include "music_planner.h"
 #include "onset.h"
 #include "png_writer.h"
+#include "presence_stats_v2.h"
 #include "sha256.h"
 #include "stereo.h"
 #include "stft.h"
@@ -21,6 +22,7 @@
 #include <iomanip>
 #include <set>
 #include <sstream>
+#include <tuple>
 
 namespace cymatica::cacp {
 
@@ -29,7 +31,10 @@ using nlohmann::json;
 namespace {
 
 const char* packVersionName(int version) noexcept {
-    return version == 3 ? kEvaluationPackVersionV3 : version == 2 ? kEvaluationPackVersionV2 : kEvaluationPackVersion;
+    return version == 4   ? kEvaluationPackVersionV4
+           : version == 3 ? kEvaluationPackVersionV3
+           : version == 2 ? kEvaluationPackVersionV2
+                          : kEvaluationPackVersion;
 }
 
 constexpr std::array<const char*, 4> kMethods{"listening", "spectrogram", "descriptor", "code"};
@@ -172,6 +177,7 @@ json windowTruthJson(const WindowTruth& w, bool v2) {
                 {"mel_mid_status", w.melMidStatus},
                 {"mel_side_status", w.melSideStatus}};
     if (v2) j["group_id"] = w.groupId;
+    if (!w.superGroup.empty()) j["super_group"] = w.superGroup; // v4 only: v1-v3 bytes unchanged
     return j;
 }
 
@@ -211,6 +217,7 @@ WindowTruth windowTruthFrom(const json& j) {
     w.melMidStatus = j.at("mel_mid_status").get<std::string>();
     w.melSideStatus = j.at("mel_side_status").get<std::string>();
     w.groupId = j.value("group_id", std::string{});
+    w.superGroup = j.value("super_group", std::string{});
     return w;
 }
 
@@ -459,6 +466,59 @@ std::string packSeedCommitment(std::uint64_t seed) {
     return sha256Hex(std::string_view(std::string(kEvaluationPackVersion) + "|selection_seed|" + std::to_string(seed)));
 }
 
+std::string packSeedCommitmentFor(const std::string& packVersion, std::uint64_t seed) {
+    if (packVersion == kEvaluationPackVersion || packVersion == kEvaluationPackVersionV2 || packVersion == kEvaluationPackVersionV3) {
+        return packSeedCommitment(seed); // historical prefix, kept so that the sealed v1-v3 packs stay verifiable
+    }
+    return sha256Hex(std::string_view(packVersion + "|selection_seed|" + std::to_string(seed)));
+}
+
+std::string fixtureSeedCommitment(const std::string& packVersion, std::uint64_t seed) {
+    return sha256Hex(std::string_view(packVersion + "|fixture_seed|" + std::to_string(seed)));
+}
+
+std::array<PackRoleUnits, kRoleCount> packUnitStructure(const TruthBundle& t) {
+    std::array<PackRoleUnits, kRoleCount> out{};
+    for (std::size_t r = 0; r < kRoleCount; ++r) {
+        std::set<std::pair<std::string, bool>> units;
+        std::map<std::string, std::set<std::string>> negativeKinds; // super-group -> kinds of its negatives
+        for (const auto& w : t.blind) {
+            if (w.kind == "catch" || w.superGroup.empty()) continue;
+            const bool pos = w.roles[r].signal == SignalLevel::Present;
+            units.insert({w.superGroup, pos});
+            if (!pos) negativeKinds[w.superGroup].insert(w.roles[r].negativeKind);
+        }
+        PackRoleUnits& u = out[r];
+        u.units = units.size();
+        for (const auto& [sg, pos] : units) {
+            if (pos) {
+                ++u.positiveUnits;
+            } else {
+                ++u.negativeUnits;
+                if (negativeKinds[sg] == std::set<std::string>{"removal"}) ++u.negativeUnitsRemovalOnly;
+            }
+        }
+        u.distinctAssignments = presenceV2Binomial(u.units, u.positiveUnits);
+        u.pMin = u.distinctAssignments < kPresenceV2ExactLimit ? (u.distinctAssignments > 0.0 ? 1.0 / u.distinctAssignments : 1.0)
+                                                                : 1.0 / (1.0 + static_cast<double>(kPresenceV2DefaultPermutations));
+        u.ok = u.positiveUnits >= kPackMinUnitsPerClass && u.negativeUnits >= kPackMinUnitsPerClass && u.pMin <= kPackMaxPMin;
+    }
+    return out;
+}
+
+std::size_t chooseRemovalRoleV4(const std::vector<std::size_t>& presentRoles, const std::string& superGroup,
+                                const std::array<std::set<std::string>, kRoleCount>& negativeCoverage,
+                                const std::array<std::size_t, kRoleCount>& removals) {
+    auto key = [&](std::size_t r) {
+        return std::tuple{negativeCoverage[r].contains(superGroup) ? 1 : 0, negativeCoverage[r].size(), removals[r], r};
+    };
+    std::size_t best = presentRoles.front();
+    for (const auto r : presentRoles) {
+        if (key(r) < key(best)) best = r;
+    }
+    return best;
+}
+
 std::string truthToJson(const TruthBundle& t) {
     json j;
     j["pack_version"] = t.packVersion;
@@ -496,6 +556,18 @@ std::string truthToJson(const TruthBundle& t) {
     }
     j["public_blind_files"] = t.publicBlindFiles;
     j["public_diagnostic_files"] = t.publicDiagnosticFiles;
+    if (t.packVersion == kEvaluationPackVersionV4) {
+        j["fixture_seed"] = t.fixtureSeed ? json(*t.fixtureSeed) : json(nullptr);
+        j["fixture_seed_commitment_sha256"] = t.fixtureSeedSha256;
+        json us = json::object();
+        for (std::size_t r = 0; r < kRoleCount; ++r) {
+            const auto& u = t.unitStructure[r];
+            us[kRoleNames[r]] = {{"units", u.units}, {"positive_units", u.positiveUnits}, {"negative_units", u.negativeUnits},
+                                 {"negative_units_removal_only", u.negativeUnitsRemovalOnly},
+                                 {"distinct_assignments", u.distinctAssignments}, {"p_min", u.pMin}, {"ok", u.ok}};
+        }
+        j["unit_structure"] = {{"statistic", kPresenceStatsV2Profile}, {"per_role", us}};
+    }
     return dump(j);
 }
 
@@ -539,6 +611,11 @@ std::optional<TruthBundle> truthFromJson(std::string_view text, std::string* err
         }
         t.publicBlindFiles = j.at("public_blind_files").get<std::map<std::string, std::string>>();
         t.publicDiagnosticFiles = j.at("public_diagnostic_files").get<std::map<std::string, std::string>>();
+        if (t.packVersion == kEvaluationPackVersionV4) {
+            if (!j.at("fixture_seed").is_null()) t.fixtureSeed = j.at("fixture_seed").get<std::uint64_t>();
+            t.fixtureSeedSha256 = j.at("fixture_seed_commitment_sha256").get<std::string>();
+            t.unitStructure = packUnitStructure(t); // recomputed from the windows, never trusted from the file
+        }
         return t;
     } catch (const std::exception& e) {
         if (error != nullptr) *error = e.what();
@@ -581,7 +658,11 @@ PackBuild buildPackImpl(const PackSource& src, std::uint64_t packSeed, const Pac
     truth.packVersion = packVersionName(version);
     truth.sourceName = src.name;
     truth.packSeed = packSeed;
-    truth.seedSha256 = packSeedCommitment(packSeed);
+    truth.seedSha256 = packSeedCommitmentFor(truth.packVersion, packSeed);
+    if (version >= 4 && src.fixtureSeed) {
+        truth.fixtureSeed = src.fixtureSeed;
+        truth.fixtureSeedSha256 = fixtureSeedCommitment(truth.packVersion, *src.fixtureSeed);
+    }
     truth.defaultSeed = (packSeed == kDefaultPackSeed);
     truth.profile = profile;
     truth.config = cfg;
@@ -663,7 +744,7 @@ PackBuild buildPackImpl(const PackSource& src, std::uint64_t packSeed, const Pac
     std::vector<std::string> groupOf;
     if (version >= 2) {
         std::string groupError;
-        groupOf = sourcePhraseGroups(src, &truth.groupingRule, &groupError, version == 3);
+        groupOf = sourcePhraseGroups(src, &truth.groupingRule, &groupError, version >= 3);
         if (groupOf.size() != src.phrases.size()) {
             b.errors.push_back("musical grouping failed: " + (groupError.empty() ? std::string("size mismatch") : groupError));
             return b;
@@ -824,6 +905,16 @@ PackBuild buildPackImpl(const PackSource& src, std::uint64_t packSeed, const Pac
         // removals so far (balance per role); from another phrase of the group when there is one. Never an empty window.
         std::vector<std::string> shuffled = testGroups;
         shuffle(shuffled, rng);
+        // v4 (E4 bis): super-groups where each role is already negative, first from the test windows (estimated on the
+        // phrase excerpt), then from every removal; the role choice balances them and consumes no draw of the stream
+        std::array<std::set<std::string>, kRoleCount> negCovered{};
+        if (version >= 4) {
+            for (const auto t : tests) {
+                for (std::size_t r = 0; r < kRoleCount; ++r) {
+                    if (excerpt[t].roles[r].signal != SignalLevel::Present) negCovered[r].insert(t3SuperGroup(static_cast<int>(src.phrases[t].index)));
+                }
+            }
+        }
         for (const auto& g : shuffled) {
             std::vector<std::size_t> others;
             for (const auto i : members[g]) {
@@ -833,8 +924,13 @@ PackBuild buildPackImpl(const PackSource& src, std::uint64_t packSeed, const Pac
             const auto roles = presentRoles(i);
             if (roles.size() < 2) continue;
             std::size_t best = roles.front();
-            for (const auto r : roles) {
-                if (truth.removalsPerRole[r] < truth.removalsPerRole[best]) best = r;
+            if (version >= 4) {
+                best = chooseRemovalRoleV4(roles, t3SuperGroup(static_cast<int>(src.phrases[i].index)), negCovered, truth.removalsPerRole);
+                negCovered[best].insert(t3SuperGroup(static_cast<int>(src.phrases[i].index)));
+            } else {
+                for (const auto r : roles) {
+                    if (truth.removalsPerRole[r] < truth.removalsPerRole[best]) best = r;
+                }
             }
             ++truth.removalsPerRole[best];
             BlindItem it{{src.phrases[i].startFrame, src.phrases[i].startFrame + blindFrames, {true, true, true, true}, 0.0, cfg.fadeS},
@@ -880,6 +976,7 @@ PackBuild buildPackImpl(const PackSource& src, std::uint64_t packSeed, const Pac
         t.startBar = it.meta.startBar;
         t.barCount = it.meta.barCount;
         t.groupId = it.meta.groupId;
+        if (version >= 4 && t.phrase >= 0) t.superGroup = t3SuperGroup(t.phrase); // D-M2-64, from the plan
         if (version >= 2 && t.kind != "catch") {
             for (std::size_t r = 0; r < kRoleCount; ++r) {
                 if (t.removedRole == static_cast<int>(r)) t.roles[r].negativeKind = "removal";
@@ -960,6 +1057,7 @@ PackBuild buildPackImpl(const PackSource& src, std::uint64_t packSeed, const Pac
         j["window_duration_s"] = cfg.blindWindowS;
         j["window_frames"] = blindFrames;
         j["seed_commitment_sha256"] = truth.seedSha256;
+        if (version >= 4) j["fixture_seed_commitment_sha256"] = truth.fixtureSeedSha256;
         j["windows"] = windowsPublic;
         j["references"] = refsPublic;
         b.publicBlind["pack.json"] = bytesOf(dump(j));
@@ -1074,6 +1172,7 @@ PackBuild buildPackImpl(const PackSource& src, std::uint64_t packSeed, const Pac
     truth.publicDiagnosticFiles["SHA256SUMS"] = sha256Of(b.publicDiagnostic["SHA256SUMS"]);
 
     // ---- sealed ----
+    if (version >= 4) truth.unitStructure = packUnitStructure(truth);
     b.sealed["evaluation_truth.json"] = bytesOf(truthToJson(truth));
     b.sealed["SHA256SUMS"] = bytesOf(sha256Sums(b.sealed));
     b.ok = true;
@@ -1092,6 +1191,10 @@ PackBuild buildEvaluationPackV2(const PackSource& src, std::uint64_t packSeed, c
 
 PackBuild buildEvaluationPackV3(const PackSource& src, std::uint64_t packSeed, const PackConfig& cfg, const PresenceProfile& profile) {
     return buildPackImpl(src, packSeed, cfg, profile, 3);
+}
+
+PackBuild buildEvaluationPackV4(const PackSource& src, std::uint64_t packSeed, const PackConfig& cfg, const PresenceProfile& profile) {
+    return buildPackImpl(src, packSeed, cfg, profile, 4);
 }
 
 // ---- checker ----
@@ -1645,13 +1748,23 @@ struct FixtureRender {
     std::vector<audio::MusicIntentEvent> intents;
     std::vector<audio::PlannedNoteOff> noteOffs;
     CaptureCheck check;
+    float maxGainReductionDb{0.0f};
+    std::uint64_t voiceDropCount{0};
 };
 
-FixtureRender renderFixture(StemCapture& cap) {
+// Fixture of v1-v3: seed 1337, reference variant (unchanged); v4: the given seed and variant
+struct FixtureChoice {
+    std::uint64_t seed{1337};
+    std::optional<audio::FixtureVariant> variant{};
+};
+
+FixtureRender renderFixture(StemCapture& cap, const FixtureChoice& choice = {}) {
     FixtureRender fr;
     cap.reset();
     std::uint64_t appliedOverflow = 0;
     audio::ProbeAnalysisCapture pc{};
+    pc.fixtureSeed = choice.seed;
+    pc.fixtureVariant = choice.variant;
     pc.stems = cap.sink();
     pc.applied = &fr.applied;
     pc.appliedOverflow = &appliedOverflow;
@@ -1665,23 +1778,30 @@ FixtureRender renderFixture(StemCapture& cap) {
     fr.check.stemFrames = cap.frames();
     fr.check.stemOverflowFrames = cap.overflowFrames();
     fr.check.appliedOverflow = appliedOverflow;
+    fr.maxGainReductionDb = probe.maxGainReductionDb;
+    fr.voiceDropCount = probe.voiceDropCount;
     return fr;
 }
 
-PackSource fixtureSource(const StemCapture& cap, const FixtureRender& fr) {
+PackSource fixtureSource(const StemCapture& cap, const FixtureRender& fr, const FixtureChoice& choice = {}) {
     PackSource src;
-    src.name = "fixture_probe_v1 seed 1337";
+    // v4: the seed is sealed and only committed in public, so the public source name does not carry it
+    src.name = choice.variant ? "fixture_probe_v1 (seed committed)" : "fixture_probe_v1 seed 1337";
+    if (choice.variant) src.fixtureSeed = choice.seed;
     for (std::size_t r = 0; r < kRoleCount; ++r) src.stems[r] = cap.stem(r);
     src.applied = fr.applied;
     src.planned = plannedSpans(fr.intents, fr.noteOffs);
     if (const auto clock = audio::MusicPlanner::makeFixtureM24V1Clock()) {
-        for (const auto& p : audio::MusicPlanner::makeFixtureM24V1Phrases(*clock)) {
+        const auto phrases = choice.variant ? audio::MusicPlanner::makeFixtureM24V1Phrases(*clock, *choice.variant)
+                                            : audio::MusicPlanner::makeFixtureM24V1Phrases(*clock);
+        for (const auto& p : phrases) {
             PackPhrase pp{static_cast<std::uint32_t>(src.phrases.size()), p.sectionIndex, p.startBar, p.barCount, p.startFrame, p.endFrame};
             for (std::uint32_t b = 0; b <= p.barCount; ++b) pp.barFrames.push_back(clock->frameAtBar(p.startBar + b));
             src.phrases.push_back(pp);
         }
     }
-    if (const auto frozen = frozenStemProfileV1()) {
+    // v1-v3 keep stem_onset_profile_v1 (bytes unchanged); v4 uses stem_onset_profile_v2 (E2)
+    if (const auto frozen = choice.variant ? frozenStemProfileV2() : frozenStemProfileV1()) {
         src.onsetProfile = frozen->roles;
         src.onsetProfileSha256 = stemProfileSha256(frozen->roles);
     }
@@ -1733,20 +1853,47 @@ std::string validatePackDirectories(const std::string& publicBlind, const std::s
     return {};
 }
 
+namespace {
+
+// Pack version carried by the files to write (pack.json or evaluation_truth.json); empty when none is known
+std::string packVersionOfFiles(const std::map<std::string, std::vector<std::uint8_t>>& files) {
+    std::string version;
+    for (const char* id : {"pack.json", "evaluation_truth.json"}) {
+        const auto it = files.find(id);
+        if (it == files.end()) continue;
+        const json j = json::parse(std::string(it->second.begin(), it->second.end()), nullptr, false);
+        if (j.is_object() && j.contains("pack_version") && j["pack_version"].is_string()) version = j["pack_version"].get<std::string>();
+        break;
+    }
+    return (version == kEvaluationPackVersion || isGroupedPackVersion(version)) ? version : std::string{};
+}
+
+// Removes a directory only when it is absent, or an intact directory of `version` written by this generator
+std::string removeOwnedPackDirectory(const std::filesystem::path& d, const std::string& version) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    if (!fs::exists(d, ec)) return {};
+    if (fs::is_symlink(d, ec) || !fs::is_directory(d, ec)) return d.string() + " is not a plain directory: refused";
+    if (const std::string why = ownedPackDirectoryProblem(d, version); !why.empty()) return d.string() + ": " + why + ": refused";
+    std::vector<fs::path> owned;
+    for (const auto& e : fs::directory_iterator(d, ec)) owned.push_back(e.path());
+    if (ec) return "cannot list " + d.string();
+    for (const auto& p : owned) {
+        if (!fs::remove(p, ec) || ec) return "cannot remove " + p.string();
+    }
+    if (!fs::remove(d, ec) || ec) return "cannot remove " + d.string();
+    return {};
+}
+
+} // namespace
+
 std::string writePackDirectory(const std::string& dir, const std::map<std::string, std::vector<std::uint8_t>>& files) {
     namespace fs = std::filesystem;
     std::error_code ec;
     const fs::path d(dir);
     // The pack version being written decides which existing directory may be replaced (DIF-5e.2-01)
-    std::string expected;
-    for (const char* id : {"pack.json", "evaluation_truth.json"}) {
-        const auto it = files.find(id);
-        if (it == files.end()) continue;
-        const json j = json::parse(std::string(it->second.begin(), it->second.end()), nullptr, false);
-        if (j.is_object() && j.contains("pack_version") && j["pack_version"].is_string()) expected = j["pack_version"].get<std::string>();
-        break;
-    }
-    if (expected != kEvaluationPackVersion && !isGroupedPackVersion(expected)) {
+    const std::string expected = packVersionOfFiles(files);
+    if (expected.empty()) {
         return dir + ": the files to write carry no known pack version: refused";
     }
     if (fs::is_symlink(d, ec)) return dir + " is a symbolic link";
@@ -1786,14 +1933,120 @@ std::string writePackDirectory(const std::string& dir, const std::map<std::strin
     return {};
 }
 
+std::string writePackDirectoriesStaged(const std::vector<PackDirectoryTarget>& targets, std::vector<std::string>* notes,
+                                       int injectFailureAt) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const int n = static_cast<int>(targets.size());
+    std::vector<fs::path> dirs, staging, previous;
+    std::vector<std::string> versions;
+    for (const auto& t : targets) {
+        if (t.files == nullptr) return t.dir + ": no files to write";
+        versions.push_back(packVersionOfFiles(*t.files));
+        if (versions.back().empty()) return t.dir + ": the files to write carry no known pack version: refused";
+        dirs.emplace_back(t.dir);
+        staging.emplace_back(t.dir + ".staging");
+        previous.emplace_back(t.dir + ".previous");
+    }
+    // 1. Every target and every leftover of an interrupted run is checked before anything changes on disk
+    for (int i = 0; i < n; ++i) {
+        for (const auto* p : {&dirs[i], &staging[i], &previous[i]}) {
+            if (!fs::exists(*p, ec)) continue;
+            if (fs::is_symlink(*p, ec) || !fs::is_directory(*p, ec)) return p->string() + " is not a plain directory: refused, nothing written";
+            if (const std::string why = ownedPackDirectoryProblem(*p, versions[i]); !why.empty()) {
+                return p->string() + ": " + why + ": refused, nothing written";
+            }
+        }
+    }
+    for (int i = 0; i < n; ++i) {
+        for (const auto* p : {&staging[i], &previous[i]}) {
+            if (const std::string why = removeOwnedPackDirectory(*p, versions[i]); !why.empty()) return why;
+        }
+    }
+    auto dropStaging = [&]() {
+        for (int i = 0; i < n; ++i) (void)removeOwnedPackDirectory(staging[i], versions[i]);
+    };
+    // 2. Stage: every directory written and verified beside its target
+    for (int i = 0; i < n; ++i) {
+        const std::string why = (injectFailureAt == i) ? std::string("injected failure while staging ") + targets[static_cast<std::size_t>(i)].dir
+                                                       : writePackDirectory(staging[i].string(), *targets[static_cast<std::size_t>(i)].files);
+        if (!why.empty()) {
+            dropStaging();
+            return why + " (staging): every target left untouched";
+        }
+    }
+    // 3. Swap, undone on any failure: the targets end all old or all new
+    std::vector<bool> oldMoved(static_cast<std::size_t>(n), false), newMoved(static_cast<std::size_t>(n), false);
+    auto rollback = [&]() -> std::string {
+        std::string problems;
+        for (int i = n - 1; i >= 0; --i) {
+            std::error_code rec;
+            if (newMoved[static_cast<std::size_t>(i)]) {
+                fs::rename(dirs[i], staging[i], rec);
+                if (rec) problems += " cannot move back " + dirs[i].string() + ";";
+            }
+            if (oldMoved[static_cast<std::size_t>(i)] && !rec) {
+                fs::rename(previous[i], dirs[i], rec);
+                if (rec) problems += " cannot restore " + dirs[i].string() + " from " + previous[i].string() + ";";
+            }
+        }
+        if (problems.empty()) dropStaging();
+        return problems;
+    };
+    for (int i = 0; i < n; ++i) {
+        std::string why;
+        if (injectFailureAt == n + i) why = "injected failure while swapping " + dirs[i].string();
+        if (why.empty() && fs::exists(dirs[i], ec)) {
+            fs::rename(dirs[i], previous[i], ec);
+            if (ec) why = "cannot move " + dirs[i].string() + " aside";
+            else oldMoved[static_cast<std::size_t>(i)] = true;
+        }
+        if (why.empty()) {
+            fs::rename(staging[i], dirs[i], ec);
+            if (ec) why = "cannot move " + staging[i].string() + " into place";
+            else newMoved[static_cast<std::size_t>(i)] = true;
+        }
+        if (!why.empty()) {
+            const std::string problems = rollback();
+            return why + (problems.empty() ? std::string(": swaps undone, the previous pack is intact") : ": ROLLBACK INCOMPLETE:" + problems);
+        }
+    }
+    // 4. The replaced directories go; a failure here leaves an intact .previous, removed on the next run
+    for (int i = 0; i < n; ++i) {
+        if (!oldMoved[static_cast<std::size_t>(i)]) continue;
+        if (const std::string why = removeOwnedPackDirectory(previous[i], versions[i]); !why.empty() && notes != nullptr) {
+            notes->push_back("left in place: " + why);
+        }
+    }
+    return {};
+}
+
 namespace {
 
-EvaluationPackRun runEvaluationPackImpl(int version, const std::string& publicRoot, const std::string& sealedDir, std::uint64_t packSeed) {
+EvaluationPackRun runEvaluationPackImpl(int version, const std::string& publicRoot, const std::string& sealedDir, std::uint64_t packSeed,
+                                        std::uint64_t fixtureSeed = 1337) {
     EvaluationPackRun run;
     run.scenario = packVersionName(version);
     auto buildOf = [version](const PackSource& src, std::uint64_t seed) {
-        return version == 3 ? buildEvaluationPackV3(src, seed) : version == 2 ? buildEvaluationPackV2(src, seed) : buildEvaluationPack(src, seed);
+        return version == 4   ? buildEvaluationPackV4(src, seed)
+               : version == 3 ? buildEvaluationPackV3(src, seed)
+               : version == 2 ? buildEvaluationPackV2(src, seed)
+                              : buildEvaluationPack(src, seed);
     };
+    // v4 (E4): the new fixture seed with its drawn variant, melody set to t3-melody-v1 (declared deviation)
+    FixtureChoice choice{};
+    if (version >= 4) {
+        choice.seed = fixtureSeed;
+        audio::FixtureVariant v = audio::MusicPlanner::drawFixtureVariant(fixtureSeed, audio::kPlannerPolicyVersion);
+        v.melody = 1;
+        choice.variant = v;
+        run.fixtureSeedCommitment = fixtureSeedCommitment(run.scenario, fixtureSeed);
+        if ((fixtureSeed >= 1 && fixtureSeed <= 64) || fixtureSeed == 1337) {
+            run.errors.push_back("fixture seed inside 1..64 or 1337: not a new seed (D-M2-62)");
+            run.status = "FAILED";
+            return run;
+        }
+    }
     run.packSeed = packSeed;
     run.defaultSeed = (packSeed == kDefaultPackSeed);
     run.publicBlindDir = (std::filesystem::path(publicRoot) / "public_blind").lexically_normal().string();
@@ -1808,18 +2061,34 @@ EvaluationPackRun runEvaluationPackImpl(int version, const std::string& publicRo
         return run;
     }
     StemCapture cap(kFixtureCaptureFrames);
-    const FixtureRender first = renderFixture(cap);
+    const FixtureRender first = renderFixture(cap, choice);
     run.captureInvalid = captureInvalidReason(first.check);
     if (!run.captureInvalid.empty()) run.errors.push_back("invalid capture: " + run.captureInvalid);
     PackBuild build;
     if (run.errors.empty()) {
-        build = buildOf(fixtureSource(cap, first), packSeed);
+        build = buildOf(fixtureSource(cap, first, choice), packSeed);
         for (const auto& e : build.errors) run.errors.push_back(e);
         run.groupingRule = build.truth.groupingRule;
         run.musicalGroups = build.truth.musicalGroups;
         run.referenceGroups = build.truth.referenceGroups;
         run.expectedPositiveNeff = build.truth.expectedPositiveNeff;
         run.expectedNegativeNeff = build.truth.expectedNegativeNeff;
+    }
+    if (version >= 4 && run.errors.empty()) {
+        // Generator checks of the E4 pre-registration §4: T3 on every phrase, limiter, voices, unit structure
+        const FixturePlan plan = planFixtureVariant(fixtureSeed, *choice.variant);
+        for (const auto& t : plan.traces) {
+            run.t3Phrases += (t.melodySource == 1) ? 1 : 0;
+            run.t3RejectedPhrases += t.melodyTableRejected ? 1 : 0;
+        }
+        if (!plan.ok || run.t3Phrases != 24 || run.t3RejectedPhrases != 0) run.errors.push_back("t3-melody-v1 not on every phrase");
+        run.maxGainReductionDb = first.maxGainReductionDb;
+        run.voiceDropCount = first.voiceDropCount;
+        if (!(first.maxGainReductionDb == 0.0f)) run.errors.push_back("limiter in gain reduction");
+        if (first.voiceDropCount != 0) run.errors.push_back("voices dropped");
+        run.unitStructure = build.truth.unitStructure;
+        run.structureOk = std::all_of(run.unitStructure.begin(), run.unitStructure.end(), [](const PackRoleUnits& u) { return u.ok; });
+        if (!run.structureOk) run.errors.push_back("unit structure below the D-M2-64 requirement: the pack is not to be delivered");
     }
     if (run.errors.empty()) {
         run.blindWindows = build.truth.blind.size();
@@ -1843,21 +2112,20 @@ EvaluationPackRun runEvaluationPackImpl(int version, const std::string& publicRo
                 run.errors.push_back(*dir + ": " + why + ": refused before writing, nothing written");
             }
         }
-        for (const auto& [dir, files] : targets) {
-            if (!run.errors.empty()) break;
-            if (const std::string why = writePackDirectory(*dir, *files); !why.empty()) {
-                run.errors.push_back(why);
-                break;
-            }
+        // Staged write of the three directories (OSS-5e.2-R2-01): all old or all new
+        if (run.errors.empty()) {
+            std::vector<PackDirectoryTarget> staged;
+            for (const auto& [dir, files] : targets) staged.push_back({*dir, files});
+            if (const std::string why = writePackDirectoriesStaged(staged, &run.notes); !why.empty()) run.errors.push_back(why);
         }
     }
     if (run.errors.empty()) {
         // Second independent render and build: every file must be byte-identical (D-M2-15 verification)
-        const FixtureRender second = renderFixture(cap);
+        const FixtureRender second = renderFixture(cap, choice);
         if (!captureInvalidReason(second.check).empty()) {
             run.errors.push_back("invalid capture on the repeat render");
         } else {
-            const PackBuild again = buildOf(fixtureSource(cap, second), packSeed);
+            const PackBuild again = buildOf(fixtureSource(cap, second, choice), packSeed);
             run.repeatIdentical = again.ok && again.publicBlind == build.publicBlind &&
                                   again.publicDiagnostic == build.publicDiagnostic && again.sealed == build.sealed;
             if (!run.repeatIdentical) run.errors.push_back("repeat build differs");
@@ -1893,6 +2161,11 @@ EvaluationPackRun runEvaluationPackV3(const std::string& publicRoot, const std::
     return runEvaluationPackImpl(3, publicRoot, sealedDir, packSeed);
 }
 
+EvaluationPackRun runEvaluationPackV4(const std::string& publicRoot, const std::string& sealedDir, std::uint64_t packSeed,
+                                      std::uint64_t fixtureSeed) {
+    return runEvaluationPackImpl(4, publicRoot, sealedDir, packSeed, fixtureSeed);
+}
+
 std::string EvaluationPackRun::toJson() const {
     json j;
     j["manifest_version"] = "1.0";
@@ -1907,8 +2180,22 @@ std::string EvaluationPackRun::toJson() const {
     j["verdict"] = status;
     j["gate"] = false;
     j["errors"] = errors;
-    j["seed_commitment_sha256"] = packSeedCommitment(packSeed);
+    j["seed_commitment_sha256"] = packSeedCommitmentFor(scenario, packSeed);
     j["default_seed"] = defaultSeed;
+    if (scenario == kEvaluationPackVersionV4) {
+        j["fixture_seed_commitment_sha256"] = fixtureSeedCommitment;
+        j["generator_checks"] = {{"t3_phrases", t3Phrases}, {"t3_rejected_phrases", t3RejectedPhrases},
+                                 {"max_gain_reduction_db", maxGainReductionDb}, {"voice_drop_count", voiceDropCount}};
+        json us = json::object();
+        for (std::size_t r = 0; r < kRoleCount; ++r) {
+            const auto& u = unitStructure[r];
+            us[kRoleNames[r]] = {{"units", u.units}, {"positive_units", u.positiveUnits}, {"negative_units", u.negativeUnits},
+                                 {"negative_units_removal_only", u.negativeUnitsRemovalOnly},
+                                 {"distinct_assignments", u.distinctAssignments}, {"p_min", u.pMin}, {"ok", u.ok}};
+        }
+        j["unit_structure"] = {{"statistic", kPresenceStatsV2Profile}, {"ok", structureOk}, {"per_role", us}};
+    }
+    j["notes"] = notes;
     j["blind_windows"] = blindWindows;
     j["diagnostic_windows"] = diagnosticWindows;
     j["references"] = references;

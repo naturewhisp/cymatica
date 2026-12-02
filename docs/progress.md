@@ -4239,3 +4239,53 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
 - Scelte per CP-5, non fatte qui: H-01 o le soglie più strette della regola di M2.4; H-02.
 - Release e Debug `/WX`, 346 test. Committato (commit di E3).
 
+**M2.5.5, E4, pre-registrazione (2026-12-03)** [documento](research/M2_5_5_E4_New_Seed_Pack_Preregistration.md), SHA-256 (LF) `1729436980a707fb6cca1e6af7456652bb1cec1da998fd3ab24b94f8506e0377`.
+- Nuova versione `evaluation_pack_v4`: v3 sul seed nuovo con la variante estratta e la melodia T3 (deviazione dichiarata), profilo v2, super-gruppi nella verità sigillata.
+- AG-ADR-03 chiuso per v4 con impegni separati per versione; v1–v3 tengono il prefisso storico.
+- Staging transazionale delle tre directory per tutte le versioni (OSS-5e.2-R2-01).
+- I seed si estraggono una volta sola, dopo il codice, con gli impegni registrati qui prima di generare.
+- Controllo di struttura: p minimo ≤ 0,01 e almeno 4 unità per classe per ruolo. Se fallisce non si cambia seed.
+- Predizioni P1–P4. Riferimento per P4: gli SHA256SUMS di v1–v3 della suite di E2 (seed 987654321), copiati prima del codice.
+- Non committato.
+
+**E4, codice e impegni dei seed (2026-12-03), prima di generare.**
+- **Codice di v4 finito:**
+  - versione `evaluation_pack_v4`, impegni per versione e super-gruppi;
+  - struttura delle unità per ruolo;
+  - staging delle tre directory (`writePackDirectoriesStaged`, per tutte le versioni), scenario `evaluation_pack_v4` con `--fixture-seed`.
+- **Test:** tre nuovi. Uno sullo staging, con il guasto iniettato in ognuno dei sei punti: le tre directory restano sempre il pacchetto vecchio. Release e Debug `/WX`, 349 test.
+- **P4 confermata:** v1, v2 e v3 rigenerati con il seed della suite (987654321) hanno gli stessi SHA256SUMS di prima, nelle tre directory. Nessuna `.staging` o `.previous` residua.
+- **Seed estratti una sola volta** con `secrets` (generatore del sistema operativo), dopo il codice:
+  - impegno del brano `SHA-256("evaluation_pack_v4|fixture_seed|" ‖ S_f)` = `34a8a3c13f8e7ab3978594f2e6fbe9c5d952f353023182847f606cf9280d1fe6`;
+  - impegno della selezione `SHA-256("evaluation_pack_v4|selection_seed|" ‖ S_p)` = `429f4b4625c515c7be150b60fcebd6332bc2c4b75dd09e6e18fddb29cdbc0580`.
+- Nessuno dei due numeri compare nei file tracciati del repository (`git grep -w`); `S_f` ha 9 cifre, quindi è fuori da 1–64 e diverso da 1337.
+- I seed in chiaro stanno solo in `artifacts/sealed/e4_seeds.txt`, ignorato da git, e andranno nella verità sigillata.
+
+**E4, prima generazione (2026-12-03): controllo 8 fallito, pacchetto non scritto** ([risultati](research/M2_5_5_E4_New_Seed_Pack_Results.md), [manifest](research/experiments/m25_5_e4/evaluation_pack_v4_manifest.json)).
+- Superati: probe, T3 (24 frasi), limitatore e voci.
+- Pulso e Corpo hanno **3 unità negative** (servono 4). Le loro rimozioni cadono in soli 3 super-gruppi, perché il generatore bilancia il numero di rimozioni, non i super-gruppi. Trama e Vettore passano.
+- Predizioni:
+  - P2 mancata (p minimo 0,0045 per Pulso e Corpo);
+  - P1 non verificabile per i controlli 6 e 7;
+  - P3 e P4 confermate.
+- Per la regola pre-registrata non si cambia seed. La revisione (A: rimozioni bilanciate sui super-gruppi, B: più rimozioni, C: consegna con Pulso e Corpo `INSUFFICIENT_DATA`) è del titolare e va pre-registrata di nuovo.
+- Non committato.
+
+**E4 bis, pre-registrazione (2026-12-03)** [documento](research/M2_5_5_E4_New_Seed_Pack_Preregistration_bis.md), SHA-256 (LF) `55cda0f87c9344e66de81d1d6814cdeb5835cd14242d1301c93f2d2e7c04a40a`.
+- Opzione A del titolare: in v4 il ruolo da togliere si sceglie per chiave lessicografica (super-gruppo non ancora coperto, meno super-gruppi coperti, meno rimozioni, indice del ruolo).
+- La regola non consuma il flusso di `S_p`.
+- Stessi seed; la pre-registrazione E4 resta intatta.
+- Predizioni Q1–Q4. Il titolare autorizza il commit di E4 se tutti i controlli 1–8 passano, poi la preparazione del pacchetto pubblico e del prompt per E5.
+
+**E4, seconda generazione con la regola bis (2026-12-03): `GENERATED`, controlli 1–8 superati** ([risultati](research/M2_5_5_E4_New_Seed_Pack_Results.md)).
+- **Seed:** gli stessi; gli impegni del sigillato coincidono.
+- **Unità negative per ruolo:** Pulso 6, Corpo 6, Trama 7, Vettore 6.
+- **p minimo:** 1·10⁻⁴ per Pulso, Corpo e Vettore (Monte Carlo); 0,0013 per Trama (esatto).
+- Due generazioni identiche. v1–v3 identici byte per byte. Nessuna fuga nel pacchetto pubblico.
+- Predizioni Q1–Q4 confermate.
+- **Chiuse:**
+  - **AG-ADR-03:** impegni con separazione di dominio per versione da v4; v1–v3 tengono il prefisso storico, così i loro sigillati restano verificabili;
+  - **OSS-5e.2-R2-01:** staging delle tre directory con annullamento, per tutte le versioni, provato con un guasto in ciascuno dei sei punti.
+- Release e Debug `/WX`, 350 test.
+- **Prossimo passo, E5:** pacchetto pubblico estratto fuori dal repository e prompt d'apertura per Gemini, a ragionamento medio.
+
