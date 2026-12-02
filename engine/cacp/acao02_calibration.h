@@ -52,6 +52,8 @@ struct FrozenStemProfile {
     const char* version{"stem_onset_profile_v1"};
 };
 [[nodiscard]] std::optional<FrozenStemProfile> frozenStemProfileV1() noexcept;
+// stem_onset_profile_v2 (M2.5.5 E2): the M2.4 procedure on the content frozen by ADR-0009 D-M2-61; v1 stays for history
+[[nodiscard]] std::optional<FrozenStemProfile> frozenStemProfileV2() noexcept;
 // SHA-256 of the canonical text of a profile ("role delta offset_us" per line)
 [[nodiscard]] std::string stemProfileSha256(const std::array<RoleOnsetProfile, kRoleCount>& roles);
 

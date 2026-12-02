@@ -160,6 +160,15 @@ TEST_CASE("Frozen stem onset profile v1 is versioned and hashed (D-M2-16)", "[st
     CHECK(stemProfileSha256(frozen->roles) == "1ad4410052efe85e0fb4d4ea00c7e77383da9a1cea05e4b49fc5fea93bd8b3cd");
 }
 
+TEST_CASE("Frozen stem onset profile v2 is versioned and hashed (M2.5.5 E2)", "[stem_analysis][frozen_profile]") {
+    const auto frozen = frozenStemProfileV2();
+    REQUIRE(frozen.has_value());
+    CHECK(std::string(frozen->version) == "stem_onset_profile_v2");
+    // The M2.4 procedure on the content frozen by ADR-0009 D-M2-61: equal to the calibrated profile of acao02_v1
+    CHECK(stemProfileSha256(frozen->roles) == "37fb44b64bc12eec74efd842e7a23a111cf694358aeea5a19d4e85a3be816f1f");
+    CHECK(stemProfileSha256(frozen->roles) != stemProfileSha256(frozenStemProfileV1()->roles));
+}
+
 TEST_CASE("planner_probe_v1 analysis capture: stems aligned with the PCM and applied events recorded", "[stem_analysis][probe_capture]") {
     StemCapture cap(800000);
     std::vector<float> stereo;

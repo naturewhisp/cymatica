@@ -408,6 +408,18 @@ std::optional<FrozenStemProfile> frozenStemProfileV1() noexcept {
     return p;
 }
 
+std::optional<FrozenStemProfile> frozenStemProfileV2() noexcept {
+    // M2.5.5 E2 (2026-12-02, docs/research/M2_5_5_E2_Recalibration_Preregistration.md): the unchanged M2.4 procedure on
+    // the content frozen by ADR-0009 D-M2-61 (commit 3955e70), seed 1337. SHA-256 37fb44b6... locked by a test.
+    FrozenStemProfile p{};
+    p.roles = {{{0.30, -0.0125625},          // pulso
+                {0.30, +0.004208333333},     // corpo (bass included, D-M2-57)
+                {0.30, +0.0109375},          // trama
+                {0.30, -0.009895833333}}};   // vettore
+    p.version = "stem_onset_profile_v2";
+    return p;
+}
+
 std::string stemProfileSha256(const std::array<RoleOnsetProfile, kRoleCount>& roles) {
     std::ostringstream s;
     for (std::size_t r = 0; r < kRoleCount; ++r) {
@@ -537,8 +549,8 @@ Acao02Result runAcao02V1(const std::string& outputDir, bool writeFiles) {
         r.calibrationScores = evaluateCapture(cap, applied1337, r.calibrated);
     }
 
-    // ---- c. frozen profile ----
-    const auto frozen = frozenStemProfileV1();
+    // ---- c. frozen profile (v2 since M2.5.5 E2: the content frozen by D-M2-61) ----
+    const auto frozen = frozenStemProfileV2();
     r.profileFrozen = frozen.has_value();
     if (frozen) {
         r.frozenSha256 = stemProfileSha256(frozen->roles);

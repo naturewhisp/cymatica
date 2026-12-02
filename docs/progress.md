@@ -4210,5 +4210,15 @@ Due domande al titolare: l'ordine dei lavori e chi esegue la sessione alla cieca
 - **Errore mio nella prima versione del test globale:** attendevo p ≤ 1/2001, ma con 715 assegnazioni una permutazione casuale su 715 dà BA 1, quindi p ≈ 1/715. Era sbagliata l'attesa, non il codice; corretta.
 - **Il conteggio delle unità sul pacchetto reale** si fa in E4, prima della sessione; `pack_structure.py` resta il riferimento indipendente.
 
-Release e Debug `/WX`, 345 test. Non committato.
+Release e Debug `/WX`, 345 test. Committato (a0e8859).
+
+**M2.5.5, E2, pre-registrazione (2026-12-02)** [documento](research/M2_5_5_E2_Recalibration_Preregistration.md), SHA-256 (LF) `fdf78213ab40cf9fcf592daa68d6b77753226d573e55d3d4d9e9336df8f7bb45`. Procedura di calibrazione di M2.4 invariata (fasi a, b, c); il profilo calcolato diventa `stem_onset_profile_v2`, congelato con un test prima di E3. Dichiarati: i riferimenti di Corpo comprendono il basso; i numeri della suite a `83fc071`, già visti, vengono da una regola senza scelte. Predizioni per ruolo. Limite: il massimo di Corpo cade sull'estremo della griglia, che non si estende a posteriori; va a CP-5 e M6.
+
+**M2.5.5, E2, risultati (2026-12-02):** [risultati](research/M2_5_5_E2_Recalibration_Results.md).
+- **Profilo `stem_onset_profile_v2`:** δ 0,30 in tutti i ruoli, scarti −12,56 / +4,21 / +10,94 / −9,90 ms; SHA-256 `37fb44b6…`. Congelato come `frozenStemProfileV2` con un test; `acao02_v1` lo usa e torna **`MEASURED`**.
+- **Predizioni per ruolo confermate.** Le due su Trama e SHA-256 sono **mancate perché la premessa era sbagliata**: la suite a «`83fc071`» girava già con D-M2-59 nel working tree, e il `build_id` riporta l'ultimo commit, non i file modificati. Errata nei risultati, documento firmato intatto; da annotare per la provenienza del CACP.
+- Le soglie che la fase d di M2.4 proporrebbe sono solo diagnostiche; la verifica è E3.
+- **`full_m2_suite`: verdetto PASS**, il primo in M2.5: `acao02_v1` non è più `INCONCLUSIVE`.
+
+Release e Debug `/WX`, 346 test. Non committato.
 
