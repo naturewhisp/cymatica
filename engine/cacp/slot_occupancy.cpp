@@ -27,6 +27,8 @@ using SlotCounts = std::array<std::uint32_t, 8>;
 
 struct CaseRun {
     SlotCounts slots{};
+    std::uint32_t tramaReleaseCuts{0};   // CP-4 K1, C8
+    std::uint32_t tramaVoiceDrops{0};
     bool probePassed{false};
     bool crossCheck{false};
     std::string golden{};
@@ -48,6 +50,8 @@ CaseRun runOne(const std::string& outputDir, std::uint64_t seed, std::optional<a
     const auto probe = audio::runFixtureProbeV1Offline(outputDir, false, audio::FixtureInjectedFault::None, &pc);
     CaseRun r;
     r.slots = conf.slotNoteOns;
+    r.tramaReleaseCuts = conf.roleReleaseCuts[2];
+    r.tramaVoiceDrops = conf.roleVoiceDrops[2];
     r.probePassed = probe.passed;
     r.golden = probe.goldenPcmStatus;
     r.failure = probe.failureReason;
@@ -153,6 +157,75 @@ std::string runSlotOccupancyV1(const std::string& outputDir) {
                           {"note", "P1 also needs C5 (warped_plan_render_v1 manifest)"}};
     out["status"] = out["reasons"].empty() ? "MEASURED" : "INCONCLUSIVE";
     std::ofstream f(dir / "slot_occupancy_v1_manifest.json");
+    f << out.dump(2);
+    f.close();
+    return f.good() ? out.dump(2) : std::string{};
+}
+
+
+// CP-4 K1, control C8 (docs/research/M2_5_CP4_H03_Repeat_Preregistration.md §4): Trama release cuts and voice drops with
+// an 80 ms release on every ordinary NoteOff (the bass keeps 2 ms), on the 768 combinations of fixture-variants-v1 at
+// seed 1337, on seeds 1-64 with the drawn variant and on seeds 1-64 with the melody swapped. 80 ms is the top of the
+// H-03 grid: cuts and drops can only grow with the release, so zero at 80 ms covers every smaller candidate.
+std::string runReleaseVariantsV1(const std::string& outputDir) {
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::path(outputDir) / "release_variants_v1";
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    json out{{"scenario", "release_variants_v1"},
+             {"preregistration", "docs/research/M2_5_CP4_H03_Repeat_Preregistration.md"},
+             {"release_frames", kRelease80MsFrames},
+             {"reasons", json::array()}};
+    std::size_t renders = 0, failed = 0, cuts = 0, drops = 0;
+    json worst = json::array();
+    const auto take = [&](const std::string& group, std::uint64_t seed, const audio::FixtureVariant& v) {
+        const CaseRun r = runOne(outputDir, seed, v, kRelease80MsFrames);
+        ++renders;
+        if (!r.probePassed) ++failed;
+        cuts += r.tramaReleaseCuts;
+        drops += r.tramaVoiceDrops;
+        if (r.tramaReleaseCuts > 0 || r.tramaVoiceDrops > 0 || !r.probePassed) {
+            worst.push_back({{"group", group}, {"seed", seed}, {"variant", variantJson(v)}, {"trama_release_cuts", r.tramaReleaseCuts},
+                             {"trama_voice_drops", r.tramaVoiceDrops}, {"probe_passed", r.probePassed}});
+        }
+    };
+    for (const auto trama : audio::kVariantTramaEntries) {
+        for (const auto disp : audio::kVariantDisplacementStarts) {
+            for (const auto rest : audio::kVariantKickRests) {
+                for (const bool auraA : {false, true}) {
+                    for (const bool auraB : {false, true}) {
+                        for (std::uint8_t h = 0; h < audio::kVariantBHarmonyCount; ++h) {
+                            audio::FixtureVariant v{};
+                            v.aTramaEntry = trama;
+                            v.bDisplacementStart = disp;
+                            v.aPrimeKickRest = rest;
+                            v.auraMotifA = auraA;
+                            v.auraMotifB = auraB;
+                            v.bHarmony = h;
+                            take("variants", kSeed, v);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (std::uint64_t s = kDiversitySeedFirst; s <= kDiversitySeedLast; ++s) {
+        const auto v = audio::MusicPlanner::drawFixtureVariant(s, audio::kPlannerPolicyVersion);
+        take("seeds_drawn", s, v);
+        audio::FixtureVariant w = v;
+        w.melody = static_cast<std::uint8_t>(1 - v.melody);
+        take("seeds_melody_swapped", s, w);
+    }
+    out["renders"] = renders;
+    out["probe_failures"] = failed;
+    out["trama_release_cuts"] = cuts;
+    out["trama_voice_drops"] = drops;
+    out["cases_with_cuts_drops_or_failures"] = worst;
+    out["C8"] = renders == 896 && failed == 0 && cuts == 0 && drops == 0;
+    if (renders != 896) out["reasons"].push_back("expected 896 renders");
+    if (failed != 0) out["reasons"].push_back("probe failures");
+    out["status"] = out["reasons"].empty() ? "MEASURED" : "INCONCLUSIVE";
+    std::ofstream f(dir / "release_variants_v1_manifest.json");
     f << out.dump(2);
     f.close();
     return f.good() ? out.dump(2) : std::string{};

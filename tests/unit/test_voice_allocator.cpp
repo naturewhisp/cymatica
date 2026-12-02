@@ -870,3 +870,38 @@ TEST_CASE("The bass sub-bus is centred, outside Pulso's telemetry and summed int
     CHECK(peak > 0.0f);
     CHECK(withKick == alone); // no ducking from the kick
 }
+
+TEST_CASE("The offline release override never reaches the bass lane (CP-4 K1)", "[voice_allocator][bass_lane][release]") {
+    AudioEngine engine;
+    REQUIRE(engine.initOffline({48000, 2, 220.0f}));
+    REQUIRE(engine.setNoteReleaseFrames(3840));
+    auto& va = engine.voiceAllocator();
+    const auto on = [](std::uint64_t id, MusicRole role, bool bass) {
+        return ScheduledAudioEvent{.eventId = id, .sampleFrame = 0, .type = AudioEventType::NoteOn, .role = role, .valueA = 55.0f,
+                                   .valueB = 0.85f, .timbreParam = 0.4f, .flags = bass ? kEventFlagBassLane : 0U};
+    };
+    REQUIRE(va.onNoteOn(on(1, MusicRole::Corpo, true)) == 1);
+    REQUIRE(va.onNoteOn(on(2, MusicRole::Corpo, false)) == 2);
+    CHECK(va.slot(1).releaseSamples == va.declickFrames()); // the bass keeps 2 ms
+    CHECK(va.slot(2).releaseSamples == 3840);               // the dyad takes the experiment's release
+}
+
+TEST_CASE("Production Trama release is 80 ms; test mode and other roles keep 2 ms (CP-4 D-M2-59)", "[voice_allocator][release]") {
+    VoiceAllocator va;
+    va.init(48000);
+    CHECK(va.tramaReleaseFrames() == 3840);
+    CHECK(va.declickFrames() == 96);
+    const auto on = [](std::uint64_t id, MusicRole role, float timbre) {
+        return ScheduledAudioEvent{.eventId = id, .sampleFrame = 0, .type = AudioEventType::NoteOn, .role = role, .valueA = 440.0f,
+                                   .valueB = 0.8f, .timbreParam = timbre};
+    };
+    REQUIRE(va.onNoteOn(on(1, MusicRole::Trama, 0.5f)) == 4);
+    CHECK(va.slot(4).releaseSamples == 3840);          // production Trama
+    REQUIRE(va.onNoteOn(on(2, MusicRole::Trama, 0.0f)) == 5);
+    CHECK(va.slot(5).releaseSamples == 96);            // Inc-1 test mode (timbre 0)
+    REQUIRE(va.onNoteOn(on(3, MusicRole::Vettore, 0.6f)) == 6);
+    CHECK(va.slot(6).releaseSamples == 96);            // other roles
+    VoiceAllocator va44;
+    va44.init(44100);
+    CHECK(va44.tramaReleaseFrames() == 3528);          // exact integer at 44.1 kHz
+}

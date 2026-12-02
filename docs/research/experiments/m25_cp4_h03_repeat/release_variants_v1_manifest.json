@@ -1,0 +1,13 @@
+{
+  "C8": true,
+  "cases_with_cuts_drops_or_failures": [],
+  "preregistration": "docs/research/M2_5_CP4_H03_Repeat_Preregistration.md",
+  "probe_failures": 0,
+  "reasons": [],
+  "release_frames": 3840,
+  "renders": 896,
+  "scenario": "release_variants_v1",
+  "status": "MEASURED",
+  "trama_release_cuts": 0,
+  "trama_voice_drops": 0
+}

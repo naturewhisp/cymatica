@@ -194,8 +194,10 @@ struct Offs {
     std::size_t coincidentNotes{0};
 };
 Offs roleOffs(const std::vector<AppliedEventRecord>& applied, std::size_t role) {
+    // CP-4 K1: the Corpo bass lane (slot 1, D-M2-57) is not part of the dyad's NoteOffs, windows or cuts
     const auto is = [&](const AppliedEventRecord& r, audio::AudioEventType t) {
-        return static_cast<std::size_t>(r.id.role) == role && r.id.type == t && r.disposition == EventDisposition::Applied;
+        return static_cast<std::size_t>(r.id.role) == role && r.id.type == t && r.disposition == EventDisposition::Applied &&
+               !(r.id.role == audio::MusicRole::Corpo && r.slot == static_cast<std::int16_t>(audio::VoiceAllocator::kBassSlot));
     };
     std::set<std::uint64_t> ons, co;
     for (const auto& r : applied) {
@@ -407,7 +409,7 @@ ReleaseNullResult runReleaseNullV1(const std::string& outputDir, bool writeFiles
     // Part B
     std::map<std::uint64_t, std::size_t> dyad; // Corpo onset frame -> dyad index
     for (const auto& e : base.intents) {
-        if (e.role == audio::MusicRole::Corpo) dyad.emplace(e.sampleFrame, 0);
+        if (e.role == audio::MusicRole::Corpo && e.lane == audio::VoiceLane::Default) dyad.emplace(e.sampleFrame, 0);
     }
     std::size_t next = 0;
     for (auto& d : dyad) d.second = next++;
@@ -416,6 +418,8 @@ ReleaseNullResult runReleaseNullV1(const std::string& outputDir, bool writeFiles
         if (e.role == audio::MusicRole::Pulso) {
             half[0].push_back(e);
             half[1].push_back(e);
+        } else if (e.role == audio::MusicRole::Corpo && e.lane == audio::VoiceLane::Bass) {
+            half[0].push_back(e); // CP-4 K1: the whole bass in the even half, on its own slot
         } else if (e.role == audio::MusicRole::Corpo) {
             half[dyad.at(e.sampleFrame) % 2].push_back(e);
         }

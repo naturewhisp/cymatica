@@ -4126,3 +4126,33 @@ Il titolare precisa: avendogli esposto l'ipotesi «per esclusione», il suo asco
 
 A M6: K4 (2→3) e D1 (kick sugli accenti, spinta del basso). **Si apre CP-4** (ADR-0007): H-03 (rilascio, prima del congelamento; usa lo slot 5 di Trama), H-04 (normalizzazione), contenuto congelabile, H-05 e sessione alla cieca, separazione dei dati per AC-AO-02, evidenza dell'adapter. Non committato.
 
+**CP-4, ingresso (2026-12-02, proposta):** [documento](M2_5_CP4_Entry.md). Sei decisioni:
+- K1, H-03: ripetere il null test sul contenuto attuale con la regola firmata; Trama al valore della regola, Corpo e basso a 2 ms, l'A/B di Corpo in coda a M2.5.6;
+- K2, H-04: nessun `descriptors_v2` in M2.5, si tiene M-NORM con δ ricalibrato e `descriptors_v2` va a M6;
+- K3: contenuto congelabile dopo H-03;
+- K4, H-05: R-M25-6, prevista prima di CP-4 e non fatta, va fatta ora;
+- K5: separazione dei dati per AC-AO-02, con calibrazione sul 1337, verifica sui seed 1–64 diversi dal 1337 e misura finale su un seed nuovo;
+- K6: evidenza dell'adapter offline, senza sessione reale.
+
+Nessun ascolto in CP-4. Non committato.
+
+**CP-4, ingresso approvato dal titolare (2026-12-02):** K1–K6 e ordine, con tre precisioni di Gemini integrate nel documento (§4): il basso e Vettore in H-03 con la slot 5 sulle varianti; la copertura dei seed per melodia e armonia e il confine fra K6 e la sessione alla cieca; il riesame di D-M2-53 e la chiusura di F2b alla chiusura di CP-4.
+
+**CP-4, passo 1 (2026-12-02):**
+- [pre-registrazione della ripetizione di H-03](research/M2_5_CP4_H03_Repeat_Preregistration.md), SHA-256 (LF) `4a17358e38b975b95bf17d6ed030dae1d07450cc81ddc1dec21edb02e6307883`: stessa regola; il basso a 2 ms in ogni variante (override solo sulla corsia normale) ed escluso da NoteOff, finestre e diadi di Corpo; la regola vale anche per Vettore, che con 4 NoteOff liberi è attesa `NOT_APPLICABLE`; nuovo C8 sulla slot 5 in 896 render; P2, P7, P10 e P11 aggiornate;
+- [dossier R-M25-6](research/M2_5_R-M25-6_Group_Statistics.md): proposta per H-05 di super-gruppi di parentela con test di permutazione ristretto (`presence_stats_v2`), v1 descrittiva; da decidere dal titolare.
+
+Codice non iniziato. Non committato.
+
+**CP-4, passo 2, H-03 ripetuta e rilascio della Trama (2026-12-02):** [risultati](research/M2_5_CP4_H03_Repeat_Results.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md).
+- Strumento: override del rilascio escluso dalla corsia del basso; `release_null_v1` senza lo slot 1; nuovo `release_variants_v1` per C8.
+- **C1–C8 superati e P1–P11 confermate.** C8: 896 render, 0 tagli e 0 furti della Trama a 80 ms.
+- Regola: **Trama 80 ms** (11 rilevazioni su 212, Trama +0,33 LU, mix +0,06 LU). Vettore `NOT_APPLICABLE` (4 rilevazioni). Corpo con 22 note segnalate: l'A/B proposto dalla regola va in coda al gate di M2.5.6. Basso e Pulso a 2 ms.
+- **D-M2-59 applicata:** stem di Pulso, Corpo e Vettore identici, Trama +0,327 LU come la misura, mix +0,005 LU, limiter 0. Golden PCM con motivo: fixture `17434780870029734029`, `meter_change_v1` `16871442997988413157`.
+- ADR-0009 registra anche D-M2-60 (nessun `descriptors_v2`, a M6), D-M2-61 (congelamento al commit di D-M2-59), D-M2-62 (dati: calibrazione 1337, verifica sui 63 seed con le due melodie e le tre armonie, finale su un seed nuovo), D-M2-63 (adapter solo offline, distinto dalla sessione alla cieca) e K4 proposta.
+- Dossier R-M25-6 aggiornato con le tre precisioni di Gemini: test dentro le celle super-gruppo × ruolo, con i margini conservati e il p minimo verificato sul pacchetto; livello di verifica delle fonti (solo i riassunti, non i testi completi).
+
+Release e Debug `/WX`, 338 test; `full_m2_suite` come prima.
+
+**Revisione di Gemini del passo 2 (2026-12-02):** OK per il commit. Aggiunto il test sul rilascio di produzione della Trama: 3840 frame a 48 kHz, 3528 a 44,1 kHz, 2 ms in modalità di prova e per gli altri ruoli; 339 test in Release e Debug. Annotata nei risultati la base di `release_null_v1` dopo D-M2-59. **Rilievo su H-05 accolto:** permutare dentro le celle tratta come indipendenti i duplicati della stessa frase e, nella fixture, lascia informative quasi solo le celle con clip di rimozione (Pulso, Corpo e Vettore non hanno negativi naturali). Prima di promuovere K4: lettura integrale di PMC5507602 e di Ojala e Garriga 2010, e confronto nel dossier fra la permutazione dentro le celle e quella fra super-gruppi collassati per ruolo. Revisione di `scripts/export_notebook_bundle.ps1`: elenco da git, solo gli header di engine e apps, divisione in parti sotto il limite di NotebookLM. Committato.
+

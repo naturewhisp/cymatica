@@ -58,6 +58,7 @@ void VoiceAllocator::init(std::uint32_t sampleRate) noexcept {
     sampleRate_ = (sampleRate > 0) ? sampleRate : 48000;
     // 2 ms physical de-click ramp: floor(0.002 * fs_device) -> 96 @ 48 kHz, 88 @ 44.1 kHz
     declickFrames_ = std::max<std::uint32_t>(1u, sampleRate_ / 500u);
+    tramaReleaseFrames_ = std::max<std::uint32_t>(1u, sampleRate_ * 80u / 1000u); // kTramaReleaseSeconds, exact
     const float fs = static_cast<float>(sampleRate_);
     pulsoSweepMul_ = std::exp(-1.0f / (kPulsoSweepTauSeconds * fs));
     pulsoClickFrames_ = std::max<std::uint32_t>(1u, static_cast<std::uint32_t>(kPulsoClickSeconds * fs));
@@ -285,7 +286,11 @@ int VoiceAllocator::onNoteOn(const ScheduledAudioEvent& event) noexcept {
         slot.timbreParam = std::clamp(event.timbreParam, 0.0f, 1.0f);
     }
 
-    slot.releaseSamples = noteReleaseFrames(); // 2 ms de-click unless an offline release experiment overrides it
+    // 2 ms de-click unless an offline release experiment overrides it; the bass lane always keeps 2 ms (D-M2-57,
+    // CP-4 K1: docs/research/M2_5_CP4_H03_Repeat_Preregistration.md §2)
+    slot.releaseSamples = bass ? declickFrames_
+                        : (slot.role == MusicRole::Trama && slot.timbreParam > 0.0f) ? tramaReleaseFrames() // ADR-0009
+                        : noteReleaseFrames();
     slot.phase = 0.0f;
     slot.phaseIncrement = (kTwoPi * slot.pitchHz) / static_cast<float>(sampleRate_);
     slot.state = VoiceState::Attack;

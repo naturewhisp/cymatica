@@ -229,10 +229,16 @@ public:
     [[nodiscard]] std::uint32_t dspAnomalyCount() const noexcept { return dspAnomalyCount_; }
 
     // Release of ordinary NoteOffs (ADR-0006 5e-08): the 2 ms de-click unless an offline release experiment
-    // overrides it. The override is set only through AudioEngine::setNoteReleaseFrames on an offline engine
+    // overrides it (never on the bass lane, which keeps 2 ms: CP-4 K1). The override is set only through AudioEngine::setNoteReleaseFrames on an offline engine
     // (DIF-5e.3-01); steal tails, Pause, Stop and the safety releases of checkLifetimes always keep 2 ms.
     [[nodiscard]] std::uint32_t noteReleaseFrames() const noexcept {
         return noteReleaseOverride_ > 0 ? noteReleaseOverride_ : declickFrames_;
+    }
+    // CP-4 K1 (ADR-0009): production release of an ordinary Trama NoteOff, 80 ms (floor(0.080 fs)), chosen by the
+    // pre-registered rule of H-03 on the content after CP-3; an offline release experiment still overrides it
+    static constexpr float kTramaReleaseSeconds = 0.080f;
+    [[nodiscard]] std::uint32_t tramaReleaseFrames() const noexcept {
+        return noteReleaseOverride_ > 0 ? noteReleaseOverride_ : tramaReleaseFrames_;
     }
     // Confounders of a release experiment (5e-08), in total and per role (DIF-5e.3-03): a NoteOn that steals an
     // active voice (drop), a NoteOn that steals a voice still in Release (release cut short), and a NoteOn while the
@@ -280,6 +286,7 @@ private:
     std::uint32_t orphanNoteRecoveredCount_{0};
     std::uint32_t dspAnomalyCount_{0};
     std::uint32_t noteReleaseOverride_{0};
+    std::uint32_t tramaReleaseFrames_{3840}; // floor(kTramaReleaseSeconds * fs), set in init
     std::uint32_t releaseCutCount_{0};
     std::uint32_t releaseOverlapCount_{0};
     std::array<std::uint32_t, kRoleCount> roleVoiceDrops_{};

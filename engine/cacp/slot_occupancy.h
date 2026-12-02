@@ -12,4 +12,8 @@ namespace cymatica::cacp {
 // (empty on failure). MEASURED, never a gate.
 [[nodiscard]] std::string runSlotOccupancyV1(const std::string& outputDir = "artifacts/cacp");
 
+// Scenario release_variants_v1 (CP-4 K1, control C8): Trama release cuts and voice drops with an 80 ms release on the
+// variant grid and on seeds 1-64 (drawn variant and melody swapped). Returns the manifest JSON (empty on failure).
+[[nodiscard]] std::string runReleaseVariantsV1(const std::string& outputDir = "artifacts/cacp");
+
 } // namespace cymatica::cacp

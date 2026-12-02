@@ -1,0 +1,1069 @@
+{
+  "baseline_2ms": {
+    "limiter_db": 0.0,
+    "onsets": {
+      "corpo": {
+        "frozen_comparison_only": {
+          "detections": 262,
+          "matched_50ms": 251,
+          "recall_50": 0.916058394160584,
+          "references": 274,
+          "release_detections": 11,
+          "status": "MEASURED"
+        },
+        "recalibrated": {
+          "detections": 262,
+          "matched_50ms": 251,
+          "recall_50": 0.916058394160584,
+          "references": 274,
+          "release_detections": 11,
+          "status": "MEASURED"
+        }
+      },
+      "pulso": {
+        "frozen_comparison_only": {
+          "detections": 435,
+          "matched_50ms": 435,
+          "recall_50": 0.9977064220183486,
+          "references": 436,
+          "release_detections": 0,
+          "status": "MEASURED"
+        },
+        "recalibrated": {
+          "detections": 435,
+          "matched_50ms": 435,
+          "recall_50": 0.9977064220183486,
+          "references": 436,
+          "release_detections": 0,
+          "status": "MEASURED"
+        }
+      },
+      "trama": {
+        "frozen_comparison_only": {
+          "detections": 459,
+          "matched_50ms": 247,
+          "recall_50": 0.9801587301587301,
+          "references": 252,
+          "release_detections": 212,
+          "status": "MEASURED"
+        },
+        "recalibrated": {
+          "detections": 464,
+          "matched_50ms": 252,
+          "recall_50": 1.0,
+          "references": 252,
+          "release_detections": 212,
+          "status": "MEASURED"
+        }
+      },
+      "vettore": {
+        "frozen_comparison_only": {
+          "detections": 262,
+          "matched_50ms": 258,
+          "recall_50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        },
+        "recalibrated": {
+          "detections": 262,
+          "matched_50ms": 258,
+          "recall_50": 0.9961389961389961,
+          "references": 259,
+          "release_detections": 4,
+          "status": "MEASURED"
+        }
+      }
+    },
+    "release_cuts": [
+      0,
+      190,
+      0,
+      0
+    ],
+    "voice_drops": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "controls": {
+    "C1": {
+      "detail": "repeat of the 2 ms fixture, every stem and the bus mix",
+      "passed": true
+    },
+    "C2": {
+      "detail": -18.27148946411962,
+      "passed": true
+    },
+    "C3": {
+      "detail": {
+        "energy_inside": 1.0,
+        "event_id": 561,
+        "note_off": 4388571,
+        "same_slots": true
+      },
+      "passed": true
+    },
+    "C4": {
+      "detail": {
+        "golden_pcm": "PASS",
+        "same_events": true
+      },
+      "passed": true
+    },
+    "C5": {
+      "detail": 0.0,
+      "passed": true
+    },
+    "C6": {
+      "detail": [
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 2.0
+        },
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 2.0
+        },
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 15.0
+        },
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 15.0
+        },
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 30.0
+        },
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 30.0
+        },
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 50.0
+        },
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 50.0
+        },
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 80.0
+        },
+        {
+          "cuts": 0,
+          "drops": 0,
+          "release_ms": 80.0
+        }
+      ],
+      "passed": true
+    },
+    "C7": {
+      "detail": [
+        {
+          "dbfs": -60.0,
+          "flagged_notes": 0
+        },
+        {
+          "dbfs": -40.0,
+          "flagged_notes": 12
+        },
+        {
+          "dbfs": -20.0,
+          "flagged_notes": 70
+        },
+        {
+          "dbfs": -10.0,
+          "flagged_notes": 190
+        }
+      ],
+      "passed": true
+    }
+  },
+  "note_offs": {
+    "corpo": {
+      "all": 192,
+      "coincident_with_note_on": 190,
+      "free": 2
+    },
+    "pulso": {
+      "all": 436,
+      "coincident_with_note_on": 0,
+      "free": 436
+    },
+    "trama": {
+      "all": 252,
+      "coincident_with_note_on": 40,
+      "free": 212
+    },
+    "vettore": {
+      "all": 259,
+      "coincident_with_note_on": 255,
+      "free": 4
+    }
+  },
+  "onset_profile": {
+    "corpo": {
+      "delta": 0.3,
+      "offset_ms": 4.208333333338032
+    },
+    "pulso": {
+      "delta": 0.3,
+      "offset_ms": -12.562500000001364
+    },
+    "trama": {
+      "delta": 0.15,
+      "offset_ms": 10.333333333335304
+    },
+    "vettore": {
+      "delta": 0.3,
+      "offset_ms": -9.895833333331439
+    }
+  },
+  "part_a": [
+    {
+      "limiter_db": 0.0,
+      "mix_delta_lu": 0.009496572490569122,
+      "mix_residual_rel_mix_db": -28.068130279537932,
+      "release_cuts": [
+        0,
+        190,
+        0,
+        0
+      ],
+      "release_ms": 15.0,
+      "roles": {
+        "corpo": {
+          "a2_candidates_descriptive": 1,
+          "energy_inside_windows": 1.0,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 261,
+              "matched_50ms": 251,
+              "recall_50": 0.916058394160584,
+              "references": 274,
+              "release_detections": 10,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 261,
+              "matched_50ms": 251,
+              "recall_50": 0.916058394160584,
+              "references": 274,
+              "release_detections": 10,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -26.286858063185008,
+          "residual_rel_stem_db": -49.12412360956924,
+          "share_of_residual_energy": 0.0031737754046835503,
+          "stem_delta_lu": 4.9485470313470614e-05,
+          "window_coverage": 0.00010877940443276073
+        },
+        "pulso": {
+          "a2_candidates_descriptive": 0,
+          "energy_inside_windows": null,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 435,
+              "matched_50ms": 435,
+              "recall_50": 0.9977064220183486,
+              "references": 436,
+              "release_detections": 0,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 435,
+              "matched_50ms": 435,
+              "recall_50": 0.9977064220183486,
+              "references": 436,
+              "release_detections": 0,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": true,
+          "residual_rel_mix_lu": null,
+          "residual_rel_stem_db": -1000.0,
+          "share_of_residual_energy": 0.0,
+          "stem_delta_lu": 0.0,
+          "window_coverage": 0.04742782033268368
+        },
+        "trama": {
+          "a2_candidates_descriptive": 1554,
+          "energy_inside_windows": 0.999999995191549,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 464,
+              "matched_50ms": 252,
+              "recall_50": 1.0,
+              "references": 252,
+              "release_detections": 212,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 464,
+              "matched_50ms": 252,
+              "recall_50": 1.0,
+              "references": 252,
+              "release_detections": 212,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -33.76501073960583,
+          "residual_rel_stem_db": -19.42942279593296,
+          "share_of_residual_energy": 0.08531019410589721,
+          "stem_delta_lu": 0.04879483124074113,
+          "window_coverage": 0.1849793772379096
+        },
+        "vettore": {
+          "a2_candidates_descriptive": 347,
+          "energy_inside_windows": 1.0,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 259,
+              "matched_50ms": 258,
+              "recall_50": 0.9961389961389961,
+              "references": 259,
+              "release_detections": 1,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 259,
+              "matched_50ms": 258,
+              "recall_50": 0.9961389961389961,
+              "references": 259,
+              "release_detections": 1,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -24.506188361427043,
+          "residual_rel_stem_db": -22.755819833729575,
+          "share_of_residual_energy": 0.9115160304894192,
+          "stem_delta_lu": 0.023770238992142367,
+          "window_coverage": 0.02817386574808503
+        }
+      },
+      "voice_drops": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "limiter_db": 0.0,
+      "mix_delta_lu": 0.02112470152311019,
+      "mix_residual_rel_mix_db": -24.459292150181675,
+      "release_cuts": [
+        0,
+        190,
+        0,
+        0
+      ],
+      "release_ms": 30.0,
+      "roles": {
+        "corpo": {
+          "a2_candidates_descriptive": 1,
+          "energy_inside_windows": 1.0,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 262,
+              "matched_50ms": 251,
+              "recall_50": 0.916058394160584,
+              "references": 274,
+              "release_detections": 11,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 262,
+              "matched_50ms": 251,
+              "recall_50": 0.916058394160584,
+              "references": 274,
+              "release_detections": 11,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -24.737158562256177,
+          "residual_rel_stem_db": -47.595631001723866,
+          "share_of_residual_energy": 0.001965233806259558,
+          "stem_delta_lu": 6.866820849538158e-05,
+          "window_coverage": 0.00019036395775733127
+        },
+        "pulso": {
+          "a2_candidates_descriptive": 0,
+          "energy_inside_windows": null,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 435,
+              "matched_50ms": 435,
+              "recall_50": 0.9977064220183486,
+              "references": 436,
+              "release_detections": 0,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 435,
+              "matched_50ms": 435,
+              "recall_50": 0.9977064220183486,
+              "references": 436,
+              "release_detections": 0,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": true,
+          "residual_rel_mix_lu": null,
+          "residual_rel_stem_db": -1000.0,
+          "share_of_residual_energy": 0.0,
+          "stem_delta_lu": 0.0,
+          "window_coverage": 0.08299868558219643
+        },
+        "trama": {
+          "a2_candidates_descriptive": 1701,
+          "energy_inside_windows": 0.9999999986474067,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 458,
+              "matched_50ms": 252,
+              "recall_50": 1.0,
+              "references": 252,
+              "release_detections": 206,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 464,
+              "matched_50ms": 252,
+              "recall_50": 1.0,
+              "references": 252,
+              "release_detections": 212,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -30.39637679584662,
+          "residual_rel_stem_db": -16.12838837594763,
+          "share_of_residual_energy": 0.079449862039621,
+          "stem_delta_lu": 0.11027838600149664,
+          "window_coverage": 0.20545710012237683
+        },
+        "vettore": {
+          "a2_candidates_descriptive": 642,
+          "energy_inside_windows": 1.0,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 259,
+              "matched_50ms": 258,
+              "recall_50": 0.9961389961389961,
+              "references": 259,
+              "release_detections": 1,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 259,
+              "matched_50ms": 258,
+              "recall_50": 0.9961389961389961,
+              "references": 259,
+              "release_detections": 1,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -20.915106435204173,
+          "residual_rel_stem_db": -19.11215765486499,
+          "share_of_residual_energy": 0.9185849041541194,
+          "stem_delta_lu": 0.05359613316512579,
+          "window_coverage": 0.049304265059148804
+        }
+      },
+      "voice_drops": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "limiter_db": 0.0,
+      "mix_delta_lu": 0.03576701874802524,
+      "mix_residual_rel_mix_db": -22.00527906742397,
+      "release_cuts": [
+        0,
+        190,
+        0,
+        0
+      ],
+      "release_ms": 50.0,
+      "roles": {
+        "corpo": {
+          "a2_candidates_descriptive": 1,
+          "energy_inside_windows": 1.0,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 262,
+              "matched_50ms": 251,
+              "recall_50": 0.916058394160584,
+              "references": 274,
+              "release_detections": 11,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 262,
+              "matched_50ms": 251,
+              "recall_50": 0.916058394160584,
+              "references": 274,
+              "release_detections": 11,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -24.17826652843148,
+          "residual_rel_stem_db": -47.04527670496998,
+          "share_of_residual_energy": 0.0012675389215880005,
+          "stem_delta_lu": 7.742290818057995e-05,
+          "window_coverage": 0.000299143362190092
+        },
+        "pulso": {
+          "a2_candidates_descriptive": 0,
+          "energy_inside_windows": null,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 435,
+              "matched_50ms": 435,
+              "recall_50": 0.9977064220183486,
+              "references": 436,
+              "release_detections": 0,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 435,
+              "matched_50ms": 435,
+              "recall_50": 0.9977064220183486,
+              "references": 436,
+              "release_detections": 0,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": true,
+          "residual_rel_mix_lu": null,
+          "residual_rel_stem_db": -1000.0,
+          "share_of_residual_energy": 0.0,
+          "stem_delta_lu": 0.0,
+          "window_coverage": 0.13042650591488011
+        },
+        "trama": {
+          "a2_candidates_descriptive": 1538,
+          "energy_inside_windows": 0.9999999994695125,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 274,
+              "matched_50ms": 252,
+              "recall_50": 1.0,
+              "references": 252,
+              "release_detections": 22,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 384,
+              "matched_50ms": 252,
+              "recall_50": 1.0,
+              "references": 252,
+              "release_detections": 132,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -28.019016167284413,
+          "residual_rel_stem_db": -13.664232916342351,
+          "share_of_residual_energy": 0.07961966413027073,
+          "stem_delta_lu": 0.19395942178557135,
+          "window_coverage": 0.23276073063499977
+        },
+        "vettore": {
+          "a2_candidates_descriptive": 1094,
+          "energy_inside_windows": 1.0,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 259,
+              "matched_50ms": 258,
+              "recall_50": 0.9961389961389961,
+              "references": 259,
+              "release_detections": 1,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 259,
+              "matched_50ms": 258,
+              "recall_50": 0.9961389961389961,
+              "references": 259,
+              "release_detections": 1,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -18.46111176292954,
+          "residual_rel_stem_db": -16.654779044582078,
+          "share_of_residual_energy": 0.9191127969481413,
+          "stem_delta_lu": 0.09119657256880487,
+          "window_coverage": 0.07747813080723383
+        }
+      },
+      "voice_drops": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "limiter_db": 0.0,
+      "mix_delta_lu": 0.05717666244627395,
+      "mix_residual_rel_mix_db": -19.831558427037,
+      "release_cuts": [
+        0,
+        190,
+        0,
+        0
+      ],
+      "release_ms": 80.0,
+      "roles": {
+        "corpo": {
+          "a2_candidates_descriptive": 1,
+          "energy_inside_windows": 1.0,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 262,
+              "matched_50ms": 251,
+              "recall_50": 0.916058394160584,
+              "references": 274,
+              "release_detections": 11,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 262,
+              "matched_50ms": 251,
+              "recall_50": 0.916058394160584,
+              "references": 274,
+              "release_detections": 11,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -23.877156187396338,
+          "residual_rel_stem_db": -46.74898944544216,
+          "share_of_residual_energy": 0.0008223052148830529,
+          "stem_delta_lu": 8.262267989422867e-05,
+          "window_coverage": 0.0004623124688392331
+        },
+        "pulso": {
+          "a2_candidates_descriptive": 0,
+          "energy_inside_windows": null,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 435,
+              "matched_50ms": 435,
+              "recall_50": 0.9977064220183486,
+              "references": 436,
+              "release_detections": 0,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 435,
+              "matched_50ms": 435,
+              "recall_50": 0.9977064220183486,
+              "references": 436,
+              "release_detections": 0,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": true,
+          "residual_rel_mix_lu": null,
+          "residual_rel_stem_db": -1000.0,
+          "share_of_residual_energy": 0.0,
+          "stem_delta_lu": 0.0,
+          "window_coverage": 0.20156823641390564
+        },
+        "trama": {
+          "a2_candidates_descriptive": 1560,
+          "energy_inside_windows": 0.9999999998314782,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 253,
+              "matched_50ms": 252,
+              "recall_50": 1.0,
+              "references": 252,
+              "release_detections": 1,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 263,
+              "matched_50ms": 252,
+              "recall_50": 1.0,
+              "references": 252,
+              "release_detections": 11,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -25.865142684762922,
+          "residual_rel_stem_db": -11.424454132276106,
+          "share_of_residual_energy": 0.08080555812617467,
+          "stem_delta_lu": 0.3268338296112745,
+          "window_coverage": 0.2737161764039342
+        },
+        "vettore": {
+          "a2_candidates_descriptive": 1852,
+          "energy_inside_windows": 1.0,
+          "onsets": {
+            "frozen_comparison_only": {
+              "detections": 259,
+              "matched_50ms": 258,
+              "recall_50": 0.9961389961389961,
+              "references": 259,
+              "release_detections": 1,
+              "status": "MEASURED"
+            },
+            "recalibrated": {
+              "detections": 259,
+              "matched_50ms": 258,
+              "recall_50": 0.9961389961389961,
+              "references": 259,
+              "release_detections": 1,
+              "status": "MEASURED"
+            }
+          },
+          "residual_exact_zero": false,
+          "residual_rel_mix_lu": -16.657121993847454,
+          "residual_rel_stem_db": -14.482710332371415,
+          "share_of_residual_energy": 0.9183721366589424,
+          "stem_delta_lu": 0.14716860210258176,
+          "window_coverage": 0.11973892942936137
+        }
+      },
+      "voice_drops": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "part_b": {
+    "cut_frames": 95,
+    "cut_notes": 190,
+    "dyads": 96,
+    "rows": [
+      {
+        "energy_inside_windows": 1.0,
+        "m_full_descriptive": {
+          "max_db": 2.5994801925734405,
+          "median_db": -15.322125185177512
+        },
+        "m_hi_vs_production": {
+          "flagged_frames": 5,
+          "flagged_list": [
+            {
+              "db": -6.015594808830525,
+              "frame": 4470857
+            },
+            {
+              "db": -5.432610415250866,
+              "frame": 4553142
+            },
+            {
+              "db": -5.944902941884597,
+              "frame": 4882285
+            },
+            {
+              "db": -4.686727224046663,
+              "frame": 8009142
+            },
+            {
+              "db": -4.680671703734205,
+              "frame": 8105142
+            }
+          ],
+          "flagged_notes": 10,
+          "max_db": -4.680671703734205,
+          "median_db": -24.859171059499484
+        },
+        "release_ms": 2.0,
+        "residual_against": "production",
+        "residual_rel_stem_db": -32.7019647352327,
+        "stem_delta_lu_vs_production": 0.0002849007049654517
+      },
+      {
+        "energy_inside_windows": 1.0,
+        "m_full_descriptive": {
+          "max_db": 5.8413944658248145,
+          "median_db": -12.358781483869148
+        },
+        "m_hi_vs_production": {
+          "flagged_frames": 11,
+          "flagged_list": [
+            {
+              "db": -0.8307363347464378,
+              "frame": 4470857
+            },
+            {
+              "db": -3.342429462620129,
+              "frame": 4553142
+            },
+            {
+              "db": -9.97353487710882,
+              "frame": 4635428
+            },
+            {
+              "db": -3.068220916439268,
+              "frame": 4717714
+            },
+            {
+              "db": -5.54442444580906,
+              "frame": 4800000
+            },
+            {
+              "db": -3.8547222259986116,
+              "frame": 4882285
+            },
+            {
+              "db": -1.1571607171707194,
+              "frame": 4964571
+            },
+            {
+              "db": -1.4302160646478441,
+              "frame": 8009142
+            },
+            {
+              "db": -1.4245065193328155,
+              "frame": 8105142
+            },
+            {
+              "db": -7.024468870957795,
+              "frame": 8201142
+            },
+            {
+              "db": -7.742905934058739,
+              "frame": 8297142
+            }
+          ],
+          "flagged_notes": 22,
+          "max_db": -0.8307363347464378,
+          "median_db": -21.345543971526375
+        },
+        "release_ms": 15.0,
+        "residual_against": "B0",
+        "residual_rel_stem_db": -30.604034099045737,
+        "stem_delta_lu_vs_production": 0.005800042013568429
+      },
+      {
+        "energy_inside_windows": 1.0,
+        "m_full_descriptive": {
+          "max_db": 6.196675530849624,
+          "median_db": -11.913983496475334
+        },
+        "m_hi_vs_production": {
+          "flagged_frames": 11,
+          "flagged_list": [
+            {
+              "db": -0.02782528913887703,
+              "frame": 4470857
+            },
+            {
+              "db": -2.854704810884962,
+              "frame": 4553142
+            },
+            {
+              "db": -8.866083161773396,
+              "frame": 4635428
+            },
+            {
+              "db": -2.1973672290765096,
+              "frame": 4717714
+            },
+            {
+              "db": -4.673572959626226,
+              "frame": 4800000
+            },
+            {
+              "db": -3.366997037111239,
+              "frame": 4882285
+            },
+            {
+              "db": -0.04970862322170182,
+              "frame": 4964571
+            },
+            {
+              "db": -0.7815356529867644,
+              "frame": 8009142
+            },
+            {
+              "db": -0.7758732078663908,
+              "frame": 8105142
+            },
+            {
+              "db": -6.300868458501714,
+              "frame": 8201142
+            },
+            {
+              "db": -7.016268085803585,
+              "frame": 8297142
+            }
+          ],
+          "flagged_notes": 22,
+          "max_db": -0.02782528913887703,
+          "median_db": -20.712312776622245
+        },
+        "release_ms": 30.0,
+        "residual_against": "B0",
+        "residual_rel_stem_db": -27.193990555845634,
+        "stem_delta_lu_vs_production": 0.014047519034232181
+      },
+      {
+        "energy_inside_windows": 1.0,
+        "m_full_descriptive": {
+          "max_db": 6.338176445777787,
+          "median_db": -11.72946359503124
+        },
+        "m_hi_vs_production": {
+          "flagged_frames": 11,
+          "flagged_list": [
+            {
+              "db": 0.29706387137391094,
+              "frame": 4470857
+            },
+            {
+              "db": -2.640743974088217,
+              "frame": 4553142
+            },
+            {
+              "db": -8.439010006596908,
+              "frame": 4635428
+            },
+            {
+              "db": -1.8517524055513224,
+              "frame": 4717714
+            },
+            {
+              "db": -4.3279574388652975,
+              "frame": 4800000
+            },
+            {
+              "db": -3.1530362522352506,
+              "frame": 4882285
+            },
+            {
+              "db": 0.37736395467255535,
+              "frame": 4964571
+            },
+            {
+              "db": -0.5124751068550264,
+              "frame": 8009142
+            },
+            {
+              "db": -0.5068304870921017,
+              "frame": 8105142
+            },
+            {
+              "db": -6.000605880882737,
+              "frame": 8201142
+            },
+            {
+              "db": -6.717236875402599,
+              "frame": 8297142
+            }
+          ],
+          "flagged_notes": 22,
+          "max_db": 0.37736395467255535,
+          "median_db": -20.448030679602965
+        },
+        "release_ms": 50.0,
+        "residual_against": "B0",
+        "residual_rel_stem_db": -24.878697844748757,
+        "stem_delta_lu_vs_production": 0.025740615711711712
+      },
+      {
+        "energy_inside_windows": 1.0,
+        "m_full_descriptive": {
+          "max_db": 6.41755187057975,
+          "median_db": -11.614494310716502
+        },
+        "m_hi_vs_production": {
+          "flagged_frames": 11,
+          "flagged_list": [
+            {
+              "db": 0.48037940463755846,
+              "frame": 4470857
+            },
+            {
+              "db": -2.515853289050291,
+              "frame": 4553142
+            },
+            {
+              "db": -8.202561674969674,
+              "frame": 4635428
+            },
+            {
+              "db": -1.6582561514721048,
+              "frame": 4717714
+            },
+            {
+              "db": -4.134462800773399,
+              "frame": 4800000
+            },
+            {
+              "db": -3.028146532723948,
+              "frame": 4882285
+            },
+            {
+              "db": 0.6138123905350403,
+              "frame": 4964571
+            },
+            {
+              "db": -0.3591359070293214,
+              "frame": 8009142
+            },
+            {
+              "db": -0.3535008782703563,
+              "frame": 8105142
+            },
+            {
+              "db": -5.829523261714464,
+              "frame": 8201142
+            },
+            {
+              "db": -6.547433234702521,
+              "frame": 8297142
+            }
+          ],
+          "flagged_notes": 22,
+          "max_db": 0.6138123905350403,
+          "median_db": -20.29706158248391
+        },
+        "release_ms": 80.0,
+        "residual_against": "B0",
+        "residual_rel_stem_db": -22.759111755146712,
+        "stem_delta_lu_vs_production": 0.04427017965449309
+      }
+    ]
+  },
+  "preregistration": "docs/research/M2_5_H03_Release_Null_Test_Preregistration.md",
+  "reasons": [],
+  "scenario": "release_null_v1",
+  "status": "MEASURED"
+}
