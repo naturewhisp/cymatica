@@ -1470,3 +1470,96 @@ TEST_CASE("evaluation_pack_v4 removal role: uncovered super-group first, then le
     // Only present roles are candidates
     CHECK(chooseRemovalRoleV4({2}, "AA:S", cov, rem) == 2);
 }
+
+namespace {
+
+// Hand-made v4 truth: Pulso present in five super-groups and absent (removal) in five; the other roles always present;
+// one hidden duplicate of the first window and one catch trial
+TruthBundle handMadeV4Truth() {
+    TruthBundle t;
+    t.packVersion = kEvaluationPackVersionV4;
+    t.groupingRule = "per_phrase_symbolic_fingerprint";
+    const std::vector<std::pair<std::string, bool>> cells{{"AA:S", true}, {"AA:SP", true}, {"AA:V", true}, {"B:S", true}, {"B:V", true},
+                                                          {"AA:F", false}, {"AA:C", false}, {"B:F", false}, {"B:C", false}, {"AA:Z", false}};
+    for (std::size_t i = 0; i < cells.size(); ++i) {
+        WindowTruth w;
+        w.id = "w" + std::to_string(i);
+        w.kind = cells[i].second ? "test" : "removal";
+        w.phrase = static_cast<int>(i);
+        w.superGroup = cells[i].first;
+        w.groupId = "g" + std::to_string(i);
+        for (auto& r : w.roles) r.signal = SignalLevel::Present;
+        if (!cells[i].second) {
+            w.removedRole = 0;
+            w.roles[0].signal = SignalLevel::ExactSilence;
+            w.roles[0].negativeKind = "removal";
+        }
+        t.blind.push_back(w);
+    }
+    WindowTruth d = t.blind[0];
+    d.id = "dup";
+    d.kind = "duplicate";
+    d.duplicateOf = "w0";
+    t.blind.push_back(d);
+    WindowTruth c;
+    c.id = "catch";
+    c.kind = "catch";
+    for (auto& r : c.roles) r.signal = SignalLevel::ExactSilence;
+    t.blind.push_back(c);
+    // Every window has its audio among the public files, so that a listening claim on it is attributable
+    t.publicBlindFiles.clear();
+    for (const auto& w : t.blind) t.publicBlindFiles[w.id + ".wav"] = sha256Hex(std::string_view(w.id + ".wav"));
+    return t;
+}
+
+} // namespace
+
+TEST_CASE("presence_stats_v2 in the checker: units from super-groups, duplicate collapsed, abstentions and code excluded (E5)",
+          "[evaluation_pack][v4][presence_v2]") {
+    const TruthBundle t = handMadeV4Truth();
+    auto answer = [&](auto valueOf, const char* method = "listening") {
+        json r = resultBase(t);
+        for (const auto& w : t.blind) {
+            for (std::size_t ri = 0; ri < kRoleCount; ++ri) {
+                r["claims"].push_back(claim(w.id.c_str(), method, "role_signal_present", role(kRoleNames[ri]), valueOf(w, ri)));
+            }
+        }
+        return checkEvaluation(t, r.dump(), kSealedHashes);
+    };
+    // Perfect evaluator: BA_u = 1 for Pulso, exact p = 1 / C(10, 5); the other roles have no negative unit
+    const auto perfect = answer([](const WindowTruth& w, std::size_t ri) { return json(w.roles[ri].signal == SignalLevel::Present); });
+    REQUIRE(perfect.checked);
+    REQUIRE(perfect.presenceV2.has_value());
+    CHECK(perfect.presenceV2Observations == 11 * 4); // ten windows + the duplicate, catch excluded
+    const auto& pulso = perfect.presenceV2->perRole.at("pulso");
+    CHECK(pulso.status == "MEASURED");
+    CHECK(pulso.positiveUnits == 5);
+    CHECK(pulso.negativeUnits == 5);
+    CHECK(pulso.negativeUnitsRemovalOnly == 5);
+    CHECK(pulso.observations == 11);
+    CHECK(pulso.exact);
+    CHECK(pulso.balancedAccuracy == 1.0);
+    CHECK(pulso.pValue == 1.0 / 252.0);
+    CHECK(perfect.presenceV2->perRole.at("corpo").status == "INSUFFICIENT_DATA");
+    CHECK(perfect.presenceV2->globalStatus == "MEASURED");
+    CHECK(perfect.presenceV2->globalRoles == 1);
+    CHECK(perfect.presenceV2->seed == kPresenceV2CheckSeed);
+    CHECK(json::parse(perfect.toJson()).contains("presence_stats_v2"));
+    // Always "present": BA_u = 0.5, p = 1
+    const auto yes = answer([](const WindowTruth&, std::size_t) { return json(true); });
+    CHECK(yes.presenceV2->perRole.at("pulso").balancedAccuracy == 0.5);
+    CHECK(yes.presenceV2->perRole.at("pulso").pValue == 1.0);
+    // Abstentions are not observations
+    const auto none = answer([](const WindowTruth&, std::size_t) { return json(nullptr); });
+    CHECK(none.presenceV2Observations == 0);
+    CHECK(none.presenceV2->globalStatus == "NOT_RUN");
+    // Descriptor claims are not perception: no v2 observation
+    const auto desc = answer([](const WindowTruth& w, std::size_t ri) { return json(w.roles[ri].signal == SignalLevel::Present); },
+                             "descriptor");
+    CHECK(desc.presenceV2Observations == 0);
+    // A v3 truth gets no v2 statistics
+    TruthBundle v3 = t;
+    v3.packVersion = kEvaluationPackVersionV3;
+    json r = resultBase(v3);
+    CHECK_FALSE(checkEvaluation(v3, r.dump(), kSealedHashes).presenceV2.has_value());
+}

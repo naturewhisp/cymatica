@@ -1339,6 +1339,7 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
         if (!w.groupId.empty()) return w.groupId;
         return w.phrase >= 0 ? "p" + std::to_string(w.phrase) : "w:" + w.id; // v1: grouping by source phrase
     };
+    std::vector<PresenceUnitObservation> presenceV2Obs;
     auto inPresenceSample = [](const WindowTruth& w, const std::string& method) {
         return (method == "listening" || method == "spectrogram") &&
                (w.kind == "test" || w.kind == "altered" || w.kind == "removal");
@@ -1476,6 +1477,14 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
                                        negativeKind, v});
                 answeredPresence.insert(w.id + "|" + argKey);
             }
+            // presence_stats_v2 (D-M2-64, v4 only): perceptual claims on every window with a super-group, the hidden
+            // duplicate included, which collapses into the unit of its source phrase (E5 pre-registration §2)
+            if (!w.superGroup.empty() && (o.method == "listening" || o.method == "spectrogram")) {
+                const auto& rt = w.roles[static_cast<std::size_t>(role)];
+                const std::string negKind = present ? std::string{}
+                                                 : (!rt.negativeKind.empty() ? rt.negativeKind : (w.removedRole == role ? "removal" : "natural"));
+                presenceV2Obs.push_back({w.superGroup, kRoleNames[static_cast<std::size_t>(role)], present, v, negKind});
+            }
             finish(present == v ? "supported" : "contradicted", std::string("measured ") + signalLevelName(s));
         } else if (o.predicate == "role_onset_detected") {
             const auto& rt = w.roles[static_cast<std::size_t>(role)];
@@ -1561,6 +1570,10 @@ CheckReport checkEvaluation(const TruthBundle& truth, std::string_view resultJso
     }
     rep.groupingRule = isGroupedPackVersion(truth.packVersion) ? truth.groupingRule : "source_phrase_only (evaluation_pack_v1)";
     rep.presence = computePresenceStats(presenceObs);
+    if (truth.packVersion == kEvaluationPackVersionV4) {
+        rep.presenceV2Observations = presenceV2Obs.size();
+        rep.presenceV2 = computePresenceStatsV2(presenceV2Obs, kPresenceV2CheckSeed);
+    }
     rep.presenceAbstained = abstainedPositives + abstainedNegatives;
     // D-M2-54 D1: every measurable pair of the sample is expected once; abstained and omitted pairs are counted
     // as errors in the worst case, and above floor(10 %) of a class they void the primary statistics
@@ -1675,6 +1688,24 @@ std::string CheckReport::toJson() const {
                         {"youden_lower", (worstCasePresence.positives.status == "MEASURED" && worstCasePresence.negatives.status == "MEASURED")
                                              ? numOrNull(worstCasePresence.youdenLow) : json(nullptr)},
                         {"note", "abstentions and omissions counted as errors; beside the primary rates, never instead"}}}};
+    if (presenceV2) {
+        json roles = json::object();
+        for (const auto& [role, t] : presenceV2->perRole) {
+            roles[role] = {{"status", t.status}, {"observations", t.observations}, {"positive_units", t.positiveUnits},
+                           {"negative_units", t.negativeUnits}, {"negative_units_removal_only", t.negativeUnitsRemovalOnly},
+                           {"negative_units_with_natural", t.negativeUnitsWithNatural}, {"distinct_assignments", t.distinctAssignments},
+                           {"exact", t.exact}, {"permutations", t.permutations}, {"balanced_accuracy_u", numOrNull(t.balancedAccuracy)},
+                           {"p_value", numOrNull(t.pValue)}, {"p_min_achievable", numOrNull(t.pMinAchievable)}};
+        }
+        j["presence_stats_v2"] = {{"profile", presenceV2->profile}, {"validity", presenceV2->validity}, {"seed", presenceV2->seed},
+                                  {"permutations", presenceV2->permutations}, {"observations", presenceV2Observations},
+                                  {"sample", "perceptual role_signal_present claims (listening, spectrogram) on every blind window "
+                                             "with a super-group, duplicate included, abstentions excluded"},
+                                  {"per_role", roles}, {"global_status", presenceV2->globalStatus}, {"global_roles", presenceV2->globalRoles},
+                                  {"global_balanced_accuracy_u", numOrNull(presenceV2->globalBalancedAccuracy)},
+                                  {"global_p_value", numOrNull(presenceV2->globalPValue)},
+                                  {"note", "levels and thresholds are fixed at CP-5; read beside the controls and the v1 status"}};
+    }
     j["note"] = "supplementary evidence: never a gate (D-M2-11); role_audible is at most compatible, never supported";
     return dump(j);
 }

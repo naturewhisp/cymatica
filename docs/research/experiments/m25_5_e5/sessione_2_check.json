@@ -1,0 +1,1694 @@
+{
+  "blind_not_qualified_reasons": [],
+  "blind_qualified": true,
+  "checked": true,
+  "claims": [
+    {
+      "index": 0,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w05112e54"
+    },
+    {
+      "index": 1,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w05112e54"
+    },
+    {
+      "index": 2,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured BELOW_THRESHOLD",
+      "window_id": "w05112e54"
+    },
+    {
+      "index": 3,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w05112e54"
+    },
+    {
+      "index": 4,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w0b8290e8"
+    },
+    {
+      "index": 5,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w0b8290e8"
+    },
+    {
+      "index": 6,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w0b8290e8"
+    },
+    {
+      "index": 7,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w0b8290e8"
+    },
+    {
+      "index": 8,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w0ccf008b"
+    },
+    {
+      "index": 9,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w0ccf008b"
+    },
+    {
+      "index": 10,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w0ccf008b"
+    },
+    {
+      "index": 11,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w0ccf008b"
+    },
+    {
+      "index": 12,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w1549dd17"
+    },
+    {
+      "index": 13,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w1549dd17"
+    },
+    {
+      "index": 14,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w1549dd17"
+    },
+    {
+      "index": 15,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w1549dd17"
+    },
+    {
+      "index": 16,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w15b2e560"
+    },
+    {
+      "index": 17,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w15b2e560"
+    },
+    {
+      "index": 18,
+      "method": "spectrogram",
+      "outcome": "contradicted",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w15b2e560"
+    },
+    {
+      "index": 19,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w15b2e560"
+    },
+    {
+      "index": 20,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w263fac10"
+    },
+    {
+      "index": 21,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w263fac10"
+    },
+    {
+      "index": 22,
+      "method": "spectrogram",
+      "outcome": "contradicted",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w263fac10"
+    },
+    {
+      "index": 23,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w263fac10"
+    },
+    {
+      "index": 24,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w33958632"
+    },
+    {
+      "index": 25,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w33958632"
+    },
+    {
+      "index": 26,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w33958632"
+    },
+    {
+      "index": 27,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w33958632"
+    },
+    {
+      "index": 28,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w33c13fb7"
+    },
+    {
+      "index": 29,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w33c13fb7"
+    },
+    {
+      "index": 30,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w33c13fb7"
+    },
+    {
+      "index": 31,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w33c13fb7"
+    },
+    {
+      "index": 32,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w46ace83b"
+    },
+    {
+      "index": 33,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w46ace83b"
+    },
+    {
+      "index": 34,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured BELOW_THRESHOLD",
+      "window_id": "w46ace83b"
+    },
+    {
+      "index": 35,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w46ace83b"
+    },
+    {
+      "index": 36,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w4fef55e3"
+    },
+    {
+      "index": 37,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w4fef55e3"
+    },
+    {
+      "index": 38,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w4fef55e3"
+    },
+    {
+      "index": 39,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w4fef55e3"
+    },
+    {
+      "index": 40,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w5379da20"
+    },
+    {
+      "index": 41,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w5379da20"
+    },
+    {
+      "index": 42,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w5379da20"
+    },
+    {
+      "index": 43,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w5379da20"
+    },
+    {
+      "index": 44,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w592c818e"
+    },
+    {
+      "index": 45,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w592c818e"
+    },
+    {
+      "index": 46,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w592c818e"
+    },
+    {
+      "index": 47,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w592c818e"
+    },
+    {
+      "index": 48,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w59fe8db8"
+    },
+    {
+      "index": 49,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w59fe8db8"
+    },
+    {
+      "index": 50,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w59fe8db8"
+    },
+    {
+      "index": 51,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w59fe8db8"
+    },
+    {
+      "index": 52,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w5be0a086"
+    },
+    {
+      "index": 53,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w5be0a086"
+    },
+    {
+      "index": 54,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w5be0a086"
+    },
+    {
+      "index": 55,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w5be0a086"
+    },
+    {
+      "index": 56,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w5bfe2d01"
+    },
+    {
+      "index": 57,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w5bfe2d01"
+    },
+    {
+      "index": 58,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w5bfe2d01"
+    },
+    {
+      "index": 59,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w5bfe2d01"
+    },
+    {
+      "index": 60,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w62dd54a2"
+    },
+    {
+      "index": 61,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w62dd54a2"
+    },
+    {
+      "index": 62,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w62dd54a2"
+    },
+    {
+      "index": 63,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w62dd54a2"
+    },
+    {
+      "index": 64,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w66141641"
+    },
+    {
+      "index": 65,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w66141641"
+    },
+    {
+      "index": 66,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w66141641"
+    },
+    {
+      "index": 67,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w66141641"
+    },
+    {
+      "index": 68,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w68fca838"
+    },
+    {
+      "index": 69,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w68fca838"
+    },
+    {
+      "index": 70,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w68fca838"
+    },
+    {
+      "index": 71,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w68fca838"
+    },
+    {
+      "index": 72,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w6c98e884"
+    },
+    {
+      "index": 73,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w6c98e884"
+    },
+    {
+      "index": 74,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w6c98e884"
+    },
+    {
+      "index": 75,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w6c98e884"
+    },
+    {
+      "index": 76,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w719b08e8"
+    },
+    {
+      "index": 77,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w719b08e8"
+    },
+    {
+      "index": 78,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured BELOW_THRESHOLD",
+      "window_id": "w719b08e8"
+    },
+    {
+      "index": 79,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w719b08e8"
+    },
+    {
+      "index": 80,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w757ce54b"
+    },
+    {
+      "index": 81,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w757ce54b"
+    },
+    {
+      "index": 82,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w757ce54b"
+    },
+    {
+      "index": 83,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w757ce54b"
+    },
+    {
+      "index": 84,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w7bf59db7"
+    },
+    {
+      "index": 85,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w7bf59db7"
+    },
+    {
+      "index": 86,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w7bf59db7"
+    },
+    {
+      "index": 87,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w7bf59db7"
+    },
+    {
+      "index": 88,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w82ed71ff"
+    },
+    {
+      "index": 89,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w82ed71ff"
+    },
+    {
+      "index": 90,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w82ed71ff"
+    },
+    {
+      "index": 91,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w82ed71ff"
+    },
+    {
+      "index": 92,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w8353678f"
+    },
+    {
+      "index": 93,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w8353678f"
+    },
+    {
+      "index": 94,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w8353678f"
+    },
+    {
+      "index": 95,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w8353678f"
+    },
+    {
+      "index": 96,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w8b21fbac"
+    },
+    {
+      "index": 97,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w8b21fbac"
+    },
+    {
+      "index": 98,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w8b21fbac"
+    },
+    {
+      "index": 99,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w8b21fbac"
+    },
+    {
+      "index": 100,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w8fb765c8"
+    },
+    {
+      "index": 101,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w8fb765c8"
+    },
+    {
+      "index": 102,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w8fb765c8"
+    },
+    {
+      "index": 103,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w8fb765c8"
+    },
+    {
+      "index": 104,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w9857f83e"
+    },
+    {
+      "index": 105,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w9857f83e"
+    },
+    {
+      "index": 106,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "w9857f83e"
+    },
+    {
+      "index": 107,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "w9857f83e"
+    },
+    {
+      "index": 108,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wa038bb9f"
+    },
+    {
+      "index": 109,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wa038bb9f"
+    },
+    {
+      "index": 110,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wa038bb9f"
+    },
+    {
+      "index": 111,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wa038bb9f"
+    },
+    {
+      "index": 112,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wa7aaf480"
+    },
+    {
+      "index": 113,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wa7aaf480"
+    },
+    {
+      "index": 114,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured BELOW_THRESHOLD",
+      "window_id": "wa7aaf480"
+    },
+    {
+      "index": 115,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wa7aaf480"
+    },
+    {
+      "index": 116,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wa7bd3894"
+    },
+    {
+      "index": 117,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wa7bd3894"
+    },
+    {
+      "index": 118,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wa7bd3894"
+    },
+    {
+      "index": 119,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wa7bd3894"
+    },
+    {
+      "index": 120,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wb9faa7cc"
+    },
+    {
+      "index": 121,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wb9faa7cc"
+    },
+    {
+      "index": 122,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wb9faa7cc"
+    },
+    {
+      "index": 123,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wb9faa7cc"
+    },
+    {
+      "index": 124,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wbd7fcd07"
+    },
+    {
+      "index": 125,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wbd7fcd07"
+    },
+    {
+      "index": 126,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wbd7fcd07"
+    },
+    {
+      "index": 127,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wbd7fcd07"
+    },
+    {
+      "index": 128,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wc462d834"
+    },
+    {
+      "index": 129,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wc462d834"
+    },
+    {
+      "index": 130,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wc462d834"
+    },
+    {
+      "index": 131,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wc462d834"
+    },
+    {
+      "index": 132,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wc8da5ee2"
+    },
+    {
+      "index": 133,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wc8da5ee2"
+    },
+    {
+      "index": 134,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wc8da5ee2"
+    },
+    {
+      "index": 135,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wc8da5ee2"
+    },
+    {
+      "index": 136,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wcc3f7967"
+    },
+    {
+      "index": 137,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wcc3f7967"
+    },
+    {
+      "index": 138,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wcc3f7967"
+    },
+    {
+      "index": 139,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wcc3f7967"
+    },
+    {
+      "index": 140,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wcc758b67"
+    },
+    {
+      "index": 141,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wcc758b67"
+    },
+    {
+      "index": 142,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wcc758b67"
+    },
+    {
+      "index": 143,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wcc758b67"
+    },
+    {
+      "index": 144,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we043e2f3"
+    },
+    {
+      "index": 145,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "we043e2f3"
+    },
+    {
+      "index": 146,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "we043e2f3"
+    },
+    {
+      "index": 147,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we043e2f3"
+    },
+    {
+      "index": 148,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we12ca026"
+    },
+    {
+      "index": 149,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "we12ca026"
+    },
+    {
+      "index": 150,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "we12ca026"
+    },
+    {
+      "index": 151,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we12ca026"
+    },
+    {
+      "index": 152,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we1d096ff"
+    },
+    {
+      "index": 153,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we1d096ff"
+    },
+    {
+      "index": 154,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "we1d096ff"
+    },
+    {
+      "index": 155,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we1d096ff"
+    },
+    {
+      "index": 156,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we7db4c11"
+    },
+    {
+      "index": 157,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we7db4c11"
+    },
+    {
+      "index": 158,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "we7db4c11"
+    },
+    {
+      "index": 159,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we7db4c11"
+    },
+    {
+      "index": 160,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we833bc72"
+    },
+    {
+      "index": 161,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we833bc72"
+    },
+    {
+      "index": 162,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "we833bc72"
+    },
+    {
+      "index": 163,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "we833bc72"
+    },
+    {
+      "index": 164,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wf253f72f"
+    },
+    {
+      "index": 165,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wf253f72f"
+    },
+    {
+      "index": 166,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wf253f72f"
+    },
+    {
+      "index": 167,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wf253f72f"
+    },
+    {
+      "index": 168,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wf8cd3c72"
+    },
+    {
+      "index": 169,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wf8cd3c72"
+    },
+    {
+      "index": 170,
+      "method": "spectrogram",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wf8cd3c72"
+    },
+    {
+      "index": 171,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wf8cd3c72"
+    },
+    {
+      "index": 172,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wf93a7a8a"
+    },
+    {
+      "index": 173,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured PRESENT",
+      "window_id": "wf93a7a8a"
+    },
+    {
+      "index": 174,
+      "method": "spectrogram",
+      "outcome": "contradicted",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wf93a7a8a"
+    },
+    {
+      "index": 175,
+      "method": "listening",
+      "outcome": "supported",
+      "predicate": "role_signal_present",
+      "reason": "measured EXACT_SILENCE",
+      "window_id": "wf93a7a8a"
+    }
+  ],
+  "controls": {
+    "altered_plan_following_claims": 1,
+    "catch_trial_failed": false,
+    "duplicate_pairs_agreeing": 4,
+    "duplicate_pairs_compared": 4,
+    "duplicate_pairs_expected": 4,
+    "duplicate_pairs_not_compared": 0,
+    "duplicate_windows": 1,
+    "note": "altered_plan_following counts true claims on the removed role of altered (v1) and removal (v2) windows; duplicate agreement is a consistency control, no kappa with fewer than 4 duplicates"
+  },
+  "gate": false,
+  "inadmissible_reasons": [],
+  "note": "supplementary evidence: never a gate (D-M2-11); role_audible is at most compatible, never supported",
+  "outcome_counts": {
+    "contradicted": 3,
+    "supported": 173
+  },
+  "pack_mode": "blind",
+  "presence_stats_v2": {
+    "global_balanced_accuracy_u": 0.9781746031746031,
+    "global_p_value": 9.999000099990002e-05,
+    "global_roles": 4,
+    "global_status": "MEASURED",
+    "note": "levels and thresholds are fixed at CP-5; read beside the controls and the v1 status",
+    "observations": 172,
+    "per_role": {
+      "corpo": {
+        "balanced_accuracy_u": 1.0,
+        "distinct_assignments": 5005.0,
+        "exact": false,
+        "negative_units": 6,
+        "negative_units_removal_only": 6,
+        "negative_units_with_natural": 0,
+        "observations": 43,
+        "p_min_achievable": 9.999000099990002e-05,
+        "p_value": 0.00029997000299970003,
+        "permutations": 10000,
+        "positive_units": 9,
+        "status": "MEASURED"
+      },
+      "pulso": {
+        "balanced_accuracy_u": 1.0,
+        "distinct_assignments": 5005.0,
+        "exact": false,
+        "negative_units": 6,
+        "negative_units_removal_only": 6,
+        "negative_units_with_natural": 0,
+        "observations": 43,
+        "p_min_achievable": 9.999000099990002e-05,
+        "p_value": 0.00019998000199980003,
+        "permutations": 10000,
+        "positive_units": 9,
+        "status": "MEASURED"
+      },
+      "trama": {
+        "balanced_accuracy_u": 0.9126984126984127,
+        "distinct_assignments": 792.0,
+        "exact": true,
+        "negative_units": 7,
+        "negative_units_removal_only": 1,
+        "negative_units_with_natural": 6,
+        "observations": 43,
+        "p_min_achievable": 0.0012626262626262627,
+        "p_value": 0.007575757575757576,
+        "permutations": 792,
+        "positive_units": 5,
+        "status": "MEASURED"
+      },
+      "vettore": {
+        "balanced_accuracy_u": 1.0,
+        "distinct_assignments": 5005.0,
+        "exact": false,
+        "negative_units": 6,
+        "negative_units_removal_only": 6,
+        "negative_units_with_natural": 0,
+        "observations": 43,
+        "p_min_achievable": 9.999000099990002e-05,
+        "p_value": 0.00029997000299970003,
+        "permutations": 10000,
+        "positive_units": 9,
+        "status": "MEASURED"
+      }
+    },
+    "permutations": 10000,
+    "profile": "presence_stats_v2",
+    "sample": "perceptual role_signal_present claims (listening, spectrogram) on every blind window with a super-group, duplicate included, abstentions excluded",
+    "seed": 20261203,
+    "validity": "declared_unit_exchangeability"
+  },
+  "report": "evaluation_check_v0",
+  "result_admissible": true,
+  "role_signal_present_scoring": {
+    "above_trivial_baseline": true,
+    "abstained": 0,
+    "abstention_excess": false,
+    "abstention_quota": "abstained + omitted <= floor(10 %) of the expected pairs, per class (D-M2-54 D1)",
+    "balanced_accuracy": 0.9705882352941176,
+    "coverage": "model_based_unverified",
+    "expected_pairs": {
+      "negatives": 51,
+      "positives": 117
+    },
+    "grouping_rule": "per_phrase_symbolic_fingerprint",
+    "natural_negatives": {
+      "claims": 30,
+      "correct": 28,
+      "groups": 15,
+      "n_eff": 15.0,
+      "phrases": 15,
+      "rate": 0.9333333333333333,
+      "status": "MEASURED",
+      "wilson95_high": 0.9881331045067315,
+      "wilson95_low": 0.7018347012621998,
+      "windows": 30
+    },
+    "omitted": 0,
+    "parameters": {
+      "interval": "Wilson on n_eff with x_eff = rate * n_eff",
+      "min_groups_per_class": 4,
+      "min_n_eff_per_class": 4.0,
+      "rho_assumed_within_group": 1.0,
+      "z": 1.959963984540054
+    },
+    "per_role": {
+      "corpo": {
+        "negatives": {
+          "claims": 6,
+          "correct": 6,
+          "groups": 6,
+          "n_eff": 6.0,
+          "phrases": 6,
+          "rate": 1.0,
+          "status": "MEASURED",
+          "wilson95_high": 1.0,
+          "wilson95_low": 0.6096657120978346,
+          "windows": 6
+        },
+        "positives": {
+          "claims": 36,
+          "correct": 36,
+          "groups": 21,
+          "n_eff": 19.636363636363637,
+          "phrases": 21,
+          "rate": 1.0,
+          "status": "MEASURED",
+          "wilson95_high": 0.9999999999999999,
+          "wilson95_low": 0.8363792541782625,
+          "windows": 36
+        }
+      },
+      "pulso": {
+        "negatives": {
+          "claims": 6,
+          "correct": 6,
+          "groups": 6,
+          "n_eff": 6.0,
+          "phrases": 6,
+          "rate": 1.0,
+          "status": "MEASURED",
+          "wilson95_high": 1.0,
+          "wilson95_low": 0.6096657120978346,
+          "windows": 6
+        },
+        "positives": {
+          "claims": 36,
+          "correct": 36,
+          "groups": 21,
+          "n_eff": 19.636363636363637,
+          "phrases": 21,
+          "rate": 1.0,
+          "status": "MEASURED",
+          "wilson95_high": 0.9999999999999999,
+          "wilson95_low": 0.8363792541782625,
+          "windows": 36
+        }
+      },
+      "trama": {
+        "negatives": {
+          "claims": 31,
+          "correct": 28,
+          "groups": 16,
+          "n_eff": 15.754098360655737,
+          "phrases": 16,
+          "rate": 0.9032258064516129,
+          "status": "MEASURED",
+          "wilson95_high": 0.9770964203379153,
+          "wilson95_low": 0.6712606493390234,
+          "windows": 31
+        },
+        "positives": {
+          "claims": 11,
+          "correct": 11,
+          "groups": 6,
+          "n_eff": 5.761904761904762,
+          "phrases": 6,
+          "rate": 1.0,
+          "status": "MEASURED",
+          "wilson95_high": 1.0,
+          "wilson95_low": 0.5999881929228654,
+          "windows": 11
+        }
+      },
+      "vettore": {
+        "negatives": {
+          "claims": 8,
+          "correct": 8,
+          "groups": 8,
+          "n_eff": 8.0,
+          "phrases": 8,
+          "rate": 1.0,
+          "status": "MEASURED",
+          "wilson95_high": 1.0,
+          "wilson95_low": 0.6755924351161198,
+          "windows": 8
+        },
+        "positives": {
+          "claims": 34,
+          "correct": 34,
+          "groups": 21,
+          "n_eff": 19.266666666666666,
+          "phrases": 21,
+          "rate": 1.0,
+          "status": "MEASURED",
+          "wilson95_high": 1.0,
+          "wilson95_low": 0.8337615561766252,
+          "windows": 34
+        }
+      }
+    },
+    "removal_negatives": {
+      "claims": 21,
+      "correct": 20,
+      "groups": 21,
+      "n_eff": 21.0,
+      "phrases": 21,
+      "rate": 0.9523809523809523,
+      "status": "MEASURED",
+      "wilson95_high": 0.9915440121901737,
+      "wilson95_low": 0.7733063992587743,
+      "windows": 21
+    },
+    "scope": "conditional on the windows of this fixture and this musical seed; no generalisation to other seeds",
+    "sensitivity": {
+      "claims": 117,
+      "correct": 117,
+      "groups": 21,
+      "n_eff": 20.46188340807175,
+      "phrases": 21,
+      "rate": 1.0,
+      "status": "MEASURED",
+      "wilson95_high": 1.0,
+      "wilson95_low": 0.8419370148955354,
+      "windows": 42
+    },
+    "specificity": {
+      "claims": 51,
+      "correct": 48,
+      "groups": 21,
+      "n_eff": 18.4468085106383,
+      "phrases": 21,
+      "rate": 0.9411764705882353,
+      "status": "MEASURED",
+      "wilson95_high": 0.9889278441621296,
+      "wilson95_low": 0.7413485610297412,
+      "windows": 36
+    },
+    "stats_profile": "presence_stats_v1",
+    "status": "MEASURED",
+    "windows_all_claims_correct": 39,
+    "windows_in_sample": 42,
+    "worst_case": {
+      "note": "abstentions and omissions counted as errors; beside the primary rates, never instead",
+      "sensitivity": 1.0,
+      "specificity": 0.9411764705882353,
+      "youden_lower": 0.5832855759252766
+    },
+    "youden_hat": 0.9411764705882353,
+    "youden_lower": 0.5832855759252766
+  }
+}

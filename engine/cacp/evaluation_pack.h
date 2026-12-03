@@ -5,6 +5,7 @@
 #include "music_intent.h"
 #include "music_planner.h"
 #include "presence_stats.h"
+#include "presence_stats_v2.h"
 #include "stem_analysis.h"
 
 #include <array>
@@ -282,6 +283,8 @@ struct ProportionCi {
 
 // D-M2-54 D1: abstained + omitted pairs allowed per class: floor(expected / 10)
 inline constexpr std::size_t kAbstentionQuotaDivisor = 10;
+// Seed of the presence_stats_v2 permutations in the checker (E5 pre-registration §2)
+inline constexpr std::uint64_t kPresenceV2CheckSeed = 20261203ULL;
 
 struct CheckReport {
     bool checked{false};
@@ -317,6 +320,9 @@ struct CheckReport {
     std::size_t duplicatePairsNotCompared{0};
     double worstCasePositiveRate{std::numeric_limits<double>::quiet_NaN()};   // abstentions counted as errors
     double worstCaseNegativeRate{std::numeric_limits<double>::quiet_NaN()};
+    // presence_stats_v2 (D-M2-64), evaluation_pack_v4 only: units (super-group, role, truth), per-role permutation
+    std::optional<PresenceStatsV2> presenceV2{};
+    std::size_t presenceV2Observations{0};
 
     [[nodiscard]] std::string toJson() const;
 };

@@ -4288,4 +4288,51 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
   - **OSS-5e.2-R2-01:** staging delle tre directory con annullamento, per tutte le versioni, provato con un guasto in ciascuno dei sei punti.
 - Release e Debug `/WX`, 350 test.
 - **Prossimo passo, E5:** pacchetto pubblico estratto fuori dal repository e prompt d'apertura per Gemini, a ragionamento medio.
+- E4 committato (68b079c).
 
+**M2.5.5, E5, pacchetto e pre-registrazione (2026-12-03)** [documento](research/M2_5_5_E5_Blind_Session_Preregistration.md), SHA-256 (LF) `74148bfd2b48fe872b1426eff2f85e3ca08e231b82021d9ac9c6931c90266371`.
+- **Zip:** `artifacts/expert_listening/cymatica_verifica_cieca_2026-12-03.zip`, SHA-256 `633ab8e2a7004f112f2827199f570f94b4347e78cc8c36a36db218a9cf9ed98f`. Contiene i 146 file pubblici ciechi di v4, più `LEGGIMI.txt` e `PROMPT.txt` ([experiments/m25_5_e5](research/experiments/m25_5_e5/)).
+- **Estratto fuori dal repository** in `C:\Users\dendo\Desktop\cymatica_verifica_cieca_2026-12-03`: 148 file, identici agli originali.
+- **LEGGIMI:** descrive i ruoli e il formato `evaluation_result_v0`. Non dice nulla dei controlli (catch, duplicato).
+- **Sessioni:** due, nuove, a ragionamento medio. Risposte trascritte prima del checker.
+- **Analisi v2:** il codice si scrive e si testa prima di eseguirlo sulle risposte.
+- Livello e soglie a CP-5. Predizioni G1–G4. Non committato.
+
+**E5, analisi v2 pronta prima delle risposte (2026-12-03).**
+- `presence_stats_v2` è nel checker, solo per `evaluation_pack_v4`.
+  - **Osservazioni:** affermazioni `role_signal_present` percettive (ascolto, spettrogramma) su ogni finestra con un super-gruppo, duplicato compreso; astensioni escluse.
+  - Permutazioni con seed 20261203.
+- **Test su una verità costruita a mano:** verificatore perfetto (`BA_u` 1, p esatto 1/252); sempre «presente» (`BA_u` 0,5, p 1); astensioni e descrittori esclusi; nessuna statistica v2 su v3.
+- **Prova del percorso sul sigillato vero** con una risposta senza affermazioni, che non rivela la chiave: ammissibile e qualificata cieca; v2 `NOT_RUN`; catch rule attiva, com'è giusto senza risposte.
+- Release e Debug `/WX`, 351 test.
+- **Rischio noto, il pacchetto non si tocca perché è già consegnato:**
+  - un'affermazione con metodo «spectrogram» è inammissibile se non sono dichiarati i riferimenti `ref_*.png` e `spectrogram_references_used`;
+  - il LEGGIMI chiede le impronte dei file aperti, ma non lo dice in modo esplicito per i riferimenti;
+  - si riporterà nei risultati se succede.
+- Non committato.
+
+
+**E5, risposte trascritte prima del checker (2026-12-03).**
+- Due sessioni nuove di Gemini 4 Carbon, ragionamento medio (confermato dal titolare per entrambe), circa 30 minuti ciascuna, aperte sulla cartella estratta.
+- Salvate dal titolare, byte per byte, in [experiments/m25_5_e5](research/experiments/m25_5_e5/):
+  - `sessione_1.json` SHA-256 `48f9c3ef17041d6b43d9b95ea4a5f8a9214bd3190d1278c56be197bd5e481f88`;
+  - `sessione_2.json` SHA-256 `8c160c4fcf5958f4199007fada26715309b9546ef663b177177881c5e865a556`.
+- **Formato, prima della chiave:** entrambi JSON leggibili; 176 affermazioni su 44 finestre, 4 per finestra, nessuna astensione; accessi tutti falsi, `code_execution` falso; `spectrogram_references_used` vero.
+  - Sessione 1: 145 ascolto, 31 spettrogramma; 144 impronte distinte.
+  - Sessione 2: 141 ascolto, 35 spettrogramma; 145 impronte, una ripetuta (`dc9791eb…`), 144 distinte. Registrata così com'è.
+
+**E5, risultati (2026-12-03)** [documento](research/M2_5_5_E5_Blind_Session_Results.md); rapporti del checker in [experiments/m25_5_e5](research/experiments/m25_5_e5/).
+- **Validità:** entrambe le sessioni valide, ammissibili e qualificate cieche; catch superato; duplicato 4/4 in entrambe; nessuna astensione. Riferimenti degli spettrogrammi dichiarati: il rischio annotato non si è verificato.
+- **`presence_stats_v2`:**
+  - sessione 1: `BA_u` 1,000 in tutti i ruoli, globale 1,000 (p 1·10⁻⁴);
+  - sessione 2: 1,000 per Pulso, Corpo e Vettore; Trama 0,913 (p esatto 0,0076); globale 0,978 (p 1·10⁻⁴).
+- **v1 descrittiva:** sensibilità 117/117 in entrambe; specificità 51/51 e 48/51; negativi naturali 30/30 e 28/30, di rimozione 21/21 e 20/21.
+- **Errori:** solo nella sessione 2, tre falsi «Trama presente», tutti letti nello spettrogramma mid (`w15b2e560`, `wf93a7a8a`, `w263fac10`).
+- **Concordanza** 173/176 (98,3 %); le tre voci di Trama sono dubbie e vanno all'esperto.
+- **Predizioni:** G1, G2 e G4 confermate; G3 confermata per Trama, non per Corpo (perfetto come Pulso e Vettore: meglio del previsto).
+- **Fuori ambito (D-M2-55 R5), all'esperto:** la sessione 2 annota «lieve saturazione» (`w5379da20`, `we7db4c11`), «interruzione a metà finestra» (`w62dd54a2`, `we833bc72`), «click» (`wbd7fcd07`). Non verificate.
+- **Lettura:** risultato forte; i tre errori sono un caso limite ben delimitato, da valutare a CP-5 come probabilmente trascurabile.
+- **Limiti:** un solo brano; per tre ruoli negativi solo di rimozione. Le due sessioni sono indipendenti (titolare, 2026-12-03); essendo lo stesso modello possono condividere tendenze, quindi la concordanza misura soprattutto la riproducibilità.
+- **Lettura a consenso** (R4 di D-M2-55, nessuna regola nuova): 173 voci uguali, tutte corrette; le 3 diverse all'esperto. Il titolare legge l'accordo come indice di affidabilità.
+- **Costo e lezione:** il costo è stato alto (due sessioni da circa 30 minuti, 145 file). Indicazione del titolare: in futuro meno materiale, se non strettamente necessario. Le prossime pre-registrazioni dimensionano il pacchetto al minimo che basta (per v2: ≥ 4 unità per classe, p minimo ≤ 0,01) e dichiarano finestre e costo attesi.
+- Livello e soglie a CP-5. Non committato.

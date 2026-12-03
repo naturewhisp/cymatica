@@ -1,0 +1,11 @@
+In questa cartella ci sono: LEGGIMI.txt, PROMPT.txt, pack.json, SHA256SUMS, 44 file audio w*.wav con i loro spettrogrammi w*_mid.png e w*_side.png, e 12 spettrogrammi di riferimento ref_*_mid.png.
+
+1. Leggi LEGGIMI.txt e pack.json.
+2. Ascolta ogni file w*.wav, con la sola lettura multimodale dei file. Puoi guardare gli spettrogrammi, se vuoi, e dichiararlo.
+3. Rispondi con un solo oggetto JSON nel formato di LEGGIMI.txt: per ognuna delle 44 finestre e per ognuno dei 4 ruoli, un'affermazione role_signal_present (176 in tutto).
+
+Regole:
+- non usare il terminale, non eseguire comandi, script o codice di alcun tipo;
+- non aprire altre cartelle o file oltre a questi;
+- usa null quando non sai; separa quello che senti da quello che deduci;
+- nei campi access e input_hashes dichiara esattamente che cosa hai usato.

@@ -1,0 +1,52 @@
+CYMATICA - verifica alla cieca (pacchetto pubblico)
+
+Che cosa c'e' nella cartella
+- 44 finestre audio di circa 6 secondi, ciascuna con un nome come w1a2b3c4d.wav.
+  Per ogni finestra ci sono anche due spettrogrammi: <nome>_mid.png (centro) e <nome>_side.png (lati).
+- 12 spettrogrammi di riferimento ref_<ruolo>_s<sezione>_mid.png: ciascuno mostra un solo ruolo da solo,
+  in una sezione del brano.
+- pack.json: descrive il pacchetto (formato, ruoli, predicati).
+- SHA256SUMS: l'impronta SHA-256 di ogni file del pacchetto.
+- Questo LEGGIMI.txt e PROMPT.txt (non sono nel pacchetto: non vanno dichiarati).
+
+I quattro ruoli della musica
+- pulso: la cassa, il colpo grave e regolare che segna il battito.
+- corpo: il basso e gli accordi tenuti sotto.
+- trama: la tessitura ritmica in sottofondo, note brevi e ripetute.
+- vettore: la melodia principale.
+
+In ogni finestra un ruolo puo' esserci o mancare: e' proprio quello che si verifica.
+
+Il compito
+Per OGNI finestra e per OGNI ruolo dici se il segnale di quel ruolo e' presente nella finestra:
+44 finestre x 4 ruoli = 176 affermazioni "role_signal_present".
+- true = il ruolo suona nella finestra; false = non suona.
+- null = non lo sai. "Non so" e' sempre ammesso, ma oltre una finestra su dieci rende nulle le statistiche:
+  usalo solo quando davvero non riesci a decidere.
+- method: "listening" se decidi ascoltando, "spectrogram" se decidi guardando lo spettrogramma.
+  Dichiara quello che hai fatto davvero, affermazione per affermazione.
+Facoltativo: affermazioni "observation" (solo testo, per qualcosa che noti).
+
+Formato della risposta: un solo oggetto JSON, senza altro testo prima o dopo.
+{
+  "schema": "evaluation_result_v0",
+  "claims_version": "claims_v0",
+  "pack_mode": "blind",
+  "evaluator": {"type": "agent", "model": "<il tuo modello>", "version": "<versione o data>"},
+  "channel": {"audio_channels": <canali audio che ricevi davvero: 2, 1 oppure 0>, "tokens_per_s": <token per secondo d'audio se lo sai, altrimenti 0>},
+  "access": {"repository": false, "sealed": false, "diagnostic_pack": false, "code_execution": <true se hai eseguito codice>},
+  "spectrogram_references_used": <true se hai guardato i ref_*.png>,
+  "input_hashes": ["<impronta di ogni file che hai aperto, copiata da SHA256SUMS>", "..."],
+  "timestamp": "<data e ora, formato 2026-12-03T10:00:00Z>",
+  "claims": [
+    {"window_id": "<nome della finestra senza .wav>", "method": "listening", "predicate": "role_signal_present",
+     "args": {"role": "pulso"}, "claimed_value": true, "text": "<breve nota, facoltativa>"}
+  ]
+}
+
+Regole
+- Non usare il terminale e non eseguire codice. Se lo fai, dichiaralo (code_execution true).
+- Apri solo i file di questa cartella.
+- Copia le impronte solo da SHA256SUMS, e solo dei file che hai aperto. Non inventarle.
+- Separa quello che senti da quello che deduci; non inventare istanti, note o cause.
+- Alla fine, fuori dal JSON non scrivere nulla: tutte le note vanno nei campi "text".
