@@ -4364,3 +4364,40 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
   1. indice `docs/research/README.md`: aggiunti E3–E6 (E2 c'era già);
   2. A5: 144 e 145 impronte dichiarate (una ripetuta), già registrato;
   3. a CP-5 vanno chiuse H-01, H-02, la lettura di E5 con il livello di `presence_stats_v2`, e la lezione sul dimensionamento dei pacchetti.
+
+**E6 committato (eefd366). CP-5, ingresso proposto (2026-12-03)** [documento](M2_5_CP5_Entry.md), da approvare dal titolare.
+- **L1, H-01:** soglie ratificate come in E3, con la Trama alla versione più stretta, 0,90/0,95.
+- **L2, H-02:** 0,95 per ruolo.
+- **L3, livello di E5:** `BA_u` ≥ 0,75 e p ≤ 0,01 per ruolo, dal valore di G2 scritto prima delle risposte. Superato in entrambe le sessioni per tutti i ruoli, quindi nessuna deroga; le voci dubbie vanno comunque al gate.
+- **L4:** pubblicazione dei seed di E4.
+- **L5:** misura finale con soglie congelate a M2.5.6.
+- **L6:** dimensionamento minimo dei pacchetti ciechi.
+- **L7:** passaggio a M2.5.6.
+- **Registro:** la voce «ogni 8 battute» proposta a M6.
+
+**CP-5 chiuso (2026-12-03): L1–L7 approvate dal titolare** sulla revisione di Gemini (OK), con due precisioni integrate. Decisioni in [ADR-0010](adr/0010-m2-5-cp5-decisions.md), D-M2-65..70:
+- **D-M2-65, H-01:** Pulso 0,90/0,95, Corpo 0,75/0,50, **Trama 0,90/0,95**, Vettore 0,90/0,45.
+- **D-M2-66, H-02:** 0,95 per ruolo.
+- **D-M2-67:** livello `BA_u` ≥ 0,75 e p ≤ 0,01 per ruolo, superato da E5 senza deroghe; lettura a consenso come regola. Le voci dubbie che hanno una verità nello stem non vanno all'esperto (precisione di Gemini).
+- **D-M2-68:** misura finale a M2.5.6 sulla configurazione di E4 (`S_f`, variante estratta, `melody` = 1); soglie nel codice prima della misura (precisione di Gemini).
+- **D-M2-69, seed di E4 pubblici:** `S_f` = 387776355, `S_p` = 6357574856178228993.
+  - Impegni ricalcolati: `34a8a3c13f8e7ab3978594f2e6fbe9c5d952f353023182847f606cf9280d1fe6` e `429f4b4625c515c7be150b60fcebd6332bc2c4b75dd09e6e18fddb29cdbc0580`, uguali a quelli registrati prima della generazione e al sigillato.
+  - `evaluation_pack_v4` non si riusa per sessioni cieche.
+- **D-M2-70:** pacchetti ciechi minimi; ascolto dell'esperto snello, con le anomalie da misurare prima sul PCM.
+- **Registro §8.1:** «ogni 8 battute» rinviata a M6.
+- **Aggiornati:**
+  - dossier delle evidenze (§3 onset e adapter; §4.1 H-01 e H-02);
+  - ADR-0007 §8.1;
+  - stato dell'ingresso di CP-5.
+- **M2.5.6, ingresso proposto** ([documento](M2_5_6_Entry.md)):
+  - prima della build finale, P1–P5: soglie nel codice, pre-registrazione del device, controllo PCM delle 5 finestre di E5, R-M25-10 proposta a M5, nessuna sessione dal vivo per l'adapter;
+  - poi la qualificazione sulla build finale, con l'ascolto dell'esperto di circa 15 minuti.
+- Non committato.
+
+**M2.5.6, ingresso approvato dal titolare (2026-12-03)** sulla revisione di Gemini (OK su ADR-0010 e sull'ingresso):
+- **P4:** R-M25-10 rinviata a M5, con il limite dichiarato.
+- **P5:** nessuna sessione dal vivo per l'adapter.
+- **Attenzioni registrate nell'ingresso:**
+  - `acao02_v1` deve dare l'esito delle soglie sia sul seed 1337 (suite) sia su `S_f` (misura finale), con lo stesso codice;
+  - il pacchetto dell'esperto: un brano intero dalla corsa del device, più al massimo uno o due confronti.
+- **Prossimo passo:** P1–P3.
