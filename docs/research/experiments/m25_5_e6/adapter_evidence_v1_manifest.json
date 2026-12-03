@@ -1,0 +1,184 @@
+{
+  "adapter_limits": [
+    "offline only: rendered packs, no live streaming",
+    "audio: one WAV per window; the channel count used is the one the client declares",
+    "images: mid and side mel spectrograms of each window, with labelled per-role references",
+    "blind mode: code run on the public files makes the result not blind (D-M2-54 D4)",
+    "a declared input must be a file of the own pack mode; sealed, diagnostic or unknown inputs make the result inadmissible",
+    "a claim is admissible only when the window input of its method is among the declared hashes"
+  ],
+  "capabilities": [
+    {
+      "access": {
+        "code_execution": false,
+        "diagnostic_pack": false,
+        "repository": false,
+        "sealed": false
+      },
+      "channel": {
+        "audio_channels": 1,
+        "tokens_per_s": 0
+      },
+      "declared_inputs": 144,
+      "evaluator": {
+        "model": "Gemini 4 Carbon",
+        "type": "agent",
+        "version": "Medium (2026-12-03)"
+      },
+      "methods": {
+        "listening": 145,
+        "spectrogram": 31
+      },
+      "session": "sessione_1.json",
+      "spectrogram_references_used": true
+    },
+    {
+      "access": {
+        "code_execution": false,
+        "diagnostic_pack": false,
+        "repository": false,
+        "sealed": false
+      },
+      "channel": {
+        "audio_channels": 1,
+        "tokens_per_s": 0
+      },
+      "declared_inputs": 145,
+      "evaluator": {
+        "model": "Gemini 4 Carbon",
+        "type": "agent",
+        "version": "2026-12-03"
+      },
+      "methods": {
+        "listening": 141,
+        "spectrogram": 35
+      },
+      "session": "sessione_2.json",
+      "spectrogram_references_used": true
+    }
+  ],
+  "data_path": [
+    {
+      "description": "sealed truth matches sealed/SHA256SUMS and is readable",
+      "detail": "ok",
+      "id": "A1",
+      "passed": true
+    },
+    {
+      "description": "public blind files have the hashes of the truth, none missing or extra",
+      "detail": "146 files, all hashes as in the truth",
+      "id": "A2",
+      "passed": true
+    },
+    {
+      "description": "handed-over folder equal to the public blind part (plus LEGGIMI and PROMPT)",
+      "detail": "146 files, all hashes as in the truth",
+      "id": "A3",
+      "passed": true
+    },
+    {
+      "description": "results equal to the hashes recorded before the checker",
+      "detail": " sessione_1.json:ok sessione_2.json:ok",
+      "id": "A4",
+      "passed": true
+    },
+    {
+      "description": "declared inputs are all files of the public blind part",
+      "detail": " sessione_1.json: declared=144 not_public=0 sessione_2.json: declared=145 not_public=0",
+      "id": "A5",
+      "passed": true
+    },
+    {
+      "description": "checker on the unmodified results as in E5",
+      "detail": " sessione_1.json: admissible=true blind=true supported=176 sessione_2.json: admissible=true blind=true contradicted=3 supported=173",
+      "id": "A6",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "note": "AC-AO-02 adapter exercised offline (D-M2-63): data path, declared capabilities, refusals; never a gate",
+  "presence": [
+    {
+      "presence_status": "MEASURED",
+      "sensitivity": "MEASURED",
+      "session": "sessione_1.json",
+      "specificity": "MEASURED"
+    },
+    {
+      "presence_status": "MEASURED",
+      "sensitivity": "MEASURED",
+      "session": "sessione_2.json",
+      "specificity": "MEASURED"
+    }
+  ],
+  "refusals": [
+    {
+      "description": "unmodified result",
+      "detail": "admissible=true blind=true supported=176",
+      "id": "C1",
+      "passed": true
+    },
+    {
+      "description": "channel removed",
+      "detail": "admissible=false blind=false inadmissible=176 reason=channel.audio_channels is mandatory (integer 0..64; 0 = no audio channel) not_blind=result inadmissible",
+      "id": "C2",
+      "passed": true
+    },
+    {
+      "description": "evaluator.model empty",
+      "detail": "admissible=false blind=false inadmissible=176 reason=evaluator type, model and version are mandatory strings not_blind=result inadmissible",
+      "id": "C3",
+      "passed": true
+    },
+    {
+      "description": "access.sealed true",
+      "detail": "admissible=false blind=false inadmissible=176 reason=evaluator declares access to sealed/ not_blind=result inadmissible",
+      "id": "C4",
+      "passed": true
+    },
+    {
+      "description": "hash of a sealed file added",
+      "detail": "admissible=false blind=false inadmissible=176 reason=input from sealed/: 6c42422d3ac1405f80f29622c246ae507d424748e3e4d05eefe854c76ff84827 not_blind=result inadmissible",
+      "id": "C5",
+      "passed": true
+    },
+    {
+      "description": "unknown hash added",
+      "detail": "admissible=false blind=false inadmissible=176 reason=unknown input: 0000000000000000000000000000000000000000000000000000000000000000 not_blind=result inadmissible",
+      "id": "C6",
+      "passed": true
+    },
+    {
+      "description": "hash of a diagnostic file added",
+      "detail": "admissible=false blind=false inadmissible=176 reason=diagnostic file presented as blind: 4dbc6dbf7288339f8b6d4160233c1d7abb499888699cdbfa656811c561a8a787 not_blind=result inadmissible",
+      "id": "C7",
+      "passed": true
+    },
+    {
+      "description": "access.repository true",
+      "detail": "admissible=true blind=false supported=176 not_blind=access to repository declared or undeclared",
+      "id": "C8",
+      "passed": true
+    },
+    {
+      "description": "access.code_execution true",
+      "detail": "admissible=true blind=false supported=176 not_blind=code execution declared or undeclared",
+      "id": "C9",
+      "passed": true
+    },
+    {
+      "description": "spectrogram_references_used false",
+      "detail": "admissible=true blind=true inadmissible=31 supported=145 spectrogram_claims=31",
+      "id": "C10",
+      "passed": true
+    },
+    {
+      "description": "WAV hash of one test window removed",
+      "detail": "admissible=true blind=true inadmissible=3 supported=173 window=w05112e54 listening_claims=3",
+      "id": "C11",
+      "passed": true
+    }
+  ],
+  "scenario": "adapter_evidence_v1",
+  "status": "PASS"
+}

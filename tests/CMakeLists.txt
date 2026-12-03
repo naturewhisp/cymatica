@@ -25,6 +25,7 @@ add_executable(cymatica_tests
     unit/test_cacp_analysis.cpp
     unit/test_stem_analysis.cpp
     unit/test_evaluation_pack.cpp
+    unit/test_adapter_evidence.cpp
     unit/test_procedural.cpp
     unit/test_diversity.cpp
     unit/test_presence_stats.cpp

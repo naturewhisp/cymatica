@@ -4336,3 +4336,31 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
 - **Lettura a consenso** (R4 di D-M2-55, nessuna regola nuova): 173 voci uguali, tutte corrette; le 3 diverse all'esperto. Il titolare legge l'accordo come indice di affidabilità.
 - **Costo e lezione:** il costo è stato alto (due sessioni da circa 30 minuti, 145 file). Indicazione del titolare: in futuro meno materiale, se non strettamente necessario. Le prossime pre-registrazioni dimensionano il pacchetto al minimo che basta (per v2: ≥ 4 unità per classe, p minimo ≤ 0,01) e dichiarano finestre e costo attesi.
 - Livello e soglie a CP-5. Non committato.
+
+**M2.5.5, E6, pre-registrazione (2026-12-03)** [documento](research/M2_5_5_E6_Adapter_Evidence_Preregistration.md), SHA-256 (LF) `4c94580f1e517fefa52b396c8dccc6a3dffe764d8e29e58b6014901da00660fd`.
+- D-M2-63: adapter esercitato offline. Si riusano le due risposte reali di E5, senza sessioni nuove.
+- Scenario `adapter_evidence_v1`, con tre gruppi di prove:
+  - percorso dei dati (A1–A6);
+  - capacità e limiti dichiarati (B);
+  - undici rifiuti sulla verità vera (C1–C11).
+- Predizioni R1–R3. Scritta prima del codice.
+
+**E6, risultati (2026-12-03)** [documento](research/M2_5_5_E6_Adapter_Evidence_Results.md): `adapter_evidence_v1` **PASS**, [manifest](research/experiments/m25_5_e6/adapter_evidence_v1_manifest.json).
+- **Percorso dei dati, A1–A6 superati:** dal sigillato alla cartella consegnata a Gemini, 146 file con le impronte della verità; risposte di E5 uguali alle impronte registrate; checker come E5.
+- **Correzione dichiarata:** il primo giro ha dato `FAIL` su A3 per un difetto dello scenario. `SHA256SUMS` è un file del pacchetto, non un'aggiunta alla consegna. Corretto senza cambiare nessun'altra attesa.
+- **Rifiuti C1–C11 come atteso,** sulla verità vera: canale, valutatore, sigillato, impronte estranee rendono la risposta inammissibile; repository e codice la rendono non cieca; senza riferimenti cadono le affermazioni da spettrogramma; senza WAV quelle da ascolto della finestra.
+- **Capacità dichiarate** (1 canale audio, nessun accesso, riferimenti usati) e limiti dell'adapter nel manifest. Sensibilità e specificità `MEASURED`.
+- **Predizioni:** R1–R3 confermate.
+- **AC-AO-02:** l'elemento «l'adapter dichiara capacità e limiti» è esercitato offline con un client vero. Al gate di M2.5.6 resta solo da decidere se serva una sessione dal vivo (D-M2-63).
+- Release e Debug `/WX`, 353 test. Seed in chiaro assenti dai file. Non committato.
+- **M2.5.5:** E1–E6 eseguiti. Prossimo passo, **CP-5**: ratifica delle soglie (H-01, H-02), lettura di E5 con la deroga proposta sui tre errori, passaggio a M2.5.6.
+
+**E6, revisione esterna (2026-12-03): OK.** Revisione di Gemini, incollata dal titolare, su pre-registrazione, codice, test, manifest e risultati.
+- **Rilievi:**
+  - codice deterministico, nessun seed nel manifest;
+  - il test «the cases can fail» prova che i controlli non sono tautologici;
+  - la correzione di A3 è più restrittiva ed è dichiarata.
+- **Note, non bloccanti:**
+  1. indice `docs/research/README.md`: aggiunti E3–E6 (E2 c'era già);
+  2. A5: 144 e 145 impronte dichiarate (una ripetuta), già registrato;
+  3. a CP-5 vanno chiuse H-01, H-02, la lettura di E5 con il livello di `presence_stats_v2`, e la lezione sul dimensionamento dei pacchetti.

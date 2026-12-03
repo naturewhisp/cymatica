@@ -43,6 +43,10 @@ Documenti dedicati alla qualità compositiva, timbrica e audiovisiva di CYMATICA
 | [H-03 ripetuta sul contenuto di CP-3, CP-4 (2026-12-02)](M2_5_CP4_H03_Repeat_Results.md) | Regola firmata: Trama 80 ms (D-M2-59), Vettore non applicabile, A/B di Corpo al gate di M2.5.6; C8 su 896 render |
 | [R-M25-6, statistica per gruppi (2026-12-02)](M2_5_R-M25-6_Group_Statistics.md) | Proposta per H-05: super-gruppi di parentela e permutazione dentro le celle, con i margini conservati |
 | [Ricalibrazione degli onset, M2.5.5 E2 (2026-12-02)](M2_5_5_E2_Recalibration_Results.md) | `stem_onset_profile_v2` sul contenuto congelato; `acao02_v1` MEASURED; suite PASS |
+| [Verifica delle soglie, M2.5.5 E3 (2026-12-03)](M2_5_5_E3_Threshold_Verification_Results.md) | H-01 e H-02 misurate sui seed 1–64 con il profilo v2: tutte reggono; Trama a 80 ms meglio di 2 ms su ogni seed |
+| [Pacchetto con il seed nuovo, M2.5.5 E4 (2026-12-03)](M2_5_5_E4_New_Seed_Pack_Results.md) | `evaluation_pack_v4`: prima generazione ferma al controllo 8, regola [bis](M2_5_5_E4_New_Seed_Pack_Preregistration_bis.md) e GENERATED; chiuse AG-ADR-03 e OSS-5e.2-R2-01 |
+| [Sessione alla cieca di Gemini, M2.5.5 E5 (2026-12-03)](M2_5_5_E5_Blind_Session_Results.md) | Due sessioni: `BA_u` 1,000 e 0,978; 173/176 concordi, tutte corrette; 3 voci di Trama all'esperto; lezione sul costo |
+| [Evidenza dell'adapter, M2.5.5 E6 (2026-12-03)](M2_5_5_E6_Adapter_Evidence_Results.md) | `adapter_evidence_v1` PASS sulle risposte reali di E5: percorso dei dati, 11 rifiuti, capacità dichiarate |
 | [ADR-0007: ingresso M2.5](../adr/0007-m2-5-entry-decisions.md) | D-M2-17..20: sotto-fasi M2.5.0–M2.5.6, checkpoint, calendario delle decisioni, metodo degli interventi e regola di chiusura (`accepted for implementation`) |
 | [ADR-0006: ingresso Inc-5](../adr/0006-m2-4-inc5-entry-decisions.md) | D-M2-12..16: catena degli eventi applicati e fingerprint, stem, descrittori, pacchetto di valutazione, calibrazione (`accepted for implementation`, ratificato il 2026-11-03) |
 | [Protocollo di valutazione](M2_4_Evaluation_Protocol.md) | Esperimenti A/B, test di ascolto, metriche separate e profiling realtime |

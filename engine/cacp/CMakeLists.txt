@@ -58,6 +58,8 @@ add_library(cymatica_cacp STATIC
     cp3_check_piece.h
     threshold_verification.cpp
     threshold_verification.h
+    adapter_evidence.cpp
+    adapter_evidence.h
     form_investigation.cpp
     form_investigation.h
     warped_plan_render.cpp

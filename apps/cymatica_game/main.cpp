@@ -27,6 +27,7 @@
 #include "slot_occupancy.h"
 #include "cp3_check_piece.h"
 #include "threshold_verification.h"
+#include "adapter_evidence.h"
 #include "form_investigation.h"
 #include "warped_plan_render.h"
 #include "stem_export.h"
@@ -82,6 +83,7 @@ int main(int argc, char** argv) {
     std::uint64_t fixtureSeed = 0;    // evaluation_pack_v4 only (M2.5.5 E4): mandatory, no default
     bool fixtureSeedGiven = false;
     std::string reportPath;
+    std::string handoffDir;           // adapter_evidence_v1 only (M2.5.5 E6): the folder handed to the verifier
     auto deviceUsage = cymatica::audio::AudioDeviceUsage::Default; // device_probe_v1 only (M2.5.1)
     bool deviceCapturePcm = false;                                 // device_probe_v1 only (M2.5.1d)
     bool deviceLoopback = false;                                   // device_probe_v1 only (M2.5.1d)
@@ -100,7 +102,7 @@ int main(int argc, char** argv) {
             }
         }
         const bool valueOption = std::strcmp(argv[i], "--pack-seed") == 0 || std::strcmp(argv[i], "--fixture-seed") == 0 ||
-                                 std::strcmp(argv[i], "--sealed-dir") == 0 ||
+                                 std::strcmp(argv[i], "--sealed-dir") == 0 || std::strcmp(argv[i], "--handoff-dir") == 0 ||
                                  std::strcmp(argv[i], "--report") == 0 || std::strcmp(argv[i], "--cacp-check-evaluation") == 0;
         if (valueOption && i + 1 >= argc) {
             std::fprintf(stderr, "[cacp] ERROR: %s requires a value\n", argv[i]);
@@ -136,6 +138,7 @@ int main(int argc, char** argv) {
             sealedDirGiven = true;
         }
         if (std::strcmp(argv[i], "--report") == 0) reportPath = argv[i + 1];
+        if (std::strcmp(argv[i], "--handoff-dir") == 0) handoffDir = argv[i + 1];
     }
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--cacp-check-evaluation") == 0 && i + 1 < argc) {
@@ -382,6 +385,20 @@ int main(int argc, char** argv) {
                 const std::string json = cymatica::cacp::runThresholdVerificationV1("artifacts/cacp");
                 std::printf("%s\n", json.empty() ? "[cacp] threshold_verification_v1: FAILED" : json.c_str());
                 return json.empty() ? 1 : 0;
+            } else if (std::strcmp(scenario, "adapter_evidence") == 0 || std::strcmp(scenario, "adapter_evidence_v1") == 0) {
+                // M2.5.5 E6 (D-M2-63): the two E5 results, with the hashes recorded before the checker
+                std::printf("[cacp] Running scenario 'adapter_evidence_v1' (M2.5.5 E6, AC-AO-02 adapter offline, not a gate)...\n");
+                const std::string sealedV4 = sealedDirGiven ? sealedDir : std::string("artifacts/sealed/evaluation_pack_v4");
+                const std::vector<cymatica::cacp::AdapterSessionInput> sessions{
+                    {"docs/research/experiments/m25_5_e5/sessione_1.json",
+                     "48f9c3ef17041d6b43d9b95ea4a5f8a9214bd3190d1278c56be197bd5e481f88", 176},
+                    {"docs/research/experiments/m25_5_e5/sessione_2.json",
+                     "8c160c4fcf5958f4199007fada26715309b9546ef663b177177881c5e865a556", 173}};
+                auto res = cymatica::cacp::runAdapterEvidenceV1(sealedV4, "artifacts/cacp/evaluation_pack_v4/public_blind", handoffDir,
+                                                                sessions, "artifacts/cacp");
+                std::printf("[cacp] Verdict: %s\n", res.status.c_str());
+                std::printf("%s\n", res.toJson().c_str());
+                return (res.status == "PASS" && res.manifestWriteSuccess) ? 0 : 1;
             } else if (std::strcmp(scenario, "release_variants") == 0 || std::strcmp(scenario, "release_variants_v1") == 0) {
                 const std::string json = cymatica::cacp::runReleaseVariantsV1("artifacts/cacp");
                 std::printf("%s\n", json.empty() ? "[cacp] release_variants_v1: FAILED" : json.c_str());
@@ -439,7 +456,7 @@ int main(int argc, char** argv) {
                 return (res.completed && res.inputValid) ? 0 : 1;
             } else {
                 std::fprintf(stderr, "[cacp] ERROR: unknown scenario '%s' (known: tone_test, voice_test, "
-                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, evaluation_pack_v4, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite "
+                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, evaluation_pack_v4, adapter_evidence, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite "
                                      "and their *_v* aliases)\n",
                              scenario);
                 return 2;
