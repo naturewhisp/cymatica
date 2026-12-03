@@ -1,0 +1,7 @@
+cycle,stall_ms,actual_ms,interval_ms,min_padding_after,padding_at_wake,position_gap_sum_ms,capture_silence_ms,capture_disc_flags,capture_devpos_jumps,capture_devpos_jump_frames
+0,25,25.000,25.010,480,480,0.005,0.000,0,0,0
+0,60,60.000,60.011,0,0,30.642,30.000,0,0,0
+1,25,25.000,25.014,480,480,-0.012,0.000,0,0,0
+1,60,60.000,60.015,0,0,29.997,30.021,0,0,0
+2,25,25.000,25.015,480,480,-0.008,0.000,0,0,0
+2,60,60.000,60.008,0,0,30.627,30.000,0,0,0

@@ -1,0 +1,15 @@
+{
+  "status": "MEASURED",
+  "lag_frames": 1024,
+  "compared_frames": 8777237,
+  "gain": 1.0,
+  "gain_db": 0.0,
+  "exact_zero_residual": true,
+  "residual_db": -2982.57,
+  "max_window_residual_db": -2982.57,
+  "alignment_slips": [],
+  "residual_bursts": 0,
+  "burst_seconds": [],
+  "unexpected_silences": 0,
+  "silence_seconds": []
+}

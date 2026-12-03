@@ -4480,3 +4480,57 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
   Il margine più stretto è la recall di Corpo, +0,167 sulla soglia di 0,75.
 - **Manifest:** archiviato in [`m25_6_final/`](research/experiments/m25_6_final/acao02_threshold_check_v1_387776355_manifest.json), SHA-256 `915c1100…67aed`.
 - **Limite di provenienza:** questo manifest non riporta il `build_id`. La provenienza è la build da zero dell'albero pulito a `6ac2a11` (vedi §2.1), nella stessa sessione, e la `full_m2_suite` di quella build porta `build_id` `6ac2a11`. Il campo va aggiunto al manifest in una fase successiva, senza toccare la build congelata.
+
+**M2.5.6 §2.2: prova fisica SPACE (AC-AO-01A) sulla build finale `6ac2a11`, 2026-12-03. Superata.**
+- **Procedura:** quella storica di M2.2 (DIF-M2-05):
+  - `cymatica_game.exe` avviato senza opzioni, con la finestra attiva;
+  - SPACE tenuto e rilasciato più volte con la tastiera fisica.
+- **Esito riferito dal titolare:** tutto come previsto. Il tono sale a 440 Hz alla pressione e torna a 220 Hz al rilascio, senza artefatti.
+- **Log del terminale, due avvii:**
+  - **Primo:** 49,7 s. Una sospensione tecnica al tick 251, circa 2,1 s dall'avvio, `pure_seed=INVALIDATED`.
+  - **Secondo:** 20,2 s, `suspensions=0`, `pure_seed=ELIGIBLE`, audio e shader OK.
+- **Lettura della sospensione:**
+  - **Causa:** scatta quando il thread principale accumula almeno 16 tick di ritardo, cioè circa 133 ms a 120 Hz (`overloadThresholdTicks`). Un fotogramma si è fermato per quel tempo subito dopo l'avvio della finestra.
+  - **Natura:** è la risposta prevista dalla specifica §20.3: i tick non si scartano, il trasporto si riallinea e Pure Seed viene invalidato. Non è un evento della callback audio.
+  - **Effetto:** nessun artefatto sentito; il secondo avvio è pulito.
+  - **Limite:** è un'osservazione, non una diagnosi. La causa precisa dello stallo (creazione della finestra, clic sulla finestra, driver grafico) non è verificata.
+
+**M2.5.6 §2.4: controllo positivo `glitchcal` (D-M2-22, P2 §2.1), 2026-12-03. Superato.**
+- **Strumento:** compilato dal sorgente versionato con `/O2`, eseguibile non versionato (SHA-256 `96066b5e…f00df`).
+- **Comando:** `glitchcal 1e-4 3 … - 25,60`, uscita predefinita.
+- **Endpoint:** «Cuffie (HyperX Cloud III)»; volume 0,70; 48 kHz float; buffer di 30 ms.
+- **Esito:**
+  - stalli di 25 ms: buco in `IAudioClock` −0,01 / 0,00 / −0,01 ms, silenzio nel loopback 0 / 0 / 0;
+  - stalli di 60 ms: 30,64 / 30,00 / 30,63 ms nel monitor contro 30,00 / 30,02 / 30,00 ms nel loopback.
+  
+  Il monitor vede ogni buco e concorda col loopback entro 0,64 ms, come a CP-1.
+- **Dati:** [`glitchcal_positive_control_stalls.csv`](research/experiments/m25_6_device/glitchcal_positive_control_stalls.csv), SHA-256 `ba264dec…ccc41`.
+- **Due punti aperti:**
+  - Il manifest di CP-1 non registra il nome dell'endpoint. **Il titolare conferma (2026-12-03) che le HyperX Cloud III sono le cuffie di CP-1:** U1 è questo endpoint.
+  - Anche il manifest di `device_probe_v1` non registra il nome dell'endpoint, ma solo il formato. Per il requisito «endpoint atteso» di D-M2-22 il nome si documenta in `progress.md` da questo controllo, fatto sull'uscita predefinita nella stessa sessione. Il campo va aggiunto al manifest in una fase successiva, senza toccare la build congelata.
+
+**M2.5.6 §2.4: tre corse WASAPI sull'uscita U1, 2026-12-03. Tutti i criteri automatici di P2 superati; manca solo l'ascolto (P2 §2.9).**
+- **Condizioni:** build finale `6ac2a11`, Release; endpoint «Cuffie (HyperX Cloud III)» (U1, confermato dal titolare); `games`, condiviso, 48 kHz, 2 canali, buffer di 30 ms, MMCSS attivo; volume di sistema 0,70 invariato; cursore dell'app 1; rerouting disattivato; macchina non usata durante le corse.
+- **Procedura:** [`devrun.sh`](research/experiments/m25_6_device/devrun.sh) esegue la corsa, copia i file, esegue `analyze_loopback.py` e applica il criterio di P2 §2.
+
+| Corsa | Durata (s) | Copertura (S1 ≥ 0,70) | Lettura max (S2 ≤ 200 ms) | Salto max | Salti > 5 ms | Callback max | Intervallo max | PCM = golden | Underrun | Loopback | Esito |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 182,8 | 0,808 | 64,6 ms | 0,78 ms | 0 | 0,45 ms | 17,6 ms | sì | 0 | guadagno 1, scarto zero, 0 slittamenti, raffiche e silenzi | PASS |
+| 2 | 182,8 | 0,808 | 64,9 ms | 0,66 ms | 0 | 0,22 ms | 17,3 ms | sì | 0 | idem | PASS |
+| 3 | 182,8 | 0,807 | 64,9 ms | 0,66 ms | 0 | 0,20 ms | 17,4 ms | sì | 0 | idem | PASS |
+
+- **Monitor:** `MEASURED`, 0 fallimenti, client invariato.
+- **Scarto finale dell'orologio:** 23,7 / 33,3 / 23,8 ms, cresciuto senza salti come a CP-1 (deriva fra gli orologi, non verificata).
+- **Predizioni Q1–Q4: tutte confermate.**
+  - Q1, copertura fra 0,75 e 0,85: 0,807–0,808.
+  - Q2, intervallo massimo ≤ 100 ms: 65 ms.
+  - Q3: 0 salti oltre 5 ms e salto massimo ≤ 1 ms (0,78).
+  - Q4, PCM e loopback puliti.
+- **Dati:** manifest e analisi del loopback in [`m25_6_device/`](research/experiments/m25_6_device/), SHA-256:
+  - corsa 1: `a12dc1e8…3476a` e `a16dd6e6…70236`;
+  - corsa 2: `13f59a25…bd7a1` e `caf7228e…a59713`;
+  - corsa 3: `ff84972e…5d6` e `a16dd6e6…70236`.
+  
+  Le analisi delle corse 1 e 3 sono identiche byte per byte: stesso ritardo e nessun difetto.
+- Le catture da 70 MB restano non versionate in `artifacts/cacp/m25_6_device/runN/`.
+- **Resta:** l'ascolto umano di una corsa senza artefatti (P2 §2.9), che sarà la corsa dell'ascolto dell'esperto (§2.5). Fino ad allora U1 non è qualificata.
