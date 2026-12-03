@@ -4534,3 +4534,40 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
   Le analisi delle corse 1 e 3 sono identiche byte per byte: stesso ritardo e nessun difetto.
 - Le catture da 70 MB restano non versionate in `artifacts/cacp/m25_6_device/runN/`.
 - **Resta:** l'ascolto umano di una corsa senza artefatti (P2 §2.9), che sarà la corsa dell'ascolto dell'esperto (§2.5). Fino ad allora U1 non è qualificata.
+
+**M2.5.6 §2.5: pre-registrazione dell'ascolto dell'esperto, bozza e revisione (2026-12-03).**
+- **Bozza:** [M2_5_6_Expert_Gate_Listening_Preregistration.md](research/M2_5_6_Expert_Gate_Listening_Preregistration.md). Prevede:
+  - il brano intero, cioè il loopback della corsa 1, che qualifica U1;
+  - un confronto sul rilascio di Corpo con una coppia identica di controllo;
+  - un estratto della melodia del seed 34.
+- **Prima revisione di Gemini: NON OK**, con quattro difetti:
+  - **DIF-GATE-01 (alto):** le adozioni A1–A3 erano validate solo dal giudizio sul kick;
+  - **DIF-GATE-02 (medio):** soglia non motivata e rami «non so» o B0 fallito non chiusi;
+  - **DIF-GATE-03 (medio):** conversione e perimetro del loopback non controllati; estratto della melodia uguale all'inizio del brano e senza la sezione B;
+  - **DIF-GATE-04 (basso):** nomi delle coppie, dissolvenze, deroga al duplicato nascosto e invarianza del runtime.
+  
+  Tutti corretti nella bozza (§6 del documento), che non è ancora firmata.
+- **In attesa:** la verifica di Gemini sulla bozza corretta, poi la firma.
+
+**M2.5.6 §2.5: pre-registrazione dell'ascolto dell'esperto firmata (2026-12-03).**
+- La verifica di Gemini sulla bozza corretta dà **OK**, con zero difetti residui.
+- Documento: [M2_5_6_Expert_Gate_Listening_Preregistration.md](research/M2_5_6_Expert_Gate_Listening_Preregistration.md), SHA-256 (LF) `147af16942530b33f36a1c00d6bfa02b8f815ebad37d6d87ebe23ee9e799686a`.
+- Da qui il documento non si modifica.
+
+**M2.5.6 §2.5: pacchetto dell'ascolto dell'esperto generato (2026-12-03).**
+- **Strumento:** scenario offline `corpo_release_export_v1`, aggiunto in `engine/cacp/release_null.{h,cpp}` riusando la parte B di H-03, più una riga in `apps/cymatica_game/main.cpp`.
+  - **Controlli:** MEASURED; metà senza tagli né furti a 2 e a 30 ms; B0 uguale alla produzione fuori dai 95 tagli (scarto massimo 0); limiter 0.
+  - **Loudness:** B1 −18,306 contro produzione −18,312 LUFS, Δ +0,005 LU. La pre-registrazione citava +0,014 LU, che è il Δ dello stem di Corpo in H-03, non del mix.
+- **Invarianza rispetto a `6ac2a11`:**
+  - nessun file di `engine/audio` o `engine/core` cambiato;
+  - golden PCM della fixture PASS;
+  - Release e Debug `/WX` con 355/355 test;
+  - `full_m2_suite --pack-seed 987654321` PASS.
+- **Brano del seed 34:** `cp3_check_piece_v1` è rigenerato con la build attuale (`0dc8950f…`, MEASURED, limiter 0, −18,32 LUFS). Il file del 2026-12-02 (`18e26f69…`) è diverso perché precede D-M2-59, il rilascio della Trama a 80 ms.
+- **Pacchetto:** [`make_package.py`](research/experiments/m25_6_gate_listening/make_package.py), seed 20261203.
+  - **Zip:** `artifacts/expert_listening/cymatica_ascolto_gate_2026-12-03.zip`, SHA-256 `0386ab74b5f31a6d398b0e57ae420e59af7dc974bf532844af9a0c2f5880e868`. Contiene `LEGGIMI.txt`, `brano.wav`, quattro file delle coppie e `melodia.wav`, tutti a 24 bit.
+  - **Chiave:** separata, non aperta (`4b17ff97…`).
+- **Controlli di §2 della pre-registrazione:**
+  - **`brano.wav`:** è il loopback intero della corsa 1, 184,18 s; 0 campioni tagliati; scarto massimo 0,5 LSB; picco 0,548; nessun cambio di guadagno.
+  - **Estratto di produzione (92–105 s):** identico al segnale suonato dal device (scarto massimo 0). La differenza B1 − produzione nell'estratto è −29,5 dB RMS.
+  - **Bordi e testo:** dissolvenze di 10 ms; la pagina non contiene nomi di versione.

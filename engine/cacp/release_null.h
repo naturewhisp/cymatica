@@ -36,4 +36,16 @@ struct ReleaseNullResult {
 };
 [[nodiscard]] ReleaseNullResult runReleaseNullV1(const std::string& outputDir = "artifacts/cacp", bool writeFiles = true);
 
+// Scenario corpo_release_export_v1 (M2.5.6 gate listening, docs/research/M2_5_6_Expert_Gate_Listening_Preregistration.md):
+// the bus mix of the reference fixture as produced (2 ms, Corpo chord cuts) and the same mix with the Corpo stem of
+// part B at `ms` (alternating dyads in two offline halves, no cuts, the bass at 2 ms), written as interleaved stereo
+// float32 files for the listening package. Controls: valid base render, no cuts or drops in the halves, and the
+// 2 ms halves equal to the production Corpo stem outside the cut windows (C5 of release_null_v1). Offline only.
+struct CorpoReleaseExport {
+    std::string status{"NOT_RUN"}; // MEASURED, TOOL_NOT_VALIDATED or INCONCLUSIVE
+    std::string json{};
+    bool manifestWriteSuccess{false};
+};
+[[nodiscard]] CorpoReleaseExport runCorpoReleaseExportV1(double ms = 30.0, const std::string& outputDir = "artifacts/cacp");
+
 } // namespace cymatica::cacp

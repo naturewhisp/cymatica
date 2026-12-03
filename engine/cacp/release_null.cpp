@@ -517,4 +517,90 @@ ReleaseNullResult runReleaseNullV1(const std::string& outputDir, bool writeFiles
     return res;
 }
 
+CorpoReleaseExport runCorpoReleaseExportV1(double ms, const std::string& outputDir) {
+    CorpoReleaseExport res;
+    json out{{"scenario", "corpo_release_export_v1"},
+             {"preregistration", "docs/research/M2_5_6_Expert_Gate_Listening_Preregistration.md"},
+             {"release_ms", ms}};
+    json reasons = json::array();
+    bool controlsOk = true;
+    StemCapture cap(kCapacity);
+    const Fixture base = renderFixture(cap, 2.0, outputDir);
+    if (!base.invalid.empty()) reasons.push_back("production: " + base.invalid);
+    const std::size_t content = static_cast<std::size_t>(std::min<std::uint64_t>(base.contentEnd, base.mix.size() / 2));
+    out["production"] = {{"golden_pcm_status", base.golden}, {"limiter_max_gain_reduction_db", base.limiterDb}, {"content_frames", content}};
+
+    std::map<std::uint64_t, std::size_t> dyad; // as part B of release_null_v1
+    for (const auto& e : base.intents) {
+        if (e.role == audio::MusicRole::Corpo && e.lane == audio::VoiceLane::Default) dyad.emplace(e.sampleFrame, 0);
+    }
+    std::size_t next = 0;
+    for (auto& d : dyad) d.second = next++;
+    std::array<std::vector<audio::MusicIntentEvent>, 2> half;
+    for (const auto& e : base.intents) {
+        if (e.role == audio::MusicRole::Pulso) {
+            half[0].push_back(e);
+            half[1].push_back(e);
+        } else if (e.role == audio::MusicRole::Corpo && e.lane == audio::VoiceLane::Bass) {
+            half[0].push_back(e);
+        } else if (e.role == audio::MusicRole::Corpo) {
+            half[dyad.at(e.sampleFrame) % 2].push_back(e);
+        }
+    }
+    const auto corpoOf = [&](double r, json& d) {
+        std::vector<float> s(2 * content, 0.0f);
+        bool clean = true;
+        for (const auto& h : half) {
+            const auto pr = renderPlan(h, base.noteOffs, cap, r, 1, content);
+            if (!pr.invalid.empty()) reasons.push_back("half render: " + pr.invalid);
+            clean = clean && pr.conf.roleReleaseCuts[1] == 0 && pr.conf.roleVoiceDrops[1] == 0;
+            for (std::size_t i = 0; i < s.size() && i < pr.stem.size(); ++i) s[i] += pr.stem[i];
+        }
+        d = {{"release_ms", r}, {"no_cuts_no_drops", clean}};
+        controlsOk = controlsOk && clean;
+        return s;
+    };
+    const auto end = static_cast<std::ptrdiff_t>(2 * content);
+    const std::vector<float> prodCorpo(base.stems[1].begin(), base.stems[1].begin() + end);
+    const std::vector<float> prodMix(base.mix.begin(), base.mix.begin() + end);
+    json d0, d1;
+    const auto b0 = corpoOf(2.0, d0);
+    const auto b1 = corpoOf(ms, d1);
+    const Offs offs = roleOffs(base.applied, 1);
+    const auto e0 = residualEnergy(prodCorpo, b0, windowMask(offs.coincident, 96, content));
+    const bool c5 = e0.maxAbsOutside <= 1e-6;
+    controlsOk = controlsOk && c5;
+    out["controls"] = {{"b0_halves", d0}, {"b1_halves", d1}, {"c5_b0_equal_outside_cuts", {{"passed", c5}, {"max_abs", e0.maxAbsOutside}}},
+                       {"cut_frames", offs.coincident.size()}};
+
+    std::vector<float> b1Mix(prodMix);
+    for (std::size_t i = 0; i < b1Mix.size(); ++i) b1Mix[i] = prodMix[i] - prodCorpo[i] + b1[i];
+    const auto lufs = [](const std::vector<float>& x) { return measureLoudnessStereo(x, kFs).integratedLufs; };
+    const auto lp = lufs(prodMix), lb = lufs(b1Mix);
+    out["loudness"] = {{"production_lufs", lp ? json(*lp) : json(nullptr)}, {"b1_lufs", lb ? json(*lb) : json(nullptr)},
+                       {"delta_lu", lp && lb ? json(*lb - *lp) : json(nullptr)}};
+
+    std::error_code ec;
+    std::filesystem::create_directories(outputDir, ec);
+    const auto write = [&](const std::vector<float>& x, const std::string& name) {
+        std::ofstream f(std::filesystem::path(outputDir) / name, std::ios::binary);
+        f.write(reinterpret_cast<const char*>(x.data()), static_cast<std::streamsize>(x.size() * sizeof(float)));
+        f.close();
+        return f.good();
+    };
+    const bool wrote = write(prodMix, "corpo_release_export_v1_production.f32") && write(b1Mix, "corpo_release_export_v1_b1.f32");
+    if (!wrote) reasons.push_back("f32 write failed");
+    out["files"] = {{"production", "corpo_release_export_v1_production.f32"}, {"b1", "corpo_release_export_v1_b1.f32"},
+                    {"format", "interleaved stereo float32, 48 kHz, bus mix before transport ramp and master limiter"}};
+    out["reasons"] = reasons;
+    res.status = !reasons.empty() ? "INCONCLUSIVE" : (controlsOk ? "MEASURED" : "TOOL_NOT_VALIDATED");
+    out["status"] = res.status;
+    res.json = out.dump(2) + "\n";
+    std::ofstream f(std::filesystem::path(outputDir) / "corpo_release_export_v1_manifest.json", std::ios::binary);
+    f << res.json;
+    f.close();
+    res.manifestWriteSuccess = f.good();
+    return res;
+}
+
 } // namespace cymatica::cacp
