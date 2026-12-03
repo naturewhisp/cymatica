@@ -4448,3 +4448,35 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
 - **Uscita dichiarata:** U1, le cuffie USB di CP-1, `games`.
 - **Predizioni:** Q1–Q4.
 - La cadenza del monitor non cambia in M2.5.6: limite dichiarato.
+
+**M2.5.6 §2.1: build finale (2026-12-03). Commit `6ac2a11`, albero di lavoro pulito, già su `origin/main`.**
+- **Build da zero con `/WX` e test senza dispositivo:**
+  - Release: 0 warning, 355/355 test;
+  - Debug: 0 warning, 355/355 test.
+- **`full_m2_suite --pack-seed 987654321`:** verdetto **PASS**, `build_id` `6ac2a11`. `acao02_threshold_check_v1` PASS sul seed 1337 e `evaluation_check_selftest_v1` PASS.
+  - Nota: la prima esecuzione era senza `--pack-seed`. Con il seed pubblico di default i pacchetti non sono qualificati per una sessione cieca, quindi il selftest dà FAIL per costruzione. È l'invocazione documentata dal 2026-11-30 a richiedere il seed; non è una regressione.
+- **CI:** [Windows CI](https://github.com/naturewhisp/cymatica/actions/runs/47209355976) su `6ac2a11`, esito success.
+- **Prossimi passi di §2:**
+  - prova fisica del tasto SPACE (titolare);
+  - misura finale di AC-AO-02 su S_f (D-M2-68);
+  - tre corse sul device secondo P2 (titolare).
+
+**M2.5.6 §2.3: misura finale di AC-AO-02 (D-M2-68), 2026-12-03. Verdetto PASS.**
+- **Comando:** `cymatica_game --cacp-run acao02_threshold_check_v1 --fixture-seed 387776355`.
+- **Binario:** la Release da zero di `6ac2a11`, con albero pulito; SHA-256 dell'eseguibile `85153088…05798`.
+- **Configurazione di E4:**
+  - variante estratta da S_f: Trama in A 6, spostamento in B 11, pausa del kick in A′ −1, aura false/false, armonia di B 2;
+  - `melody` = 1;
+  - profilo `stem_onset_profile_v2` (`37fb44b6…`), ±50 ms, rilasci di produzione.
+- **Esito con le soglie di D-M2-65 e D-M2-66 congelate nel codice** (recall / precisione / precisione senza rilasci; riferimenti, rilevazioni):
+
+  | Ruolo | Recall | Precisione | Senza rilasci | Riferimenti | Rilevazioni | Esito |
+  |---|---|---|---|---|---|---|
+  | Pulso | 0,998 | 1 | 1 | 448 | 447 | PASS |
+  | Corpo | 0,917 | 0,955 | 1 | 276 | 265, di cui 12 da rilascio | PASS |
+  | Trama | 1 | 1 | 1 | 168 | 168 | PASS |
+  | Vettore | 0,996 | 0,985 | 1 | 259 | 262, di cui 4 da rilascio | PASS |
+
+  Il margine più stretto è la recall di Corpo, +0,167 sulla soglia di 0,75.
+- **Manifest:** archiviato in [`m25_6_final/`](research/experiments/m25_6_final/acao02_threshold_check_v1_387776355_manifest.json), SHA-256 `915c1100…67aed`.
+- **Limite di provenienza:** questo manifest non riporta il `build_id`. La provenienza è la build da zero dell'albero pulito a `6ac2a11` (vedi §2.1), nella stessa sessione, e la `full_m2_suite` di quella build porta `build_id` `6ac2a11`. Il campo va aggiunto al manifest in una fase successiva, senza toccare la build congelata.
