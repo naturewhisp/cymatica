@@ -1,6 +1,7 @@
 #include "m2_suite.h"
 
 #include "acao02_calibration.h"
+#include "acao02_thresholds.h"
 #include "audio_probe.h"
 #include "check_selftest.h"
 #include "evaluation_pack.h"
@@ -154,6 +155,15 @@ SuiteResult runFullM2Suite(std::uint64_t packSeed, const std::string& outputDir,
             s.notes.push_back("exploratory: multi-seed generalisation of the calibration INCONCLUSIVE (" +
                               std::to_string(res.distinctFingerprints) + " distinct content among the scanned seeds)");
         }
+    });
+    // ADR-0010 D-M2-68: the ratified thresholds on the frozen content (seed 1337, reference variant); the final
+    // measure on the seed of E4 runs the same code at M2.5.6
+    timed(r, "acao02_threshold_check_v1", "measurement", [&](SuiteStep& s) {
+        const auto res = runAcao02ThresholdCheckV1(std::nullopt, outputDir);
+        s.verdict = res.verdict.status;
+        s.valid = res.verdict.status == "PASS" && res.manifestWriteSuccess;
+        s.manifest = res.manifestFilePath;
+        if (!res.evaluation.invalidReason.empty()) s.notes.push_back(res.evaluation.invalidReason);
     });
     const std::string v1Sealed = path(sealedRoot, "evaluation_pack_v1");
     const std::string v2Sealed = path(sealedRoot, "evaluation_pack_v2");

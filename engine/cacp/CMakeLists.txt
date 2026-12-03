@@ -58,6 +58,8 @@ add_library(cymatica_cacp STATIC
     cp3_check_piece.h
     threshold_verification.cpp
     threshold_verification.h
+    acao02_thresholds.cpp
+    acao02_thresholds.h
     adapter_evidence.cpp
     adapter_evidence.h
     form_investigation.cpp

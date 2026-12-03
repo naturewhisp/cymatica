@@ -28,6 +28,7 @@
 #include "cp3_check_piece.h"
 #include "threshold_verification.h"
 #include "adapter_evidence.h"
+#include "acao02_thresholds.h"
 #include "form_investigation.h"
 #include "warped_plan_render.h"
 #include "stem_export.h"
@@ -385,6 +386,15 @@ int main(int argc, char** argv) {
                 const std::string json = cymatica::cacp::runThresholdVerificationV1("artifacts/cacp");
                 std::printf("%s\n", json.empty() ? "[cacp] threshold_verification_v1: FAILED" : json.c_str());
                 return json.empty() ? 1 : 0;
+            } else if (std::strcmp(scenario, "acao02_threshold_check") == 0 || std::strcmp(scenario, "acao02_threshold_check_v1") == 0) {
+                // ADR-0010 D-M2-68: without --fixture-seed the frozen content (1337, reference variant); with it the
+                // configuration of evaluation_pack_v4 (drawn variant, melody 1)
+                std::printf("[cacp] Running scenario 'acao02_threshold_check_v1' (ADR-0010 D-M2-68, ratified AC-AO-02 thresholds)...\n");
+                auto res = cymatica::cacp::runAcao02ThresholdCheckV1(
+                    fixtureSeedGiven ? std::optional<std::uint64_t>(fixtureSeed) : std::nullopt, "artifacts/cacp");
+                std::printf("[cacp] Verdict: %s\n", res.verdict.status.c_str());
+                std::printf("%s\n", res.toJson().c_str());
+                return (res.verdict.status == "PASS" && res.manifestWriteSuccess) ? 0 : 1;
             } else if (std::strcmp(scenario, "adapter_evidence") == 0 || std::strcmp(scenario, "adapter_evidence_v1") == 0) {
                 // M2.5.5 E6 (D-M2-63): the two E5 results, with the hashes recorded before the checker
                 std::printf("[cacp] Running scenario 'adapter_evidence_v1' (M2.5.5 E6, AC-AO-02 adapter offline, not a gate)...\n");
@@ -456,7 +466,7 @@ int main(int argc, char** argv) {
                 return (res.completed && res.inputValid) ? 0 : 1;
             } else {
                 std::fprintf(stderr, "[cacp] ERROR: unknown scenario '%s' (known: tone_test, voice_test, "
-                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, evaluation_pack_v4, adapter_evidence, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite "
+                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, evaluation_pack_v4, adapter_evidence, acao02_threshold_check, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite "
                                      "and their *_v* aliases)\n",
                              scenario);
                 return 2;

@@ -1,0 +1,309 @@
+{
+  "rule": "progress.md, M2.5.6 P3",
+  "controls": 38,
+  "control_max_dips": 0,
+  "control_max_click_ratio": 339.46666666666664,
+  "control_click_ratio_median": 6.085639312977099,
+  "targets": {
+    "w5379da20": {
+      "anomalous": false,
+      "reasons": [],
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.387387387387387,
+      "kind": "duplicate"
+    },
+    "we7db4c11": {
+      "anomalous": false,
+      "reasons": [],
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 7.985915492957746,
+      "kind": "test"
+    },
+    "w62dd54a2": {
+      "anomalous": false,
+      "reasons": [],
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.549212598425197,
+      "kind": "test"
+    },
+    "we833bc72": {
+      "anomalous": false,
+      "reasons": [],
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.646284101599248,
+      "kind": "test"
+    },
+    "wbd7fcd07": {
+      "anomalous": false,
+      "reasons": [],
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.966666666666667,
+      "kind": "test"
+    }
+  },
+  "all_windows": {
+    "w05112e54": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 5.789108910891089,
+      "kind": "test"
+    },
+    "w0b8290e8": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 73.54545454545455,
+      "kind": "removal"
+    },
+    "w0ccf008b": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.386745796241345,
+      "kind": "test"
+    },
+    "w1549dd17": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.993963782696177,
+      "kind": "test"
+    },
+    "w15b2e560": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 5.666339548577036,
+      "kind": "test"
+    },
+    "w263fac10": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 5.029644268774703,
+      "kind": "removal"
+    },
+    "w33958632": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 2.0419651995905834,
+      "kind": "removal"
+    },
+    "w33c13fb7": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 6.0625,
+      "kind": "removal"
+    },
+    "w46ace83b": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 339.46666666666664,
+      "kind": "removal"
+    },
+    "w4fef55e3": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 20.771186440677965,
+      "kind": "removal"
+    },
+    "w5379da20": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.387387387387387,
+      "kind": "duplicate"
+    },
+    "w592c818e": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.832146490335707,
+      "kind": "test"
+    },
+    "w59fe8db8": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 8.546774193548387,
+      "kind": "test"
+    },
+    "w5bfe2d01": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 8.072360616844602,
+      "kind": "removal"
+    },
+    "w62dd54a2": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.549212598425197,
+      "kind": "test"
+    },
+    "w66141641": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 7.974916387959866,
+      "kind": "test"
+    },
+    "w68fca838": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 104.4,
+      "kind": "removal"
+    },
+    "w6c98e884": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.854674796747967,
+      "kind": "test"
+    },
+    "w719b08e8": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 8.266233766233766,
+      "kind": "test"
+    },
+    "w757ce54b": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 2.276315789473684,
+      "kind": "removal"
+    },
+    "w7bf59db7": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 1.8434163701067616,
+      "kind": "removal"
+    },
+    "w82ed71ff": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 8.543548387096774,
+      "kind": "removal"
+    },
+    "w8353678f": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 2.177311725452812,
+      "kind": "removal"
+    },
+    "w8b21fbac": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 11.11400651465798,
+      "kind": "test"
+    },
+    "w8fb765c8": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 16.15986394557823,
+      "kind": "removal"
+    },
+    "w9857f83e": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 5.0622796709753235,
+      "kind": "test"
+    },
+    "wa038bb9f": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 6.108778625954199,
+      "kind": "test"
+    },
+    "wa7aaf480": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 21.876363636363635,
+      "kind": "removal"
+    },
+    "wa7bd3894": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 11.050488599348535,
+      "kind": "test"
+    },
+    "wb9faa7cc": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 2.0884353741496597,
+      "kind": "removal"
+    },
+    "wbd7fcd07": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.966666666666667,
+      "kind": "test"
+    },
+    "wc462d834": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 7.905537459283388,
+      "kind": "test"
+    },
+    "wc8da5ee2": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.434,
+      "kind": "removal"
+    },
+    "wcc3f7967": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 1.9588353413654618,
+      "kind": "removal"
+    },
+    "wcc758b67": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.487712665406427,
+      "kind": "test"
+    },
+    "we043e2f3": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 5.062181447502549,
+      "kind": "removal"
+    },
+    "we12ca026": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 9.368078175895766,
+      "kind": "removal"
+    },
+    "we1d096ff": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 9.431147540983607,
+      "kind": "test"
+    },
+    "we7db4c11": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 7.985915492957746,
+      "kind": "test"
+    },
+    "we833bc72": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 4.646284101599248,
+      "kind": "test"
+    },
+    "wf253f72f": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 5.028656126482214,
+      "kind": "test"
+    },
+    "wf8cd3c72": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 16.869127516778523,
+      "kind": "removal"
+    },
+    "wf93a7a8a": {
+      "clipped": 0,
+      "dips": 0,
+      "click_ratio": 19.736842105263158,
+      "kind": "removal"
+    }
+  }
+}

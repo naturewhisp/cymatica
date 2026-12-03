@@ -4401,3 +4401,50 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
   - `acao02_v1` deve dare l'esito delle soglie sia sul seed 1337 (suite) sia su `S_f` (misura finale), con lo stesso codice;
   - il pacchetto dell'esperto: un brano intero dalla corsa del device, più al massimo uno o due confronti.
 - **Prossimo passo:** P1–P3.
+
+**M2.5.6, P1: soglie di CP-5 nel codice (2026-12-03).**
+- **Modulo:** `engine/cacp/acao02_thresholds.{h,cpp}`:
+  - `kAcao02ThresholdsCp5` contiene i valori di D-M2-65 e D-M2-66;
+  - `acao02ThresholdVerdict` è puro e dà PASS, FAIL o INCONCLUSIVE per ruolo e globale; un valore uguale alla soglia passa.
+- **Codice unico:** `evaluateFixtureStems` è condiviso con `threshold_verification_v1` (E3), che ora lo usa al posto della sua copia; le soglie storiche di E3 restano invariate.
+- **Scenario `acao02_threshold_check_v1`:**
+  - senza seed: il seed 1337 con la variante di riferimento, step nuovo di `full_m2_suite`, valido solo se PASS;
+  - con `--fixture-seed`: la variante estratta con `melody` = 1, cioè la configurazione di E4 per la misura finale (D-M2-68).
+  
+  È lo stesso codice per entrambi, come chiesto dalla revisione.
+- **Test:** `tests/unit/test_acao02_thresholds.cpp`:
+  - i valori ratificati;
+  - per ogni ruolo e misura, il valore uguale passa e quello appena sotto fallisce solo quel ruolo;
+  - un ruolo non misurato dà INCONCLUSIVE;
+  - un FAIL prevale.
+- **Build `/WX`:** Release, 355 test superati; Debug, uscita 0.
+- **Regressione di E3:** `threshold_verification_v1`, rigenerato con il codice condiviso, è identico al manifest committato di E3, ignorando `build_id` e le marcature temporali.
+- **Anteprima sulla build attuale (non è la misura finale), recall / precisione / precisione senza rilasci:**
+  - **1337, PASS:** Corpo 0,916 / 0,958 / 1; Pulso 0,998 / 1 / 1; Trama 1 / 1 / 1; Vettore 0,996 / 0,985 / 1;
+  - **S_f 387776355, PASS:** Corpo 0,917 / 0,955 / 1; gli altri ruoli uguali.
+
+**M2.5.6, P3: regola fissata prima della misura (2026-12-03).**
+- **Oggetto:** le 5 finestre annotate dalla sessione 2 di E5. `w5379da20` e `we7db4c11` «lieve saturazione»; `w62dd54a2` e `we833bc72` «interruzione a metà»; `wbd7fcd07` «click».
+- **Dati:** i WAV pubblici di `evaluation_pack_v4`. Le altre finestre musicali del pacchetto fanno da controllo: 43 senza il catch, cioè 38 di controllo.
+- **Misure, sul mono (L+R)/2:**
+  - **M1, saturazione:** campioni a fondo scala (|x| ≥ 32767) su entrambi i canali;
+  - **M2, interruzioni:** frame di 10 ms, ignorati i primi e gli ultimi 50 ms (dissolvenze della finestra); si conta un frame più di 20 dB sotto la mediana dei frame entro ±100 ms, quando quella mediana è sopra −50 dBFS;
+  - **M3, click:** differenza seconda, picco per frame di 1 ms; il rapporto è il picco massimo diviso la mediana dei picchi della finestra.
+- **Regola:** una finestra è anomala se M1 > 0, oppure se M2 o M3 superano il massimo delle 38 finestre di controllo. Solo una finestra anomala va all'esperto (D-M2-70).
+- Script di ricerca in Python (R5), con dati e risultato nel repository.
+
+**M2.5.6, P3: risultato (2026-12-03). Nessuna anomalia: nessuna delle 5 finestre va all'esperto.**
+- **Dati e script:** [`p3_pcm_check.py`](research/experiments/m25_6_p3/p3_pcm_check.py) (SHA-256 `2f245004…aa2ee`) e [`p3_pcm_check.json`](research/experiments/m25_6_p3/p3_pcm_check.json) (`8a738f72…1f23e`).
+- **M1, campioni a fondo scala:** 0 in tutte e 5.
+- **M2, cadute brevi:** 0 in tutte e 5; anche il massimo dei 38 controlli è 0.
+- **M3, click:** rapporti da 4,4 a 8,0, contro una mediana di 6,1 e un massimo di 339,5 nei controlli. Le 5 finestre si collocano fra il 17° e il 36° posto su 43.
+- **Nota sulla regola:** il massimo dei controlli viene dalle finestre di rimozione, dove un ruolo tace e la mediana dei picchi scende. Come lettura di sensibilità, dichiarata e non sostitutiva, sui 17 controlli senza rimozioni il massimo è 11,1: le 5 finestre restano sotto anche così.
+- **Lettura:** le annotazioni di saturazione, interruzione e click della sessione 2 non hanno riscontro nel segnale. Sono coerenti con il timbro e con la struttura della musica (attacchi, pause di frase), non con difetti. Per D-M2-70 non entrano nell'ascolto dell'esperto. La domanda generale su click, saturazione e interruzioni resta nell'ascolto della corsa del device.
+
+**M2.5.6, P2: pre-registrazione della qualificazione su device firmata (2026-12-03).**
+- [M2_5_6_P2_Device_Qualification_Preregistration.md](research/M2_5_6_P2_Device_Qualification_Preregistration.md), SHA-256 (LF) `c88d5a0973d1d54fd9b92b346cd295f24af26f4be6e5be913e8caea335972369`.
+- **Soglie di D-M2-22:** copertura del monitor `IAudioClock` ≥ 0,70 (S1), intervallo massimo fra letture ≤ 200 ms (S2). Motivate dai dati di CP-1: copertura circa 0,81 e ciclo del coordinatore mai fermo oltre 17 ms.
+- **Criterio completo:** per corsa, tre corse per uscita.
+- **Uscita dichiarata:** U1, le cuffie USB di CP-1, `games`.
+- **Predizioni:** Q1–Q4.
+- La cadenza del monitor non cambia in M2.5.6: limite dichiarato.

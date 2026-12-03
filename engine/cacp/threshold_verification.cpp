@@ -1,6 +1,7 @@
 #include "threshold_verification.h"
 
 #include "acao02_calibration.h"
+#include "acao02_thresholds.h"
 #include "audio_probe.h"
 #include "music_planner.h"
 
@@ -41,37 +42,6 @@ json roleJson(const RoleSetEvaluation& e) {
     return {{"status", e.status}, {"references", e.references}, {"detections", e.detections}, {"recall50", e.recall50},
             {"precision50", e.precision50}, {"precision_excl_releases", e.precisionExclReleases},
             {"release_detections", e.releaseDetections}, {"err_median_ms", e.errMedianMs}};
-}
-
-struct Render {
-    CaptureCheck check{};
-    std::array<RoleSetEvaluation, kRoleCount> roles{};
-    std::string invalidReason{};
-};
-
-Render renderSeed(std::uint64_t seed, const audio::FixtureVariant& v, std::uint32_t releaseOverride, StemCapture& cap,
-                  const std::array<RoleOnsetProfile, kRoleCount>& profile, const std::string& outputDir) {
-    Render r;
-    cap.reset();
-    std::vector<AppliedEventRecord> applied;
-    std::uint64_t appliedOverflow = 0;
-    audio::ProbeAnalysisCapture pc{};
-    pc.fixtureSeed = seed;
-    pc.fixtureVariant = v;
-    pc.stems = cap.sink();
-    pc.applied = &applied;
-    pc.appliedOverflow = &appliedOverflow;
-    pc.noteReleaseFrames = releaseOverride;
-    const auto probe = audio::runFixtureProbeV1Offline(outputDir, false, audio::FixtureInjectedFault::None, &pc);
-    r.check = stemProbeCaptureCheck(probe.passed, probe.failureReason, probe.requestedSampleFrames, cap, appliedOverflow);
-    r.invalidReason = captureInvalidReason(r.check);
-    if (!r.invalidReason.empty()) return r;
-    r.roles = evaluateStemCapture(cap, applied, profile);
-    for (std::size_t role = 0; role < kRoleCount; ++role) {
-        const std::string why = roleAnalysisInvalidReason(r.roles[role]);
-        if (!why.empty()) r.invalidReason += std::string(kRoleNames[role]) + ": " + why + "; ";
-    }
-    return r;
 }
 
 double median(std::vector<double> v) {
@@ -116,8 +86,8 @@ std::string runThresholdVerificationV1(const std::string& outputDir) {
         const audio::FixtureVariant v = audio::MusicPlanner::drawFixtureVariant(seed, audio::kPlannerPolicyVersion);
         ++melodyCount[std::min<std::size_t>(v.melody, melodyCount.size() - 1)];
         ++harmonyCount[std::min<std::size_t>(v.bHarmony, harmonyCount.size() - 1)];
-        const Render prod = renderSeed(seed, v, 0, cap, frozen->roles, outputDir);
-        const Render twoMs = renderSeed(seed, v, kTwoMsReleaseFrames, cap, frozen->roles, outputDir);
+        const FixtureStemEvaluation prod = evaluateFixtureStems(seed, v, 0, cap, frozen->roles, outputDir);
+        const FixtureStemEvaluation twoMs = evaluateFixtureStems(seed, v, kTwoMsReleaseFrames, cap, frozen->roles, outputDir);
         json s{{"seed", seed}, {"variant", variantJson(v)}, {"valid", prod.invalidReason.empty()}};
         if (!prod.invalidReason.empty()) {
             ++invalid;
