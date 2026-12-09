@@ -3,7 +3,7 @@
 Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa resta nella specifica (§32); questo file registra solo stato, decisioni ed evidenze.
 
 
-> **Stato attuale (2026-12-09):** **M2 è completa.** M2.4 è chiusa il 2026-11-03; **M2.5 è chiusa il 2026-12-09** dal titolare («Sì, chiudi M2.5»), «chiudibile sul piano tecnico» secondo la riga 3 di D-M2-20. Il livello 1 è PASS su ogni criterio, sulla build finale con runtime `6ac2a11` ([dossier di qualità](M2_5_6_Quality_Dossier.md)); la review indipendente di chiusura (AGENTS §5.1.1) è OK al round 2 su `365f955`, senza difetti aperti. Limiti artistici registrati e pianificati: lead faticose (M7), cambi di tempo bruschi (M6). **M3 non è autorizzata.** Lo stato storico di M2.4 è nelle voci datate qui sotto.
+> **Stato attuale (2026-12-09):** **M2 è completa.** M2.4 è chiusa il 2026-11-03; **M2.5 è chiusa il 2026-12-09** dal titolare («Sì, chiudi M2.5»), «chiudibile sul piano tecnico» secondo la riga 3 di D-M2-20. Il livello 1 è PASS su ogni criterio, sulla build finale con runtime `6ac2a11` ([dossier di qualità](M2_5_6_Quality_Dossier.md)); la review indipendente di chiusura (AGENTS §5.1.1) è OK al round 2 su `365f955`, senza difetti aperti. Limiti artistici registrati e pianificati: lead faticose (M7), cambi di tempo bruschi (M6). **L'ingresso di M3 è autorizzato dal 2026-12-09:** M3 è alla sotto-fase M3.0; vedi «Punto di ripartenza di M3». Lo stato storico di M2.4 è nelle voci datate qui sotto.
 
 > **Stato storico M2.4 (2026-11-03), invariato:** Inc-1..Inc-4 implementati e verificati in CI fino a [`b0f466f`](https://github.com/naturewhisp/cymatica/commit/b0f466f); le revisioni post-Inc-4 R2 ([registro](#revisione-post-inc-4-2026-10-21)) e R3 ([registro](#revisione-esterna-r3-post-inc-4-2026-10-21)) sono registrate, con DIF-INC4-R3-05 proposto per M2.5. **Inc-5** è implementato a fasi: 5.0 e 5a–5e.4b sono chiuse con review indipendente OK e CI verde; l'ultima CI verificata è su `b8b811f` ([run 41661221144](https://github.com/naturewhisp/cymatica/actions/runs/41661221144)) e il codice è invariato da `18366dc`. La sessione alla cieca è rinviata a M2.5 per decisione del titolare. La review di ADR-0006 di Antigravity è eseguita e [verificata](research/M2_4_Inc5_ADR0006_Review_Verification.md). La review indipendente di chiusura di M2.4 (AGENTS §5.1.1) è completa con verdetto **OK** in due cicli ([primo](m2_4_closure_review_r1.md), [secondo](m2_4_closure_review_r2.md)), entrambi verificati ([verifica del secondo ciclo](m2_4_closure_review_r2_verification.md)). L'[ascolto del 2026-11-03](m2_4_human_listening_2026-11-03.md) dell'esperto è registrato. **M2.4 è chiusa il 2026-11-03.** **M2.5** è in corso: la fase d'ingresso M2.5.0 ([piano a sotto-fasi](adr/0007-m2-5-entry-decisions.md), `accepted for implementation`) è approvata dal titolare il 2026-11-04; M2.5.1 è autorizzata, con M2.5.1a e M2.5.1d chiuse, M2.5.1b chiusa (`72a1c8e`, review OK, CI verde), M2.5.1c da fare e CP-1 non tenuto ([stato](#m25--piano-a-sotto-fasi-2026-11-03-approvato-il-2026-11-04), [revisione d'insieme del 2026-11-09](research/CYMATICA_Analysis_Consolidation_2026-11-09.md)). [ADR-0005](adr/0005-m2-4-inc4-entry-decisions.md) e [ADR-0006](adr/0006-m2-4-inc5-entry-decisions.md) sono ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)). Vedi [«M2.4 Inc-5 — piano a fasi»](#m24-inc-5--piano-a-fasi-e-revisione-del-piano-2026-10-26). Questa riga e la tabella «Stato corrente» sono l'unico record dello stato; le sezioni successive sono registri storici e alcune affermazioni sono corrette da errata espliciti.
 
@@ -11,7 +11,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 
 | Campo | Valore |
 |---|---|
-| Milestone attiva | **Nessuna in corso.** **M2 — Music Intent e musica procedurale v1** e la sua ultima sotto-fase **M2.5** sono chiuse dal 2026-12-09 (`9c0aacf`; review di chiusura OK al round 2, decisione del titolare, riga 3 di D-M2-20). **M3.0a** (chiusura delle voci ereditate da M2.5) è autorizzata ed eseguita; review OK al giro 2. **M3:** ingresso proposto ([proposta](M3_Entry_Proposal.md)), non autorizzato |
+| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, sotto-fase d'ingresso **M3.0** (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 si registrano in ADR-0011 prima di M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
@@ -32,7 +32,34 @@ Il punto di ripartenza del 2026-11-10 e il suo ordine dei lavori sono completati
 | 2 | M2.5.6 §2.7: review indipendente iterativa (AGENTS §5.1.1) | **fatto**: round 1 NON OK, round 2 **OK** su `365f955` |
 | 3 | Decisione di chiusura del titolare (D-M2-20, [dossier](M2_5_6_Quality_Dossier.md) §4) | **fatto**: «Sì, chiudi M2.5», 2026-12-09 |
 | 4 | M3.0a: le voci destinate a M3 (ADR-0007 §8.2: AG-MM-15, vettore f_s/4, DIF-M256-08, campi dei manifest) e i worktree vecchi | **fatto** su autorizzazione del titolare; review indipendente **OK** al giro 2 |
-| 5 | Ingresso di M3 (AGENTS §1.1): [proposta](M3_Entry_Proposal.md) con deliverable, criteri e decisioni D-M3-01..11 | **proposto, non autorizzato**: serve l'indicazione del titolare |
+| 5 | Ingresso di M3 (AGENTS §1.1): [proposta](M3_Entry_Proposal.md) con deliverable, criteri e decisioni D-M3-01..11 | **autorizzato** dal titolare il 2026-12-09 (§8.1) |
+
+## Punto di ripartenza di M3 (2026-12-09)
+
+Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Proposal.md) (deliverable, criteri, D-M3-01..11, sotto-fasi, Gantt, worktree, CI); la roadmap di M3 nella specifica; DESIGN §6.2.1, §11, §13; [`player_contract_m1.md`](player_contract_m1.md); AGENTS §5.4. La cronologia di M2 qui sotto non serve per lavorare su M3. Il flusso di lavoro (fasi, commit, revisione incrociata, worktree e integrazione) è in AGENTS §6.
+
+| Ordine | Lavoro | Chi | Stato |
+|---|---|---|---|
+| 1 | **D-M3-05, voci del giocatore** non coperte da `PlayerProfile_v1` | Claude ha preparato le opzioni; decisione insieme al titolare | **deciso** il 2026-12-09 ([proposta](M3_Entry_Proposal.md) §8.2): muri solidi, dash senza direzione nell'ultima direzione, dash mai obbligatorio in M3, le altre voci come raccomandate. Da trascrivere in ADR-0011 con i valori iniziali, allineando DESIGN §6.2.1 e `PlayerProfile_v1` |
+| 2 | **D-M3-01, tavola delle invarianti visive**: gate di DESIGN prima di M3.1 | Claude prepara; il titolare approva | da fare |
+| 3 | D-M3-02, -03, -06, -08, -10, -11 | Claude, revisione Gemini | da fare |
+| 4 | D-M3-04 (mapping musica → pattern) e D-M3-07 (commit horizon), **in sequenza** dopo i punti 1–3 | Gemini, revisione Claude | da fare |
+| 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | da fare |
+| 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | da fare, prima di aprire le piste di M3.2 |
+| 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | dopo ADR-0011 |
+
+D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
+
+**Promemoria per l'ingresso di M4 (richiesta del titolare, 2026-12-09):** riesaminare le dinamiche del giocatore semplificate in D-M3-05, cioè:
+- muri solidi;
+- dash mai obbligatorio;
+- dash da fermo;
+- nessuna memoria della pressione;
+- nessuna anteprima;
+- nessun aiuto all'atterraggio;
+- nessuna inerzia.
+
+Per ciascuna l'esito è: confermata, cambiata in M4 o rinviata a M5. L'elenco con le domande è nella [proposta](M3_Entry_Proposal.md) §8.2. ADR-0011 lo riporta.
 
 Lo storico del punto di ripartenza del 2026-11-10: il lavoro del 2026-11-09 e del 2026-11-10, committato su indicazione del titolare senza review, è stato poi riesaminato (review del consolidamento R1 e R2, CONS-01 chiuso).
 
@@ -4724,3 +4751,5 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
 
   Dopo la correzione del commento, Release 361/361.
 - **M3.0a è pronta per il commit**, su approvazione del titolare. M3 resta non autorizzata.
+
+**AGENTS §6, «Flusso di lavoro» (2026-12-09), approvata dal titolare.** Claude l'ha proposta su richiesta del titolare: ciclo di fase, commit e push, revisione incrociata, branch e worktree con integrazione via PR e CI, regole pratiche. Gemini l'ha rivista: una correzione (il banner di questo file) e quattro ritocchi, tutti verificati e applicati. Titolare: «Sì, approvo e committa».

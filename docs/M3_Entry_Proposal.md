@@ -1,6 +1,6 @@
 # M3 — Proposta d'ingresso: sotto-fasi, ruoli, dipendenze e lavoro parallelo
 
-- **Data:** 2026-12-09. **Stato:** **proposed**. Non autorizza M3 e non prende decisioni: elenca quelle da prendere all'ingresso (AGENTS §1.1) e propone come organizzare il lavoro. Ogni decisione si registra in un ADR d'ingresso (ADR-0011) dopo l'approvazione del titolare.
+- **Data:** 2026-12-09. **Stato:** ingresso **autorizzato** dal titolare il 2026-12-09 (§8.1); le singole decisioni restano **proposed** fino ad ADR-0011. Testo originale: Non autorizza M3 e non prende decisioni: elenca quelle da prendere all'ingresso (AGENTS §1.1) e propone come organizzare il lavoro. Ogni decisione si registra in un ADR d'ingresso (ADR-0011) dopo l'approvazione del titolare.
 - **Autore:** Claude. Integra il parere di Gemini del 2026-12-09 (§7). Per la regola di AGENTS §5.4, «ciascuno rivede l'altro», il documento va rivisto da Gemini prima dell'approvazione.
 - **Fonti:**
   - specifica §32, Milestone 3, e gate trasversali; §16.13; §31.5 e §31.6 (D-AO-03, AC-AO-03); open questions 5 e 7;
@@ -204,9 +204,9 @@ I due worktree **vecchi** di M2.4 in `.claude/worktrees/` (`agent-a778…` e `ag
    - M3.4 per `main.cpp`;
    - per `progress.md`, chi fa il merge.
 
-   Ogni pista tiene i propri appunti in `docs/m3/<fase>.md`, e il loro contenuto entra in `progress.md` al merge.
+   Ogni pista tiene i propri appunti in `docs/m3/<pista>.md`, e il loro contenuto entra in `progress.md` al merge (AGENTS §6.3).
 8. **Merge:**
-   - una PR verso `main` per ogni incremento verde. La CI Windows parte da sola sulle PR verso `main` (`windows-ci.yml`) e il repository è pubblico, quindi i runner non hanno costo;
+   - una PR verso `main` per ogni incremento verde, con il push del branch fatto dal titolare (AGENTS §6.3). La CI Windows parte da sola sulle PR verso `main` (`windows-ci.yml`) e il repository è pubblico, quindi i runner non hanno costo;
    - la CI completa si lancia sul branch con `workflow_dispatch`;
    - dopo ogni merge, l'altra pista fa rebase su `main`;
    - la review dell'altro agente arriva prima del merge.
@@ -278,3 +278,49 @@ In Debug il tempo va quasi tutto in `[slow]`, cioè nei pacchetti di valutazione
 4. Approvare le voci del giocatore elencate in D-M3-05 e la proposta sulla CI (§5.3).
 
 Dopo l'approvazione: ADR-0011 con D-M3-01..11, poi M3.1.
+
+### 8.1 Decisione del titolare (2026-12-09)
+
+«Sul paragrafo 8 approvo le tue proposte. Per D-M3-05 in particolare decidiamo insieme. […] La parte di Gemini di M3.0 la possiamo fare anche sequenziale, il vero parallelismo è in M3.2.»
+
+1. **Ingresso di M3 e organizzazione:** approvati.
+2. **Ripartizione:** confermata.
+3. **D-M3-08:** approvata.
+4. **D-M3-09:** non ora, come raccomandato.
+5. **CI (§5.3):** approvata.
+6. **D-M3-05:** da decidere insieme al titolare, partendo dalle opzioni preparate da Claude.
+7. **M3.0 in sequenza:** la parte di Gemini (D-M3-04, D-M3-07) segue quella di Claude. Il parallelismo vero comincia con M3.2.
+
+### 8.2 D-M3-05: voci del giocatore decise con il titolare (2026-12-09)
+
+Claude ha proposto un'opzione raccomandata per ogni voce; il titolare ha scelto. Criterio: in M3 la regola più semplice da validare in M4; la sensazione di gioco va a M5.
+
+| Voce | Decisione | Alternativa scartata |
+|---|---|---|
+| Muri durante il dash | **Solidi:** il dash si ferma al contatto, con lo sweep. Il formato dei pattern potrà marcare un muro come attraversabile, ma in M3 nessun pattern lo usa | Muri attraversabili: ogni muro diventerebbe superabile, con un level design e un validatore più complessi |
+| Proiettili e altri danger durante il dash | Attraversabili per i 6 tick di invulnerabilità (`PlayerProfile_v1`) | — |
+| Dash senza direzione | **Ultima direzione di movimento;** all'inizio della partita, verso l'alto | Nessun dash: la pressione d'istinto andrebbe sprecata |
+| Dash obbligatorio | **Mai in M3:** ogni pattern a policy fissa è superabile anche solo con il movimento. La regola per preset si decide in M4 (open question 7) | A volte obbligatorio: il livello andrebbe validato a mano prima di M4 |
+| Diagonale e levetta | Stessa velocità in ogni direzione; con la levetta, velocità proporzionale all'inclinazione con una zona morta; nessuna inerzia | — |
+| Attivazione | Alla pressione, al tick successivo; nessun annullamento | — |
+| Dash durante il recupero | Rifiutato e non memorizzato; il Seme mostra che il dash non è pronto | Memoria breve: rinviata a M5 |
+| Pressione lunga, anteprima, destinazione col mouse | Non in M3: solo la pressione breve a distanza fissa. Anteprima su comando separato e destinazione variabile in M5, con revisione di `PlayerProfile_v1` e regressioni di M4 | — |
+| Bordo della piastra | Il dash non lo supera mai: si ferma al bordo | — |
+| Aiuto all'atterraggio | Nessuno in M3; in M5 | — |
+| Comandi | Tastiera (WASD o frecce più un tasto dash) e gamepad, con la stessa fisica; il mouse col puntatore in M5 | — |
+
+**Stato:** decise dal titolare. In ADR-0011 diventano `accepted for implementation`, con i valori iniziali in unità e i criteri di verifica (per esempio la zona morta e il tasto dash), insieme all'allineamento di DESIGN §6.2.1 e a un'aggiunta a `PlayerProfile_v1`.
+
+#### Da riesaminare all'ingresso di M4 (richiesta del titolare, 2026-12-09)
+
+Le semplificazioni di D-M3-05 valgono per M3. All'ingresso di M4, prima di congelare le regole su cui il validatore certifica i pattern, si riesamina ogni voce. Per ciascuna si registra l'esito: confermata, cambiata in M4 (con le regressioni del validatore), oppure rinviata a M5 con il motivo. ADR-0011 riporta questo elenco, e l'ingresso di M4 lo legge.
+
+| Voce semplificata in M3 | Domanda per M4 |
+|---|---|
+| Muri sempre solidi | Introdurre muri attraversabili con il dash («cambiare fase», DESIGN §6.2)? Con quale segnale visivo e con quale regola per il validatore? |
+| Dash mai obbligatorio | Per quali preset il dash diventa obbligatorio (open question 7)? Come lo certifica il validatore? |
+| Dash da fermo nell'ultima direzione | La regola regge nei test di leggibilità? Serve un indicatore della direzione sul Seme? |
+| Dash durante il recupero rifiutato, senza memoria | Serve una memoria breve della pressione? Con quale finestra in ms, e con che effetto sulla raggiungibilità? |
+| Solo pressione breve a distanza fissa | Anteprima su comando separato e destinazione variabile, per esempio col mouse: in M4, oppure in M5 con la revisione di `PlayerProfile_v1`? |
+| Nessun aiuto all'atterraggio | Raggio di correzione e fallback (DESIGN §6.2.1): in M4 nel modello del validatore, oppure in M5? |
+| Nessuna inerzia | Modificatori di movimento per archetipo (DESIGN §6.1): esclusi dal validatore di M4, oppure da modellare? |

@@ -14,7 +14,7 @@ Before changing files:
 4. identify the active milestone and its acceptance criteria;
 5. read the «Punto di ripartenza» in `docs/progress.md`: it lists the next steps in order and the open findings.
 
-The project began at **Milestone 0**; the current milestone is recorded in `docs/progress.md` (at this revision M2 is complete, closed on 2026-12-09, and M3 is not yet authorized). Documentation changes do not advance implementation status. The minimal player contract `PlayerProfile_v1` was frozen in M1 (`docs/player_contract_m1.md`) for the dependent M3/M4 work; its empirical tuning and player-feel validation remain for M5/M7. An unresolved choice blocks only the work depending on it. Do not implement later-milestone work unless the user changes scope or the repository records that decision.
+The project began at **Milestone 0**; the current milestone is recorded in `docs/progress.md` (at this revision M2 is complete, closed on 2026-12-09; M3 entry was authorized on 2026-12-09 and M3 is at its entry sub-phase M3.0, with the decisions D-M3-01..11 still to be recorded in ADR-0011). Documentation changes do not advance implementation status. The minimal player contract `PlayerProfile_v1` was frozen in M1 (`docs/player_contract_m1.md`) for the dependent M3/M4 work; its empirical tuning and player-feel validation remain for M5/M7. An unresolved choice blocks only the work depending on it. Do not implement later-milestone work unless the user changes scope or the repository records that decision.
 
 Prefer the smallest reversible change. Report unresolved ambiguity instead of inventing a permanent decision.
 
@@ -148,3 +148,61 @@ Gemini è l'**ascoltatore agente**: decide le scelte musicali che può sentire; 
 7. **Nessuno giudica da solo il proprio lavoro;** mai inviare produzione dell'esperto, chiavi o nomi; dove si chiede evidenza umana, l'ascolto agente non la sostituisce.
 
 **Da M3:** musica a Gemini, grafica a Claude, il resto intercambiabile; ciascuno rivede l'altro (anche per §5.1.1).
+
+## 6. Flusso di lavoro (approvato dal titolare il 2026-12-09)
+
+Vale per tutti gli agenti. Il titolare decide; gli agenti preparano, verificano e registrano.
+
+### 6.1 Ciclo di una fase
+
+1. **Piano:** breve, con i passi e le verifiche previste.
+2. **Lavoro**, nel perimetro autorizzato.
+3. **Verifica:** build e test pertinenti (§5). Non dichiarare un risultato non prodotto.
+4. **Registrazione** in `docs/progress.md`, oppure nel file della pista se si lavora su un branch (§6.3): cosa è cambiato, con quale evidenza e cosa resta aperto. Le decisioni normative vanno nel loro documento o ADR (§1.1).
+5. **Revisione incrociata** (§6.2): obbligatoria a fine milestone (§5.1.1) e prima di integrare su `main` il codice di una pista; per i soli documenti quando lo chiede il titolare.
+6. **Via libera del titolare**, poi il commit.
+
+Regole di commit e push:
+- **Fermarsi prima di ogni commit su `main`** e chiedere. Un'approvazione vale solo per la modifica presentata.
+- **Il push lo fa sempre il titolare**, su `main` e sui branch.
+- Il messaggio di commit dice cosa cambia e con quali verifiche, senza proprietà non misurate.
+
+### 6.2 Revisione incrociata fra agenti
+
+1. **Prompt:** l'autore scrive un prompt in `docs/` (per esempio `docs/<fase>_Review_Prompt.md`). Il prompt contiene il perimetro, il branch o worktree da leggere con il commit base (per esempio `git diff main...<branch>`), cosa verificare, cosa non aprire (chiavi, `artifacts/sealed`, parti sigillate) e il formato della risposta.
+2. **Consegna:** il titolare passa il prompt all'altro agente e incolla qui il verdetto.
+3. **Verdetto e difetti:** il verdetto è **OK** solo con zero difetti aperti. Ogni difetto ha:
+   - una sigla `DIF-<fase>-NN`;
+   - una gravità (HIGH, MED, LOW);
+   - `file:riga`, la prova e la correzione proposta.
+4. **Lettura dei difetti:** l'autore verifica ogni difetto prima di accettarlo. L'esito è: confermato, confermato in parte o respinto, sempre con la prova.
+5. **Nuovo giro:** l'autore corregge e registra il giro in `progress.md`. Poi aggiunge al prompt il giro successivo, che dice cosa ricontrollare.
+6. **Fine:** il ciclo finisce con un OK. Le osservazioni non bloccanti si registrano con il loro esito: accolta, rinviata o scartata.
+
+Il revisore non modifica file. Nessuno approva da solo il proprio lavoro (§5.4).
+
+### 6.3 Lavoro parallelo: branch e worktree (D-M3-08)
+
+- **Una pista, un worktree, un branch.** Il worktree sta in una cartella sorella del repository, il branch si chiama `<milestone>/<pista>` (per esempio `m3/visual`). Ogni worktree ha la sua `build/` e la sua `artifacts/`. Il dettaglio è nella [proposta d'ingresso di M3](docs/M3_Entry_Proposal.md) §5.2.
+- **Il checkout principale** su `main` è l'unica sede del materiale non rigenerabile: archivi, chiavi, pacchetti sigillati, venv. Lì si fanno le integrazioni, le prove sul device e gli ascolti.
+- **Sul branch della sua pista** l'owner committa liberamente, senza chiedere a ogni commit.
+- **Integrazione su `main`:**
+  - una pista alla volta, nell'ordine delle dipendenze del piano della milestone;
+  - prima la revisione incrociata della pista (§6.2);
+  - poi il titolare fa push del branch e apre la PR verso `main`, così la CI Windows gira prima del merge;
+  - il merge si fa solo con la CI verde e il via libera del titolare;
+  - dopo il merge, le altre piste fanno rebase su `main`.
+
+  Nessuno dà per girata la CI senza il push.
+
+  Dopo ogni integrazione: build e test completi su `main`, poi registrazione in `progress.md`, prima della pista successiva.
+- **File condivisi** (per esempio `CMakeLists.txt` della radice e `apps/cymatica_game/main.cpp`): un solo owner per ciascuno, dichiarato nel piano. Le altre piste chiedono le modifiche all'owner.
+- **`docs/progress.md`** si aggiorna solo sul checkout principale, all'integrazione. Sui branch, le note di lavoro stanno in un file della pista (`docs/<milestone>/<pista>.md`).
+
+### 6.4 Regole pratiche
+
+- **Con il titolare:** sempre in italiano, con parole semplici. Agli ascoltatori non si rivelano mai i nomi delle versioni.
+- **Python del progetto:** `tools/pyenv/.venv/Scripts/python.exe -I -B`. I file scaricati o non fidati vanno in una cartella isolata.
+- **Niente cancellazioni:** ciò che non serve più si rinomina `scartato_*`, o si archivia prima di rimuoverlo.
+- **Documenti firmati** con SHA-256: non si modificano mai. Le correzioni vanno nei risultati o in un documento «bis».
+- **Riservatezza:** valgono le regole di §5.4 su chiavi, nomi e produzione dell'esperto.
