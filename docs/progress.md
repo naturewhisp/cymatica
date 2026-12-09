@@ -15,7 +15,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
-| Design | 0.3.2 (baseline identità 0.3 approvata il 2026-10-06; osservazione agentica documentata il 2026-10-07; tavola delle firme visive, D-M3-01, il 2026-12-09) |
+| Design | 0.3.3 (baseline identità 0.3 approvata il 2026-10-06; osservazione agentica documentata il 2026-10-07; tavola delle firme visive, D-M3-01, il 2026-12-09) |
 | Evidenza storica M1 | `b39bddb46449ee0b203c7234746185ba241d9a42`; Release 41/41, Debug 41/41, Headless 40/40, smoke exit 0, `/W4` zero warning; [evidenze](m1_review_round3.md). Questi risultati appartengono al gate M1. |
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
@@ -42,11 +42,11 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 |---|---|---|---|
 | 1 | **D-M3-05, voci del giocatore** non coperte da `PlayerProfile_v1` | Claude ha preparato le opzioni; decisione insieme al titolare | **deciso** il 2026-12-09 ([proposta](M3_Entry_Proposal.md) §8.2): muri solidi, dash senza direzione nell'ultima direzione, dash mai obbligatorio in M3, le altre voci come raccomandate. Da trascrivere in ADR-0011 con i valori iniziali, allineando DESIGN §6.2.1 e `PlayerProfile_v1` |
 | 2 | **D-M3-01, tavola delle invarianti visive**: gate di DESIGN prima di M3.1 | Claude prepara; il titolare approva | **deciso** il 2026-12-09 ([documento](M3_D-M3-01_Proposal.md), [tavola](M3_visual_invariants/tavola.html)), riportato in DESIGN §13.3. Da richiamare in ADR-0011 |
-| 3 | D-M3-02, -03, -06, -08, -10, -11 | Claude, revisione Gemini | da fare |
+| 3 | D-M3-02, -03, -06, -08, -10, -11 | Claude, revisione Gemini | **deciso** il 2026-12-09 ([documento](M3_0_Decisions_Proposal.md)); revisione di Gemini **OK al giro 2** ([prompt](M3_0_Decisions_Review_Prompt.md)), approvate dal titolare. Da riportare in ADR-0011 |
 | 4 | D-M3-04 (mapping musica → pattern) e D-M3-07 (commit horizon), **in sequenza** dopo i punti 1–3 | Gemini, revisione Claude | da fare |
 | 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | da fare |
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | da fare, prima di aprire le piste di M3.2 |
-| 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | dopo ADR-0011 |
+| 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | dopo ADR-0011. Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -59,7 +59,7 @@ D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 - nessun aiuto all'atterraggio;
 - nessuna inerzia.
 
-Per ciascuna l'esito è: confermata, cambiata in M4 o rinviata a M5. L'elenco con le domande è nella [proposta](M3_Entry_Proposal.md) §8.2. ADR-0011 lo riporta.
+Per ciascuna l'esito è: confermata, cambiata in M4 o rinviata a M5. L'elenco completo, con le altre semplificazioni e le altre milestone, è in [`deferred_decisions.md`](deferred_decisions.md).
 
 Lo storico del punto di ripartenza del 2026-11-10: il lavoro del 2026-11-09 e del 2026-11-10, committato su indicazione del titolare senza review, è stato poi riesaminato (review del consolidamento R1 e R2, CONS-01 chiuso).
 
@@ -4760,3 +4760,39 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
 - **Verifica:** `check_tavola.py` PASS, controlli negativi inclusi. Misura la tavola, non il gioco. Build e test non applicabili: nessun codice del gioco toccato.
 - **Titolare:** opportunità tenue; struttura «troppo pixellata», corretta nella tavola (grano rotondo e finissimo, risoluzione vera dello schermo).
 - **Aperto:** ADR-0011 e la review incrociata; leggibilità da validare in M7.
+
+**D-M3-02, -03, -06, -08, -10, -11 (2026-12-09): approvate dal titolare.** [Documento](M3_0_Decisions_Proposal.md) e [prompt di revisione](M3_0_Decisions_Review_Prompt.md), che comprende anche D-M3-01.
+- **Verificato sul codice:** `IsKeyPressed` di raylib perde un tasto premuto e rilasciato nello stesso frame, mentre la coda dei tasti lo conserva; l'encoder PNG di raylib è attivo; `engine/cacp` non dipende da raylib e così resta.
+- **Corretto rispetto alla proposta d'ingresso:** i moduli nuovi prendono i nomi della specifica §21 (`engine/generation`, `engine/graphics`).
+- **Titolare (2026-12-09), tre scelte approvate:** in M3 i colpi si contano e non si perde; muri fissi per tutto il livello; dash sullo Spazio.
+- **Semplificazioni da riaprire:** su richiesta del titolare, registro unico in [`deferred_decisions.md`](deferred_decisions.md) (SEM-01..32), con la regola in AGENTS §1.2 e il richiamo nella specifica §32 (M4–M7).
+- **Aperto:** ADR-0011, dopo D-M3-04 e D-M3-07. Build e test non applicabili: solo documenti.
+
+**Revisione di Gemini delle decisioni di M3.0, giro 1 (2026-12-09): NON OK, 9 difetti, tutti verificati e corretti.** Comprende D-M3-01.
+
+| Difetto | Gravità | Esito | Correzione |
+|---|---|---|---|
+| DIF-M30-01 | MED | Confermato in parte: §14.2 contraddiceva davvero §13.3; l'ordine di §13.2 è d'importanza, non di luce | DESIGN 0.3.3: esempi di §14.2 tratteggiati, §13.2 chiarito |
+| DIF-M30-02 | HIGH | Confermato (`audio_engine.cpp`: `SetTempoMap` alza l'epoch): un cambio di tempo avrebbe fatto perdere un dash | I comandi hanno una sessione propria, separata dall'epoch dell'audio |
+| DIF-M30-03 | HIGH | Confermato: istante della fotografia e tick di fine ambigui; un agente poteva correre 1,41 volte più veloce | Passo `k` definito; foto dopo gli eventi e prima del moto; velocità limitata per ogni sorgente; doppioni rifiutati |
+| DIF-M30-04 | MED | Confermato | Campi di §11.1 e §17.4; preavviso di al massimo 16 sedicesimi, letto dal `MusicClock`; limiti controllati dopo le trasformazioni |
+| DIF-M30-05 | MED | Confermato | La fine libera subito il posto; il conto parte dal preavviso; coda a 1024, barre e simili a 128; frase vuota se nessun candidato va bene |
+| DIF-M30-06 | MED | Confermato in parte: il bordo disegnato non era quello vero; la partenza del dash era già fissata | Bordo a 383 u; ricarica dalla partenza; invulnerabile 6 tick anche contro un muro |
+| DIF-M30-07 | LOW | Confermato | Livello non vuoto, seed di prova vietati per la messa a punto, una partita senza dash per livello, conferma sulla registrazione |
+| DIF-M30-08 | LOW | Confermato | Finestra di cattura a scelta; scritte solo nel titolo; nessun mapping solo per il jukebox |
+| DIF-M30-09 | LOW | Confermato in parte: HUD e «reduced flashes» sono già requisiti di M5 e M7, non semplificazioni | SEM-29..32; l'opportunità dichiarata non generata in M3 |
+
+- **Osservazioni:** coda dei tasti letta in un solo punto, un colpo solo per minaccia e passi interi dei parametri accolti nella proposta; secondo controllo negativo e fasce separate accolti nella tavola; test dei token ausiliari rinviato a M3.2d.
+- **Lettura alla cieca:** quattro segni distinti subito; nodo sicuro e opportunità no, e in M3 non si usano (SEM-13, SEM-21).
+- **Verifica:** `check_tavola.py --images` PASS, due controlli negativi sui colori e uno sulla scena falliscono come devono.
+
+**Revisione di Gemini delle decisioni di M3.0, giro 2 (2026-12-09): OK, zero difetti aperti.** DIF-M30-01..09 chiusi; d'accordo sui tre confermati in parte. Il bordo più spesso non disturba la lettura e la soglia di D-M3-10 è ragionevole.
+
+Note non bloccanti, tutte accolte. **Su richiesta del titolare sono decise subito nella proposta**; le verifiche sul codice, con quelle del giro 1, sono nella [proposta d'ingresso](M3_Entry_Proposal.md) §3.2 (NT-01..12), e la regola è in AGENTS §6.2. Le correzioni successive all'OK si rivedono con ADR-0011.
+
+| Nota | Verifica a piano |
+|---|---|
+| Il conto delle minacce «insieme» si fa sui tick, `[tick di preavviso, tick di fine)`, perché due eventi di frame diversi possono cadere nello stesso passo | NT-04 |
+| `input_trace_v1` registra il comando davvero consegnato al passo `k`; stop e reset chiudono la registrazione. Con una sospensione tecnica la partita non si rifà identica (verificato in `main.cpp`: il tick salta) | NT-02 |
+| «Sedicesimo» va definito anche per i metri con denominatore 8 o 16: `MusicClock` li accetta e lì un battito non vale quattro sedicesimi | NT-01 |
+| Una minaccia che nasce sul bordo può restare nascosta sotto la cornice. Deciso: nasce dentro il filo interno (383 u) | NT-06, NT-07 |

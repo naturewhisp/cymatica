@@ -3144,6 +3144,7 @@ Gate trasversali, senza cambiare numerazione:
 - **M5:** completare risorse e game feel; ogni modifica al movimento/dash invalida certificati e richiede regressioni M4.
 - **M6:** testare adattamento e replay separatamente dalle deadline hardware; fissare metriche prima di misurarle.
 - **M7:** sequenza significativa di 60–90 secondi e soak di almeno 10 minuti sono gate complementari. Nessuno sostituisce playtest umano o benchmark.
+- **Ogni milestone, all'ingresso:** riesaminare le meccaniche semplificate nelle milestone precedenti, elencate in [`docs/deferred_decisions.md`](docs/deferred_decisions.md) (richiesta del titolare, 2026-12-09).
 
 I primi smoke test devono dimostrare movimento leggibile, un pattern, un telegraph e un fallback, prima di espandere il catalogo e il DSP. Le scelte creative ancora aperte sono elencate in DESIGN §24 con milestone limite.
 
@@ -3272,6 +3273,8 @@ Accettazione:
 
 ### Milestone 4 — Fairness validator e headless simulation
 
+**Semplificazioni da riaprire:** all'ingresso, riesaminare le voci M4 di [`docs/deferred_decisions.md`](docs/deferred_decisions.md) e registrarne l'esito (AGENTS §1.2).
+
 **Obiettivo:** rifiutare violazioni di raggiungibilità nel modello dichiarato e misurare i suoi limiti.
 
 Deliverable:
@@ -3296,6 +3299,8 @@ Accettazione:
 **Estensione agentica (§31.5, AC-AO-04):** step/run-until solo offline, scenari versionati (nome `.cymtest` proposto), replay e clip pre/post evento. Accettazione: hash coerenti su input/decisioni effettivi, rigetto late/epoch/capacity, confronto capture OFF/ON e incompletezza clip segnalata; il validator continua a valutare composizione/swept transitions e rifiutare unknown. Congelare D-AO-04.
 
 ### Milestone 5 — Player loop completo
+
+**Semplificazioni da riaprire:** all'ingresso, riesaminare le voci M5 di [`docs/deferred_decisions.md`](docs/deferred_decisions.md) e registrarne l'esito (AGENTS §1.2).
 
 **Obiettivo:** game feel centrale.
 
@@ -3323,6 +3328,8 @@ Accettazione:
 **Estensione agentica (§31.5, AC-AO-05):** osservazione live read-only della sessione umana, preview timestampata con clip locale e test OS/device end-to-end. Accettazione: disconnect non altera gli input umani, input agente rilasciati in sessione controllata, età/gap visibili; latenza e overhead OFF/ON/consumer lento misurati con tastiera/gamepad entro soglie fissate prima della misura in D-AO-05. Telemetria software non certifica latenza fisica input-to-photon/acoustic; regressioni M4 obbligatorie per cambi player.
 
 ### Milestone 6 — CIE Director v1 e livello adattivo
+
+**Semplificazioni da riaprire:** all'ingresso, riesaminare le voci M6 di [`docs/deferred_decisions.md`](docs/deferred_decisions.md) e registrarne l'esito (AGENTS §1.2).
 
 **Obiettivo:** trasformare la generazione in experience management.
 
@@ -3357,6 +3364,8 @@ Accettazione:
 **Estensione agentica (§31.5, AC-AO-06):** esposizione read-only di PlayerModel/retrieval/scoring/trace, correlazione di input, scelte e interventi; exact replay completo. Spike bounded sul video/audio continuo (D-AO-06): report con costo readback/codifica, età osservazioni, gap/skew e supporto reale del client. Accettazione dello spike è un esito documentato, non l'obbligo di introdurre un codec o promettere riflessi LLM.
 
 ### Milestone 7 — Archetipi e vertical slice di qualità
+
+**Semplificazioni da riaprire:** all'ingresso, riesaminare le voci M7 di [`docs/deferred_decisions.md`](docs/deferred_decisions.md) e registrarne l'esito (AGENTS §1.2).
 
 **Obiettivo:** dimostrare l’identità di CYMATICA.
 

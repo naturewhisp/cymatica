@@ -39,7 +39,7 @@ body.scene main{padding:0;max-width:none}body.scene main>*{display:none}body.sce
   "status": "accepted for implementation",
   "metric": "CIE L* (D65), da sRGB",
   "bands": {
-    "background": [0, 12], "context": [12, 26], "structure": [32, 38], "safe": [41, 45],
+    "background": [0, 10], "context": [14, 26], "structure": [32, 38], "safe": [41, 45],
     "opportunity": [48, 52], "telegraph": [56, 60], "danger": [84, 92], "seme": [100, 100]
   },
   "colors": {
@@ -186,7 +186,8 @@ function scene(c, w, t) {
     if (p >= 0 && p < 1) telegraph(c, f(70), 8, p); else if (p >= 1) danger(c, f(70 + 170 * (p - 1))); c.restore(); }
   { const b = shape.rect(-398, 318, 796, 22), p = (t - 1.4) / 1.1; if (p >= 0 && p < 1) telegraph(c, b, 11, p); else if (p >= 1 && t < 3.4) danger(c, b); else if (t >= 3.4 && t < 3.55) dissolve(c, b, (t - 3.4) / .15); }
   drawSeme();
-  const wob = st.pulse ? Math.sin(TAU * t / BEAT) : 0; c.strokeStyle = C.structure; c.lineWidth = 5; c.strokeRect(-398 - wob, -398 + wob, 796 + 2 * wob, 796 - 2 * wob);
+  // The inner edge (383 u) is where the Seed really stops, so it never moves; only the outer line vibrates.
+  const wob = st.pulse ? Math.sin(TAU * t / BEAT) : 0; c.strokeStyle = C.structure; c.lineWidth = 17; c.strokeRect(-391.5, -391.5, 783, 783); c.lineWidth = 2; c.strokeRect(-403 - wob, -403 + wob, 806 + 2 * wob, 806 - 2 * wob);
 }
 
 /* Board. */

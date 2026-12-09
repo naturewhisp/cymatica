@@ -68,8 +68,14 @@
    "deutan: lightness order not preserved",
    "tritan: lightness order not preserved"
   ],
+  "telegraph_as_dark_as_structure": [
+   "telegraph: L* 35.0 outside [56, 60]",
+   "protan: lightness order not preserved",
+   "deutan: lightness order not preserved",
+   "tritan: lightness order not preserved"
+  ],
   "white_danger_scene": [
-   "4538 near-white pixels outside the Seme"
+   "4323 near-white pixels outside the Seme"
   ]
  },
  "problems": [],

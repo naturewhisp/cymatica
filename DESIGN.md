@@ -1,7 +1,7 @@
 # CYMATICA — Game, Audio and Visual Design
 
 **Documento:** design bible operativa  
-**Versione:** 0.3.2 — tavola delle firme visive approvata dal titolare (D-M3-01)
+**Versione:** 0.3.3 — coerenza con la tavola delle firme visive (D-M3-01)
 **Data:** 2026-12-09
 **Stato:** pre-produzione / vertical slice  
 **Specifica tecnica correlata:** `CYMATICA_Specifica_Agentica_Sviluppo.md`  
@@ -37,6 +37,8 @@ Il repository di partenza è documentale. Questa versione mantiene identità, ar
 Il termine cimatica indica qui ispirazione artistica a figure nodali, non simulazione fisica sperimentalmente validata. Fairness significa minacce leggibili e una risposta praticabile entro il profilo dichiarato; non salvataggio automatico da ogni errore del giocatore.
 
 **0.3 (2026-10-06):** aggiunta l'identità visiva trasversale (§13.0), la grammatica funzionale delle forme, la gerarchia di luminanza e le palette funzionali (§13.3), il Seme invariante (§17.2) e i relativi gate (§23). Tesi, firme invarianti, bianco riservato al Seme e regola "il campo non mente" sono *accepted for implementation*. Valori di luminanza, palette e grammatica delle forme sono *proposed* fino alla validazione M7.
+
+**0.3.3 (2026-12-09):** dopo la revisione di Gemini, §13.0, §13.2 e §14.2 si allineano alla grammatica di §13.3; le fasce di sfondo e contesto si separano (0–10 e 14–26).
 
 **0.3.2 (2026-12-09):** D-M3-01, approvata dal titolare: in §13.3 la grammatica delle forme e la scala di luce diventano *accepted for implementation* (`VisualInvariants_v1`), con la luce misurata in L* e l'anello riservato al Seme e alle onde di pericolo. Le palette degli archetipi restano *proposed*; la validazione resta a M7.
 
@@ -822,7 +824,7 @@ Una piastra fisica, grani di materia che si ordinano sul suono, tracce da oscill
 Presenti in ogni archetipo e in ogni blend:
 
 1. **La Piastra.** L'arena ha un bordo fisico visibile che vibra con Corpo e Pulso; non è uno schermo infinito. La forma può variare per archetipo, il bordo resta leggibile. Telegraph e hazard nascono entro la piastra o dal suo bordo.
-2. **Il Grano.** La materia di contesto è fatta di grani (sabbia, polvere luminosa) che migrano verso le linee nodali al cambio di figura. La migrazione può fungere da telegraph (§14.2). I grani sono VFX: non producono collisione, salvo un tipo gameplay esplicitamente dichiarato.
+2. **Il Grano.** La materia di contesto è fatta di grani (sabbia, polvere luminosa) che migrano verso le linee nodali al cambio di figura. La migrazione può accompagnare un telegraph, mai sostituirne il contorno tratteggiato (§13.3). I grani sono VFX: non producono collisione, salvo un tipo gameplay esplicitamente dichiarato.
 3. **Nodo = quiete, ventre = energia.** Le linee nodali si leggono calme e stabili; i ventri vibrano.
 4. **La Traccia.** Seme e Vettore lasciano tracce sottili a decadimento di fosforo (figure tipo Lissajous). Sono più sottili di qualsiasi hazard e non letali.
 5. **Il Seme invariante** (§17.2), unico elemento a luminanza massima: il bianco puro è riservato al Seme e non appartiene ad alcuna palette di archetipo.
@@ -861,11 +863,13 @@ Ordine percettivo:
 1. **Player / Seme** — sempre identificabile.
 2. **Danger active** — massima priorità.
 3. **Telegraph** — anticipazione distinta dal pericolo attivo.
-4. **Solid structure** — muri e nodi.
-5. **Opportunity** — graze, recovery, resonance node.
+4. **Solid structure** — muri e bordo della piastra.
+5. **Opportunity e nodo sicuro** — graze, recovery, resonance node, zone di quiete.
 6. **Context** — campi e geometria musicale.
 7. **Atmosphere** — particelle, bloom, texture.
 8. **Background** — mai competitivo con il gameplay.
+
+È l'ordine d'importanza nella lettura, non la scala di luce di §13.3: un muro è scuro ma pesa per la sua massa.
 
 ### 13.3 Semantica del colore
 
@@ -911,8 +915,8 @@ La misura è la chiarezza percepita L* (CIE, D65, dal colore sRGB; 0 nero, 100 b
 
 | Layer | L* |
 |---|---|
-| Background | 0–12 |
-| Context (campo, grani) | 12–26 |
+| Background | 0–10 |
+| Context (campo, grani) | 14–26 |
 | Structure | 32–38 |
 | Nodo sicuro | 41–45 |
 | Opportunità | 48–52 |
@@ -991,9 +995,9 @@ Un telegraph deve comunicare:
 
 Esempi:
 
-- linea sottile che si carica prima del laser;
-- sabbia che migra verso un nodo prima del muro;
-- anello trasparente prima dell’onda;
+- fascia tratteggiata che si riempie dal centro prima del laser;
+- sabbia che migra verso il contorno tratteggiato di una barriera;
+- anello tratteggiato che si riempie prima dell’onda;
 - scia vettoriale prima di una carica;
 - frattura luminosa prima dello shrapnel.
 

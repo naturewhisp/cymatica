@@ -1,0 +1,67 @@
+# Semplificazioni da riaprire
+
+Richiesta del titolare, 2026-12-09: semplificare ora è giusto, ma ogni semplificazione si segna nella milestone in cui conviene riaprirla. Regola in AGENTS §1.2.
+
+- **Questo è l'unico elenco.** Chi semplifica aggiunge qui una riga nella stessa modifica.
+- **All'ingresso di una milestone** si legge la sua tabella e ogni voce riceve un esito con la data: **confermata**, **cambiata** (con la decisione che la sostituisce) o **rinviata** (a quale milestone e perché). Nessuna voce si chiude da sola e nessuna riga si cancella.
+- Una voce non è una promessa: dice quando riparlarne, non che si farà.
+- I suggerimenti degli ascoltatori esperti restano in [ADR-0007](adr/0007-m2-5-entry-decisions.md) §8.1 e seguenti.
+
+Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (specifica §32).
+
+## M4 — quando il controllo automatico dirà se un pattern è schivabile
+
+| ID | Oggi, in M3 | Da riaprire | Origine | Esito |
+|---|---|---|---|---|
+| SEM-01 | I muri non si attraversano mai col dash | Muri attraversabili («cambiare fase», DESIGN §6.2)? Con quale segno? | D-M3-05 | aperta |
+| SEM-02 | Il dash non è mai obbligatorio | Da quale difficoltà lo diventa? (open question 7) | D-M3-05 | aperta |
+| SEM-03 | Il dash da fermo va nell'ultima direzione | Serve un segno della direzione sul Seme? | D-M3-05 | aperta |
+| SEM-04 | La pressione durante la ricarica si perde | Una memoria breve? Di quanti millisecondi? | D-M3-05 | aperta |
+| SEM-05 | Solo pressione breve, distanza fissa | Anteprima e distanza variabile, anche col mouse: in M4 o in M5? | D-M3-05 | aperta |
+| SEM-06 | Nessun aiuto all'atterraggio | Nel modello di M4 o in M5? | D-M3-05 | aperta |
+| SEM-07 | Nessuna inerzia | Il movimento cambia con l'archetipo (DESIGN §6.1)? | D-M3-05 | aperta |
+| SEM-08 | Muri fissi per tutto il livello | Muri che compaiono o si muovono, senza chiudere il giocatore in un angolo | D-M3-03 | aperta |
+| SEM-09 | Nessun pattern segue il giocatore | `VectorPursuit` e pattern orientati sul giocatore (specifica §11.5) | D-M3-03 | aperta |
+| SEM-10 | Fuori `FractureBurst`, `DriftField` e `PolymetricOverlay` | Quali aggiungere; quanti pattern insieme (DESIGN §14.4) | D-M3-03 | aperta |
+| SEM-11 | Solo rotazione, specchio, spostamento e scala | L'inversione e le altre trasformazioni della specifica §11.3 | D-M3-03 | aperta |
+| SEM-12 | Preavviso minimo di 0,6 s e massimo di 16 sedicesimi, uguali per tutti | I valori giusti, e se cambiano con velocità e difficoltà | D-M3-03 | aperta |
+| SEM-13 | Il segno «nodo sicuro» esiste ma non si usa | Usarlo, quando un punto sicuro si potrà dimostrare. Nella lettura alla cieca di Gemini si confonde con la sabbia dello sfondo: va distinto meglio prima | D-M3-01 | aperta |
+| SEM-14 | Al massimo 256 proiettili e 64 barre, anelli e archi insieme | Più o meno, misurando schivabilità e velocità | D-M3-06 | aperta |
+| SEM-15 | Nessuna maschera di collisione nelle immagini di prova | Servono per capire i difetti? (D-AO-04) | D-M3-02 | aperta |
+| SEM-29 | Pattern solo sulla griglia dei sedicesimi | Terzine e poliritmi (specifica §11.3) | D-M3-03 | aperta |
+| SEM-30 | Ricarica contata dalla partenza del dash; contro un muro il Seme resta invulnerabile per tutti i 6 tick | Vanno bene per il validatore e per chi gioca? | D-M3-02 | aperta |
+
+## M5 — quando il gioco prende la sua sensazione
+
+| ID | Oggi, in M3 | Da riaprire | Origine | Esito |
+|---|---|---|---|---|
+| SEM-16 | I colpi si contano e non si perde mai | Danno, invulnerabilità dopo il colpo, sconfitta e ripartenza (DESIGN §24 Q14) | D-M3-10 | aperta |
+| SEM-17 | Spazio per il dash, tasti fissi | Tasti a scelta (DESIGN §19.6) | D-M3-02 | aperta |
+| SEM-18 | Zona morta della levetta 0,20, valore iniziale | Valore e curva, provati con mani diverse | D-M3-02 | aperta |
+| SEM-19 | Sul gamepad una pressione più breve di un frame può perdersi | Lettura più fitta, se nelle prove succede | D-M3-02 | aperta |
+| SEM-20 | Nessuna misura dei ritardi reali e nessuna cattura dal vivo | Ritardo di comandi, schermo e audio; cattura durante il gioco (D-AO-05) | D-M3-02 | aperta |
+| SEM-21 | Opportunità tenue | Si nota abbastanza, quando varrà punti col Graze? Gemini, alla cieca, la trova da cercare | D-M3-01 | aperta |
+| SEM-31 | Le opportunità non compaiono nei livelli | Generarle, insieme a Graze e Risonanza (DESIGN §24 Q15) | D-M3-03 | aperta |
+
+## M6 — quando il gioco si adatta
+
+| ID | Oggi, in M3 | Da riaprire | Origine | Esito |
+|---|---|---|---|---|
+| SEM-22 | Difficoltà fissa, scelta nei file | Quali dei vincoli fissi di M3 diventano regolabili dal gioco | D-M3-03 | aperta |
+
+## M7 — quando il gioco diventa bello
+
+| ID | Oggi, in M3 | Da riaprire | Origine | Esito |
+|---|---|---|---|---|
+| SEM-23 | Una palette provvisoria per tutto | Le palette degli archetipi, con immagini di stile approvate prima | D-M3-01 | aperta |
+| SEM-24 | Muri lisci, grani e materiali appena accennati | Materiali, luce ed effetti (DESIGN §13.4) | D-M3-01 | aperta |
+| SEM-25 | Seme di circa 5 pixel; tratteggio poco leggibile sui proiettili piccoli | Dimensioni e risoluzione, con occhi che non conoscono i segni. Prima occhiata in M3.2d | D-M3-01 | aperta |
+| SEM-26 | Prova di giocabilità con una persona sola | Più persone e dispositivi, secondo DESIGN §23 | D-M3-10 | aperta |
+| SEM-32 | Una figura di Chladni alla volta, senza parametri che si muovono | Fusioni e parametri dinamici (specifica §17.3) | D-M3-03 | aperta |
+
+## Dopo M7
+
+| ID | Oggi | Da riaprire | Quando | Origine | Esito |
+|---|---|---|---|---|---|
+| SEM-27 | Il jukebox è solo uno strumento | Farne una modalità di gioco | Dopo M7 | D-M3-11 | aperta |
+| SEM-28 | Niente build Linux | Se le piste pure aspettano la macchina locale, o per Android | M12, o prima se serve | D-M3-09 | aperta |

@@ -119,6 +119,25 @@ Vanno prese all'ingresso solo quelle che bloccano lavoro di M3; le altre restano
 - possibili forme: modalità osservazione, attract mode del menu, oppure visualizzatore della Custom Track (la musica dell'utente);
 - DESIGN avverte del rischio di una modalità «passiva o priva di tensione» (§12): come modalità di gioco va pensata con un suo scopo, per esempio l'esplorazione dei seed, non come semplice screensaver.
 
+### 3.2 Note tecniche a piano (richiesta del titolare, 2026-12-09)
+
+Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una sotto-fase non si integra finché le sue righe non hanno un esito**, con la prova: fatta, cambiata o rinviata con motivo e nuova destinazione. Chi ne trova altre le aggiunge qui. Le semplificazioni per M4 e oltre stanno invece in [`deferred_decisions.md`](deferred_decisions.md).
+
+| ID | Sotto-fase | Cosa verificare | Origine | Esito |
+|---|---|---|---|---|
+| NT-01 | M3.1 | Il sedicesimo è giusto nei metri con denominatore 2, 4, 8 e 16 | Gemini, giro 2 | aperta |
+| NT-02 | M3.2a | Rifare la partita dalla registrazione dà lo stesso stato, anche con una pausa in mezzo; una sospensione tecnica è segnalata | Gemini, giro 2 | aperta |
+| NT-03 | M3.2a, M3.4 | La coda dei tasti si legge in un solo punto per frame: pausa e dash premuti nello stesso frame arrivano entrambi | Gemini, giro 1 | aperta |
+| NT-04 | M3.2b | Pool pieno: una minaccia finisce e un'altra comincia nello stesso passo, con frame audio diversi. Nessun annuncio resta senza posto | Gemini, giro 2 | aperta |
+| NT-05 | M3.2b | Una minaccia che attraversa il Seme per più tick conta un colpo solo; il segno si azzera quando il posto si riusa | Gemini, giro 1 | aperta |
+| NT-06 | M3.2c | Nessuna minaccia nasce sotto la cornice, in tutte le famiglie e dopo le trasformazioni | Gemini, giro 2 | aperta |
+| NT-07 | M3.2d | Preavvisi vicino al bordo visibili per intero nelle immagini catturate | Gemini, giro 2 | aperta |
+| NT-08 | M3.2d | Le luci ausiliarie (bordo del pericolo, anello del Seme, riempimento del preavviso) hanno soglie proprie nel test sui pixel | Gemini, giro 1 | aperta |
+| NT-09 | M3.2d | Preavvisi piccoli e Seme leggibili a 720p; raggi del preavviso non confusi con i grani sulle linee nodali | D-M3-01; Gemini, giro 1 | aperta |
+| NT-10 | M3.2d | La piastra di M1, che oggi viola la tavola (linee troppo chiare, nessun bordo), è corretta | D-M3-01 | aperta |
+| NT-11 | M3.4 | Lampi di più minacce insieme misurati sul gioco; il giudizio finale resta a M7 | D-M3-01 | aperta |
+| NT-12 | M3.5 | I test `gpu`, che la CI non può eseguire, sono passati in locale sul commit finale | Gemini, giro 1 | aperta |
+
 ## 4. Gantt, parallelismi e dipendenze
 
 Le durate sono **unità relative di lavoro**, non una stima di calendario: servono a leggere l'ordine e le sovrapposizioni.
@@ -313,7 +332,7 @@ Claude ha proposto un'opzione raccomandata per ogni voce; il titolare ha scelto.
 
 #### Da riesaminare all'ingresso di M4 (richiesta del titolare, 2026-12-09)
 
-Le semplificazioni di D-M3-05 valgono per M3. All'ingresso di M4, prima di congelare le regole su cui il validatore certifica i pattern, si riesamina ogni voce. Per ciascuna si registra l'esito: confermata, cambiata in M4 (con le regressioni del validatore), oppure rinviata a M5 con il motivo. ADR-0011 riporta questo elenco, e l'ingresso di M4 lo legge.
+Le semplificazioni di D-M3-05 valgono per M3. All'ingresso di M4, prima di congelare le regole su cui il validatore certifica i pattern, si riesamina ogni voce. Per ciascuna si registra l'esito: confermata, cambiata in M4 (con le regressioni del validatore), oppure rinviata a M5 con il motivo. ADR-0011 riporta questo elenco, e l'ingresso di M4 lo legge. **Dal 2026-12-09 l'elenco che fa fede è [`deferred_decisions.md`](deferred_decisions.md)**, che comprende queste voci (SEM-01..07) e quelle delle altre decisioni.
 
 | Voce semplificata in M3 | Domanda per M4 |
 |---|---|

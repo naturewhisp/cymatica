@@ -116,7 +116,9 @@ def main():
         # Negative controls: the same checks must fail on deliberate defects.
         broken = json.loads(json.dumps(tk))
         broken['colors']['danger'] = '#ffffff'
-        neg = {'white_danger_token': check_tokens(broken)[0],
+        dim = json.loads(json.dumps(tk))
+        dim['colors']['telegraph'] = dim['colors']['structure']
+        neg = {'white_danger_token': check_tokens(broken)[0], 'telegraph_as_dark_as_structure': check_tokens(dim)[0],
                'white_danger_scene': check_white(shot(tmp, 'broken', t + '&break=white'), tk)[0]}
         problems = bad + bad_white + [f'negative control {k} did not fail' for k, v in neg.items() if not v]
         if args.images:

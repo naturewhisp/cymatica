@@ -34,6 +34,10 @@ Distinguish **deferred**, **proposed**, **accepted for implementation** and **va
 
 M0 established the pinned toolchain, dependencies, test framework, documented setup and a single audio owner. `PlayerProfile_v1` is already `accepted for implementation` in `docs/player_contract_m1.md`; M3 must implement the relevant player primitives and M4 must validate against that profile. Changes during M5 require corresponding M4 validator regression checks.
 
+### 1.2 Semplificazioni da riaprire (titolare, 2026-12-09)
+
+Quando si semplifica o si scarta una meccanica per tenere piccola la milestone in corso, nella stessa modifica si aggiunge una voce in [`docs/deferred_decisions.md`](docs/deferred_decisions.md): cosa si fa oggi, cosa riaprire, in quale milestone. All'ingresso di ogni milestone (§1.1) si riesaminano le voci destinate a lei e si registra l'esito di ciascuna: confermata, cambiata o rinviata con motivo. Nessuna voce si cancella.
+
 ## 2. Scope and dependencies
 
 Keep runtime, offline tools, AI lab and shared formats decoupled as defined in the specification.
@@ -177,7 +181,7 @@ Regole di commit e push:
    - `file:riga`, la prova e la correzione proposta.
 4. **Lettura dei difetti:** l'autore verifica ogni difetto prima di accettarlo. L'esito è: confermato, confermato in parte o respinto, sempre con la prova.
 5. **Nuovo giro:** l'autore corregge e registra il giro in `progress.md`. Poi aggiunge al prompt il giro successivo, che dice cosa ricontrollare.
-6. **Fine:** il ciclo finisce con un OK. Le osservazioni non bloccanti si registrano con il loro esito: accolta, rinviata o scartata.
+6. **Fine:** il ciclo finisce con un OK. Le osservazioni non bloccanti si registrano con il loro esito: accolta, rinviata o scartata. Quelle che si possono decidere subito si chiudono subito; le altre entrano nel piano della milestone con la sotto-fase che le verifica, e quella sotto-fase non si chiude senza il loro esito.
 
 Il revisore non modifica file. Nessuno approva da solo il proprio lavoro (§5.4).
 
