@@ -1,7 +1,7 @@
 # ADR-0007 — Ingresso in M2.5: sotto-fasi, checkpoint e calendario delle decisioni
 
 - **Data:** 2026-11-03
-- **Stato:** `accepted for implementation`: D-M2-17..20 approvate dal titolare il 2026-11-04 (fase M2.5.0); D-M2-21..29, decisioni di CP-1, approvate il 2026-11-16 (§10). Le altre decisioni del §5 restano ai rispettivi checkpoint. Le decisioni dei checkpoint successivi sono in [ADR-0008](0008-m2-5-cp3-adoptions.md), [ADR-0009](0009-m2-5-cp4-decisions.md) e [ADR-0010](0010-m2-5-cp5-decisions.md). Al 2026-12-09 M2.5.0–M2.5.5 sono chiuse e M2.5.6 è alla review di chiusura; stato in [progress.md](../progress.md).
+- **Stato:** `accepted for implementation`: D-M2-17..20 approvate dal titolare il 2026-11-04 (fase M2.5.0); D-M2-21..29, decisioni di CP-1, approvate il 2026-11-16 (§10). Le altre decisioni del §5 restano ai rispettivi checkpoint. Le decisioni dei checkpoint successivi sono in [ADR-0008](0008-m2-5-cp3-adoptions.md), [ADR-0009](0009-m2-5-cp4-decisions.md) e [ADR-0010](0010-m2-5-cp5-decisions.md). **M2.5 è chiusa il 2026-12-09** dal titolare, «chiudibile sul piano tecnico» (riga 3 di D-M2-20), dopo la review di chiusura OK al round 2; stato in [progress.md](../progress.md).
 - **Milestone:** M2 — sottofase M2.5, «Integrazione e verifica finale».
 - **Owner:** coordinatore dello sviluppo, su richiesta del titolare del 2026-11-03: dividere M2.5 in sotto-fasi con checkpoint, chiudere i punti aperti e rinviare le decisioni al momento opportuno anziché prenderle tutte all'ingresso.
 - **Gerarchia:** Specifica > DESIGN > AGENTS > ADR > piano operativo > ricerca. Questo ADR **organizza** M2.5 e non modifica:

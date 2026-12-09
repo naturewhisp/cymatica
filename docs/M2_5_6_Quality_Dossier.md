@@ -1,6 +1,6 @@
 # M2.5.6 — Dossier di qualità e regola di chiusura (D-M2-20)
 
-- **Data:** 2026-12-09. **Stato:** proposta dell'agente, da sottoporre alla review indipendente iterativa (AGENTS §5.1.1, ingresso §2.7). Non dichiara M2.5 chiusa.
+- **Data:** 2026-12-09. **Stato:** proposta dell'agente, verificata dalla review indipendente iterativa (AGENTS §5.1.1: round 2 OK). **Decisione del titolare (2026-12-09): «Sì, chiudi M2.5»**, riga 3 di D-M2-20.
 - **Build finale:**
   - **Runtime:** `6ac2a11`, qualificato sul device.
   - **Strumentazione:** i commit successivi aggiungono solo strumentazione CACP offline e documentazione (`37223a6`). Runtime invariato: golden PCM della fixture PASS, `full_m2_suite` PASS, 355/355 in Release e Debug `/WX`.
@@ -28,7 +28,7 @@
 | **Callback che esegue soltanto** | `profile_test` PASS; test di zero allocazioni fra i 355. Sul device: callback massima 0,20–0,45 ms, intervallo massimo 17,3–17,6 ms, MMCSS attivo | `full_m2_suite`; manifest delle corse | **PASS**. Default MMCSS invariato; R-M25-10 rinviata a M5 (P4) |
 | **Device (D-M2-22)** | Uscita U1, HyperX Cloud III, qualificata: `glitchcal` superato; tre corse con S1 0,81 ≥ 0,70 e S2 65 ms ≤ 200 ms; 0 salti oltre 5 ms; ascolto senza artefatti | [Pre-registrazione P2](research/M2_5_6_P2_Device_Qualification_Preregistration.md); `progress.md` §2.4 | **PASS** su U1. Una sola uscita dichiarata |
 | **Build, configurazioni e CI** (le quattro configurazioni di AGENTS §5.1.1) | **Clean Release** e **Debug** da zero, `/W4 /WX`, 0 warning, 355/355; **Headless:** gli stessi test con il preset `-headless`, senza i test `device`; **smoke run interattivo** su Release (`aae5e70`, runtime identico a `6ac2a11`): 4,01 s, finestra e audio OK, `suspensions=0`, `pure_seed=ELIGIBLE`. Windows CI su `6ac2a11` e Windows CI (full) su `37223a6`: success | `scripts/build.ps1 -Clean -Test -Headless -WarningsAsErrors` (Release e Debug); `scripts/build.ps1 -Run -SmokeSeconds 4 -WarningsAsErrors`; [CI su `6ac2a11`](https://github.com/naturewhisp/cymatica/actions/runs/47209355976), [CI (full) su `37223a6`](https://github.com/naturewhisp/cymatica/actions/runs/48333215869) | **PASS** |
-| **Review indipendente iterativa** (AGENTS §5.1.1) | — | — | **Non ancora eseguita:** è il passo successivo (§2.7). Fino al suo OK il livello 1 non è completo |
+| **Review indipendente iterativa** (AGENTS §5.1.1) | Round 1 su `cfbde87`: NON OK (0 HIGH, 2 MED, 6 LOW, solo documenti e hardening offline). Round 2 su `365f955`: **OK, 0 difetti aperti**; DIF-M256-08 rinviato a M3 con motivo | Verifiche del revisore: Release e Debug da zero `/W4 /WX`, 0 warning, 358/358; smoke e `full_m2_suite` al round 1; AC-AO-02 finale PASS; `progress.md` §2.7 | **PASS** |
 
 ### 1.1 Dossier di qualità dell'addendum (ADR-0007 §8)
 
@@ -83,11 +83,11 @@ Non è valutato in M2.5. Restano aperti per le milestone successive:
 
 | Riga della tabella | Si applica? |
 |---|---|
-| Un gate tecnico obbligatorio fallito, non eseguito o bloccato → NON OK | **Oggi sì, per un solo punto:** la review indipendente non è ancora eseguita. Ogni altro criterio del livello 1 è PASS |
+| Un gate tecnico obbligatorio fallito, non eseguito o bloccato → NON OK | **No:** ogni criterio del livello 1 è PASS, compresa la review indipendente (round 2 OK, 2026-12-09) |
 | Audio corretto, ma sezioni non distinguibili o crackle udibili → NON OK | No: sezioni distinguibili, nessun crackle sentito né misurato |
-| Audio corretto e struttura distinguibile, ma ripetitività alta o timbri migliorabili → chiudibile sul piano tecnico, con limiti registrati e interventi pianificati | **Sì, è la riga proposta dopo l'OK della review.** Lead faticose (M7) e cambi di tempo bruschi (M6) sono registrati con la loro destinazione |
+| Audio corretto e struttura distinguibile, ma ripetitività alta o timbri migliorabili → chiudibile sul piano tecnico, con limiti registrati e interventi pianificati | **Sì, è la riga proposta.** Lead faticose (M7) e cambi di tempo bruschi (M6) sono registrati con la loro destinazione |
 | Audio corretto, struttura convincente, mix equilibrato, ascolto coinvolgente → OK pieno | Non ancora: la fatica delle lead e i cambi di tempo lo escludono, senza essere difetti |
 
 **Proposta:**
-- **Ora:** M2.5 resta **NON OK** finché manca la review §5.1.1.
-- **Dopo una review OK senza difetti aperti:** M2.5 è **chiudibile sul piano tecnico**, con i limiti artistici della riga 3 registrati e pianificati. È la baseline v1 per M3. La decisione finale è del titolare.
+- **Aggiornamento (2026-12-09):** la review §5.1.1 si è chiusa OK al round 2, senza difetti aperti.
+- **Quindi:** M2.5 è **chiudibile sul piano tecnico**, con i limiti artistici della riga 3 registrati e pianificati. È la baseline v1 per M3. La decisione finale è del titolare.

@@ -3,7 +3,7 @@
 Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa resta nella specifica (§32); questo file registra solo stato, decisioni ed evidenze.
 
 
-> **Stato attuale (2026-12-09):** M2.4 è chiusa il 2026-11-03. **M2.5 è alla sotto-fase finale M2.5.6** (qualificazione integrata e chiusura). La build finale ha il runtime `6ac2a11`, qualificato sul device; da lì in poi ci sono solo strumentazione CACP offline e documentazione. Il [dossier di qualità](M2_5_6_Quality_Dossier.md) è scritto e la review indipendente di chiusura (AGENTS §5.1.1) è in corso: round 1 NON OK con difetti solo documentali e di hardening offline (DIF-M256-01..08), in correzione. M2 resta **incompleta** fino a una review OK e alla decisione del titolare. Lo stato storico di M2.4 è nelle voci datate qui sotto.
+> **Stato attuale (2026-12-09):** **M2 è completa.** M2.4 è chiusa il 2026-11-03; **M2.5 è chiusa il 2026-12-09** dal titolare («Sì, chiudi M2.5»), «chiudibile sul piano tecnico» secondo la riga 3 di D-M2-20. Il livello 1 è PASS su ogni criterio, sulla build finale con runtime `6ac2a11` ([dossier di qualità](M2_5_6_Quality_Dossier.md)); la review indipendente di chiusura (AGENTS §5.1.1) è OK al round 2 su `365f955`, senza difetti aperti. Limiti artistici registrati e pianificati: lead faticose (M7), cambi di tempo bruschi (M6). **M3 non è autorizzata.** Lo stato storico di M2.4 è nelle voci datate qui sotto.
 
 > **Stato storico M2.4 (2026-11-03), invariato:** Inc-1..Inc-4 implementati e verificati in CI fino a [`b0f466f`](https://github.com/naturewhisp/cymatica/commit/b0f466f); le revisioni post-Inc-4 R2 ([registro](#revisione-post-inc-4-2026-10-21)) e R3 ([registro](#revisione-esterna-r3-post-inc-4-2026-10-21)) sono registrate, con DIF-INC4-R3-05 proposto per M2.5. **Inc-5** è implementato a fasi: 5.0 e 5a–5e.4b sono chiuse con review indipendente OK e CI verde; l'ultima CI verificata è su `b8b811f` ([run 41661221144](https://github.com/naturewhisp/cymatica/actions/runs/41661221144)) e il codice è invariato da `18366dc`. La sessione alla cieca è rinviata a M2.5 per decisione del titolare. La review di ADR-0006 di Antigravity è eseguita e [verificata](research/M2_4_Inc5_ADR0006_Review_Verification.md). La review indipendente di chiusura di M2.4 (AGENTS §5.1.1) è completa con verdetto **OK** in due cicli ([primo](m2_4_closure_review_r1.md), [secondo](m2_4_closure_review_r2.md)), entrambi verificati ([verifica del secondo ciclo](m2_4_closure_review_r2_verification.md)). L'[ascolto del 2026-11-03](m2_4_human_listening_2026-11-03.md) dell'esperto è registrato. **M2.4 è chiusa il 2026-11-03.** **M2.5** è in corso: la fase d'ingresso M2.5.0 ([piano a sotto-fasi](adr/0007-m2-5-entry-decisions.md), `accepted for implementation`) è approvata dal titolare il 2026-11-04; M2.5.1 è autorizzata, con M2.5.1a e M2.5.1d chiuse, M2.5.1b chiusa (`72a1c8e`, review OK, CI verde), M2.5.1c da fare e CP-1 non tenuto ([stato](#m25--piano-a-sotto-fasi-2026-11-03-approvato-il-2026-11-04), [revisione d'insieme del 2026-11-09](research/CYMATICA_Analysis_Consolidation_2026-11-09.md)). [ADR-0005](adr/0005-m2-4-inc4-entry-decisions.md) e [ADR-0006](adr/0006-m2-4-inc5-entry-decisions.md) sono ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)). Vedi [«M2.4 Inc-5 — piano a fasi»](#m24-inc-5--piano-a-fasi-e-revisione-del-piano-2026-10-26). Questa riga e la tabella «Stato corrente» sono l'unico record dello stato; le sezioni successive sono registri storici e alcune affermazioni sono corrette da errata espliciti.
 
@@ -11,7 +11,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 
 | Campo | Valore |
 |---|---|
-| Milestone attiva | **M2 — Music Intent e musica procedurale v1.** M2.1–M2.4 concluse; **M2.5** con M2.5.0–M2.5.5 chiuse e **M2.5.6 in corso**: §2.1 build finale, §2.2 SPACE, §2.3 misura finale di AC-AO-02, §2.4 device, §2.5 ascolto dell'esperto e §2.6 dossier di qualità fatti; §2.7 review indipendente in corso (round 1 NON OK, DIF-M256-01..08) |
+| Milestone attiva | **M2 — Music Intent e musica procedurale v1.** M2.1–M2.4 concluse; **M2.5** con M2.5.0–M2.5.5 chiuse e **M2.5.6 in corso**: §2.1 build finale, §2.2 SPACE, §2.3 misura finale di AC-AO-02, §2.4 device, §2.5 ascolto dell'esperto e §2.6 dossier di qualità fatti; §2.7 review indipendente **OK** al round 2. **M2.5 e M2 chiuse il 2026-12-09** (decisione del titolare, riga 3 di D-M2-20). Prossima milestone: M3, non autorizzata |
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
@@ -20,7 +20,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
 | Target prodotti | `cymatica_audio` (static lib), `cymatica_audio_diag` (static lib, solo diagnostica: cattura loopback di `device_probe_v1`), `cymatica_core` (static lib), `cymatica_replay` (static lib), `cymatica_cacp` (static lib), `cymatica_game` (app), `cymatica_tests` (test runner) |
-| Ultimo aggiornamento | 2026-12-09: review di chiusura round 1 NON OK (DIF-M256-01..08), correzioni in corso. Le voci precedenti sono nella cronologia qui sotto |
+| Ultimo aggiornamento | 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`. Le voci precedenti sono nella cronologia qui sotto |
 
 ## Punto di ripartenza (2026-12-09)
 
@@ -29,9 +29,9 @@ Il punto di ripartenza del 2026-11-10 e il suo ordine dei lavori sono completati
 | Ordine | Lavoro | Stato |
 |---|---|---|
 | 1 | M2.5.6 §2.1–§2.6: build finale, SPACE, AC-AO-02 finale, device, ascolto del gate, dossier di qualità | **fatto** (2026-12-03/09) |
-| 2 | M2.5.6 §2.7: review indipendente iterativa (AGENTS §5.1.1) | **in corso**: round 1 NON OK, correzioni DIF-M256-01..08 |
-| 3 | Decisione di chiusura del titolare (D-M2-20, [dossier](M2_5_6_Quality_Dossier.md) §4) | dopo una review OK |
-| 4 | Ingresso di M3 | non autorizzato |
+| 2 | M2.5.6 §2.7: review indipendente iterativa (AGENTS §5.1.1) | **fatto**: round 1 NON OK, round 2 **OK** su `365f955` |
+| 3 | Decisione di chiusura del titolare (D-M2-20, [dossier](M2_5_6_Quality_Dossier.md) §4) | **fatto**: «Sì, chiudi M2.5», 2026-12-09 |
+| 4 | Ingresso di M3 (AGENTS §1.1): deliverable, criteri e decisioni aperte; le voci destinate a M3 (ADR-0007 §8.2: AG-MM-15, vettore f_s/4, DIF-M256-08, campi dei manifest) | **non autorizzato**: serve l'indicazione del titolare |
 
 Lo storico del punto di ripartenza del 2026-11-10: il lavoro del 2026-11-09 e del 2026-11-10, committato su indicazione del titolare senza review, è stato poi riesaminato (review del consolidamento R1 e R2, CONS-01 chiuso).
 
@@ -4626,5 +4626,35 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
 **Verifiche dopo le correzioni:**
 - Release e Debug da zero con `/W4 /WX`: 0 warning, **358/358** in entrambe (tre casi nuovi).
 - `acao02_threshold_check_v1 --fixture-seed 387776355`: PASS, manifest **identico** a quello archiviato.
-- `adapter_evidence_v1`: PASS, manifest identico tranne `build_id`.
+- `adapter_evidence_v1`: PASS, manifest identico al byte (il manifest non ha un campo `build_id`; rettifica dal round 2).
 - `git diff 6ac2a11 -- engine/audio engine/core`: vuoto.
+
+**M2.5.6 §2.7: review indipendente di chiusura, round 2 (Gemini, 2026-12-09), su `365f955`: OK, 0 difetti aperti.**
+- **DIF-M256-01..07:** chiusi. **DIF-M256-08:** rinviato a M3 con motivo (ADR-0007 §8.2).
+- **Verifiche del revisore:**
+  - `git diff 6ac2a11..365f955 -- engine/audio engine/core` vuoto;
+  - Release (2 min 55 s) e Debug (7 min 42 s) da zero `/W4 /WX`: 0 warning, 358/358;
+  - `acao02_threshold_check_v1 --fixture-seed 387776355`: PASS;
+  - test mirati 22/22;
+  - 233 link relativi senza errori.
+- **Nota informativa:** il manifest di `adapter_evidence_v1` non ha `build_id`; la frase del round 1 è rettificata sopra.
+- **Completion gate di AGENTS §5.1.1 soddisfatto:** review OK, zero difetti, zero warning, 100 % dei test.
+- **Stato:** il livello 1 di D-M2-20 è PASS su ogni criterio. Il [dossier](M2_5_6_Quality_Dossier.md) §4 propone la riga 3: M2.5 «chiudibile sul piano tecnico», con i limiti artistici registrati (lead a M7, cambi di tempo a M6).
+- **In attesa:** la decisione di chiusura del titolare. M2 non è dichiarata completa e M3 non è autorizzata.
+
+**Chiusura di M2.5 e di M2 (titolare, 2026-12-09): «Sì, chiudi M2.5».**
+- **Regola applicata:** riga 3 di D-M2-20, «chiudibile sul piano tecnico, con i limiti artistici registrati e gli interventi pianificati» ([dossier di qualità](M2_5_6_Quality_Dossier.md) §4).
+- **Evidenze:**
+  - livello 1 PASS su ogni criterio della riga M2.5 della specifica §32, sulla build finale con runtime `6ac2a11`;
+  - review indipendente OK al round 2 su `365f955` (AGENTS §5.1.1);
+  - CI verdi (`6ac2a11`, `37223a6` completa, `cfbde87`).
+- **Limiti registrati:**
+  - lead faticose su 3 minuti: M7;
+  - cambi di tempo bruschi: M6;
+  - device qualificato su una sola uscita (U1).
+- **Rinvii con destinazione:**
+  - **M3:** AG-MM-15, vettore f_s/4, DIF-M256-08, endpoint e `build_id` nei manifest;
+  - **M6:** CL-MM-07, D1 con accenti e groove, forma e sviluppo, generazione dei motivi di quattro battute;
+  - **M7:** timbri, percussioni, voci di D-M2-53.
+- **Stato dei profili:** A1–A3 `validated` sulla fixture; gli altri profili restano `accepted for implementation` (dossier §1.2).
+- **M2 è completa. M3 non è autorizzata:** l'ingresso richiede un'indicazione del titolare (AGENTS §1, §1.1).
