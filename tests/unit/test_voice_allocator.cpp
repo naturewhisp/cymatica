@@ -904,4 +904,7 @@ TEST_CASE("Production Trama release is 80 ms; test mode and other roles keep 2 m
     VoiceAllocator va44;
     va44.init(44100);
     CHECK(va44.tramaReleaseFrames() == 3528);          // exact integer at 44.1 kHz
+    VoiceAllocator vaHuge;                             // above 53.7 MHz the 32-bit product used to wrap (DIF-M256-08)
+    vaHuge.init(60'000'000u);
+    CHECK(vaHuge.tramaReleaseFrames() == 4'800'000u);
 }

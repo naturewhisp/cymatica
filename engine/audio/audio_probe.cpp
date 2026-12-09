@@ -3167,6 +3167,23 @@ std::string sessionsJson(const SessionVolumeReading& s) {
     return o.str();
 }
 
+// The endpoint name as text: bounded by the array even without a terminator, and without a trailing UTF-8
+// sequence cut by the 255-byte copy, so the manifest stays valid JSON (DIF-M30A-05).
+std::string_view endpointText(const std::array<char, 256>& name) {
+    const auto end = std::find(name.begin(), name.end(), '\0');
+    std::size_t n = static_cast<std::size_t>(end - name.begin());
+    const auto byteAt = [&](std::size_t i) { return static_cast<unsigned char>(name[i]); };
+    std::size_t k = n;
+    while (k > 0 && n - k < 4 && (byteAt(k - 1) & 0xC0u) == 0x80u) --k;   // skip continuation bytes
+    if (k > 0 && n - k < 4) {
+        const unsigned char lead = byteAt(k - 1);
+        const std::size_t expected = (lead & 0x80u) == 0 ? 1 : (lead & 0xE0u) == 0xC0u ? 2 : (lead & 0xF0u) == 0xE0u ? 3
+                                     : (lead & 0xF8u) == 0xF0u ? 4 : 1;
+        if (n - (k - 1) < expected) n = k - 1;
+    }
+    return {name.data(), n};
+}
+
 } // namespace
 
 std::string DeviceProbeResult::toJson() const {
@@ -3179,6 +3196,7 @@ std::string DeviceProbeResult::toJson() const {
     ss << "  \"scope\": \"baseline on the default device; measures, not a gate. The PASS criterion is decided at CP-1 (ADR-0007)\",\n";
     ss << "  \"usage\": \"" << escapeJsonString(usage) << "\",\n";
     ss << "  \"device\": {\"backend\": \"" << escapeJsonString(device.backendName) << "\""
+       << ", \"endpoint\": \"" << escapeJsonString(endpointText(device.endpointName)) << "\""
        << ", \"internal_sample_rate\": " << device.internalSampleRate
        << ", \"internal_channels\": " << device.internalChannels
        << ", \"period_frames\": " << device.internalPeriodFrames

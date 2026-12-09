@@ -710,3 +710,28 @@ TEST_CASE("SHA-256: FIPS 180-4 examples and padding boundaries (D-M2-14)", "[cac
         CHECK(toHex(d) == hex);
     }
 }
+
+TEST_CASE("Onset picker merges close peaks without chains (AG-MM-15, M3.0a)", "[cacp_analysis][onset]") {
+    constexpr std::uint32_t fs = 48000;
+    // minSeparation 30 ms = 6 frames at hop 256. Three rising peaks 5 frames apart span 10 frames.
+    // The earlier rule replaced the last kept peak by each higher neighbour and returned {40} only (a chain).
+    std::vector<double> nov(200, 0.0);
+    nov[30] = 0.5;
+    nov[35] = 0.7;
+    nov[40] = 0.9;
+    const auto r = pickOnsetFrames(nov, OnsetParams{}, kDescriptorsV1Stft, fs);
+    REQUIRE(r.status == AnalysisStatus::Ok);
+    CHECK(r.frames == std::vector<std::size_t>{30, 40});   // 35 lies within 6 frames of the higher 40
+    // Detections stay at least minSeparation apart and ascending
+    for (std::size_t k = 1; k < r.frames.size(); ++k) CHECK(r.frames[k] - r.frames[k - 1] >= 6);
+    // Two isolated peaks are untouched; two within the separation keep the larger; a tie keeps the earlier
+    std::vector<double> two(200, 0.0);
+    two[50] = 0.6;
+    two[53] = 0.8;
+    two[120] = 0.6;
+    CHECK(pickOnsetFrames(two, OnsetParams{}, kDescriptorsV1Stft, fs).frames == std::vector<std::size_t>{53, 120});
+    std::vector<double> tie(200, 0.0);
+    tie[50] = 0.8;
+    tie[53] = 0.8;
+    CHECK(pickOnsetFrames(tie, OnsetParams{}, kDescriptorsV1Stft, fs).frames == std::vector<std::size_t>{50});
+}

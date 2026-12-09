@@ -1063,6 +1063,10 @@ bool AudioEngine::deviceReport(AudioDeviceReport& out) const noexcept {
     out.internalPeriodFrames = device.playback.internalPeriodSizeInFrames;
     out.internalPeriods = device.playback.internalPeriods;
     out.exclusive = device.playback.shareMode == ma_share_mode_exclusive;
+    out.endpointName.fill('\0');
+    for (std::size_t i = 0; i + 1 < out.endpointName.size() && i < sizeof(device.playback.name) && device.playback.name[i] != '\0'; ++i) {
+        out.endpointName[i] = device.playback.name[i];
+    }
 #ifdef MA_SUPPORT_WASAPI
     out.mmcssActive = device.pContext->backend == ma_backend_wasapi && device.wasapi.hAvrtHandle != nullptr;
 #endif

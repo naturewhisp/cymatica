@@ -114,13 +114,24 @@ OnsetFrames pickOnsetFrames(std::span<const double> nov, const OnsetParams& p, c
     const double framesPerSecond = static_cast<double>(sampleRate) / static_cast<double>(cfg.hop);
     const auto sep = static_cast<std::size_t>(std::llround(p.minSeparationS * framesPerSecond));
 
+    // Local maxima above the threshold
+    std::vector<std::size_t> peaks;
     for (std::size_t i = 1; i + 1 < n; ++i) {
-        if (!(nov[i] > nov[i - 1] && nov[i] >= nov[i + 1] && nov[i] > thr.values[i])) continue;
-        if (!out.empty() && i - out.back() < sep) {
-            if (nov[i] > nov[out.back()]) out.back() = i;
-            continue;
-        }
-        out.push_back(i);
+        if (nov[i] > nov[i - 1] && nov[i] >= nov[i + 1] && nov[i] > thr.values[i]) peaks.push_back(i);
+    }
+    // Merge closer than minSeparation, keeping the larger peak, without chains (AG-MM-15, M3.0a): the peaks are
+    // accepted from the highest down (ties: the earlier first), and one is dropped only if an accepted, higher
+    // or equal peak lies within minSeparation. The earlier rule replaced the last kept peak by each higher
+    // neighbour, so a rising chain spread over more than minSeparation collapsed into one detection.
+    std::vector<std::size_t> order(peaks.size());
+    for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return nov[peaks[a]] > nov[peaks[b]]; });
+    for (const std::size_t k : order) {
+        const std::size_t i = peaks[k];
+        const auto it = std::lower_bound(out.begin(), out.end(), i);
+        const bool nearNext = it != out.end() && *it - i < sep;
+        const bool nearPrev = it != out.begin() && i - *(it - 1) < sep;
+        if (!nearNext && !nearPrev) out.insert(it, i);
     }
     return result;
 }

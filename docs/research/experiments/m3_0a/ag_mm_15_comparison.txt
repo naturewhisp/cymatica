@@ -1,0 +1,73 @@
+acao02_v1 (archivio E2 -> M3.0a):
+65 differences
+/calibration/grid/corpo[0]/detections: 2312 -> 2704
+/calibration/grid/corpo[0]/f: 0.2119102862 -> 0.1840161182
+/calibration/grid/corpo[0]/p: 0.1185121107 -> 0.1013313609
+/calibration/grid/corpo[1]/detections: 2096 -> 2444
+/calibration/grid/corpo[1]/f: 0.2312236287 -> 0.2016188374
+/calibration/grid/corpo[1]/p: 0.1307251908 -> 0.112111293
+/calibration/grid/corpo[2]/detections: 1856 -> 2109
+/calibration/grid/corpo[2]/f: 0.2572769953 -> 0.2299622325
+/calibration/grid/corpo[2]/p: 0.1476293103 -> 0.1299193931
+/calibration/grid/corpo[3]/detections: 1707 -> 1910
+/calibration/grid/corpo[3]/f: 0.2756183746 -> 0.25
+/calibration/grid/corpo[3]/p: 0.1599297012 -> 0.1429319372
+/calibration/grid/corpo[4]/detections: 1500 -> 1613
+/calibration/grid/corpo[4]/f: 0.3077790304 -> 0.2893481717
+/calibration/grid/corpo[4]/p: 0.182 -> 0.169249845
+/calibration/grid/corpo[5]/detections: 1086 -> 1124
+/calibration/grid/corpo[5]/f: 0.4014705882 -> 0.3905579399
+/calibration/grid/corpo[5]/p: 0.2513812155 -> 0.2428825623
+/calibration/grid/corpo[6]/detections: 567 -> 570
+/calibration/grid/corpo[6]/f: 0.6492271106 -> 0.6469194313
+/calibration/grid/corpo[6]/p: 0.4814814815 -> 0.4789473684
+/calibration/labelled_calibration/corpo/grid[0]/attack: 304 -> 307
+/calibration/labelled_calibration/corpo/grid[0]/detections: 2312 -> 2704
+/calibration/labelled_calibration/corpo/grid[0]/f: 0.2429078014 -> 0.2098009188
+/calibration/labelled_calibration/corpo/grid[0]/false_positive: 1678 -> 2031
+/calibration/labelled_calibration/corpo/grid[0]/offset_ms: 4.916666667 -> 5.541666667
+/calibration/labelled_calibration/corpo/grid[0]/p: 0.1382441978 -> 0.1171941831
+/calibration/labelled_calibration/corpo/grid[0]/release: 330 -> 366
+/calibration/labelled_calibration/corpo/grid[1]/attack: 304 -> 307
+/calibration/labelled_calibration/corpo/grid[1]/detections: 2096 -> 2444
+/calibration/labelled_calibration/corpo/grid[1]/f: 0.266536965 -> 0.2303488861
+/calibration/labelled_calibration/corpo/grid[1]/false_positive: 1478 -> 1798
+/calibration/labelled_calibration/corpo/grid[1]/offset_ms: 4.916666667 -> 5.541666667
+/calibration/labelled_calibration/corpo/grid[1]/p: 0.1537598204 -> 0.1301662708
+/calibration/labelled_calibration/corpo/grid[1]/release: 314 -> 339
+/calibration/labelled_calibration/corpo/grid[2]/attack: 298 -> 301
+/calibration/labelled_calibration/corpo/grid[2]/detections: 1856 -> 2109
+/calibration/labelled_calibration/corpo/grid[2]/f: 0.2963764197 -> 0.2627037392
+/calibration/labelled_calibration/corpo/grid[2]/false_positive: 1277 -> 1511
+/calibration/labelled_calibration/corpo/grid[2]/offset_ms: 4.770833333 -> 4.875
+/calibration/labelled_calibration/corpo/grid[2]/p: 0.173968254 -> 0.151214128
+/calibration/labelled_calibration/corpo/grid[2]/release: 281 -> 297
+/calibration/labelled_calibration/corpo/grid[3]/attack: 296 -> 298
+/calibration/labelled_calibration/corpo/grid[3]/detections: 1707 -> 1910
+/calibration/labelled_calibration/corpo/grid[3]/f: 0.313973548 -> 0.2830482115
+/calibration/labelled_calibration/corpo/grid[3]/false_positive: 1169 -> 1357
+/calibration/labelled_calibration/corpo/grid[3]/offset_ms: 4.666666667 -> 4.770833333
+/calibration/labelled_calibration/corpo/grid[3]/p: 0.1863481229 -> 0.1649546828
+/calibration/labelled_calibration/corpo/grid[3]/release: 242 -> 255
+/calibration/labelled_calibration/corpo/grid[4]/attack: 292 -> 293
+/calibration/labelled_calibration/corpo/grid[4]/detections: 1500 -> 1613
+/calibration/labelled_calibration/corpo/grid[4]/f: 0.3460076046 -> 0.3251935676
+/calibration/labelled_calibration/corpo/grid[4]/false_positive: 1012 -> 1112
+/calibration/labelled_calibration/corpo/grid[4]/p: 0.2093558282 -> 0.1943060498
+/calibration/labelled_calibration/corpo/grid[4]/release: 196 -> 208
+/calibration/labelled_calibration/corpo/grid[5]/detections: 1086 -> 1124
+/calibration/labelled_calibration/corpo/grid[5]/f: 0.4446254072 -> 0.432304038
+/calibration/labelled_calibration/corpo/grid[5]/false_positive: 666 -> 701
+/calibration/labelled_calibration/corpo/grid[5]/p: 0.286163522 -> 0.2760364004
+/calibration/labelled_calibration/corpo/grid[5]/release: 132 -> 135
+/calibration/labelled_calibration/corpo/grid[6]/detections: 567 -> 570
+/calibration/labelled_calibration/corpo/grid[6]/f: 0.7008985879 -> 0.6991037132
+/calibration/labelled_calibration/corpo/grid[6]/false_positive: 226 -> 228
+/calibration/labelled_calibration/corpo/grid[6]/p: 0.5405940594 -> 0.5384615385
+/calibration/labelled_calibration/corpo/grid[6]/release: 62 -> 63
+
+threshold_verification_v1 (archivio E3 -> M3.0a):
+0 differences
+
+
+onset_parity_v1 (picker vecchio -> nuovo, stesso build): 2 differences, solo timing_s/novelty e timing_s/stft

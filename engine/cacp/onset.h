@@ -32,7 +32,8 @@ struct NoveltyCurve {
 [[nodiscard]] NoveltyCurve spectralFluxNovelty(const MagnitudeSpectrogram& mag, double logGamma);
 
 // Peak picking: local maximum (n[i] > n[i-1] and n[i] >= n[i+1]) above the zero-padded centred moving average
-// of 2w+1 frames plus delta, w = round(halfWindow * fs / hop); detections closer than minSeparation merged.
+// of 2w+1 frames plus delta, w = round(halfWindow * fs / hop); detections closer than minSeparation merged,
+// keeping the larger, without chains: accepted from the highest down (AG-MM-15). Frames in ascending order.
 // Returns frame indices; a non-finite novelty value gives NonFiniteInput and no frame.
 struct OnsetFrames {
     AnalysisStatus status{AnalysisStatus::Ok};

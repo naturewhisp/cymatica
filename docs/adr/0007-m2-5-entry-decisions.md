@@ -261,6 +261,19 @@ Riesame di tutte le voci di §8.1 con scadenza in M2.5 (CP-1 … CP-5, M2.5.x) c
 - **AG-MM-15, catena di fusione** in `pickOnsetFrames`. È confermata come lacuna di test, con effetto minore sul materiale (nessuna fusione sui mancati). Correggerla cambierebbe le misure di AC-AO-02 appena qualificate. **Destinazione: M3**, all'estensione del CACP con `VisualProbe`: prima un test di caratterizzazione, poi la correzione con una nuova misura sui seed di E3.
 - **Vettore f_s/4 nel test del limiter:** il comportamento è smentito come difetto (−4,81 dBTP, conservativo); manca solo un test più stretto. **Destinazione: M3**, nella stessa micro-fase di test.
 
+**Esito in M3.0a (2026-12-09, autorizzata dal titolare):**
+- **AG-MM-15:** corretta. L'accorpamento procede dal picco più alto, senza catene. Verifiche:
+  - i 64 seed di E3 sono identici;
+  - la misura finale su S_f è identica;
+  - la parità con E1 è invariata;
+  - in `acao02_v1` cambia solo la griglia esplorativa di Corpo con δ 0,02–0,20; il profilo `37fb44b6…` (δ 0,30) è invariato.
+
+  Dati in `docs/research/experiments/m3_0a/`. La tabella descrittiva dei risultati di E2 riporta per Corpo «0,21» a δ 0,02: con il picker nuovo vale 0,18, sempre crescente fino allo stesso 0,94 a δ 0,30. Nessuna decisione né soglia usa quel valore come prova.
+- **Vettore f_s/4:** aggiunto il test di caratterizzazione, con il segnale esatto della sonda di riconciliazione: −4,81 dBTP sul buffer intero, −5,10 dBTP dopo i primi 4800 frame.
+- **DIF-M256-08:** corretto, con calcolo in 64 bit e test.
+- **I due campi dei manifest** (nome dell'uscita e `build_id`): aggiunti, con test.
+- **CL-MM-07:** resta a M6.
+
 **Hardening rinviato (DIF-M256-08).** Il calcolo `sampleRate_ * 80u / 1000u` di D-M2-59 (`voice_allocator.cpp`) andrebbe in overflow solo oltre 53,7 MHz, frequenza irraggiungibile. Non si tocca `engine/audio` per non cambiare il runtime qualificato `6ac2a11`. **Destinazione: M3**, al primo cambiamento del runtime audio: calcolo in `std::uint64_t`, con un test.
 
 ## 9. Verifica di M2.5.0

@@ -1,0 +1,280 @@
+# M3 — Proposta d'ingresso: sotto-fasi, ruoli, dipendenze e lavoro parallelo
+
+- **Data:** 2026-12-09. **Stato:** **proposed**. Non autorizza M3 e non prende decisioni: elenca quelle da prendere all'ingresso (AGENTS §1.1) e propone come organizzare il lavoro. Ogni decisione si registra in un ADR d'ingresso (ADR-0011) dopo l'approvazione del titolare.
+- **Autore:** Claude. Integra il parere di Gemini del 2026-12-09 (§7). Per la regola di AGENTS §5.4, «ciascuno rivede l'altro», il documento va rivisto da Gemini prima dell'approvazione.
+- **Fonti:**
+  - specifica §32, Milestone 3, e gate trasversali; §16.13; §31.5 e §31.6 (D-AO-03, AC-AO-03); open questions 5 e 7;
+  - DESIGN §6.2.1, §13.0, §13.3 e il gate «tavola delle invarianti prima di M3»;
+  - [`PlayerProfile_v1`](player_contract_m1.md);
+  - ADR-0007 §8.2 (le voci destinate a M3);
+  - [analisi CACP](agent_control_observability.md), riga D-AO-03.
+
+## 1. Cosa chiede M3
+
+**Obiettivo (specifica §32):** produrre livelli da Music Intent, senza adattamento.
+
+**Deliverable:**
+- pattern schema e registry nativo;
+- almeno cinque pattern family;
+- transform chain;
+- candidate generator;
+- plan/event scheduler;
+- bullet/barrier pools;
+- telegraph primitives;
+- debug view;
+- tavola delle invarianti visive, applicata anche ai placeholder.
+
+**Accettazione:**
+- catalogo validato al caricamento;
+- pattern deterministici per key;
+- nessun hazard privo di telegraph;
+- budget delle entità rispettato;
+- **livello di 60–90 s giocabile con policy fissa.**
+
+**Gate trasversale:** movimento, collisione e dash minimo headless già in M3 (M5 li completa, non li introduce).
+
+**Estensione agentica, AC-AO-03:**
+- il dispatcher comune si estende a movimento e dash, con scheduling per tick e ordine multi-source;
+- `VisualProbe` produce sequenze timestampate dei frame del giocatore e di debug, insieme all'audio;
+- vanno verificati press e release e i confini di tick, il ciclo telegraph → attivazione va documentato nella sequenza, e gap, skew e interpolazione vanno dichiarati;
+- D-AO-03 va decisa prima dell'implementazione.
+
+**Voci ereditate da M2.5** (ADR-0007 §8.2, dossier di qualità):
+- AG-MM-15, catena di fusione in `pickOnsetFrames`: prima un test di caratterizzazione, poi la correzione e una nuova misura sui seed di E3;
+- un vettore f_s/4 più stretto nel test del limiter;
+- i campi `endpoint` in `device_probe_v1` e `build_id` in `acao02_threshold_check_v1`, con un test;
+- DIF-M256-08 (`uint64_t` in `voice_allocator.cpp`).
+
+**Tutte e quattro sono chiuse in M3.0a** (2026-12-09, con l'autorizzazione del titolare): esiti in ADR-0007 §8.2. Non restano lavoro di M3.
+
+**Fuori da M3:**
+- il fairness validator e la reachability (M4);
+- risorse, score e game feel (M5);
+- adattamento e CIE (M6);
+- timbri e vertical slice (M7).
+
+M3 non valida la sicurezza dei pattern: verifica solo «nessun hazard senza telegraph» e il budget. La validazione è di M4.
+
+## 2. Decisioni d'ingresso (AGENTS §1.1)
+
+Vanno prese all'ingresso solo quelle che bloccano lavoro di M3; le altre restano alla loro milestone.
+
+| ID proposto | Decisione | Quando | Chi prepara | Note |
+|---|---|---|---|---|
+| D-M3-01 | **Tavola delle invarianti visive** (Seme, danger, telegraph, struttura, nodo sicuro, opportunità) e sua applicazione ai placeholder | M3.0, gate esplicito di DESIGN | **Claude** (grafica) | Ne dipendono telegraph, debug view e `VisualProbe` |
+| D-M3-02 | **D-AO-03:** movimento e dash nel dispatcher, scheduling per tick, ordine multi-source; contratto di cattura di `VisualProbe` (bundle, budget di readback, FPS, risoluzione, skew) | M3.0 | intercambiabile; la parte di cattura **Claude** | Valutare il Diagnostic Observation Bundle (§31.6) senza congelare formati non necessari |
+| D-M3-03 | **Pattern schema e formato del catalogo** (dati, versione, validazione al caricamento, key deterministica) | M3.0 | intercambiabile | Usa `nlohmann/json`, già una dipendenza; nessuna nuova. Coordinate normalizzate `[0,1]²` con conversione nelle world units `800×800`, indipendente dall'aspect ratio; modi `m ≠ n` e niente combinazioni degeneri (spec §17.3) |
+| D-M3-04 | **Mapping musica → pattern** (§32 «ricerca» M3 e §16.13): beat-only, per ruolo o strutturale; piano semantico condiviso o sidecar interno | M3.0, prima dei pattern basati su motivi e frasi | **Gemini** (musica) | Il trace resta deterministico; ownership del dato definita |
+| D-M3-05 | **Modello di collisione headless e voci del giocatore non ancora congelate** (cerchio contro forme, sweep alle transizioni, dash e invulnerabilità da `PlayerProfile_v1`) | M3.0 | intercambiabile; le scelte che il giocatore percepisce le approva il titolare | `PlayerProfile_v1` fissa raggi, velocità, dash, durate, cooldown, confini ed esecuzione immediata. Restano da decidere, per DESIGN §6.2.1 e la open question 7: (a) diagonale normalizzata e direzione del dash senza input di movimento; (b) attivazione press o release, buffering, annullamento e latenza massima, nessun press reinterpretato come hold, preview su comando separato; (c) categorie attraversabili durante l'invulnerabilità (proiettili, barriere solide, bordo); (d) landing assist; (e) se i pattern a policy fissa di M3 possono richiedere il dash: proposta «no», finché la regola per preset non è decisa |
+| D-M3-06 | **Budget delle entità e dei pool** (bullet, barrier, telegraph), con le unità | M3.0 | intercambiabile | Preallocati, nessuna allocazione nel loop |
+| D-M3-07 | **Commit horizon** per BPM estremi (open question 5, M3/M4) | prima dello scheduler | **Gemini** (orologio musicale) | Valore iniziale in M3, verifica in M4 |
+| D-M3-08 | **Organizzazione del lavoro parallelo:** branch, worktree, file condivisi, ordine di merge (§5) | M3.0 | Claude | Decisione di processo |
+| D-M3-09 | **Preset Linux headless opzionale** per lo sviluppo remoto (§6) | facoltativa | Claude | Cambia l'infrastruttura di build: serve l'approvazione esplicita del titolare |
+| D-M3-10 | **Piano di prova della giocabilità** del livello di 60–90 s: chi gioca, quante sessioni, cosa si registra | prima di M3.5 | intercambiabile | AGENTS §5.1: l'evidenza umana non si sostituisce con test automatici |
+| D-M3-11 | **Modalità «jukebox» diagnostica** (§3.1): brano e grafica insieme, senza interazione | M3.0, prima di M3.2d | Claude (grafica); Gemini per la musica | Strumento di sviluppo, non modalità di gioco; la modalità di gioco è una decisione di DESIGN per più avanti |
+
+## 3. Sotto-fasi e ripartizione
+
+**Regola di AGENTS §5.4 da M3:**
+- **musica a Gemini**, grafica a Claude, il resto intercambiabile;
+- **ciascuno rivede l'altro**, anche per la review di §5.1.1;
+- chi scrive un modulo non lo approva da solo.
+
+| Fase | Contenuto | Owner | Revisore | Dipende da | Cartelle (proposte) |
+|---|---|---|---|---|---|
+| **M3.0** | Ingresso: questo documento, D-M3-01..11 in ADR-0011, approvazione del titolare | Claude (stesura); D-M3-04 e D-M3-07 Gemini | Gemini; titolare | — | `docs/` |
+| **M3.1** | **Contratti in codice:** header congelati (tipi del pattern schema, interfacce dei pool, stato e API del giocatore, interfaccia del ponte musica → piano, schema del manifest di `VisualProbe`); scheletro CMake dei nuovi target; test di compilazione | Claude, unico per evitare conflitti | Gemini | M3.0 | `engine/gameplay/`, `engine/patterns/`, `engine/render/` (nuovi), `CMakeLists.txt` |
+| **M3.2a** | **Giocatore headless:** movimento a 120 Hz, collisione, dash, invulnerabilità e cooldown di `PlayerProfile_v1`; estensione di `InputAction` e del dispatcher (D-AO-03, parte input) | intercambiabile | l'altro | M3.1 | `engine/gameplay/`, `engine/core/input_*` |
+| **M3.2b** | **Pool e scheduler:** bullet e barrier pool preallocati; plan/event scheduler per tick, con l'ordine multi-source | intercambiabile | l'altro | M3.1 | `engine/gameplay/` (file distinti da M3.2a) |
+| **M3.2c** | **Pattern:** schema, registry e validazione al caricamento; cinque family; transform chain; determinismo per key | intercambiabile | l'altro | M3.1 | `engine/patterns/`, `data/patterns/` |
+| **M3.2d** | **Visivo:** invarianti sui placeholder, telegraph primitives disegnate, debug view, `VisualProbe` con sequenze PNG timestampate e manifest | **Claude** | Gemini | M3.1 e D-M3-01 | `engine/render/`, `engine/cacp/visual_*` |
+| **M3.2e** | **Musica:** ponte da Music Intent ai segnali per il generatore (D-M3-04), commit horizon (D-M3-07) | **Gemini** | Claude | M3.1 | `engine/audio/` solo in lettura o interfacce nuove; `engine/cacp/`, `tests/` |
+| **M3.3** | **Candidate generator:** livello da Music Intent senza adattamento; budget; ogni hazard con il suo telegraph; key deterministiche | intercambiabile; la parte musicale con Gemini | l'altro | M3.2b, M3.2c, M3.2e | `engine/patterns/`, `engine/gameplay/` |
+| **M3.4** | **Integrazione:** livello di 60–90 s giocabile in `cymatica_game`; scenari CACP di AC-AO-03 (sequenze video più audio) | Claude, unico owner di `apps/cymatica_game/main.cpp` | Gemini (sincronismo con la musica) | M3.2a, M3.2d, M3.3 | `apps/`, `engine/cacp/` |
+| **M3.5** | **Gate:** build da zero nelle quattro configurazioni, ispezione multimodale incrociata (WAV a Gemini e PNG a Claude durante lo sviluppo, §5.1.2; al gate ciascuno ispeziona anche il materiale dell'altro, e la correlazione fra manifest, audio e frame la verificano entrambi), prova di giocabilità del titolare (D-M3-10), dossier, review §5.1.1 incrociata e iterativa | entrambi | incrociato | M3.4 | `docs/` |
+
+### 3.1 Modalità «jukebox» (richiesta del titolare, 2026-12-09)
+
+**Che cos'è:** il gioco esegue un brano (seed e contenuto della fixture) e disegna insieme la piastra, i telegraph e le minacce pianificate dal generatore, senza giocatore, collisione né input. È una modalità di osservazione deterministica.
+
+**Perché conviene in M3, come strumento di sviluppo:**
+- **Anticipa la verifica di grafica e suono insieme.** Servono solo il piano, lo scheduler e il render: non il giocatore (M3.2a) né il livello completo (M3.4). La sinergia fra grafica e suono si giudica già alla fine di M3.2d, invece che a M3.4. Questo toglie rischio dal percorso critico.
+- **È la sorgente naturale delle sequenze di AC-AO-03:** `VisualProbe` più l'audio dello stesso render, con tick, epoch e skew dichiarati. In più è ripetibile: stesso seed, stessi frame.
+- **Permette di confrontare le opzioni di D-M3-04** (mapping beat-only, per ruolo o strutturale) guardando e ascoltando lo stesso brano con mapping diversi, prima di decidere. Gemini giudica il lato musicale, Claude quello visivo; ciascuno rivede l'altro.
+- **Mette alla prova «il campo non mente»** (DESIGN §13.0): ciò che si vede deriva dagli stessi dati pianificati delle minacce, mai da effetti scollegati.
+
+**Vincoli:**
+- usa lo **stesso percorso** del gioco (piano, scheduler, render, pool), senza una grafica fatta apposta per la demo: niente varietà fittizia;
+- nessuna autorità di collisione e nessuna prova di sicurezza dei pattern (M4);
+- seed, policy e versione del contenuto sono visibili e registrati;
+- l'audio resta quello del motore, con un unico owner audio.
+
+**Collocazione:**
+- uno scenario CACP (`--cacp-run jukebox_v1`, offline, con PNG e WAV correlati);
+- un avvio interattivo (`--jukebox <seed>`), alla fine di M3.2d;
+- la versione completa, con i pattern veri, dopo M3.3.
+
+**Come modalità di gioco, più avanti:**
+- DESIGN §11 oggi elenca Infinite Resonance, Generated Track, Custom Track e Training. Una modalità «da guardare» è un cambiamento di DESIGN, da decidere con il titolare dopo M7, quando grafica e timbri sono maturi;
+- possibili forme: modalità osservazione, attract mode del menu, oppure visualizzatore della Custom Track (la musica dell'utente);
+- DESIGN avverte del rischio di una modalità «passiva o priva di tensione» (§12): come modalità di gioco va pensata con un suo scopo, per esempio l'esplorazione dei seed, non come semplice screensaver.
+
+## 4. Gantt, parallelismi e dipendenze
+
+Le durate sono **unità relative di lavoro**, non una stima di calendario: servono a leggere l'ordine e le sovrapposizioni.
+
+```mermaid
+gantt
+    title M3 — sotto-fasi (unità relative, non calendario)
+    dateFormat X
+    axisFormat %s
+    section Comune
+    M3.0 Ingresso e ADR-0011 (Claude; D-M3-04/07 Gemini)   :m30, 0, 3s
+    M3.1 Contratti in codice (Claude)                     :m31, after m30, 3s
+    section Claude (grafica)
+    M3.2d Invarianti, telegraph, debug view, VisualProbe  :m32d, after m31, 8s
+    Jukebox diagnostico (brano e grafica, senza input)   :juke, after m32b m32d, 2s
+    section Intercambiabile
+    M3.2a Giocatore headless e D-AO-03 input              :m32a, after m31, 5s
+    M3.2b Pool e scheduler per tick                       :m32b, after m31, 5s
+    M3.2c Schema, registry, 5 family, transform chain     :m32c, after m31, 8s
+    M3.3 Candidate generator                              :m33, after m32b m32c m32e, 5s
+    section Gemini (musica)
+    M3.2e Ponte musica-pattern e commit horizon           :m32e, after m31, 6s
+    section Integrazione e gate
+    M3.4 Livello 60-90 s e AC-AO-03 (Claude)              :m34, after m33 m32a m32d, 5s
+    M3.5 Gate, playtest, review incrociata                :m35, after m34, 4s
+```
+
+**Lettura:**
+- **Collo di bottiglia iniziale:** M3.0 e M3.1 sono sequenziali. Dopo M3.1 le interfacce sono congelate e cinque piste possono partire insieme.
+- **Parallelo vero:** M3.2a, M3.2b, M3.2c, M3.2d e M3.2e toccano cartelle diverse.
+- **Dipendenze di M3.3:** il candidate generator aspetta M3.2b (scheduler), M3.2c (pattern) e M3.2e (segnali musicali). È il percorso critico: M3.0 → M3.1 → M3.2c → M3.3 → M3.4 → M3.5.
+- **Dipendenze di M3.4:** l'integrazione aspetta anche M3.2a (il giocatore) e M3.2d (la grafica).
+- **Con due agenti e il titolare:** al massimo **tre piste attive insieme** su questa macchina, per CPU e attenzione. Un ordine ragionevole:
+  - Claude su M3.2d;
+  - Gemini su M3.2e;
+  - una pista intercambiabile alla volta, prima M3.2c (percorso critico), poi M3.2b e M3.2a.
+
+  Così le tre piste intercambiabili vanno in serie: M3.2b finisce dopo M3.2c, e M3.3 parte più tardi di quanto mostra il Gantt. Il percorso critico diventa M3.2c → M3.2b → M3.3. Anche il jukebox, che aspetta M3.2b, slitta.
+- **Jukebox:** dopo M3.2b (pool e scheduler) e M3.2d (render), su un flusso di prova della fixture. La versione con i pattern generati arriva dopo M3.3 (§3.1).
+
+## 5. Lavoro parallelo su questa macchina: branch e worktree
+
+### 5.1 Cosa c'è oggi fuori dal versionamento
+
+Un worktree nuovo contiene solo i file versionati. Ecco cosa non avrebbe:
+
+| Materiale (ignorato) | Dimensione | Si rigenera? | Serve in M3? |
+|---|---|---|---|
+| `build/` (cache di CMake e sorgenti FetchContent di raylib, Catch2, nlohmann/json) | 3,2 GB | sì: configure e build da zero, con rete per i sorgenti fissati | sì, ma **una per worktree** |
+| `tools/pyenv/.venv/` e `tools/pyenv/wheels/` | ~290 MB | sì, dalle wheel e da `requirements-oracle.txt`; le wheel stesse non sono versionate | solo per gli script di analisi |
+| `artifacts/cacp/` (manifest, WAV, PNG degli scenari) | 9,5 GB | sì, rieseguendo gli scenari | solo gli output nuovi |
+| `artifacts/expert_listening/`, `artifacts/sealed/`, `CHIAVE_*`, `artifacts/expert/` (produzione dell'esperto) | ~2 GB | **no:** pacchetti firmati, chiavi, materiale non nostro | **no**, e non devono circolare (R10 di D-M2-55) |
+| `.claude/launch.json`, `.claude/settings.local.json` | piccoli | no (impostazioni locali) | sì, se si usano i preview o i permessi |
+| Cartelle fuori dal repository (per esempio le consegne cieche sul Desktop) | — | no | no |
+
+I due worktree **vecchi** di M2.4 in `.claude/worktrees/` (`agent-a778…` e `agent-a871…`, fermi a `e88a898`) sono stati **archiviati e rimossi in M3.0a**, con l'autorizzazione del titolare. Le loro modifiche sono salvate come patch in `artifacts/scartato_worktree_*.patch`; i branch restano (`docs/progress.md`, voce M3.0a).
+
+### 5.2 Regole proposte (D-M3-08)
+
+1. **Il checkout principale** (`cymatica`, su `main`) resta l'**unica casa del materiale non rigenerabile**: artifacts storici, chiavi, pacchetti sigillati, venv. Lì si fanno i merge, le prove sul device, gli ascolti e le verifiche integrate. Nessun agente sviluppa direttamente su `main` mentre ci sono piste aperte.
+2. **Un worktree per pista**, fratelli del repository e fuori da esso:
+   - `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-visual`, branch `m3/visual` (Claude);
+   - `...\m3-music`, branch `m3/music` (Gemini);
+   - `...\m3-core`, branch `m3/core` (pista intercambiabile del momento).
+
+   L'app di Claude può crearli anche da sé, in `.claude/worktrees/`: stessa regola, una pista per worktree.
+3. **Build:** ogni worktree ha **la sua cartella `build/`**. Due build che condividono gli oggetti si corrompono a vicenda. Per non riscaricare raylib, Catch2 e nlohmann/json:
+   - un'unica copia in sola lettura dei sorgenti fissati;
+   - `scripts/build.ps1` passa a CMake `FETCHCONTENT_SOURCE_DIR_RAYLIB`, `…_CATCH2`, `…_NLOHMANN_JSON` e `FETCHCONTENT_FULLY_DISCONNECTED=ON` solo se è impostata una variabile d'ambiente (per esempio `CYMATICA_DEPS_SRC`) che punta a quella copia;
+   - senza la variabile, la build resta quella di oggi.
+
+   `CMakePresets.json` non cambia. Un `CMakeUserPresets.json` non basterebbe: non può ridefinire `x64-release` o `x64-debug`, e un preset con un altro nome sarebbe ignorato da `scripts/build.ps1`.
+
+   Non si condivide `FETCHCONTENT_BASE_DIR` per intero: contiene anche le build delle dipendenze. miniaudio è già nel repository (`third_party/`). Lo script che prepara tutto (`scripts/new_worktree.ps1`) è uno strumento nuovo, da approvare con D-M3-08.
+4. **Python:** nessuna copia del venv. Gli script si lanciano con il percorso assoluto dell'interprete del checkout principale, `…\cymatica\tools\pyenv\.venv\Scripts\python.exe -I -B`. È più semplice di una junction e non crea collegamenti nascosti.
+5. **`artifacts/` resta separata e vuota in ogni worktree.** Gli output dei test non si sovrascrivono fra piste. Un dato storico si legge per percorso assoluto, in sola lettura; `sealed/` e le chiavi mai.
+6. **Niente si perde alla rimozione del worktree:**
+   - si committa spesso sul branch della pista;
+   - un output che va conservato si archivia in `docs/research/experiments/…`, come oggi, o si copia nell'`artifacts/` del checkout principale prima di chiudere la pista;
+   - un worktree si rimuove solo dopo il merge e dopo un `git status` pulito.
+7. **File condivisi.** `CMakeLists.txt` di primo livello, `apps/cymatica_game/main.cpp`, `docs/progress.md` e gli ADR li modifica **un solo owner alla volta**:
+   - M3.1 per CMake;
+   - M3.4 per `main.cpp`;
+   - per `progress.md`, chi fa il merge.
+
+   Ogni pista tiene i propri appunti in `docs/m3/<fase>.md`, e il loro contenuto entra in `progress.md` al merge.
+8. **Merge:**
+   - una PR verso `main` per ogni incremento verde. La CI Windows parte da sola sulle PR verso `main` (`windows-ci.yml`) e il repository è pubblico, quindi i runner non hanno costo;
+   - la CI completa si lancia sul branch con `workflow_dispatch`;
+   - dopo ogni merge, l'altra pista fa rebase su `main`;
+   - la review dell'altro agente arriva prima del merge.
+9. **Gemini e l'ascolto cieco:** invariati. Le sessioni cieche si aprono su una cartella fuori dal repository con il solo pacchetto (D-M2-55), mai su un worktree.
+
+### 5.3 CI (richiesta del titolare, 2026-12-09)
+
+**Oggi:**
+- la CI ordinaria gira su ogni push e PR verso `main`: Release completa e Debug senza `[slow]`, circa 7 minuti;
+- la CI completa gira ogni notte, anche senza cambiamenti (circa 30 minuti), e a richiesta.
+
+In Debug il tempo va quasi tutto in `[slow]`, cioè nei pacchetti di valutazione v1–v4 e nei loro test di compatibilità.
+
+**Proposta, da approvare:**
+- **La notturna gira solo se `main` è cambiato** dall'ultima esecuzione riuscita; resta lanciabile a richiesta, ed è obbligatoria prima della chiusura di una fase.
+- **Nessun test di M2 si cancella.** I test dei pacchetti v1–v3 e del checker proteggono la rigenerazione delle evidenze firmate (D-M2-69, sessioni cieche archiviate).
+  - Prendono un'etichetta `[m2_archive]`: restano nella Release ordinaria, perché lì costano poco, e nella completa.
+  - Escono dalla Debug ordinaria, come oggi `[slow]`.
+- **I test nuovi di M3 hanno etichette proprie** (`[gameplay]`, `[patterns]`, `[render]`), così ogni pista può lanciare in locale solo i suoi.
+- **Dettagli per l'implementazione** (osservazioni della review di M3.0a): `[m2_archive]` va solo sulle generazioni pesanti dei pacchetti, mentre i test rapidi del checker restano nella Debug ordinaria; la notturna confronta `github.sha` con l'`head_sha` dell'ultima esecuzione riuscita di `windows-ci-full.yml`, non con una finestra di 24 ore.
+- **CI sui branch delle piste:** basta la PR verso `main`; per un controllo prima della PR, `workflow_dispatch` sul branch.
+
+## 6. Sviluppo in remoto
+
+| Ambiente | Cosa offre (documentazione letta il 2026-12-09) | Cosa non può fare per CYMATICA |
+|---|---|---|
+| **Sessioni cloud di Claude Code** ([ambienti cloud](https://code.claude.com/docs/en/cloud-environments.md)) | VM Ubuntu 24.04 x86_64 con GCC, Clang, CMake, Ninja e Python. Script di setup fino a 5 minuti, con snapshot riusato. Rete «limited» di default (registri dei pacchetti, GitHub). Circa 4 vCPU, 16 GB e 30 GB. Clone fresco del repository; push solo di branch; `gh pr` bloccato (GraphQL), REST ammesso | La build è MSVC `/W4 /WX` e i preset hanno `condition: Windows`, quindi oggi il configure fallisce. Mancano WASAPI e il device audio. Niente GPU documentata, quindi niente render OpenGL né `VisualProbe` reale. **Nessun file ignorato:** niente venv, wheel, artifacts |
+| **Jules di Google** ([ambiente](https://jules.google/docs/environment/)) | VM Ubuntu temporanea, con gcc 13, clang 18, CMake 3.28, Ninja e Python 3.12. Setup «Run and Snapshot» riusato per i task successivi | Gli stessi limiti: niente Windows documentato. La pagina non dice nulla su rete né su come tornano i risultati |
+| **GitHub Actions Windows** (già in uso) | `windows-2025`, MSVC, build e test headless su ogni PR verso `main` e su richiesta | Non fa sviluppo interattivo, non ha audio né GPU utili; serve solo a verificare |
+| **Controllo remoto di questa macchina** (sessioni di Claude seguite da un altro dispositivo; per Gemini, l'IDE locale) | Il lavoro gira qui: MSVC, GPU, audio, artifacts e venv. Cambia solo il posto da cui lo si segue | Dipende dalla macchina accesa; non aggiunge capacità di calcolo |
+
+**Lettura:**
+- Il remoto Linux ha senso **solo** per il lavoro che non ha bisogno di Windows:
+  - documenti, ADR e ricerca;
+  - script Python, con le dipendenze installate dal registro;
+  - **la logica C++ pura** di M3.2a, M3.2b, M3.2c e M3.3 (schema, registry, pool, scheduler, generatore, fisica a 120 Hz). Questa però richiede D-M3-09.
+- **D-M3-09, preset Linux headless opzionale:**
+  - **Cosa prevede:** un preset Clang o GCC senza la condizione Windows, che compila solo le librerie e i test senza device. I test con golden legati alla toolchain MSVC (ADR-0001: PCM e hash) si marcano ed escludono su Linux.
+  - **Vantaggi:** lavoro remoto per le piste pure, e un primo controllo di portabilità, utile al target Android da preservare.
+  - **Costi:** un preset in più da mantenere, warning di un secondo compilatore, e forse una CI Linux. È un cambiamento d'infrastruttura, quindi serve l'approvazione esplicita del titolare (AGENTS §2).
+  - **Raccomandazione:** non introdurlo all'ingresso. Con i worktree locali, le PR e la CI Windows il parallelismo c'è già. Va riconsiderato se le piste pure finiscono ad aspettare la macchina locale.
+- **Restano sempre locali:** la build MSVC che fa fede, render e `VisualProbe`, l'audio, lo smoke run, il playtest del livello e gli ascolti.
+
+## 7. Parere di Gemini (2026-12-09) e come è integrato
+
+- **Accolti:**
+  - il collo di bottiglia iniziale sugli header (M3.1);
+  - le piste disgiunte per cartella;
+  - un solo owner per i file condivisi;
+  - `build/` separata per worktree e `artifacts/` isolata;
+  - le voci ereditate da M2.5 in M3;
+  - la valutazione realistica del remoto Linux, e la CI Windows come braccio remoto di verifica.
+- **Corretti dopo una verifica nel repository:**
+  - miniaudio non arriva da FetchContent, è in `third_party/`;
+  - condividere l'intero `FETCHCONTENT_BASE_DIR` fra build concorrenti non è sicuro, perché contiene anche le build delle dipendenze: si condividono solo i sorgenti (§5.2, punto 3);
+  - per il venv si preferisce il percorso assoluto alla junction;
+  - CL-MM-07 resta a M6 (ADR-0007 §8.2), non a M3.
+- **Aggiunti:**
+  - D-M3-07 (commit horizon);
+  - D-M3-10 (piano del playtest);
+  - i worktree vecchi in `.claude/worktrees/`, poi archiviati e rimossi in M3.0a;
+  - il limite di tre piste attive insieme.
+
+## 8. Cosa serve dal titolare
+
+1. Autorizzare l'ingresso di M3 e questa organizzazione, o correggerla.
+2. Confermare la ripartizione: musica a Gemini (M3.2e, D-M3-04, D-M3-07), grafica a Claude (M3.2d, D-M3-01, M3.4), il resto intercambiabile.
+3. Decidere D-M3-08 (worktree, script di preparazione, variabile d'ambiente in `scripts/build.ps1`) e, se lo vuole, D-M3-09 (preset Linux).
+4. Approvare le voci del giocatore elencate in D-M3-05 e la proposta sulla CI (§5.3).
+
+Dopo l'approvazione: ADR-0011 con D-M3-01..11, poi M3.1.

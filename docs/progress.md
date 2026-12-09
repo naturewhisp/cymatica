@@ -11,7 +11,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 
 | Campo | Valore |
 |---|---|
-| Milestone attiva | **M2 — Music Intent e musica procedurale v1.** M2.1–M2.4 concluse; **M2.5** con M2.5.0–M2.5.5 chiuse e **M2.5.6 in corso**: §2.1 build finale, §2.2 SPACE, §2.3 misura finale di AC-AO-02, §2.4 device, §2.5 ascolto dell'esperto e §2.6 dossier di qualità fatti; §2.7 review indipendente **OK** al round 2. **M2.5 e M2 chiuse il 2026-12-09** (decisione del titolare, riga 3 di D-M2-20). Prossima milestone: M3, non autorizzata |
+| Milestone attiva | **Nessuna in corso.** **M2 — Music Intent e musica procedurale v1** e la sua ultima sotto-fase **M2.5** sono chiuse dal 2026-12-09 (`9c0aacf`; review di chiusura OK al round 2, decisione del titolare, riga 3 di D-M2-20). **M3.0a** (chiusura delle voci ereditate da M2.5) è autorizzata ed eseguita; review OK al giro 2. **M3:** ingresso proposto ([proposta](M3_Entry_Proposal.md)), non autorizzato |
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
@@ -20,7 +20,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
 | Target prodotti | `cymatica_audio` (static lib), `cymatica_audio_diag` (static lib, solo diagnostica: cattura loopback di `device_probe_v1`), `cymatica_core` (static lib), `cymatica_replay` (static lib), `cymatica_cacp` (static lib), `cymatica_game` (app), `cymatica_tests` (test runner) |
-| Ultimo aggiornamento | 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`. Le voci precedenti sono nella cronologia qui sotto |
+| Ultimo aggiornamento | 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
 
 ## Punto di ripartenza (2026-12-09)
 
@@ -31,7 +31,8 @@ Il punto di ripartenza del 2026-11-10 e il suo ordine dei lavori sono completati
 | 1 | M2.5.6 §2.1–§2.6: build finale, SPACE, AC-AO-02 finale, device, ascolto del gate, dossier di qualità | **fatto** (2026-12-03/09) |
 | 2 | M2.5.6 §2.7: review indipendente iterativa (AGENTS §5.1.1) | **fatto**: round 1 NON OK, round 2 **OK** su `365f955` |
 | 3 | Decisione di chiusura del titolare (D-M2-20, [dossier](M2_5_6_Quality_Dossier.md) §4) | **fatto**: «Sì, chiudi M2.5», 2026-12-09 |
-| 4 | Ingresso di M3 (AGENTS §1.1): deliverable, criteri e decisioni aperte; le voci destinate a M3 (ADR-0007 §8.2: AG-MM-15, vettore f_s/4, DIF-M256-08, campi dei manifest) | **non autorizzato**: serve l'indicazione del titolare |
+| 4 | M3.0a: le voci destinate a M3 (ADR-0007 §8.2: AG-MM-15, vettore f_s/4, DIF-M256-08, campi dei manifest) e i worktree vecchi | **fatto** su autorizzazione del titolare; review indipendente **OK** al giro 2 |
+| 5 | Ingresso di M3 (AGENTS §1.1): [proposta](M3_Entry_Proposal.md) con deliverable, criteri e decisioni D-M3-01..11 | **proposto, non autorizzato**: serve l'indicazione del titolare |
 
 Lo storico del punto di ripartenza del 2026-11-10: il lavoro del 2026-11-09 e del 2026-11-10, committato su indicazione del titolare senza review, è stato poi riesaminato (review del consolidamento R1 e R2, CONS-01 chiuso).
 
@@ -4658,3 +4659,68 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
   - **M7:** timbri, percussioni, voci di D-M2-53.
 - **Stato dei profili:** A1–A3 `validated` sulla fixture; gli altri profili restano `accepted for implementation` (dossier §1.2).
 - **M2 è completa. M3 non è autorizzata:** l'ingresso richiede un'indicazione del titolare (AGENTS §1, §1.1).
+
+**Ingresso di M3: proposta (2026-12-09), `proposed`, non autorizzata.** [Documento](M3_Entry_Proposal.md), scritto su richiesta del titolare con il parere di Gemini dello stesso giorno, integrato e in parte corretto (§7).
+- **Contenuto:**
+  - deliverable e criteri di M3, con AC-AO-03 e le voci ereditate da M2.5;
+  - decisioni d'ingresso proposte D-M3-01..10 (poi D-M3-11, voce M3.0a);
+  - sotto-fasi M3.0–M3.5 con owner e revisore secondo AGENTS §5.4: grafica a Claude, musica a Gemini, il resto intercambiabile;
+  - Gantt con il percorso critico M3.0 → M3.1 → M3.2c → M3.3 → M3.4 → M3.5;
+  - regole per branch e worktree (§5);
+  - confronto degli ambienti remoti (§6).
+- **Inventario del materiale non versionato:**
+  - `build/` 3,2 GB e `artifacts/` 13 GB, di cui circa 2 GB non rigenerabili o riservati;
+  - venv e wheel ~290 MB;
+  - due worktree vecchi di M2.4 in `.claude/worktrees/`, uno con modifiche non committate, non toccati (archiviati e rimossi poi in M3.0a).
+- **Remoto:** le sessioni cloud di Claude e Jules sono VM Ubuntu, quindi niente MSVC, WASAPI né GPU documentata. Servono solo per documenti, Python e, con il preset Linux opzionale D-M3-09, la logica C++ pura. Raccomandazione: per ora worktree locali con PR e CI Windows.
+- **In attesa:** la revisione di Gemini del documento e la decisione del titolare (§8).
+
+**M3.0a: chiusura dei punti ereditati (2026-12-09), autorizzata dal titolare («Sì, procedi con M3.0a»).** Base `9c0aacf` più le modifiche non committate. Esiti per voce in ADR-0007 §8.2; dati in [m3_0a](research/experiments/m3_0a/).
+
+| Voce | Cosa cambia | Verifica |
+|---|---|---|
+| AG-MM-15 | `pickOnsetFrames` accorpa dal picco più alto, senza catene (`engine/cacp/onset.cpp`) | Test nuovo; i 64 seed di E3 sono identici all'archivio (0 differenze); la misura finale su S_f è identica (0 differenze); la parità con E1 è invariata rispetto al picker vecchio sullo stesso build (cambiano solo i tempi). `acao02_v1`: cambia solo la griglia esplorativa di Corpo con δ 0,02–0,20; il profilo congelato `37fb44b6…` (δ 0,30) è invariato |
+| Vettore f_s/4 (R-06) | Test di caratterizzazione del limiter a f_s/4 con fase −π/4 | Test nuovo, passa |
+| DIF-M256-08 | Rilascio della Trama calcolato in 64 bit | Test a 60 MHz; 48 e 44,1 kHz invariati |
+| Manifest | `endpoint` in `device_probe_v1`, `build_id` in `acao02_threshold_check_v1` | Test nuovi |
+| Worktree vecchi | I due worktree di M2.4 (base `e88a898`, già in `main`) salvati come patch e rimossi; i branch restano | Patch verificate con `git apply --check -R` prima della rimozione: `artifacts/scartato_worktree_*.patch`, SHA-256 `275c2a7c…` e `72d8989e…` |
+
+- **Build:** Release e Debug puliti, `/W4 /WX`, 0 warning, 361/361 test in entrambi.
+- **Golden:** `fixture_probe_v1` PASS, piano `0xcced6498e58e466c`, traccia `14195447651844631551`, PCM PASS. `acao02_threshold_check_v1` PASS.
+- **CI su `9c0aacf`:** success.
+- **Proposta d'ingresso aggiornata:** modalità «jukebox» diagnostica (§3.1, D-M3-11) e proposta sulla CI (§5.3), entrambe su richiesta del titolare, `proposed`.
+- **Prossimo passo:** revisione complessiva di Gemini ([prompt](M3_0a_Review_Prompt.md)), poi la decisione del titolare sull'ingresso di M3.
+
+**M3.0a: review indipendente, giro 1 (2026-12-09), Gemini.** Prompt: [M3_0a_Review_Prompt.md](M3_0a_Review_Prompt.md). **Verdetto: NON OK**, con 0 HIGH, 2 MED e 3 LOW. Gemini ha verificato la build Release (361/361) e i golden; non ha ripetuto la Debug.
+
+| Difetto | Grav. | Esito | Correzione |
+|---|---|---|---|
+| DIF-M30A-01 | MED | Confermato | Proposta: tutte e quattro le voci chiuse in M3.0a e tolte da M3.2e e dal Gantt; worktree vecchi registrati come archiviati; D-M3-10 e D-M3-11 in ordine, «D-M3-01..11». `progress.md` (stato, punto di ripartenza) e `docs/research/README.md` allineati: M2 e M2.5 chiuse, M3.0a eseguita, M3 proposta |
+| DIF-M30A-02 | MED | Confermato | D-M3-05 elenca le voci di DESIGN §6.2.1 e della open question 7 non coperte da `PlayerProfile_v1`; D-M3-03 cita le coordinate normalizzate e `m ≠ n` (spec §17.3); jukebox dopo M3.2b e M3.2d; ispezione multimodale incrociata al gate di M3.5 |
+| DIF-M30A-03 | LOW | Confermato | §5.2: le sorgenti condivise passano da una variabile d'ambiente letta da `scripts/build.ps1`, non da `CMakeUserPresets.json` |
+| DIF-M30A-04 | LOW | Confermato in parte | Il bordo del misuratore e la confusione fra i due valori erano veri. La spiegazione di Gemini sul −4,81 no: sul segnale del test, che partiva da +C con un coseno, il buffer intero dava −2,51 dBTP. La sonda di riconciliazione usa un seno con 48 000 frame, campioni −C, +C, +C, −C. Il test ora usa quel segnale: buffer intero −4,810 dBTP (come pubblicato), parte stazionaria −5,10 dBTP, entrambi controllati |
+| DIF-M30A-05 | LOW | Confermato | `endpointText` limita la lettura all'array e toglie una sequenza UTF-8 tagliata in coda; il test legge il manifest con `nlohmann::json::parse` (virgolette, backslash, array pieno, UTF-8 tagliato e intero) |
+
+- **Osservazioni non bloccanti, accolte nella proposta per quando si implementa la CI:** `[m2_archive]` solo sulle generazioni pesanti; la notturna confronta `github.sha` con l'ultima esecuzione riuscita, non una finestra di 24 ore. `build_id` senza `-dirty`: da valutare in M3.
+- **Dopo le correzioni:** Release e Debug puliti, `/W4 /WX`, 0 warning, 361/361 test in entrambi; `fixture_test` PASS con i golden invariati; misura finale di AC-AO-02 identica all'archivio (0 differenze). In attesa del giro 2.
+
+**M3.0a: review indipendente, giro 2 (2026-12-09), Gemini. Verdetto: OK**, 0 difetti aperti, DIF-M30A-01..05 chiusi.
+- **Verifiche di Gemini:**
+  - Release e Debug con `/W4 /WX`: 0 warning e 361/361 in entrambe, inclusi i test `[slow]`;
+  - `fixture_test` PASS con i golden invariati;
+  - 0 link rotti nei documenti toccati;
+  - nessun documento firmato modificato.
+- **DIF-M30A-04:** Gemini conferma per via analitica i due valori.
+  - Il primo campione dell'attacco vale −T/√2, cioè −4,810 dBTP sul buffer intero.
+  - A regime l'uscita vale ±T/√5. Con il bordo zero-padded del misuratore sulla finestra della sonda si ottiene −5,10 dBTP.
+  - Ritira la sua ipotesi del giro 1 sul coseno.
+- **Osservazioni non bloccanti:**
+  - Commento sul bordo del misuratore nel test f_s/4: corretto. Lo zero-padding vale a entrambi i lati.
+  - Ordine cronologico dei paragrafi in ADR-0007 §8.2: lasciato, perché l'esito è datato.
+  - `endpointText` assume UTF-8 valido prima della coda. Vale su WASAPI (`CP_UTF8`); da rivedere solo con backend nuovi.
+- **Smoke run interattivo** (`-Run -SmokeSeconds 4`, Release):
+  - exit 0, 222 frame, 55,3 FPS medi;
+  - `pure_seed=ELIGIBLE`, 0 sospensioni, shader e audio OK.
+
+  Dopo la correzione del commento, Release 361/361.
+- **M3.0a è pronta per il commit**, su approvazione del titolare. M3 resta non autorizzata.

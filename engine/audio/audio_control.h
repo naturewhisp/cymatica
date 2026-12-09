@@ -2,6 +2,7 @@
 
 #include "music_position.h"
 
+#include <array>
 #include <cstdint>
 #include <type_traits>
 
@@ -141,6 +142,9 @@ struct AudioDeviceReport {
     std::uint32_t internalPeriods{0};
     bool exclusive{false};
     bool mmcssActive{false};
+    // Name of the playback endpoint as the backend reports it, UTF-8, NUL-terminated (empty if unknown).
+    // Copied into a fixed buffer: the report outlives no pointer into the device (M3.0a, DIF-M256-04)
+    std::array<char, 256> endpointName{};
 };
 
 } // namespace cymatica::audio

@@ -4,9 +4,13 @@
 #include "audio_probe.h"
 #include "music_planner.h"
 
+#include <nlohmann/json.hpp>
+
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <fstream>
+#include <string>
 #include <vector>
 
 using namespace cymatica::audio;
@@ -287,4 +291,34 @@ TEST_CASE("Device clock is unavailable offline and auto routing stays on by defa
     CHECK_FALSE(s.valid);
     CHECK_FALSE(s.clientChanged);
     engine.shutdown();
+}
+
+TEST_CASE("device_probe_v1 manifest names the endpoint (M3.0a, DIF-M256-04 limit)", "[audio_engine][device_probe]") {
+    DeviceProbeResult r = completeDeviceRun();
+    const std::string name = "Cuffie (HyperX Cloud III) \"test\"";
+    std::copy(name.begin(), name.end(), r.device.endpointName.begin());
+    const auto endpointOf = [](const DeviceProbeResult& d) {
+        return nlohmann::json::parse(d.toJson()).at("device").at("endpoint").get<std::string>();
+    };
+    CHECK(endpointOf(r) == name);
+    DeviceProbeResult slash = completeDeviceRun();
+    const std::string withSlash = "Speakers \\ USB";
+    std::copy(withSlash.begin(), withSlash.end(), slash.device.endpointName.begin());
+    CHECK(endpointOf(slash) == withSlash);
+    CHECK(endpointOf(completeDeviceRun()).empty());
+    // A full array without terminator stays bounded (DIF-M30A-05)
+    DeviceProbeResult full = completeDeviceRun();
+    full.device.endpointName.fill('a');
+    CHECK(endpointOf(full) == std::string(256, 'a'));
+    // A UTF-8 sequence cut at the end is dropped, a complete one is kept
+    DeviceProbeResult cut = completeDeviceRun();
+    cut.device.endpointName.fill('\0');
+    std::fill(cut.device.endpointName.begin(), cut.device.endpointName.begin() + 254, 'a');
+    cut.device.endpointName[254] = static_cast<char>(0xE2);   // first two bytes of a three-byte sequence
+    cut.device.endpointName[255] = static_cast<char>(0x82);
+    CHECK(endpointOf(cut) == std::string(254, 'a'));
+    DeviceProbeResult whole = completeDeviceRun();
+    const std::string accented = "Cuffie \xC3\xA8";   // e with grave accent, complete two-byte sequence
+    std::copy(accented.begin(), accented.end(), whole.device.endpointName.begin());
+    CHECK(endpointOf(whole) == accented);
 }

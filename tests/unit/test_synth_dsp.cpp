@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <limits>
 #include <vector>
 
@@ -260,6 +261,43 @@ TEST_CASE("MasterLimiter keeps the estimated true peak under the ceiling on the 
     limiter.processBlock(adv6.data(), 2);
     // At L=0, sample 0 must not be zeroed by lookahead
     REQUIRE(std::abs(adv6[0]) > 0.40f);
+}
+
+TEST_CASE("MasterLimiter characterization at fs/4 with phase -pi/4 (R-06, AG-MM-10 reconciliation section 4.2)", "[synth_dsp][adversarial_limiter]") {
+    // The signal of the reconciliation probe (docs/research/experiments/inc5_math_model/limiter_probe.cpp):
+    // amp * sin(2 pi fs/4 n / fs - pi/4), 48000 frames, samples -C, +C, +C, -C. The curvature term of the detector
+    // sees them, so the limiter acts with margin. Two values, kept apart (DIF-M30A-04): the reconciliation
+    // published -4.81 dBTP over the whole buffer, attack included (measured here -4.810 at both amplitudes); after
+    // the first 4800 frames the output is lower, -5.10 dBTP. The start of the signal matters: with the same
+    // samples starting +C, +C, -C, -C the whole buffer gives -2.51 dBTP, because the attack depends on the first
+    // samples. So the test uses the probe's own phase and length.
+    constexpr std::uint32_t kFrames = 48000;
+    const double c = std::pow(10.0, -1.0 / 20.0);
+    for (const double amplitude : {c * std::sqrt(2.0), 2.0}) {   // samples at +-C (-1 dBFS), and overdrive
+        MasterLimiter limiter;
+        limiter.init(48000);
+        std::vector<float> x(kFrames * 2);
+        for (std::size_t n = 0; n < kFrames; ++n) {
+            const float v = static_cast<float>(amplitude * std::sin(2.0 * std::numbers::pi * 12000.0 * static_cast<double>(n) / 48000.0 - std::numbers::pi / 4.0));
+            x[n * 2] = v;
+            x[n * 2 + 1] = v;
+        }
+        CHECK(x[0] < 0.0f);   // -C, +C, +C, -C
+        CHECK(x[1 * 2] > 0.0f);
+        CHECK(x[2 * 2] > 0.0f);
+        CHECK(x[3 * 2] < 0.0f);
+        limiter.processBlock(x.data(), kFrames);
+        const float tpWhole = analysis::estimateTruePeakDbtp(x.data(), kFrames, 2);
+        // Steady part as in the probe: after the first 4800 frames, to the end of the buffer. The meter zero-pads
+        // at both ends of the slice, so the value includes the same edge overshoot as the published probe.
+        const float tpSteady = analysis::estimateTruePeakDbtp(x.data() + 2 * 4800, kFrames - 4800, 2);
+        CAPTURE(amplitude, tpWhole, tpSteady);
+        CHECK(tpWhole <= -1.0f);
+        CHECK(tpWhole <= -4.5f);    // as published (-4.81 dBTP): conservative at high frequency
+        CHECK(tpWhole >= -5.2f);
+        CHECK(tpSteady <= -4.5f);   // measured -5.10 dBTP
+        CHECK(tpSteady >= -6.5f);   // and not a collapse of the signal
+    }
 }
 
 TEST_CASE("VoiceAllocator Inc-2 renders 4 distinct role profiles and maintains backward compatibility", "[synth_dsp][role_profiles]") {

@@ -58,7 +58,8 @@ void VoiceAllocator::init(std::uint32_t sampleRate) noexcept {
     sampleRate_ = (sampleRate > 0) ? sampleRate : 48000;
     // 2 ms physical de-click ramp: floor(0.002 * fs_device) -> 96 @ 48 kHz, 88 @ 44.1 kHz
     declickFrames_ = std::max<std::uint32_t>(1u, sampleRate_ / 500u);
-    tramaReleaseFrames_ = std::max<std::uint32_t>(1u, sampleRate_ * 80u / 1000u); // kTramaReleaseSeconds, exact
+    // kTramaReleaseSeconds, exact; computed in 64 bits so no sample rate can overflow it (DIF-M256-08, M3.0a)
+    tramaReleaseFrames_ = static_cast<std::uint32_t>(std::max<std::uint64_t>(1u, static_cast<std::uint64_t>(sampleRate_) * 80u / 1000u));
     const float fs = static_cast<float>(sampleRate_);
     pulsoSweepMul_ = std::exp(-1.0f / (kPulsoSweepTauSeconds * fs));
     pulsoClickFrames_ = std::max<std::uint32_t>(1u, static_cast<std::uint32_t>(kPulsoClickSeconds * fs));

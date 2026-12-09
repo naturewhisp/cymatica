@@ -90,6 +90,7 @@ std::string Acao02ThresholdCheck::toJson() const {
                                 {"references", e.references}, {"detections", e.detections}, {"release_detections", e.releaseDetections}};
     }
     json j{{"scenario", "acao02_threshold_check_v1"},
+           {"build_id", CYMATICA_BUILD_ID},   // M3.0a: the limit declared in the M2.5.6 quality dossier
            {"decision", "ADR-0010 D-M2-65, D-M2-66, D-M2-68"},
            {"seed", seed},
            {"configuration", configuration},

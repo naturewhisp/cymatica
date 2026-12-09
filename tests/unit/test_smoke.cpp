@@ -43,6 +43,7 @@ TEST_CASE("Profiling histogram refuses access while the device runs (DIF-INC4-R3
     cymatica::audio::AudioDeviceReport report{};
     REQUIRE(engine.deviceReport(report));
     CHECK(report.internalPeriodFrames > 0);
+    CHECK(report.endpointName.back() == '\0');   // always terminated
 
     engine.stopTone();
     REQUIRE(engine.copyCallbackProfileHistogram(hist));

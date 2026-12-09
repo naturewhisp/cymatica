@@ -1,6 +1,7 @@
 #include "acao02_thresholds.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <nlohmann/json.hpp>
 
 #include <limits>
 
@@ -92,4 +93,12 @@ TEST_CASE("acao02 thresholds: a non-finite measure fails closed (DIF-M256-05)", 
             CHECK(v.roles[1].precisionExclReleasesOk == (measure != 2));
         }
     }
+}
+
+TEST_CASE("acao02 thresholds: the manifest records the build (M3.0a)", "[acao02_thresholds]") {
+    const Acao02ThresholdCheck c{};
+    const auto j = nlohmann::json::parse(c.toJson());
+    REQUIRE(j.contains("build_id"));
+    CHECK(j["build_id"].is_string());
+    CHECK_FALSE(j["build_id"].get<std::string>().empty());
 }
