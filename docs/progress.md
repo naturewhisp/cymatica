@@ -4586,3 +4586,20 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
 - **Resta per chiudere M2.5.6:**
   - il dossier di qualità e la regola di chiusura D-M2-20 (§2.6);
   - la revisione indipendente iterativa di AGENTS §5.1.1 (§2.7).
+
+**M2.5.6 §2.6: dossier di qualità (2026-12-09), proposta dell'agente.** [Documento](M2_5_6_Quality_Dossier.md).
+- **Livello 1:** ogni criterio della specifica §32 per M2.5 è PASS sulla build finale, con comandi ed evidenze. Ne resta fuori uno solo, la review indipendente §5.1.1, non ancora eseguita.
+- **`adapter_evidence_v1`:** rieseguito sulla build attuale: PASS. [Manifest](research/experiments/m25_6_final/adapter_evidence_v1_manifest.json), SHA-256 `ada905b3…dd0e`.
+- **AC-AO-01B:** non ripetuta, perché supplementare.
+- **CI:** Windows CI (full) su `37223a6`, esito success.
+- **Livello 2:** raggiunto in gran parte; in parte su due punti, le lead faticose (M7) e i cambi di tempo bruschi (M6).
+- **Livello 3:** a M6–M8.
+- **Regola di chiusura:**
+  - oggi **NON OK**, perché manca la review;
+  - dopo una review OK senza difetti, la proposta è la riga 3: «chiudibile sul piano tecnico», con i limiti registrati.
+  
+  La decisione finale è del titolare.
+- **Revisione di Gemini sul dossier (2026-12-09): OK per il commit**, con due note, integrate nel dossier:
+  - **Addendum (ADR-0007 §8):** la nuova §1.1 riporta clipping 0, limiter 0 con i limiti di aliasing di progetto, voice stealing 0, budget di 8 voci e ascolto.
+  - **Configurazioni di AGENTS §5.1.1:** Clean Release, Debug e Headless con `/W4 /WX`, più lo **smoke run interattivo** eseguito su `aae5e70` (runtime identico a `6ac2a11`): 4,01 s, `suspensions=0`, `pure_seed=ELIGIBLE`, audio e shader OK.
+- **Richiesta della review §5.1.1:** [M2_5_6_Closure_Review_Prompt.md](M2_5_6_Closure_Review_Prompt.md).
