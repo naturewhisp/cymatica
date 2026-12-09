@@ -30,6 +30,8 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-15 | Nessuna maschera di collisione nelle immagini di prova | Servono per capire i difetti? (D-AO-04) | D-M3-02 | aperta |
 | SEM-29 | Pattern solo sulla griglia dei sedicesimi | Terzine e poliritmi (specifica §11.3) | D-M3-03 | aperta |
 | SEM-30 | Ricarica contata dalla partenza del dash; contro un muro il Seme resta invulnerabile per tutti i 6 tick | Vanno bene per il validatore e per chi gioca? | D-M3-02 | aperta |
+| SEM-33 | Un solo pattern attivo per slot di 2 battute, senza sovrapporre due famiglie | Due pattern di ruoli diversi insieme (DESIGN §14.4), certificati dal validatore | D-M3-04 | aperta |
+| SEM-34 | Tempi di gioco limitati a 40–300 BPM e margine operativo fisso di 200 ms sul thread coordinatore | Ricalibrare margine e anticipo col costo reale del validatore (open question 5) | D-M3-07 | aperta |
 
 ## M5 — quando il gioco prende la sua sensazione
 
@@ -42,12 +44,16 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-20 | Nessuna misura dei ritardi reali e nessuna cattura dal vivo | Ritardo di comandi, schermo e audio; cattura durante il gioco (D-AO-05) | D-M3-02 | aperta |
 | SEM-21 | Opportunità tenue | Si nota abbastanza, quando varrà punti col Graze? Gemini, alla cieca, la trova da cercare | D-M3-01 | aperta |
 | SEM-31 | Le opportunità non compaiono nei livelli | Generarle, insieme a Graze e Risonanza (DESIGN §24 Q15) | D-M3-03 | aperta |
+| SEM-35 | Nessun suono dedicato all'accensione del preavviso | Eventuali suoni di preavviso (DESIGN §16.2), che anticipano il blocco di `L_audio` prima di `F_tel` | D-M3-07 | aperta |
 
 ## M6 — quando il gioco si adatta
 
 | ID | Oggi, in M3 | Da riaprire | Origine | Esito |
 |---|---|---|---|---|
 | SEM-22 | Difficoltà fissa, scelta nei file | Quali dei vincoli fissi di M3 diventano regolabili dal gioco | D-M3-03 | aperta |
+| SEM-36 | Brano del livello in forma fissa A–B–A′ di 40 battute in `4/4`, su tabelle chiuse di M2.5 | Forma aperta per `Infinite Resonance`, metri diversi dal `4/4` nel contenuto musicale, motivi generati di 4 battute (D-M2-56) e cambi di tempo graduali | D-M3-04 | aperta |
+| SEM-37 | Punteggio fisso di scelta famiglia e pausa ogni 6 slot pieni, senza leggere il giocatore né budget di sorpresa | `ExperienceTarget`, `PlayerModel`, `recoveryDebt`, `CandidateRetriever` (System 1), worker asincrono con deadline e ipotesi del budget condiviso di sorpresa (specifica §16.13) | D-M3-04, D-M3-07 | aperta |
+| SEM-39 | Le nuove coppie di tempo (`112–150 BPM`) e le tonalità più gravi (`Sib3..Do4`) di `LevelFormM3_v1` sono provate in M3 dal titolare, senza gate dedicato dell'esperto | Ascolto dell'esperto su registro e cambi di tempo (fuori ambito per l'ascoltatore agente, AGENTS §5.4 punto 5), insieme al timbro delle lead in M7 (ADR-0007 §8.1) | D-M3-04 | aperta |
 
 ## M7 — quando il gioco diventa bello
 
@@ -58,6 +64,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-25 | Seme di circa 5 pixel; tratteggio poco leggibile sui proiettili piccoli | Dimensioni e risoluzione, con occhi che non conoscono i segni. Prima occhiata in M3.2d | D-M3-01 | aperta |
 | SEM-26 | Prova di giocabilità con una persona sola | Più persone e dispositivi, secondo DESIGN §23 | D-M3-10 | aperta |
 | SEM-32 | Una figura di Chladni alla volta, senza parametri che si muovono | Fusioni e parametri dinamici (specifica §17.3) | D-M3-03 | aperta |
+| SEM-38 | Una sola tabella musica → pattern (stile Sintetico provvisorio) | Tabelle e pesi per archetipo (Sintetico, Organico e terzo archetipo) e verifica umana della riconoscibilità dei ritorni musicali e spaziali (specifica §16.13, DESIGN §23) | D-M3-04 | aperta |
 
 ## Dopo M7
 
