@@ -4571,3 +4571,18 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
   - **`brano.wav`:** è il loopback intero della corsa 1, 184,18 s; 0 campioni tagliati; scarto massimo 0,5 LSB; picco 0,548; nessun cambio di guadagno.
   - **Estratto di produzione (92–105 s):** identico al segnale suonato dal device (scarto massimo 0). La differenza B1 − produzione nell'estratto è −29,5 dB RMS.
   - **Bordi e testo:** dissolvenze di 10 ms; la pagina non contiene nomi di versione.
+
+**M2.5.6 §2.5: ascolto dell'esperto, risultati (2026-12-09).** [Risultati](research/M2_5_6_Expert_Gate_Listening_Results.md).
+- **Trascrizione:** le risposte sono trascritte verbatim prima della chiave ([risposte](research/experiments/m25_6_gate_listening/risposte_esperto.txt), SHA-256 (LF) `a2ecbb1e5c40d5ed5a79b9a4d374b869e7e60dca6e2264d5a8fd3c01793507c4`). La chiave è aperta solo dopo.
+- **Predizioni:** E1–E4 confermate; E5 senza predizione, chiusa per «frase».
+- **Esiti:**
+  - **E1:** nessun artefatto, quindi **U1 (HyperX Cloud III) è qualificata**. Tutti i criteri di D-M2-22 sono soddisfatti: controllo positivo, tre corse e ascolto.
+  - **E2:** cassa 7 su 7, nessun difetto di basso o melodia, quindi **A1, A2 e A3 sono `validated`** sul seed 1337 (ADR-0008 aggiornato). Margini del kick e J5 chiusi.
+  - **E3:** «lead un po' faticose su 3 minuti», classificato dall'esperto «gusto e potenziale problema». Non è un difetto, quindi D-M2-53 non si riapre; la voce va al registro §8.1, destinazione M7.
+  - **E4:** B0 superato e Corpo «uguali», quindi la diade resta a 2 ms e la voce si chiude.
+  - **E5:** «frase che si sviluppa»: la voce dubbia del seed 34 è chiusa come confermata.
+- **Suggerimento nuovo:** i cambi di tempo da veloce a lento sono bruschi (curva di BPM o modulazione ritmica). È entrato nel registro ADR-0007 §8.1 con destinazione M6.
+- **Lode:** «armonie col basso ineccepibili» sulla sezione B del seed 34, con l'armonia 2 e il Fa♯. È il primo ascolto umano del basso in un'alternativa di B (voce aperta da D-M2-57); le alternative 0 e 1 non sono ascoltate.
+- **Resta per chiudere M2.5.6:**
+  - il dossier di qualità e la regola di chiusura D-M2-20 (§2.6);
+  - la revisione indipendente iterativa di AGENTS §5.1.1 (§2.7).

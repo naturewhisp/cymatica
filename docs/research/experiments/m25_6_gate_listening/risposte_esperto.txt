@@ -1,0 +1,14 @@
+Risposte dell'esperto all'ascolto del gate di M2.5.6, incollate dal titolare il 2026-12-09.
+Trascritte verbatim prima di aprire la chiave. Pacchetto: cymatica_ascolto_gate_2026-12-03.zip (0386ab74...).
+
+1. click, buchi, gracchii o distorsioni: No.
+2. colpo di cassa (1-7): 7
+3. suono sbagliato o che stanca: Non particolarmente, forse le lead sono un po' faticose da ascoltare su 3 minuti. Gusto e potenziale problema.
+4. coppia 1: A me sembrano uguali, fare A-B è un po' più difficile senza aprire un editor audio ma mi sembrano uguali.
+   coppia 2: Anche qui non sento differenze particolari.
+5. melodia: FRase che si sviluppa.
+
+Altre osservazioni:
+I cambi di tempo risultano un po' bruschi quando si tratta di passare da un tempo più veloce ad uno più lento. Per renderli più naturali si può: modulare il BPM globale con una curva oppure fare delle modulazioni ritmiche calcolando quali valori di nota si avvicinano di più al BPM target.
+
+Melodia.wav: BELLISSIME LE ARMONIE COL BASSO! VERAMENTE INECCEPIBILI.
