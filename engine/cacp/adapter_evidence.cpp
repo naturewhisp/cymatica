@@ -67,6 +67,16 @@ std::vector<AdapterCheck> runAdapterRefusalCases(const TruthBundle& truth, const
         add("C0", "base result readable", false, "the base result is not a JSON object");
         return out;
     }
+    // The cases below mutate these members: a member of another type would throw (DIF-M256-06)
+    auto wrongType = [&](const char* key, bool wantArray) {
+        if (!base.contains(key)) return false;
+        const json& m = base[key];
+        return wantArray ? !m.is_array() : !m.is_object();
+    };
+    if (wrongType("evaluator", false) || wrongType("access", false) || wrongType("input_hashes", true)) {
+        add("C0", "base result readable", false, "evaluator, access or input_hashes has the wrong JSON type");
+        return out;
+    }
     auto run = [&](const json& r) { return checkEvaluation(truth, r.dump(), sealedHashes); };
     const CheckReport c1 = run(base);
     const auto baseOutcomes = outcomes(c1);
@@ -235,11 +245,16 @@ AdapterEvidenceRun runAdapterEvidenceV1(const std::string& sealedDir, const std:
         // A2, A3: files on disk against the truth
         auto compareDir = [&](const std::string& dir, const std::set<std::string>& allowedExtra) {
             std::ostringstream d;
-            bool ok = fs::is_directory(dir);
+            std::error_code ec;   // no filesystem exception escapes (DIF-M256-06)
+            bool ok = fs::is_directory(dir, ec) && !ec;
             std::set<std::string> seen;
             if (ok) {
-                for (const auto& e : fs::directory_iterator(dir)) {
-                    if (!e.is_regular_file()) { ok = false; d << " non-file:" << e.path().filename().string(); continue; }
+                fs::directory_iterator dirIt(dir, ec);
+                if (ec) { ok = false; d << " unreadable: " << ec.message(); }
+                for (; !ec && dirIt != fs::directory_iterator(); dirIt.increment(ec)) {
+                    const auto& e = *dirIt;
+                    std::error_code fec;
+                    if (!e.is_regular_file(fec) || fec) { ok = false; d << " non-file:" << e.path().filename().string(); continue; }
                     const std::string name = e.path().filename().string();
                     if (allowedExtra.contains(name)) continue;
                     seen.insert(name);
@@ -248,6 +263,7 @@ AdapterEvidenceRun runAdapterEvidenceV1(const std::string& sealedDir, const std:
                     if (it == truth->publicBlindFiles.end()) { ok = false; d << " extra:" << name; }
                     else if (!h || *h != it->second) { ok = false; d << " hash:" << name; }
                 }
+                if (ec) { ok = false; d << " iteration error: " << ec.message(); }
                 for (const auto& [name, h] : truth->publicBlindFiles) {
                     if (!seen.contains(name)) { ok = false; d << " missing:" << name; }
                 }

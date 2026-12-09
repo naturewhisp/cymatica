@@ -115,4 +115,14 @@ TEST_CASE("adapter_evidence_v1: the cases can fail", "[adapter_evidence]") {
     const auto bad = runAdapterRefusalCases(t, kSealed, "not json");
     REQUIRE(bad.size() == 1);
     CHECK_FALSE(bad[0].passed);
+    // Members of the wrong JSON type are refused, not thrown (DIF-M256-06)
+    for (const char* key : {"evaluator", "access", "input_hashes"}) {
+        json wrong = adapterResult(t);
+        wrong[key] = "a string";
+        std::vector<AdapterCheck> w;
+        REQUIRE_NOTHROW(w = runAdapterRefusalCases(t, kSealed, wrong.dump()));
+        REQUIRE(w.size() == 1);
+        CHECK(w[0].id == "C0");
+        CHECK_FALSE(w[0].passed);
+    }
 }

@@ -2,6 +2,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <limits>
+
 using namespace cymatica::cacp;
 
 namespace {
@@ -70,4 +72,24 @@ TEST_CASE("acao02 thresholds: equal passes, below fails, unmeasured is inconclus
     // A FAIL elsewhere wins over the missing role
     roles[0].recall50 = 0.5;
     CHECK(acao02ThresholdVerdict(roles).status == "FAIL");
+}
+
+TEST_CASE("acao02 thresholds: a non-finite measure fails closed (DIF-M256-05)", "[acao02_thresholds]") {
+    const double bad[] = {std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity(),
+                          -std::numeric_limits<double>::infinity()};
+    for (const double x : bad) {
+        for (int measure = 0; measure < 3; ++measure) {
+            auto roles = atThresholds();
+            auto& e = roles[1];
+            if (measure == 0) e.recall50 = x;
+            if (measure == 1) e.precision50 = x;
+            if (measure == 2) e.precisionExclReleases = x;
+            const auto v = acao02ThresholdVerdict(roles);
+            CHECK(v.status == "FAIL");
+            CHECK(v.roles[1].status == "FAIL");
+            CHECK(v.roles[1].recallOk == (measure != 0));
+            CHECK(v.roles[1].precisionOk == (measure != 1));
+            CHECK(v.roles[1].precisionExclReleasesOk == (measure != 2));
+        }
+    }
 }

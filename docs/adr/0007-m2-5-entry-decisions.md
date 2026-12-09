@@ -1,7 +1,7 @@
 # ADR-0007 — Ingresso in M2.5: sotto-fasi, checkpoint e calendario delle decisioni
 
 - **Data:** 2026-11-03
-- **Stato:** `accepted for implementation`: D-M2-17..20 approvate dal titolare il 2026-11-04 (fase M2.5.0); D-M2-21..29, decisioni di CP-1, approvate il 2026-11-16 (§10). Le altre decisioni del §5 restano ai rispettivi checkpoint. M2.5.1 è autorizzata dal titolare; stato in [progress.md](../progress.md).
+- **Stato:** `accepted for implementation`: D-M2-17..20 approvate dal titolare il 2026-11-04 (fase M2.5.0); D-M2-21..29, decisioni di CP-1, approvate il 2026-11-16 (§10). Le altre decisioni del §5 restano ai rispettivi checkpoint. Le decisioni dei checkpoint successivi sono in [ADR-0008](0008-m2-5-cp3-adoptions.md), [ADR-0009](0009-m2-5-cp4-decisions.md) e [ADR-0010](0010-m2-5-cp5-decisions.md). Al 2026-12-09 M2.5.0–M2.5.5 sono chiuse e M2.5.6 è alla review di chiusura; stato in [progress.md](../progress.md).
 - **Milestone:** M2 — sottofase M2.5, «Integrazione e verifica finale».
 - **Owner:** coordinatore dello sviluppo, su richiesta del titolare del 2026-11-03: dividere M2.5 in sotto-fasi con checkpoint, chiudere i punti aperti e rinviare le decisioni al momento opportuno anziché prenderle tutte all'ingresso.
 - **Gerarchia:** Specifica > DESIGN > AGENTS > ADR > piano operativo > ricerca. Questo ADR **organizza** M2.5 e non modifica:
@@ -152,7 +152,7 @@ Ogni fase che tocca il codice si chiude con build Release, Debug e Headless, 0 w
 | DIF-INC4-R3-05 | M2.5.1 |
 | Qualificazione realtime su device | baseline in M2.5.1, gate in M2.5.6 |
 | Limiti della baseline (underrun non esposti, PCM non confrontato, carico non misurato, una sola uscita) | M2.5.1, estensione del §3 |
-| R-06, guasti latenti | M2.5.1 per quelli toccati da M2.5.3–4 (`barsPerPhrase`, `phrasePhase`, trasposizione al bordo, pad incrociati); gli altri in M2.5.6 o rinvio motivato |
+| R-06, guasti latenti | M2.5.1 per quelli toccati da M2.5.3–4 (`barsPerPhrase`, `phrasePhase`, trasposizione al bordo, pad incrociati); gli altri in M2.5.6 o rinvio motivato. **Esito a M2.5.6 (2026-12-09): rinvio motivato**, dettagli nel §8.2 |
 | «Â§» nel manifest; OSS-5e.3b-R2-01 | M2.5.1 |
 | 0 warning contati solo sui log (`/WX` assente) | M2.5.1: decidere se farne un controllo automatico |
 | OSS-M2.4-CL-02, test in parallelo | M2.5.1 se i percorsi di uscita sono indipendenti, altrimenti rinvio |
@@ -226,6 +226,42 @@ Registro unico dei suggerimenti raccolti il [2026-10-28](../m2_4_human_listening
 | Non rincorrere un synth universale: modulazioni e algoritmi efficienti sono una sfida enorme | Vincolo per R-M25-9 e D-M2-19: aggiungere solo ciò che serve al suono di CYMATICA |
 | I cambi di tempo da veloce a lento sono «un po' bruschi»: modulare il BPM globale con una curva, oppure modulazioni ritmiche scegliendo i valori di nota più vicini al BPM di arrivo ([ascolto del gate, 2026-12-09](../research/M2_5_6_Expert_Gate_Listening_Results.md)); classificazione D-M2-52: mestiere | **M6**, con forma e sviluppo. La rampa richiede di estendere `MusicClock` con un ADR, come già annotato per F3 (§5); la modulazione metrica è un'alternativa senza rampa. Contenuto congelato in M2.5 (D-M2-61) |
 | Le «lead» sono «un po' faticose da ascoltare su 3 minuti» ([ascolto del gate, 2026-12-09](../research/M2_5_6_Expert_Gate_Listening_Results.md)); etichetta sua: «gusto e potenziale problema» | **M7**, con il timbro di Vettore e le voci sospese di D-M2-53 (LFO, saturazione, supersaw). Non riapre D-M2-53 ora: non indicata come difetto (regola E3 della [pre-registrazione](../research/M2_5_6_Expert_Gate_Listening_Preregistration.md)). Verifica: un ascolto di durata almeno pari al brano, a M7 |
+
+### 8.2 Esiti alla chiusura di M2.5 (2026-12-09)
+
+Riesame di tutte le voci di §8.1 con scadenza in M2.5 (CP-1 … CP-5, M2.5.x) che non avevano ancora un esito finale registrato (rilievo DIF-M256-02 della review di chiusura). Le voci già chiuse nella tabella non si ripetono. «Validata» significa confermata all'ascolto del gate del 2026-12-09 ([risultati](../research/M2_5_6_Expert_Gate_Listening_Results.md)).
+
+| Voce di §8.1 | Esito |
+|---|---|
+| Linea di basso (urgente), F7 e CP-2 | **Adottata e validata:** D-M2-57 ([ADR-0008](0008-m2-5-cp3-adoptions.md)) |
+| Kick: più peso nelle basse e durata | **Adottata e chiusa:** D-M2-31, D-M2-35, D-M2-37; cassa 7/7 al gate |
+| Kick «più presente», «manca un basso» (2026-11-19) | **Adottate e validate:** A3 (click +3 dB, D-M2-58) e A2 (D-M2-57) |
+| Kick ad altezza fissa | **Adottata e validata:** D-M2-58, Do2 in ogni sezione |
+| Basso più presente, livello −3 LU; «mezzo/un dB più alto» | **Adottata e validata** a −3 LU (D-M2-57); al gate «armonie col basso ineccepibili». La seconda voce, di gusto, è **chiusa** senza modifica |
+| Variazione melodica dopo il secondo loop; «tutt'altro motivo»; «composizione classica con cambi di melodia» | **Adottate con A1 e validate:** melodia T3 (D-M2-56), al gate «frase che si sviluppa». La generazione procedurale dei motivi di 4 battute è un obiettivo di **M6** (specifica §32, emendamento D-M2-56) |
+| Backbeat e ghost notes per ancorare il metro (F1, CP-2) | **Àncora metrica adottata:** D-M2-40, chiusa da D-M2-51. **Ghost notes rinviate a M7:** richiedono percussioni (D2 del [dossier delle adozioni](../M2_5_CP3_Adoption_Dossier.md)) |
+| Più suoni percussivi a strati; drumkit campionato; kick campionato; VST open source | **Rinviate a M7** con R-M25-9 (D2, D-M2-53, indicazione del titolare: non anticipare) |
+| Sistema di accenti; basso e batteria legati; giocare con gli accenti; più groove sul basso | **Rinviate a M6** con D1 (esito del 2026-12-02 sulla voce del kick «non incollato»); l'indagine I8 è archiviata |
+| Transizioni meno brusche (F3, CP-3); passaggi A→B e B→A′ «bruschi» | **Chiusa a CP-3** come C1 (rampa non dimostrata, 4 su 6). **Riaperta** dal rilievo del gate sui cambi di tempo, che ha già la sua voce: **M6** (§8.1, ultima riga ma una) |
+| Chiptune «acido» | **Resta uno spike** (D-M2-51); **M7** con R-M25-9 |
+| Timbri: due saw «stancano in fretta» | **Confermata a M7** al riesame di CP-4 (esito di D-M2-53, [ADR-0009](0009-m2-5-cp4-decisions.md)); converge con il rilievo del gate sulle lead (§8.1, ultima riga) |
+| Calo a 1:44, armonia «praticamente due» voci | **Superata dal materiale di A1:** il Vettore di B è riscritto da T3, con la risposta della F a respiro pieno. Nessuna misura mirata; nessun rilievo al gate. **Chiusa** |
+| Si torna troppo alla nota «casa» | **Scartata dalla sua regola** (C4: «casa ridotta» di I9 ter) e superata da A1. **Chiusa** |
+| La forza dell'arrangiamento è la novità | **Principio di mestiere**, letto con D-M2-32: nessuna azione |
+| Giudicare le parti nel contesto | **Adottata** nel protocollo: il pacchetto del gate fa ascoltare il brano intero, con poche coppie (D-M2-70) |
+| Larghezza stereo a orecchio (F2) | **Chiusa** con D-M2-34 (Trama centrata) e la chiusura di F2b (D-M2-53, confermata a CP-4) |
+| Rumore rosa e curve isofoniche (R-M25-1, M2.5.2) | **Chiusa senza quel metodo:** la loudness per stem è in M2.5.1c; i livelli sono decisi con le misure di D-M2-30 e l'ascolto (D-M2-31, D-M2-33, D-M2-36, D-M2-37). Con il timbro, a **M7**, si può riprendere |
+| Nessun compressore di default | **Adottata:** sul master c'è solo il limiter di sicurezza, e il guadagno ridotto è 0 dB |
+| Viste con nomi di strumenti e griglia (P-M25-08) | **Adottata** in M2.5.1c |
+| Null test del rilascio e ipotesi dei 2 ms (H-03) | **Chiuse:** D-M2-59 (Trama 80 ms, gli altri ruoli 2 ms, [ADR-0009](0009-m2-5-cp4-decisions.md)) e, per Corpo, la prova E4 del gate: coppia «uguale», controllo B0 superato. La diade resta a 2 ms |
+
+**R-06, guasti latenti restanti (rinvio motivato, D-M2-18).** Quelli toccati da M2.5.3–4 sono stati caratterizzati in M2.5.1. Gli altri tre restano aperti, senza effetto osservato sul materiale congelato:
+
+- **CL-MM-07, tracker contro motore:** il planner sceglie la voce con lo `startFrame` minore, l'allocatore quella con l'inviluppo più basso. Correggerlo cambia le decisioni del planner, quindi la policy e i golden; il contenuto è congelato (D-M2-61). **Destinazione: M6**, con il planner. Verifica: test di caratterizzazione, poi allineamento con bump di policy.
+- **AG-MM-15, catena di fusione** in `pickOnsetFrames`. È confermata come lacuna di test, con effetto minore sul materiale (nessuna fusione sui mancati). Correggerla cambierebbe le misure di AC-AO-02 appena qualificate. **Destinazione: M3**, all'estensione del CACP con `VisualProbe`: prima un test di caratterizzazione, poi la correzione con una nuova misura sui seed di E3.
+- **Vettore f_s/4 nel test del limiter:** il comportamento è smentito come difetto (−4,81 dBTP, conservativo); manca solo un test più stretto. **Destinazione: M3**, nella stessa micro-fase di test.
+
+**Hardening rinviato (DIF-M256-08).** Il calcolo `sampleRate_ * 80u / 1000u` di D-M2-59 (`voice_allocator.cpp`) andrebbe in overflow solo oltre 53,7 MHz, frequenza irraggiungibile. Non si tocca `engine/audio` per non cambiare il runtime qualificato `6ac2a11`. **Destinazione: M3**, al primo cambiamento del runtime audio: calcolo in `std::uint64_t`, con un test.
 
 ## 9. Verifica di M2.5.0
 

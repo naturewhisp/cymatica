@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <vector>
@@ -16,6 +17,11 @@ namespace {
 
 constexpr std::uint64_t kReferenceSeed = 1337;
 constexpr std::size_t kCaptureFrames = 8'900'000;   // as acao02_v1 and threshold_verification_v1
+
+// A non-finite measure (NaN or infinity) never meets a threshold: fail closed (DIF-M256-05)
+bool meets(double measure, double threshold) {
+    return std::isfinite(measure) && measure >= threshold;
+}
 
 } // namespace
 
@@ -30,9 +36,9 @@ ThresholdVerdict acao02ThresholdVerdict(const std::array<RoleSetEvaluation, kRol
             allPass = false;
             continue;
         }
-        out.recallOk = roles[r].recall50 >= t[r].recall;
-        out.precisionOk = roles[r].precision50 >= t[r].precision;
-        out.precisionExclReleasesOk = roles[r].precisionExclReleases >= t[r].precisionExclReleases;
+        out.recallOk = meets(roles[r].recall50, t[r].recall);
+        out.precisionOk = meets(roles[r].precision50, t[r].precision);
+        out.precisionExclReleasesOk = meets(roles[r].precisionExclReleases, t[r].precisionExclReleases);
         const bool ok = out.recallOk && out.precisionOk && out.precisionExclReleasesOk;
         out.status = ok ? "PASS" : "FAIL";
         anyFail = anyFail || !ok;

@@ -32,8 +32,12 @@ constexpr double kToleranceS = 0.050;
 constexpr double kClipFadeS = 0.010;
 
 // 2 ms is the production release: no override at all, so the baseline is the shipped behaviour
+// A non-finite or non-positive duration has no override (0); a huge one saturates (DIF-M256-07)
 std::uint32_t releaseFramesOf(double ms) {
-    return ms == 2.0 ? 0U : static_cast<std::uint32_t>(std::llround(ms * kFs / 1000.0));
+    if (ms == 2.0 || !std::isfinite(ms) || ms <= 0.0) return 0U;
+    const double frames = std::round(ms * kFs / 1000.0);
+    constexpr auto kMax = std::numeric_limits<std::uint32_t>::max();
+    return frames >= static_cast<double>(kMax) ? kMax : static_cast<std::uint32_t>(frames);
 }
 
 std::string msLabel(double ms) {

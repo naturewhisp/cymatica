@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cmath>
+#include <limits>
 #include <vector>
 
 using namespace cymatica::cacp;
@@ -56,4 +57,17 @@ TEST_CASE("H-03: median_db is the 50th percentile on an asymmetric vector", "[re
     REQUIRE(percentileLinear(odd, 50.0) == -9.0);
     REQUIRE(std::abs(percentileLinear(odd, 0.5) + 98.2) < 1e-9); // q is a percentage, not a fraction
     REQUIRE(medianDb({-100.0, 0.0, -2.0, -6.0}) == -4.0);       // even count: mean of the two central values
+}
+
+TEST_CASE("H-03: windows and cut ratios near UINT64_MAX do not overflow (DIF-M256-07)", "[release_null]") {
+    constexpr auto kMax = std::numeric_limits<std::uint64_t>::max();
+    const std::array<std::uint64_t, 2> starts{8, kMax - 1};
+    const auto mask = windowMask(starts, kMax, 10);   // s + length would wrap around
+    for (std::size_t f = 0; f < 10; ++f) REQUIRE(mask[f] == (f >= 8));
+    const std::vector<double> mix(20, 0.5);
+    const std::array<std::uint64_t, 2> cuts{kMax - 1, 2};
+    const auto r = cutRatioDb(mix, mix, cuts, kMax);
+    REQUIRE(r.size() == 2);
+    REQUIRE(r[0] == -1000.0);   // window past the signal: no residual
+    REQUIRE(r[1] == 0.0);       // runs to the end of the signal
 }

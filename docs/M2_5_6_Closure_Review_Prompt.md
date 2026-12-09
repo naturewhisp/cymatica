@@ -27,3 +27,17 @@ Non aprire file CHIAVE_* né la cartella artifacts/sealed: non servono alla revi
 
 Verdetto: OK o NON OK. Per NON OK elenca i difetti numerati (DIF-M256-NN), con gravità, posizione, problema e correzione proposta. Il ciclo si ripete finché il verdetto è OK senza difetti aperti.
 ```
+
+## Round 2
+
+```text
+Round 2 della review di chiusura di M2.5 (AGENTS.md §5.1.1), sul repository locale, dopo il tuo round 1 NON OK su cfbde87.
+
+Verifica le correzioni di DIF-M256-01..08, elencate nell'ultima voce di docs/progress.md, con git diff cfbde87..HEAD:
+- documenti: testa di docs/progress.md, ADR-0007 §8.2 (nuovo) e intestazione, docs/research/README.md, docs/M2_5_6_Quality_Dossier.md §1.2 e limiti;
+- codice offline: engine/cacp/acao02_thresholds.cpp, adapter_evidence.cpp, release_ab.{h,cpp}, release_null.cpp e i test relativi;
+- DIF-M256-08: rinvio motivato a M3 in ADR-0007 §8.2. Conferma che git diff 6ac2a11..HEAD su engine/audio ed engine/core è vuoto.
+
+Riesegui almeno Release da zero con -Test -Headless -WarningsAsErrors; Debug se il tempo lo consente.
+Stesse regole: non aprire file CHIAVE_* né artifacts/sealed. Verdetto OK o NON OK, con i difetti numerati che restano.
+```

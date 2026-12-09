@@ -5,6 +5,7 @@
 #include "release_ab.h"
 #include "voice_allocator.h"
 
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -302,4 +303,16 @@ TEST_CASE("release_ab_v1 R2 short-IOI sub-hypothesis: the unmatched Trama refere
     // The causal explanation is never decided by this scenario
     const cymatica::cacp::ReleaseAbResult r;
     CHECK(r.r2Causal.outcome == "INCONCLUSIVE");
+}
+
+TEST_CASE("release_ab: override frames of a release, with invalid and huge durations (DIF-M256-07)", "[release_ab]") {
+    using cymatica::cacp::releaseOverrideFrames;
+    CHECK(releaseOverrideFrames(2.0) == 0U);     // production: no override
+    CHECK(releaseOverrideFrames(30.0) == 1440U);
+    CHECK(releaseOverrideFrames(80.0) == 3840U);
+    CHECK(releaseOverrideFrames(0.0) == 0U);
+    CHECK(releaseOverrideFrames(-5.0) == 0U);
+    CHECK(releaseOverrideFrames(std::numeric_limits<double>::quiet_NaN()) == 0U);
+    CHECK(releaseOverrideFrames(std::numeric_limits<double>::infinity()) == 0U);
+    CHECK(releaseOverrideFrames(1e300) == std::numeric_limits<std::uint32_t>::max());
 }

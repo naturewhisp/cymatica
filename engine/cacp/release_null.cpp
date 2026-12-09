@@ -32,7 +32,8 @@ using nlohmann::json;
 std::vector<bool> windowMask(std::span<const std::uint64_t> starts, std::uint64_t length, std::size_t frames) {
     std::vector<bool> m(frames, false);
     for (const auto s : starts) {
-        for (std::uint64_t f = s; f < s + length && f < frames; ++f) m[static_cast<std::size_t>(f)] = true;
+        // f - s < length cannot overflow, unlike s + length near UINT64_MAX (DIF-M256-07)
+        for (std::uint64_t f = s; f < frames && f - s < length; ++f) m[static_cast<std::size_t>(f)] = true;
     }
     return m;
 }
@@ -81,7 +82,11 @@ std::vector<double> cutRatioDb(std::span<const double> residual, std::span<const
     const std::size_t n = std::min(residual.size(), mix.size()) / 2;
     for (const auto cut : cuts) {
         double r = 0.0, m = 0.0;
-        for (std::size_t f = static_cast<std::size_t>(cut); f < cut + frames && f < n; ++f) {
+        if (cut >= n) {   // the window starts past the signal; also avoids cut + frames overflowing (DIF-M256-07)
+            out.push_back(-1000.0);
+            continue;
+        }
+        for (std::size_t f = static_cast<std::size_t>(cut); f < n && f - static_cast<std::size_t>(cut) < frames; ++f) {
             for (std::size_t c = 0; c < 2; ++c) {
                 r += residual[2 * f + c] * residual[2 * f + c];
                 m += mix[2 * f + c] * mix[2 * f + c];

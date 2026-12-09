@@ -27,7 +27,7 @@
 | **Trace deterministico** | Golden di trace, piano e PCM in `fixture_test`; `procedural_v1`; riproducibilità di E3 dopo il riordino del codice (manifest identico) | `full_m2_suite`; `threshold_verification_v1` | **PASS**, per la toolchain fissata (ADR-0001) |
 | **Callback che esegue soltanto** | `profile_test` PASS; test di zero allocazioni fra i 355. Sul device: callback massima 0,20–0,45 ms, intervallo massimo 17,3–17,6 ms, MMCSS attivo | `full_m2_suite`; manifest delle corse | **PASS**. Default MMCSS invariato; R-M25-10 rinviata a M5 (P4) |
 | **Device (D-M2-22)** | Uscita U1, HyperX Cloud III, qualificata: `glitchcal` superato; tre corse con S1 0,81 ≥ 0,70 e S2 65 ms ≤ 200 ms; 0 salti oltre 5 ms; ascolto senza artefatti | [Pre-registrazione P2](research/M2_5_6_P2_Device_Qualification_Preregistration.md); `progress.md` §2.4 | **PASS** su U1. Una sola uscita dichiarata |
-| **Build, configurazioni e CI** (le quattro configurazioni di AGENTS §5.1.1) | **Clean Release** e **Debug** da zero, `/W4 /WX`, 0 warning, 355/355; **Headless:** gli stessi test con il preset `-headless`, senza i test `device`; **smoke run interattivo** su Release (`aae5e70`, runtime identico a `6ac2a11`): 4,01 s, finestra e audio OK, `suspensions=0`, `pure_seed=ELIGIBLE`. Windows CI su `6ac2a11` e Windows CI (full) su `37223a6`: success | `scripts/build.ps1 -Clean -Test -Headless -WarningsAsErrors` (Release e Debug); `scripts/build.ps1 -Run -SmokeSeconds 4 -WarningsAsErrors`; [CI](https://github.com/naturewhisp/cymatica/actions/runs/47209355976) | **PASS** |
+| **Build, configurazioni e CI** (le quattro configurazioni di AGENTS §5.1.1) | **Clean Release** e **Debug** da zero, `/W4 /WX`, 0 warning, 355/355; **Headless:** gli stessi test con il preset `-headless`, senza i test `device`; **smoke run interattivo** su Release (`aae5e70`, runtime identico a `6ac2a11`): 4,01 s, finestra e audio OK, `suspensions=0`, `pure_seed=ELIGIBLE`. Windows CI su `6ac2a11` e Windows CI (full) su `37223a6`: success | `scripts/build.ps1 -Clean -Test -Headless -WarningsAsErrors` (Release e Debug); `scripts/build.ps1 -Run -SmokeSeconds 4 -WarningsAsErrors`; [CI su `6ac2a11`](https://github.com/naturewhisp/cymatica/actions/runs/47209355976), [CI (full) su `37223a6`](https://github.com/naturewhisp/cymatica/actions/runs/48333215869) | **PASS** |
 | **Review indipendente iterativa** (AGENTS §5.1.1) | — | — | **Non ancora eseguita:** è il passo successivo (§2.7). Fino al suo OK il livello 1 non è completo |
 
 ### 1.1 Dossier di qualità dell'addendum (ADR-0007 §8)
@@ -44,8 +44,20 @@ Dati da `procedural_v1` in `full_m2_suite`, build `a8a28b9` con runtime identico
 
 **Limiti dichiarati del livello 1:**
 - **Device:** tre corse su un'uscita non stimano gli eventi rari.
-- **Manifest:** quelli di `device_probe_v1` e di `acao02_threshold_check_v1` non riportano rispettivamente il nome dell'endpoint e il `build_id`. Sono documentati in `progress.md` e da aggiungere in una fase successiva.
+- **Manifest:** quelli di `device_probe_v1` e di `acao02_threshold_check_v1` non riportano rispettivamente il nome dell'endpoint e il `build_id`. Sono documentati in `progress.md`. **Destinazione: M3**, al primo cambiamento del runtime dopo `6ac2a11`, con un test che ne verifica la presenza.
 - **Loopback:** copre il percorso fino al mixer di Windows; il tratto USB fino alle cuffie è coperto dagli ascolti diretti del titolare.
+
+### 1.2 Stato dei profili (ADR-0007 §5, «stato dei profili non validati»)
+
+| Profilo o tabella | Stato al gate |
+|---|---|
+| A1 `t3-melody-v1` (D-M2-56), A2 `bass-v2-v1` (D-M2-57), A3 kick Do2 (D-M2-58) | **`validated`** all'ascolto del gate, sulla fixture del seed 1337 (e sul seed 34 per la forma della melodia). Non si estende ad altri seed o contenuti |
+| `planner-scoring-v2-experimental` | `accepted for implementation`, **non `validated`** |
+| `stem_onset_profile_v2`, soglie di D-M2-65 e D-M2-66 | `accepted for implementation`: verificate sui seed 1–64 (E3) e sulla misura finale, **non `validated`** come profilo percettivo |
+| `presence_profile_v1`, `presence_stats_v2` | `accepted for implementation`, **non `validated`** |
+| `fixture-variants-v1` e le altre tabelle d'autore della fixture | `accepted for implementation`, **non `validated`** oltre le alternative ascoltate |
+| `descriptors_v1` (D-M2-60) | `accepted for implementation`, **non `validated`** |
+| `PlayerProfile_v1` | `accepted for implementation` (M1); taratura e validazione a M5/M7, fuori da M2.5 |
 
 ## 2. Livello 2 — credibilità musicale (obiettivo, non vincolante)
 

@@ -91,7 +91,8 @@ struct ReleaseAbResult {
 [[nodiscard]] HypothesisOutcome evaluateR2ShortIoi(const std::vector<std::size_t>& unmatched,
                                                    const std::vector<double>& precedingIntervalS, std::size_t totalReferences);
 
-// Override frames of a release variant: 0 (production, no override) for 2 ms, otherwise round(ms * 48)
+// Override frames of a release variant: 0 (production, no override) for 2 ms, otherwise round(ms * 48).
+// A non-finite or non-positive ms gives 0 (no override); a value beyond the uint32 range saturates
 [[nodiscard]] std::uint32_t releaseOverrideFrames(double ms) noexcept;
 
 // Isolated notes of one role rendered offline through the real engine with a release override (5e.3, reused by
