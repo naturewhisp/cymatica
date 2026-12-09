@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYMATICA — Tavola delle firme visive (D-M3-01)</title>
+<style>
+:root{--bg:#070b14;--line:#26354d;--dim:#8b9bb8;--ink:#dfe7f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+h1{font-weight:300;font-size:36px;margin:0 0 8px;line-height:1.15}
+h2{font-weight:400;font-size:22px;margin:56px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+p{max-width:72ch;margin:0 0 14px}
+.lab{font-variant-caps:all-small-caps;letter-spacing:.08em;color:var(--dim);font-size:15px}
+canvas{display:block;background:var(--bg);max-width:100%}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px 24px;margin-top:20px}
+.signs h3{margin:10px 0 2px;font-size:18px;font-weight:600}
+.signs p{margin:0;font-size:15px}
+.signs .rule{color:var(--dim)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px;padding:6px 12px;border-radius:3px;cursor:pointer}
+button[aria-pressed=true]{background:#26354d;border-color:#7d8fae}
+button:focus-visible{outline:2px solid #9cb2d7;outline-offset:2px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin-top:12px}
+td,th{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:400;color:var(--dim)}
+.sw{display:inline-block;width:30px;height:15px;vertical-align:-2px;margin-right:8px;border:1px solid #26354d}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;margin-top:14px}
+ol.ask{padding-left:22px;max-width:74ch}ol.ask li{margin-bottom:12px}
+body.scene main{padding:0;max-width:none}body.scene main>*{display:none}body.scene main>#game{display:block}body.scene #game>*{display:none}body.scene #game>.wrap{display:block}
+</style>
+</head>
+<body>
+<script type="application/json" id="tokens">
+{
+  "version": "VisualInvariants_v1",
+  "status": "accepted for implementation",
+  "metric": "CIE L* (D65), da sRGB",
+  "bands": {
+    "background": [0, 12], "context": [12, 26], "structure": [32, 38], "safe": [41, 45],
+    "opportunity": [48, 52], "telegraph": [56, 60], "danger": [84, 92], "seme": [100, 100]
+  },
+  "colors": {
+    "background": "#090e18", "context": "#233147", "structure": "#3d5376", "safe": "#59667d",
+    "opportunity": "#6b7f18", "telegraph": "#1b99aa", "danger": "#94edff", "seme": "#ffffff"
+  },
+  "aux": {
+    "dangerBorder": "#22b6ca", "semeRing": "#9cb2d7", "trace": "#313a48",
+    "grainDark": "#3a5071", "grainLight": "#41577b", "opportunityBright": "#96b125"
+  },
+  "geometry": {
+    "unit": "unità mondo (arena 800x800)",
+    "semeCoreRadius": 3, "semeRingRadius": 12, "semeHaloRadius": 22,
+    "dangerMinRadius": 6, "dangerBorder": 2, "grainMaxRadius": 1.0, "safeGrainRadius": 1.7, "safeGrains": 48,
+    "safeRadius": 26, "opportunityRadius": 20
+  },
+  "capture": { "sceneTime": 2.2, "scale": 0.85, "size": 720, "semeAt": [-24, 176] }
+}
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="f-gray" color-interpolation-filters="linearRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/></filter>
+ <filter id="f-protan" color-interpolation-filters="linearRGB"><feColorMatrix values=".152286 1.052583 -.204868 0 0 .114503 .786281 .099216 0 0 -.003882 -.048116 1.051998 0 0 0 0 0 1 0"/></filter>
+ <filter id="f-deutan" color-interpolation-filters="linearRGB"><feColorMatrix values=".367322 .860646 -.227968 0 0 .280085 .672501 .047413 0 0 -.011820 .042940 .968881 0 0 0 0 0 1 0"/></filter>
+ <filter id="f-tritan" color-interpolation-filters="linearRGB"><feColorMatrix values="1.255528 -.076749 -.178779 0 0 -.078411 .930809 .147602 0 0 .004733 .691367 .303900 0 0 0 0 0 1 0"/></filter>
+</svg>
+<main>
+<p class="lab">Cymatica · M3 · D-M3-01 · approvata dal titolare il 9 dicembre 2026</p>
+<h1>Tavola delle firme visive</h1>
+<p>Sei segni, sempre gli stessi in ogni archetipo. Chi gioca deve capire a colpo d'occhio chi è, cosa fa male, cosa sta per fare male, cosa blocca, dove si sta calmi e cosa conviene prendere. Deve funzionare anche senza colori.</p>
+
+<h2>I sei segni</h2>
+<p>Ingranditi circa quattro volte rispetto al gioco. Le pulsazioni sono a 120 battiti al minuto.</p>
+<div class="signs" id="signs"></div>
+
+<h2>In gioco, a grandezza naturale</h2>
+<p>La piastra come apparirebbe nella finestra attuale di 1280×720. È una scena disegnata per la prova: non è un livello e non ha collisioni.</p>
+<section id="game">
+ <div class="bar" id="modes" role="group" aria-label="Come vedere la scena"></div>
+ <div class="bar" id="opts" role="group" aria-label="Opzioni"></div>
+ <div class="wrap"><canvas id="scene" width="720" height="720" style="width:720px;max-width:none"></canvas></div>
+</section>
+
+<h2>Dal preavviso al pericolo</h2>
+<p>Il preavviso ha già la forma esatta del pericolo. È tratteggiato e si riempie dal centro. Quando diventa pericolo il contorno si chiude e il centro si accende, di colpo. Quando smette di far male si spezza, nello stesso istante.</p>
+<div class="wrap"><canvas id="cycle" width="1080" height="520" style="max-width:none"></canvas></div>
+
+<h2>Perché togliere l'anello</h2>
+<p>DESIGN oggi ammette «anello» per quattro cose diverse: l'orbita del Seme, il nodo sicuro, l'opportunità e il preavviso di un'onda. Le prime tre sono amiche, l'ultima dice «scappa». Propongo di lasciare l'anello al Seme e alle onde di pericolo: l'opportunità diventa un rombo aperto, il nodo sicuro un mucchietto di grani.</p>
+<div class="two">
+ <div><p class="lab">Con la regola di oggi</p><canvas id="ringA" width="520" height="200"></canvas><p class="rule">Preavviso di onda, opportunità, nodo sicuro.</p></div>
+ <div><p class="lab">Proposta</p><canvas id="ringB" width="520" height="200"></canvas><p class="rule">Gli stessi tre segni, nello stesso ordine.</p></div>
+</div>
+
+<h2>La scala di luce</h2>
+<p>Ogni segno ha un gradino suo, quindi resta distinto in bianco e nero. I numeri sono chiarezza percepita L*: 0 è nero, 100 è il bianco, che è solo del Seme.</p>
+<div class="wrap"><table id="scale"><thead><tr><th>Segno</th><th>Colore provvisorio</th><th>L* ammessa</th></tr></thead><tbody></tbody></table></div>
+
+<h2>Cosa è stato approvato</h2>
+<ol class="ask">
+ <li><strong>I sei segni</strong> come disegnati qui, con la palette Sintetico provvisoria per tutti i segnaposto di M3.</li>
+ <li><strong>L'anello resta al Seme e alle onde di pericolo.</strong> L'opportunità è un rombo aperto, il nodo sicuro un mucchietto di grani.</li>
+ <li><strong>Quanto deve brillare l'opportunità:</strong> tenue, meno del preavviso: nel dubbio vince l'avviso. Il pulsante sopra la scena mostra l'alternativa scartata.</li>
+ <li><strong>La scala di luce si misura in L*.</strong> DESIGN scrive «luminanza relativa» senza dire quale; con la lettura letterale il ciano elettrico sarebbe troppo scuro per il pericolo.</li>
+</ol>
+</main>
+<script>
+'use strict';
+const TK = JSON.parse(document.getElementById('tokens').textContent);
+const Q = new URLSearchParams(location.search);
+const C = {...TK.colors, ...TK.aux}, G = TK.geometry, TAU = Math.PI * 2;
+const st = { mode: Q.get('mode') || 'color', opp: Q.get('opp') || 'A', pulse: Q.get('pulse') !== '0',
+  play: !Q.has('t') && !matchMedia('(prefers-reduced-motion: reduce)').matches, t: Q.has('t') ? +Q.get('t') : TK.capture.sceneTime };
+// Deliberate defect, used only by check_tavola.py to prove that the check can fail.
+if (Q.get('break') === 'white') C.danger = '#ffffff';
+const BEAT = 0.5, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pulse = (t, period, off) => st.pulse ? 0.5 + 0.5 * Math.cos(TAU * (t / period - off)) : 0.5;
+function rng(seed) { let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+
+/* Shapes: each returns a Path2D; inset>0 shrinks it towards its own centre line. */
+const shape = {
+  disc: (x, y, r) => i => { const p = new Path2D(); p.arc(x, y, Math.max(.01, r - i), 0, TAU); return p; },
+  rect: (x, y, w, h) => i => { const p = new Path2D(); p.rect(x + i, y + i, Math.max(.01, w - 2 * i), Math.max(.01, h - 2 * i)); return p; },
+  ring: (x, y, r, w) => i => { const p = new Path2D(), a = r + w / 2 - i, b = Math.max(.01, r - w / 2 + i);
+    p.arc(x, y, a, 0, TAU); p.closePath(); p.moveTo(x + b, y); p.arc(x, y, b, 0, TAU, true); return p; },
+  arc: (x, y, r, w, a0, a1) => i => { const p = new Path2D(), da = i / r; p.arc(x, y, r + w / 2 - i, a0 + da, a1 - da); p.arc(x, y, r - w / 2 + i, a1 - da, a0 + da, true); p.closePath(); return p; }
+};
+function danger(c, s) { c.fillStyle = C.dangerBorder; c.fill(s(0)); c.fillStyle = C.danger; c.fill(s(G.dangerBorder)); }
+function telegraph(c, s, half, p, dir) {
+  c.save(); c.strokeStyle = C.telegraph; c.fillStyle = C.telegraph;
+  if (p > 0) { c.globalAlpha = .45; c.fill(s(half * (1 - p))); c.globalAlpha = 1; }
+  c.lineWidth = 1.5; c.setLineDash([4, 3]); c.stroke(s(.75));
+  if (dir) { c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(dir[0], dir[1]); c.lineTo(dir[2], dir[3]); c.stroke(); }
+  c.restore();
+}
+function dissolve(c, s, p) { c.save(); c.globalAlpha = 1 - p; c.strokeStyle = C.context; c.lineWidth = 1.5; c.setLineDash([2, 7]); c.stroke(s(.75)); c.restore(); }
+const WALLS = {};
+function wall(c, x, y, w, h, seed) {
+  // Solid mass; the grain is fine and round (radius 0.35 u) and barely lighter or darker than the mass.
+  if (!WALLS[seed]) { const r = rng(seed), p = [new Path2D(), new Path2D()]; for (let k = 0; k < w * h / 5; k++) { const a = x + 1 + r() * (w - 2), b = y + 1 + r() * (h - 2), q = p[k % 2]; q.moveTo(a + .35, b); q.arc(a, b, .35, 0, TAU); } WALLS[seed] = p; }
+  c.fillStyle = C.structure; c.fillRect(x, y, w, h);
+  c.fillStyle = C.grainDark; c.fill(WALLS[seed][0]); c.fillStyle = C.grainLight; c.fill(WALLS[seed][1]);
+}
+function safeNode(c, x, y, t) {
+  // A heap of still grains (sand gathers where a plate is quiet): ordered, no outline, never a ring.
+  const R = G.safeRadius * (1 - .06 * pulse(t, 2 * BEAT, 0)); c.fillStyle = C.safe;
+  for (let k = 0; k < G.safeGrains; k++) { const a = k * 2.399963, d = R * Math.sqrt((k + .5) / G.safeGrains); c.beginPath(); c.arc(x + d * Math.cos(a), y + d * Math.sin(a), G.safeGrainRadius, 0, TAU); c.fill(); }
+}
+function opportunity(c, x, y, t) {
+  const R = G.opportunityRadius + 2 * pulse(t, BEAT, .5), g = .22; c.strokeStyle = st.opp === 'B' ? C.opportunityBright : C.opportunity; c.lineWidth = 2;
+  const v = [[0, -R], [R, 0], [0, R], [-R, 0]]; c.beginPath();
+  for (let k = 0; k < 4; k++) { const a = v[k], b = v[(k + 1) % 4], L = (u) => [x + a[0] + (b[0] - a[0]) * u, y + a[1] + (b[1] - a[1]) * u]; c.moveTo(...L(g)); c.lineTo(...L(1 - g)); }
+  c.stroke();
+}
+function seme(c, x, y, t, cooldown = 1) {
+  c.fillStyle = C.background; c.globalAlpha = .85; c.beginPath(); c.arc(x, y, G.semeHaloRadius, 0, TAU); c.fill(); c.globalAlpha = 1;
+  return () => {
+    c.lineWidth = 2; c.strokeStyle = C.structure; c.beginPath(); c.arc(x, y, G.semeRingRadius, 0, TAU); c.stroke();
+    c.strokeStyle = C.semeRing; c.beginPath(); c.arc(x, y, G.semeRingRadius, -TAU / 4, -TAU / 4 + TAU * cooldown); c.stroke();
+    if (st.pulse) { const u = (t / BEAT) % 1; c.globalAlpha = .6 * (1 - u); c.lineWidth = 1; c.beginPath(); c.arc(x, y, G.semeRingRadius + 10 * u, 0, TAU); c.stroke(); c.globalAlpha = 1; }
+    c.fillStyle = C.seme; c.beginPath(); c.arc(x, y, G.semeCoreRadius, 0, TAU); c.fill();
+  };
+}
+const GRAINS = (() => { const r = rng(7), o = []; while (o.length < 2600) { const x = r(), y = r(), P = Math.PI;
+  const f = Math.cos(3 * P * x) * Math.cos(5 * P * y) - Math.cos(5 * P * x) * Math.cos(3 * P * y); if (Math.abs(f) < .05) o.push([x * 780 - 390, y * 780 - 390]); } return o; })();
+function field(c) { c.fillStyle = C.context; for (const [x, y] of GRAINS) { c.beginPath(); c.arc(x, y, G.grainMaxRadius, 0, TAU); c.fill(); } }
+
+/* Demonstration scene, 4 s loop. */
+const semePos = t => [-24 + 34 * Math.sin(TAU * (t - 2.2) / 4), 176 + 20 * Math.sin(TAU * (t - 2.2) / 2)];
+function radial(c, t, t0, x, y, n, spin) {
+  const p = t - t0; if (p < 0) return;
+  for (let k = 0; k < n; k++) { const a = TAU * k / n + spin, d = p < 1 ? 30 : 30 + 95 * (p - 1), cx = x + d * Math.cos(a), cy = y + d * Math.sin(a);
+    if (Math.abs(cx) > 385 || Math.abs(cy) > 385) continue; const s = shape.disc(cx, cy, 7);
+    if (p < 1) telegraph(c, s, 7, p, [cx + 11 * Math.cos(a), cy + 11 * Math.sin(a), cx + 36 * Math.cos(a), cy + 36 * Math.sin(a)]); else danger(c, s); }
+}
+function scene(c, w, t) {
+  t = ((t % 4) + 4) % 4; const s = TK.capture.scale;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = TK.version ? '#070b14' : ''; c.fillRect(0, 0, w, w); c.translate(w / 2, w / 2); c.scale(s, s);
+  c.fillStyle = C.background; c.fillRect(-400, -400, 800, 800); field(c);
+  const sp = semePos(t), drawSeme = (() => { c.lineWidth = 1; c.strokeStyle = C.trace; c.beginPath(); for (let k = 0; k <= 60; k++) { const q = semePos(t - k * .015); k ? c.lineTo(...q) : c.moveTo(...q); } c.stroke(); return seme(c, sp[0], sp[1], t, clamp((t % 2) / .5)); })();
+  wall(c, -250, -40, 150, 44, 3); wall(c, 236, 90, 46, 190, 5);
+  safeNode(c, -270, 250, t); safeNode(c, 320, -300, t); opportunity(c, 130, 250, t); opportunity(c, -300, -150, t); opportunity(c, 70, -20, t);
+  radial(c, t, .1, 60, -190, 16, 0); radial(c, t, 1.5, -150, 130, 10, .3); radial(c, t, 1.7, 300, 10, 8, .2);
+  { const a = .4, p = t - a, f = r => shape.ring(-330, -330, r, 16); c.save(); c.beginPath(); c.rect(-398, -398, 796, 796); c.clip();
+    if (p >= 0 && p < 1) telegraph(c, f(70), 8, p); else if (p >= 1) danger(c, f(70 + 170 * (p - 1))); c.restore(); }
+  { const b = shape.rect(-398, 318, 796, 22), p = (t - 1.4) / 1.1; if (p >= 0 && p < 1) telegraph(c, b, 11, p); else if (p >= 1 && t < 3.4) danger(c, b); else if (t >= 3.4 && t < 3.55) dissolve(c, b, (t - 3.4) / .15); }
+  drawSeme();
+  const wob = st.pulse ? Math.sin(TAU * t / BEAT) : 0; c.strokeStyle = C.structure; c.lineWidth = 5; c.strokeRect(-398 - wob, -398 + wob, 796 + 2 * wob, 796 - 2 * wob);
+}
+
+/* Board. */
+const SIGNS = [
+  ['Seme', 'sei tu', 'Il solo bianco puro. Il punto è esattamente la zona che può essere colpita; l\'anello si ricarica dopo il dash.'],
+  ['Pericolo', 'tocca e fa male', 'Forma chiusa e piena, centro chiaro, bordo saturo. Il bordo esterno è il limite vero della collisione.'],
+  ['Preavviso', 'sta per far male', 'Stessa forma del pericolo, tratteggiata, più spenta. Si riempie dal centro fino all\'attivazione.'],
+  ['Struttura', 'blocca, non ferisce', 'Massa opaca e compatta, senza bagliore. Un muro che ferisce si disegna come pericolo.'],
+  ['Nodo sicuro', 'qui si sta calmi', 'Un mucchietto di grani fermi: su una piastra vera la sabbia si raccoglie dove c\'è quiete. Nessun contorno. Compare solo se i dati del livello lo confermano.'],
+  ['Opportunità', 'conviene passarci', 'Rombo aperto agli angoli, mai un anello. Pulsa in levare.']
+];
+function drawSign(k, c, t) {
+  if (k === 0) { const d = Math.floor(t / 2) % 2; seme(c, 0, 0, t, d ? clamp((t % 2) / .5) : 1)(); }
+  if (k === 1) { danger(c, shape.disc(-30, -6, 7)); danger(c, shape.disc(-14, 8, 7)); danger(c, shape.arc(-22, 20, 50, 13, -.75, -.02)); }
+  if (k === 2) { const p = (t % 2) / 2; telegraph(c, shape.disc(-30, -6, 7), 7, p, [-30, -15, -30, -22]); telegraph(c, shape.disc(-14, 8, 7), 7, p, [-14, 17, -14, 22]); telegraph(c, shape.arc(-22, 20, 50, 13, -.75, -.02), 6.5, p); }
+  if (k === 3) wall(c, -32, -13, 64, 26, 11);
+  if (k === 4) { c.scale(.8, .8); safeNode(c, 0, 0, t); }
+  if (k === 5) { c.scale(.9, .9); opportunity(c, 0, 0, t); }
+}
+const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
+SIGNS.forEach(([n, m, r], k) => document.getElementById('signs').append(el(`<div><canvas width="340" height="200" data-k="${k}"></canvas><h3>${n}</h3><p>${m}</p><p class="rule">${r}</p></div>`)));
+const NAMES = { background: 'Sfondo', context: 'Campo e grani', structure: 'Struttura', safe: 'Nodo sicuro', opportunity: 'Opportunità', telegraph: 'Preavviso', danger: 'Pericolo, centro', seme: 'Seme, centro' };
+for (const k in NAMES) { const b = TK.bands[k]; document.querySelector('#scale tbody').append(...el(`<table><tbody><tr><td>${NAMES[k]}</td><td><span class="sw" style="background:${TK.colors[k]}"></span>${TK.colors[k]}</td><td>${b[0] === b[1] ? b[0] : b[0] + '–' + b[1]}</td></tr></tbody></table>`).querySelectorAll('tr')); }
+function drawCycle() {
+  const c = document.getElementById('cycle').getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = C.background; c.fillRect(0, 0, 1080, 520);
+  const heads = ['preavviso 0%', 'preavviso 50%', 'preavviso 100%', 'pericolo', 'finito']; c.fillStyle = '#8b9bb8'; c.font = '15px "Segoe UI",sans-serif'; c.textAlign = 'center'; heads.forEach((h, i) => c.fillText(h, 120 + 210 * i, 26));
+  const rows = [x => [shape.disc(x, 0, 7), 7], x => [shape.ring(x, 0, 24, 9), 4.5], x => [shape.rect(x - 42, -6, 84, 12), 6], x => [shape.arc(x - 14, 22, 44, 12, -1.5, -.1), 6]];
+  rows.forEach((mk, r) => { for (let i = 0; i < 5; i++) { c.setTransform(2, 0, 0, 2, 120 + 210 * i, 92 + 118 * r); const [s, h] = mk(0); i < 3 ? telegraph(c, s, h, i / 2) : i === 3 ? danger(c, s) : dissolve(c, s, 0); } });
+}
+function drawRings(t) {
+  for (const id of ['ringA', 'ringB']) { const c = document.getElementById(id).getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = C.background; c.fillRect(0, 0, 520, 200); const at = i => c.setTransform(2.2, 0, 0, 2.2, 95 + 165 * i, 100);
+    at(0); telegraph(c, shape.ring(0, 0, 24, 9), 4.5, 0);
+    at(1); if (id === 'ringB') opportunity(c, 0, 0, t); else { c.strokeStyle = C.opportunity; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 24, 0, TAU); c.stroke(); }
+    at(2); if (id === 'ringB') safeNode(c, 0, 0, t); else { c.strokeStyle = C.safe; c.lineWidth = 2; c.setLineDash([2, 2]); c.beginPath(); c.arc(0, 0, 25, 0, TAU); c.stroke(); c.setLineDash([]); } }
+}
+const MODES = { color: 'Colori', gray: 'Bianco e nero', deutan: 'Daltonismo al verde', protan: 'Daltonismo al rosso', tritan: 'Daltonismo al blu' };
+function applyMode() { document.querySelector('main').style.filter = st.mode === 'color' ? '' : `url(#f-${st.mode})`; sync(); }
+const btns = []; const add = (p, txt, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = () => { fn(); applyMode(); frame(); }; btns.push([b, on]); document.getElementById(p).append(b); };
+function sync() { btns.forEach(([b, on]) => b.setAttribute('aria-pressed', on())); }
+for (const m in MODES) add('modes', MODES[m], () => st.mode === m, () => st.mode = m);
+add('opts', 'Opportunità viva', () => st.opp === 'B', () => st.opp = st.opp === 'B' ? 'A' : 'B');
+add('opts', 'Senza pulsazioni', () => !st.pulse, () => st.pulse = !st.pulse);
+add('opts', 'Pausa', () => !st.play, () => st.play = !st.play);
+function frame() {
+  scene(document.getElementById('scene').getContext('2d'), 720, st.t);
+  if (Q.get('view') === 'scene') return;
+  document.querySelectorAll('canvas[data-k]').forEach(v => { const c = v.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = C.background; c.fillRect(0, 0, 340, 200); c.setTransform(3.6, 0, 0, 3.6, 170, 100); drawSign(+v.dataset.k, c, st.t); });
+  drawRings(st.t);
+}
+if (Q.get('view') === 'scene') document.body.classList.add('scene');
+// Draw at the screen's real resolution, so that a high-density display does not enlarge the pixels.
+const DPR = Math.max(1, window.devicePixelRatio || 1);
+document.querySelectorAll('canvas').forEach(v => { const w = v.width, h = v.height, c = v.getContext('2d'), set = c.setTransform.bind(c); v.style.width = w + 'px'; v.width = w * DPR; v.height = h * DPR; c.setTransform = (...m) => set(...m.map(x => x * DPR)); });
+applyMode(); drawCycle(); frame();
+let last = 0; requestAnimationFrame(function loop(ms) { const dt = Math.min(.1, (ms - last) / 1000); last = ms; if (st.play) { st.t += dt; frame(); } requestAnimationFrame(loop); });
+</script>
+</body>
+</html>

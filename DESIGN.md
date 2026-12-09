@@ -1,8 +1,8 @@
 # CYMATICA — Game, Audio and Visual Design
 
 **Documento:** design bible operativa  
-**Versione:** 0.3.1 — osservazione percettiva agentica integrata su richiesta del titolare
-**Data:** 2026-10-07
+**Versione:** 0.3.2 — tavola delle firme visive approvata dal titolare (D-M3-01)
+**Data:** 2026-12-09
 **Stato:** pre-produzione / vertical slice  
 **Specifica tecnica correlata:** `CYMATICA_Specifica_Agentica_Sviluppo.md`  
 **Regole agentiche:** `AGENTS.md`
@@ -37,6 +37,8 @@ Il repository di partenza è documentale. Questa versione mantiene identità, ar
 Il termine cimatica indica qui ispirazione artistica a figure nodali, non simulazione fisica sperimentalmente validata. Fairness significa minacce leggibili e una risposta praticabile entro il profilo dichiarato; non salvataggio automatico da ogni errore del giocatore.
 
 **0.3 (2026-10-06):** aggiunta l'identità visiva trasversale (§13.0), la grammatica funzionale delle forme, la gerarchia di luminanza e le palette funzionali (§13.3), il Seme invariante (§17.2) e i relativi gate (§23). Tesi, firme invarianti, bianco riservato al Seme e regola "il campo non mente" sono *accepted for implementation*. Valori di luminanza, palette e grammatica delle forme sono *proposed* fino alla validazione M7.
+
+**0.3.2 (2026-12-09):** D-M3-01, approvata dal titolare: in §13.3 la grammatica delle forme e la scala di luce diventano *accepted for implementation* (`VisualInvariants_v1`), con la luce misurata in L* e l'anello riservato al Seme e alle onde di pericolo. Le palette degli archetipi restano *proposed*; la validazione resta a M7.
 
 ## 1. High concept
 
@@ -888,27 +890,35 @@ Il colore non è l’unico codice. Usare anche:
 - suono;
 - icona diegetica.
 
-#### Grammatica funzionale delle forme (*proposed*, risponde a §24 Q10)
+#### Grammatica funzionale delle forme (*accepted for implementation*, D-M3-01; risponde a §24 Q10)
+
+Misure, tavola animata e verifiche di `VisualInvariants_v1`: [D-M3-01](docs/M3_D-M3-01_Proposal.md).
 
 | Funzione | Forma | Superficie | Movimento visivo |
 |---|---|---|---|
 | Danger attivo | silhouette chiusa e piena | nucleo chiaro + bordo saturo | coincide col moto autoritativo |
-| Telegraph | stessa silhouette del danger | solo contorno/tratteggio o grani in migrazione, opacità ridotta | si riempie verso l'attivazione |
-| Struttura (muro) | massa opaca | grano compatto, bordi netti, nessun glow | bassa frequenza |
-| Nodo sicuro | anello di grani fermi | luminanza media, nessun bordo saturo | pulsazione a metà tempo |
-| Opportunità | forma aperta (anello, rombo vuoto) | colore riservato per archetipo | pulsazione in levare, distinta dal danger |
+| Telegraph | stessa silhouette del danger | contorno tratteggiato, sempre; grani in migrazione solo in aggiunta | si riempie dal centro verso l'attivazione |
+| Struttura (muro) | massa opaca: blocca, non ferisce (una barriera che ferisce è danger) | compatta, grano finissimo appena percettibile, bordi netti, nessun glow | bassa frequenza |
+| Nodo sicuro | mucchietto ordinato di grani fermi, senza contorno | luminanza media, nessun bordo saturo | pulsazione a metà tempo |
+| Opportunità | rombo aperto agli angoli | colore riservato per archetipo | pulsazione in levare, distinta dal danger |
 | VFX | mai silhouette chiusa simile a bullet | contrasto basso | decadimento rapido |
 
-#### Gerarchia di luminanza (*proposed*, valori iniziali)
+L'anello è riservato all'orbita del Seme e alle onde di pericolo con il loro preavviso: nessun segno amico vi somiglia.
 
-| Layer | Luminanza relativa massima/intervallo |
+#### Gerarchia di luminanza (*accepted for implementation*, D-M3-01, valori iniziali)
+
+La misura è la chiarezza percepita L* (CIE, D65, dal colore sRGB; 0 nero, 100 bianco). Le fasce non si sovrappongono.
+
+| Layer | L* |
 |---|---|
-| Background | ≤ 15% |
-| Context (campo, grani) | ≤ 30% |
-| Structure | 30–50% |
-| Telegraph | 40–60% |
-| Danger (nucleo) | ≥ 80%, sotto il Seme |
-| Seme (nucleo) | 100%, unico a questo livello nel proprio intorno |
+| Background | 0–12 |
+| Context (campo, grani) | 12–26 |
+| Structure | 32–38 |
+| Nodo sicuro | 41–45 |
+| Opportunità | 48–52 |
+| Telegraph | 56–60 |
+| Danger (nucleo) | 84–92 |
+| Seme (nucleo) | 100, unico a questo livello |
 
 Verifica: in uno screenshot in scala di grigi, senza HUD e anche in fase densa, un osservatore distingue le sei categorie. Ripetere con simulazione di daltonismo. Si valida in M7 (§23).
 
@@ -1481,7 +1491,7 @@ Le domande sono gate di design, non autorizzazione agli agenti a introdurre risp
 7. Qual è il rapporto tra survival score e Graze score?
 8. Infinite Resonance ha obiettivi intermedi, boss o soltanto cicli?
 9. Il Vettore può essere neutralizzato o soltanto evitato?
-10. Quale linguaggio visuale distingue nodi sicuri, muri e opportunità? — proposta in §13.3 (grammatica funzionale delle forme); da validare in M7, tavola delle invarianti prima di M3.
+10. Quale linguaggio visuale distingue nodi sicuri, muri e opportunità? — deciso in D-M3-01 (§13.3, grammatica funzionale delle forme); da validare in M7.
 11. Come comunicare l’adattamento senza esporre il player model?
 12. Come verificare le opzioni obbligatorie di §19.6 sul contenuto finale? — M7; il loro perimetro minimo è già definito.
 13. CYMATICA è titolo definitivo o nome progetto?

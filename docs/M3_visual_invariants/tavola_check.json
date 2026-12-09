@@ -1,0 +1,77 @@
+{
+ "schema": "m3_visual_board_check_v1",
+ "board": "VisualInvariants_v1",
+ "metric": "CIE L* (D65), da sRGB",
+ "tokens": {
+  "lightness": {
+   "background": 4.0,
+   "context": 20.1,
+   "structure": 35.0,
+   "safe": 42.9,
+   "opportunity": 49.9,
+   "telegraph": 58.0,
+   "danger": 89.0,
+   "seme": 100.0
+  },
+  "cvd": {
+   "protan": {
+    "lightness": {
+     "background": 4.2,
+     "context": 21.0,
+     "structure": 36.3,
+     "safe": 43.7,
+     "opportunity": 50.0,
+     "telegraph": 61.0,
+     "danger": 91.6,
+     "seme": 100.0
+    },
+    "min_step": 6.2
+   },
+   "deutan": {
+    "lightness": {
+     "background": 3.8,
+     "context": 19.5,
+     "structure": 34.1,
+     "safe": 42.4,
+     "opportunity": 49.8,
+     "telegraph": 55.9,
+     "danger": 87.1,
+     "seme": 100.0
+    },
+    "min_step": 6.0
+   },
+   "tritan": {
+    "lightness": {
+     "background": 4.0,
+     "context": 20.3,
+     "structure": 35.3,
+     "safe": 43.1,
+     "opportunity": 49.5,
+     "telegraph": 59.8,
+     "danger": 89.1,
+     "seme": 100.0
+    },
+    "min_step": 6.4
+   }
+  }
+ },
+ "scene": {
+  "near_white_in_seme": 17,
+  "near_white_elsewhere": 0,
+  "seme_core_diameter_px": 5.1,
+  "max_lightness": 100.0
+ },
+ "negative_controls": {
+  "white_danger_token": [
+   "danger: L* 100.0 outside [84, 92]",
+   "protan: lightness order not preserved",
+   "deutan: lightness order not preserved",
+   "tritan: lightness order not preserved"
+  ],
+  "white_danger_scene": [
+   "4538 near-white pixels outside the Seme"
+  ]
+ },
+ "problems": [],
+ "result": "PASS"
+}

@@ -15,7 +15,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
-| Design | 0.3.1 (baseline identità 0.3 approvata il 2026-10-06; osservazione agentica documentata il 2026-10-07) |
+| Design | 0.3.2 (baseline identità 0.3 approvata il 2026-10-06; osservazione agentica documentata il 2026-10-07; tavola delle firme visive, D-M3-01, il 2026-12-09) |
 | Evidenza storica M1 | `b39bddb46449ee0b203c7234746185ba241d9a42`; Release 41/41, Debug 41/41, Headless 40/40, smoke exit 0, `/W4` zero warning; [evidenze](m1_review_round3.md). Questi risultati appartengono al gate M1. |
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
@@ -41,7 +41,7 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | Ordine | Lavoro | Chi | Stato |
 |---|---|---|---|
 | 1 | **D-M3-05, voci del giocatore** non coperte da `PlayerProfile_v1` | Claude ha preparato le opzioni; decisione insieme al titolare | **deciso** il 2026-12-09 ([proposta](M3_Entry_Proposal.md) §8.2): muri solidi, dash senza direzione nell'ultima direzione, dash mai obbligatorio in M3, le altre voci come raccomandate. Da trascrivere in ADR-0011 con i valori iniziali, allineando DESIGN §6.2.1 e `PlayerProfile_v1` |
-| 2 | **D-M3-01, tavola delle invarianti visive**: gate di DESIGN prima di M3.1 | Claude prepara; il titolare approva | da fare |
+| 2 | **D-M3-01, tavola delle invarianti visive**: gate di DESIGN prima di M3.1 | Claude prepara; il titolare approva | **deciso** il 2026-12-09 ([documento](M3_D-M3-01_Proposal.md), [tavola](M3_visual_invariants/tavola.html)), riportato in DESIGN §13.3. Da richiamare in ADR-0011 |
 | 3 | D-M3-02, -03, -06, -08, -10, -11 | Claude, revisione Gemini | da fare |
 | 4 | D-M3-04 (mapping musica → pattern) e D-M3-07 (commit horizon), **in sequenza** dopo i punti 1–3 | Gemini, revisione Claude | da fare |
 | 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | da fare |
@@ -4753,3 +4753,10 @@ Release e Debug `/WX`, 346 test. Committato (c07ce9e).
 - **M3.0a è pronta per il commit**, su approvazione del titolare. M3 resta non autorizzata.
 
 **AGENTS §6, «Flusso di lavoro» (2026-12-09), approvata dal titolare.** Claude l'ha proposta su richiesta del titolare: ciclo di fase, commit e push, revisione incrociata, branch e worktree con integrazione via PR e CI, regole pratiche. Gemini l'ha rivista: una correzione (il banner di questo file) e quattro ritocchi, tutti verificati e applicati. Titolare: «Sì, approvo e committa».
+
+**D-M3-01, tavola delle firme visive (2026-12-09): `accepted for implementation`, approvata dal titolare.** [Documento](M3_D-M3-01_Proposal.md), tavola animata e controllo numerico in `docs/M3_visual_invariants/`.
+- **Contenuto:** sei segni con forma, luce e movimento (`VisualInvariants_v1`), con una palette provvisoria per i segnaposto di M3.
+- **Corretto in DESIGN §13.3 (0.3.2):** la scala di luce si misura in L*; l'anello resta al Seme e alle onde di pericolo, l'opportunità è un rombo aperto e il nodo sicuro un mucchietto di grani.
+- **Verifica:** `check_tavola.py` PASS, controlli negativi inclusi. Misura la tavola, non il gioco. Build e test non applicabili: nessun codice del gioco toccato.
+- **Titolare:** opportunità tenue; struttura «troppo pixellata», corretta nella tavola (grano rotondo e finissimo, risoluzione vera dello schermo).
+- **Aperto:** ADR-0011 e la review incrociata; leggibilità da validare in M7.
