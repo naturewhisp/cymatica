@@ -26,6 +26,8 @@ add_library(cymatica_cacp STATIC
     fft.h
     kick_level_ab.cpp
     kick_level_ab.h
+    level_form_m3_probe.cpp
+    level_form_m3_probe.h
     loudness.cpp
     loudness.h
     m2_suite.cpp
