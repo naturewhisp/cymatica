@@ -43,7 +43,7 @@
       "configurePreset": "x64-debug",
       "execution": { "jobs": 8 },
       "output": { "outputOnFailure": true },
-      "filter": { "exclude": { "label": "(device|perf)" } }
+      "filter": { "exclude": { "label": "^(device|perf|gpu)$" } }
     },
     {
       "name": "x64-debug-fast",
@@ -55,7 +55,7 @@
       },
       "filter": {
         "exclude": {
-          "label": "(device|perf|slow)"
+          "label": "^(device|perf|gpu|slow|m2_archive)$"
         }
       }
     },
@@ -65,7 +65,7 @@
       "configurePreset": "x64-release",
       "execution": { "jobs": 8 },
       "output": { "outputOnFailure": true },
-      "filter": { "exclude": { "label": "(device|perf)" } }
+      "filter": { "exclude": { "label": "^(device|perf|gpu)$" } }
     }
   ]
 }

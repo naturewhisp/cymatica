@@ -30,7 +30,7 @@ Le installazioni Preview/Insiders di Visual Studio possono coesistere: lo script
 .\scripts\build.ps1 -Test -Headless -WarningsAsErrors # come la CI: ogni warning è un errore (/WX)
 ```
 
-La build continua dopo un'unità fallita (`ninja -k 0`): una sola corsa raccoglie gli errori di tutte le unità compilabili, e con `-WarningsAsErrors` i loro warning. Non è un inventario esaustivo: le unità che dipendono da un target fallito non vengono compilate, e se la build fallisce `build.ps1` non avvia CTest. I preset headless e fast eseguono i test in parallelo (`execution.jobs` 8); `perf` e `device` ne sono esclusi.
+La build continua dopo un'unità fallita (`ninja -k 0`): una sola corsa raccoglie gli errori di tutte le unità compilabili, e con `-WarningsAsErrors` i loro warning. Non è un inventario esaustivo: le unità che dipendono da un target fallito non vengono compilate, e se la build fallisce `build.ps1` non avvia CTest. I preset headless e fast eseguono i test in parallelo (`execution.jobs` 8); `perf`, `device` e `gpu` ne sono esclusi. Le etichette sono in [ci.md](ci.md) §1.1.
 
 Lo script usa il toolset predefinito della installazione Release; per usarne un altro impostare `$env:CYMATICA_VCVARS_VER` (stringa vuota = default dell'installazione).
 
@@ -46,9 +46,9 @@ Da una **Developer PowerShell for VS** (Build Tools 2026), nella radice del repo
 cmake --preset x64-release            # oppure x64-debug
 cmake --build --preset x64-release
 ctest --preset x64-release            # tutti i test (Release)
-ctest --preset x64-release-headless   # esclude label "device" e "perf" (Release)
-ctest --preset x64-debug-headless     # esclude label "device" e "perf" (Debug): suite headless completa
-ctest --preset x64-debug-fast         # esclude anche "slow" (Debug): la suite rapida della CI ordinaria
+ctest --preset x64-release-headless   # esclude le label "device", "perf" e "gpu" (Release)
+ctest --preset x64-debug-headless     # come sopra (Debug): suite headless completa
+ctest --preset x64-debug-fast         # esclude anche "slow" e "m2_archive" (Debug): la suite rapida della CI ordinaria
 .\build\x64-release\apps\cymatica_game\cymatica_game.exe
 ```
 

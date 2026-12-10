@@ -48,7 +48,7 @@ jobs:
           ninja --version
 
       # Ordinary CI (every push/PR): the Release path is the full headless suite, unchanged. Debug builds everything and
-      # runs the headless tests except those tagged [slow] (the heavy evaluation-pack generations, about 91 % of the
+      # runs the headless tests except those tagged [slow] or [m2_archive] (the heavy evaluation-pack generations, about 91 % of the
       # Debug CTest time); they run in Debug and Release in windows-ci-full.yml (nightly and on demand).
       - name: Clean Build and Headless CTest (Release)
         if: matrix.config == 'Release'

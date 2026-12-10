@@ -11,7 +11,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 
 | Campo | Valore |
 |---|---|
-| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, sotto-fase d'ingresso **M3.0** (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md); poi la CI snellita e M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
+| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, sotto-fase d'ingresso **M3.0** (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md); poi M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
@@ -45,7 +45,7 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 3 | D-M3-02, -03, -06, -08, -10, -11 | Claude, revisione Gemini | **deciso** il 2026-12-09 ([documento](M3_0_Decisions_Proposal.md)); revisione di Gemini **OK al giro 2** ([prompt](M3_0_Decisions_Review_Prompt.md)), approvate dal titolare. Riportate in ADR-0011 |
 | 4 | D-M3-04 (mapping musica → pattern) e D-M3-07 (commit horizon), **in sequenza** dopo i punti 1–3 | Gemini, revisione Claude | **deciso** il 2026-12-10 ([documento](M3_0_Music_Decisions_Proposal.md)): revisione di Claude **OK al giro 3** il 2026-12-10 ([prompt](M3_0_Music_Decisions_Review_Prompt.md)). Giro 1 NON OK con `DIF-M30M-01..11`, giro 2 NON OK con `DIF-M30M-12..18`, tutti corretti. Scelte del titolare: 1 approvata il 2026-12-09; 2 (brano del livello) approvata il 2026-12-10, dopo l'ascolto informale di tre WAV d'esempio di Gemini; 3 (40–300 BPM) approvata il 2026-12-10. L'ascolto dell'esperto per ora è prematuro, secondo il titolare: resta in M6 (`SEM-39`). Riportate in ADR-0011 |
 | 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | **fatto** il 2026-12-10 ([ADR-0011](adr/0011-m3-entry-decisions.md)); review di Gemini **OK al giro 2** ([prompt](M3_0_ADR-0011_Review_Prompt.md)). A-01: **in M3 i livelli non hanno muri** (titolare, 2026-12-10; SEM-40) |
-| 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | da fare, prima di aprire le piste di M3.2 |
+| 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); la prova su GitHub arriva col push |
 | 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | da fare. Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
@@ -4813,3 +4813,10 @@ Note non bloccanti, tutte accolte. **Su richiesta del titolare sono decise subit
 Osservazioni, tutte accolte: coda modificabile nel riassunto di D-M3-07, rimando a §5.2 fra le alternative, storia di DESIGN 0.3.4, «ultima direzione» come ultimo comando non nullo. P-01: l'occupazione dei pool passata per valore al generatore entra in M3.1 come vincolo di dipendenza (specifica §21.2).
 
 **Revisione di Gemini di ADR-0011, giro 2 (2026-12-10): OK, zero difetti aperti.** DIF-M30D-01 e -02 chiusi; d'accordo sul primo confermato in parte (256 + 256 = 512 posti). Nessuna osservazione nuova da destinare. Con questo la parte di decisioni di M3.0 è completa; restano la CI snellita (riga 6) e M3.1.
+
+**CI snellita (2026-12-10), punto 6 del punto di ripartenza di M3.** Attua la [proposta d'ingresso](M3_Entry_Proposal.md) §5.3, approvata dal titolare il 2026-12-09; regole in [ci.md](ci.md) §1.1 e §1.2.
+- **Notturna:** salta se `main` è uguale all'ultima esecuzione riuscita. Le tre notti dal 7 al 9 dicembre avevano rifatto lo stesso commit `37223a6`.
+- **Etichette:** `[m2_archive]` sui 10 test che generano pacchetti, oltre a `[slow]`; `gpu` esclusa dalla CI; `gameplay`, `patterns` e `render` per le piste. Nessun test tolto, nessuna asserzione cambiata.
+- **Difetto trovato e corretto:** i preset confrontavano le etichette per sottostringa, quindi `device` escludeva anche i 7 test `device_probe`. Dalla loro nascita (M2.5.1) **non giravano nella CI né nella suite headless**, compreso quello sul PCM indipendente dalla dimensione dei blocchi. Ora il confronto è esatto: i test headless passano da 361 a 368. I 7 passano tutti, quindi nessun esito di M2 cambia.
+- **Verifica locale** (`build.ps1 -Test -Headless -WarningsAsErrors`, non da zero): Release 368/368 in 17,8 s; Debug 368/368 in 337 s; `x64-debug-fast` 354/354 in 32 s; nessun warning. La decisione della notturna è provata eseguendo il suo script nei quattro casi: commit uguale (salta), diverso, avvio manuale e confronto fallito (gira).
+- **Non provato:** i workflow su GitHub, che girano solo dopo il push.

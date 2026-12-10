@@ -218,7 +218,7 @@ json answerCatch(const TruthBundle& t, json r) {
 
 } // namespace
 
-TEST_CASE("evaluation_pack_v1 is deterministic and the selection stream is isolated (D-M2-15)", "[evaluation_pack][slow]") {
+TEST_CASE("evaluation_pack_v1 is deterministic and the selection stream is isolated (D-M2-15)", "[evaluation_pack][m2_archive][slow]") {
     auto a = plannerSource();
     auto b = plannerSource(); // second independent render
     const PackBuild p1 = buildEvaluationPack(a->src, 424242);
@@ -241,7 +241,7 @@ TEST_CASE("evaluation_pack_v1 is deterministic and the selection stream is isola
     CHECK(truth->blind.size() == p1.truth.blind.size());
 }
 
-TEST_CASE("evaluation_pack_v1 blind mode does not leak the ground truth (D-M2-15 leakage test)", "[evaluation_pack][leakage][slow]") {
+TEST_CASE("evaluation_pack_v1 blind mode does not leak the ground truth (D-M2-15 leakage test)", "[evaluation_pack][leakage][m2_archive][slow]") {
     auto ps = plannerSource();
     const std::uint64_t seed = 31415926535ULL;
     const PackBuild p = buildEvaluationPack(ps->src, seed);
@@ -563,7 +563,7 @@ TEST_CASE("claims_v0 checker: catch trial, altered item, duplicates and the triv
     CHECK(std::abs(half.high - 0.7634) < 1e-3);
 }
 
-TEST_CASE("Sealed truth integrity is verified against sealed/SHA256SUMS before checking (D-M2-15)", "[evaluation_pack][checker][slow]") {
+TEST_CASE("Sealed truth integrity is verified against sealed/SHA256SUMS before checking (D-M2-15)", "[evaluation_pack][checker][m2_archive][slow]") {
     auto ps = plannerSource();
     const PackBuild p = buildEvaluationPack(ps->src, 77);
     REQUIRE(p.ok);
@@ -867,7 +867,7 @@ TEST_CASE("Pack output directories are isolated and never removed blindly (DIF-5
     fs::remove_all(base);
 }
 
-TEST_CASE("evaluation_pack_v2: groups, removal negatives, staff view; v1 unchanged (5e-11, DIF-5e.0-02)", "[evaluation_pack][v2][slow]") {
+TEST_CASE("evaluation_pack_v2: groups, removal negatives, staff view; v1 unchanged (5e-11, DIF-5e.0-02)", "[evaluation_pack][v2][m2_archive][slow]") {
     auto ps = plannerSource();
     // v1 output does not depend on the plan carried by the source: byte-identical with and without it
     PackSource noPlan = ps->src;
@@ -949,7 +949,7 @@ TEST_CASE("evaluation_pack_v2: groups, removal negatives, staff view; v1 unchang
     CHECK(rep.presence.removalNegatives.claims == removals);
 }
 
-TEST_CASE("The checker keeps reading evaluation_pack_v1 truths (5e-11 compatibility)", "[evaluation_pack][v2][slow]") {
+TEST_CASE("The checker keeps reading evaluation_pack_v1 truths (5e-11 compatibility)", "[evaluation_pack][v2][m2_archive][slow]") {
     auto ps = plannerSource();
     const PackBuild v1 = buildEvaluationPack(ps->src, 99);
     REQUIRE(v1.ok);
@@ -969,7 +969,7 @@ TEST_CASE("The checker keeps reading evaluation_pack_v1 truths (5e-11 compatibil
     CHECK(rep.presence.positives.claims + rep.presence.negatives.claims >= 1);
 }
 
-TEST_CASE("evaluation_pack_v3: symbolic musical groups, read by the checker; v2 unchanged (ADR-0006 5e.3c)", "[evaluation_pack][v3][slow]") {
+TEST_CASE("evaluation_pack_v3: symbolic musical groups, read by the checker; v2 unchanged (ADR-0006 5e.3c)", "[evaluation_pack][v3][m2_archive][slow]") {
     auto ps = plannerSource();
     const PackBuild v2 = buildEvaluationPackV2(ps->src, 77);
     const PackBuild v3 = buildEvaluationPackV3(ps->src, 77);
@@ -1016,7 +1016,7 @@ TEST_CASE("evaluation_pack_v3: symbolic musical groups, read by the checker; v2 
 }
 
 TEST_CASE("evaluation_check_selftest_v1 runs on the sealed truths of v1, v2 and v3 and fails closed (5e.4a)",
-          "[evaluation_pack][selftest][slow]") {
+          "[evaluation_pack][selftest][m2_archive][slow]") {
     auto ps = plannerSource();
     const auto root = std::filesystem::temp_directory_path() / "cymatica_selftest";
     std::error_code ec;
@@ -1075,7 +1075,7 @@ TEST_CASE("evaluation_check_selftest_v1 runs on the sealed truths of v1, v2 and 
     std::filesystem::remove_all(root, ec);
 }
 
-TEST_CASE("v2 pack directories are regenerable in place; versions never replace each other (DIF-5e.2-01)", "[evaluation_pack][v2][dirs][slow]") {
+TEST_CASE("v2 pack directories are regenerable in place; versions never replace each other (DIF-5e.2-01)", "[evaluation_pack][v2][dirs][m2_archive][slow]") {
     namespace fs = std::filesystem;
     auto ps = plannerSource();
     const PackBuild v1 = buildEvaluationPack(ps->src, 5), v2 = buildEvaluationPackV2(ps->src, 5);
@@ -1128,7 +1128,7 @@ TEST_CASE("v2 pack directories are regenerable in place; versions never replace 
     fs::remove_all(base);
 }
 
-TEST_CASE("A plan whose fingerprint cannot be computed stops v2; v1 compatibility unaffected (DIF-5e.2-03)", "[evaluation_pack][v2][slow]") {
+TEST_CASE("A plan whose fingerprint cannot be computed stops v2; v1 compatibility unaffected (DIF-5e.2-03)", "[evaluation_pack][v2][m2_archive][slow]") {
     auto ps = plannerSource();
     PackSource bad = ps->src;
     REQUIRE_FALSE(bad.intents.empty());
@@ -1269,7 +1269,7 @@ TEST_CASE("D-M2-54 D5: the reversed stereo pair is a repetition", "[evaluation_p
     CHECK(rep.claims[1].outcome == "inadmissible");
 }
 
-TEST_CASE("evaluation_pack_v4: super-groups, per-version commitments, unit structure; v3 unchanged (M2.5.5 E4)", "[evaluation_pack][v4][slow]") {
+TEST_CASE("evaluation_pack_v4: super-groups, per-version commitments, unit structure; v3 unchanged (M2.5.5 E4)", "[evaluation_pack][v4][m2_archive][slow]") {
     auto ps = plannerSource();
     PackSource src = ps->src;
     src.fixtureSeed = 4242424242ULL;

@@ -2,6 +2,8 @@ name: Windows CI (full)
 
 # Full headless validation (ADR-0006, CI frequency tiers): every headless test in Release and Debug, including the
 # tests tagged [slow] that the ordinary CI skips in Debug. Nightly on main and on demand; not run on every push.
+# The nightly run skips the suite when main has not changed since the last successful run of this workflow; a run on
+# demand never skips it.
 on:
   schedule:
     - cron: '30 2 * * *'
@@ -9,13 +11,45 @@ on:
 
 permissions:
   contents: read
+  actions: read # list the previous runs of this workflow
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  changed:
+    name: Is there anything new to test?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      # Fail-open: if the previous run cannot be read, the suite runs.
+      - name: Compare with the last successful run on main
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          run=true
+          if [ "$EVENT" = "schedule" ]; then
+            last=$(gh api "repos/$REPO/actions/workflows/windows-ci-full.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""') || last=""
+            echo "Last successful run: ${last:-unknown}; current commit: $SHA"
+            if [ "$last" = "$SHA" ]; then run=false; fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          if [ "$run" = "true" ]; then
+            echo "Full suite: running on $SHA." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Full suite skipped: $SHA already passed it." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   full-suite:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
     name: ${{ matrix.config }} full (windows-2025)
     runs-on: windows-2025
     timeout-minutes: 60

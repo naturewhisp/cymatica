@@ -1,7 +1,7 @@
 # CYMATICA — Continuous Integration (CI)
 
 Documento normativo e guida alla pipeline CI di CYMATICA (`spec §28.1`, `AGENTS §2–§3`, `docs/progress.md` D-M0-06).
-Ultimo aggiornamento: 2026-11-03 (livelli di CI: ordinaria e completa).
+Ultimo aggiornamento: 2026-12-10 (notturna solo se `main` è cambiato; etichette di M3).
 
 ---
 
@@ -11,14 +11,41 @@ La pipeline di Continuous Integration è definita in due workflow, entrambi su a
 
 | Livello | Workflow | Quando | Verifiche |
 |---|---|---|---|
-| CI ordinaria | `.github/workflows/windows-ci.yml` | ogni push e PR su `main`, avvio manuale | Release: build pulita, tutti i test headless, `tone_test` e `fixture_test` (catena O3, golden di piano e PCM). Debug: build pulita completa e test headless senza tag `[slow]` |
-| CI completa | `.github/workflows/windows-ci-full.yml` | ogni notte (02:30 UTC) su `main`, avvio manuale | Release e Debug: build pulita e **tutti** i test headless, compresi gli `[slow]` |
+| CI ordinaria | `.github/workflows/windows-ci.yml` | ogni push e PR su `main`, avvio manuale | Release: build pulita, tutti i test headless, `tone_test` e `fixture_test` (catena O3, golden di piano e PCM). Debug: build pulita completa e test headless senza `[slow]` e `[m2_archive]` |
+| CI completa | `.github/workflows/windows-ci-full.yml` | ogni notte (02:30 UTC) su `main`, **solo se è cambiato** (§1.2); avvio manuale, sempre | Release e Debug: build pulita e **tutti** i test headless, compresi gli `[slow]` |
 | Gate locale M2 | `scripts/build.ps1` e scenari CACP | chiusura di sottofasi e milestone | suite headless completa nelle due configurazioni, `full_m2_suite`, profiling, pacchetti v1/v2, `release_ab_v1`, riproducibilità |
 | Validazione percettiva | sessioni dedicate | su richiesta | ascolto esperto, sessioni alla cieca, confronti A/B |
 
 I test restano tutti obbligatori: il livello stabilisce solo la frequenza con cui bloccano. Il tag `[slow]` marca le generazioni pesanti dei pacchetti di valutazione, circa il 91 % del tempo CTest in Debug (run 41599948296). Si assegna solo a test lenti in Debug che restano coperti dalla Release della CI ordinaria; non si usa per test brevi né per escludere test instabili. Decisione: [ADR-0006](adr/0006-m2-4-inc5-entry-decisions.md), precisazione del 2026-11-03 sui livelli di CI.
 
-### 1.1 Trigger e Concorrenza
+### 1.1 Etichette dei test
+
+I tag di Catch2 diventano label di CTest. I preset le confrontano **per intero** (`^(…)$`): una label `device_probe` non viene scambiata per `device`.
+
+| Etichetta | Significato | Release ordinaria | Debug ordinaria | Completa |
+|---|---|---|---|---|
+| `device` | serve una scheda audio | no | no | no |
+| `perf` | misura di velocità | no | no | no |
+| `gpu` | serve una GPU (cattura delle immagini, D-M3-02). **Obbligatoria in locale prima di chiudere M3** (NT-12) | no | no | no |
+| `slow` | lento in Debug | sì | no | sì |
+| `m2_archive` | genera i pacchetti di valutazione di M2, per proteggere le evidenze firmate. Solo le generazioni pesanti: i test rapidi del checker non la portano | sì | no | sì |
+| `gameplay`, `patterns`, `render` | le piste di M3 | sì | sì | sì |
+
+Ogni pista di M3 etichetta i propri test, così in locale può lanciare solo quelli; la pista musicale usa `music_planner`, che esiste già:
+
+```powershell
+ctest --preset x64-release-headless -L gameplay
+```
+
+Prima di integrare si lancia comunque la suite intera (AGENTS §6.3).
+
+### 1.2 Notturna condizionata
+
+La CI completa notturna confronta il commit di `main` con quello della sua ultima esecuzione riuscita. Se è lo stesso, salta la suite e lo scrive nel riepilogo. Se il confronto non riesce, la suite gira. L'avvio manuale non salta mai, ed è **obbligatorio prima di chiudere una fase**. Decisione del titolare del 2026-12-09 ([proposta d'ingresso di M3](M3_Entry_Proposal.md) §5.3).
+
+Limite: se `main` resta fermo a lungo, un aggiornamento della macchina di GitHub si scopre solo al commit seguente.
+
+### 1.3 Trigger e Concorrenza
 
 - **Eventi di trigger**:
   - `push` su branch `main`
@@ -27,7 +54,7 @@ I test restano tutti obbligatori: il livello stabilisce solo la frequenza con cu
 - **Concorrenza**:
   - `group: ${{ github.workflow }}-${{ github.ref }}` con `cancel-in-progress: true`: cancellazione immediata di esecuzioni obsolete in caso di push ravvicinati sullo stesso branch/PR.
 - **Permessi minimi**:
-  - `permissions: contents: read` (nessun permesso di scrittura, nessun token o secret con privilegi elevati).
+  - `permissions: contents: read`, più `actions: read` nella CI completa per leggere le proprie esecuzioni (nessun permesso di scrittura, nessun token o secret con privilegi elevati).
 - **Timeout**:
   - 30 minuti per job nella CI ordinaria, 60 nella CI completa.
 
@@ -52,13 +79,13 @@ I test restano tutti obbligatori: il livello stabilisce solo la frequenza con cu
 
 ### 3.1 Clean Build e CTest Headless
 
-Nella CI ordinaria la Release esegue `scripts/build.ps1 -Clean -Config Release -Test -Headless`; la Debug esegue `scripts/build.ps1 -Clean -Config Debug` e poi `ctest --preset x64-debug-fast`, che esclude le label `device`, `perf` e `slow`. La CI completa esegue `scripts/build.ps1 -Clean -Config <Config> -Test -Headless` in entrambe le configurazioni. `scripts/build.ps1 -Test -Headless` resta il comando di validazione completa. Dal 2026-11-11 (M2.5.1c, decisione del titolare) tutte le build della CI passano `-WarningsAsErrors` (`CYMATICA_WARNINGS_AS_ERRORS=ON`, `/WX`); la build prosegue dopo un errore (`ninja -k 0`) e la matrice ha `fail-fast: false`, così una corsa raccoglie gli errori di tutte le unità compilabili di entrambe le configurazioni invece di fermarsi al primo. Non è un inventario esaustivo: le unità che dipendono da un target fallito non vengono compilate, e un passo fallito impedisce i passi successivi dello stesso job (con la build fallita, CTest non parte). I test dei preset headless e fast girano in parallelo (`execution.jobs` 8); CTest esegue comunque tutti i test e riassume i falliti alla fine.
+Nella CI ordinaria la Release esegue `scripts/build.ps1 -Clean -Config Release -Test -Headless`; la Debug esegue `scripts/build.ps1 -Clean -Config Debug` e poi `ctest --preset x64-debug-fast`, che esclude le label `device`, `perf`, `gpu`, `slow` e `m2_archive`. La CI completa esegue `scripts/build.ps1 -Clean -Config <Config> -Test -Headless` in entrambe le configurazioni. `scripts/build.ps1 -Test -Headless` resta il comando di validazione completa. Dal 2026-11-11 (M2.5.1c, decisione del titolare) tutte le build della CI passano `-WarningsAsErrors` (`CYMATICA_WARNINGS_AS_ERRORS=ON`, `/WX`); la build prosegue dopo un errore (`ninja -k 0`) e la matrice ha `fail-fast: false`, così una corsa raccoglie gli errori di tutte le unità compilabili di entrambe le configurazioni invece di fermarsi al primo. Non è un inventario esaustivo: le unità che dipendono da un target fallito non vengono compilate, e un passo fallito impedisce i passi successivi dello stesso job (con la build fallita, CTest non parte). I test dei preset headless e fast girano in parallelo (`execution.jobs` 8); CTest esegue comunque tutti i test e riassume i falliti alla fine.
 
 Passi:
 1. Esecuzione di `scripts/build.ps1` come sopra.
 2. Compilazione pulita da zero di tutti i target del repository e delle dipendenze pinned (`raylib` 6.0, `Catch2` v3.16.0, `nlohmann/json` v3.11.3).
 3. Esecuzione della suite CTest tramite i preset headless dedicati:
-   - `x64-release-headless` per Release (label `device` e `perf` escluse)
+   - `x64-release-headless` per Release (label `device`, `perf` e `gpu` escluse)
    - `x64-debug-fast` (CI ordinaria) o `x64-debug-headless` (CI completa) per Debug
    I test che richiedono un dispositivo fisico WASAPI o output audio reale sono etichettati con `[device]` e vengono esclusi su macchine CI headless.
 
