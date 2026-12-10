@@ -36,6 +36,16 @@ Lo script usa il toolset predefinito della installazione Release; per usarne un 
 
 Le modifiche al `PATH` utente valgono solo per terminali aperti dopo la modifica.
 
+### Cartelle separate per le piste (D-M3-08)
+
+`scripts/new_worktree.ps1 -Track <nome>` crea `..\cymatica-wt\m3-<nome>` sul branch nuovo `m3/<nome>`, e una sola copia delle librerie in `..\cymatica-wt\deps`. Al massimo tre piste; non cancella nulla. Per compilare senza riscaricare le librerie:
+
+```powershell
+$env:CYMATICA_DEPS_SRC = 'C:\Users\dendo\Documents\GitHub\cymatica-wt\deps'
+```
+
+`build.ps1` controlla che ogni libreria sia al commit fissato in `CMakeLists.txt`, e altrimenti si ferma. Senza la variabile tutto resta come prima.
+
 ---
 
 ## Metodo 2: CMake Presets

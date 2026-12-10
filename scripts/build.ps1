@@ -24,6 +24,8 @@
 .NOTES
     MSVC toolset: ADR-0001 pins 14.50. Override with $env:CYMATICA_VCVARS_VER
     (set it to an empty string to use the installation default).
+    Dependencies: with $env:CYMATICA_DEPS_SRC set to the folder made by scripts/new_worktree.ps1, their sources come
+    from there, without network (D-M3-08). Without it CMake downloads them, as always.
 #>
 [CmdletBinding()]
 param(
@@ -39,6 +41,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+
+. (Join-Path $PSScriptRoot 'pinned_dependencies.ps1')
 
 function Invoke-Checked([string]$Exe, [string[]]$Arguments) {
     & $Exe @Arguments
@@ -71,8 +75,22 @@ try {
         Remove-Item -Recurse -Force $buildDir
     }
 
+    $depArgs = @('-U', 'FETCHCONTENT_SOURCE_DIR_*', '-U', 'FETCHCONTENT_FULLY_DISCONNECTED')
+    if ($env:CYMATICA_DEPS_SRC) {
+        # An overridden source directory skips CMake's own pin, so the commit is checked here.
+        $depArgs = @('-DFETCHCONTENT_FULLY_DISCONNECTED=ON')
+        foreach ($dep in Get-PinnedDependencies $repoRoot) {
+            $src = Join-Path $env:CYMATICA_DEPS_SRC $dep.Name
+            if (-not (Test-Path (Join-Path $src '.git'))) { throw "CYMATICA_DEPS_SRC: $src is missing. Run scripts/new_worktree.ps1 -DepsOnly." }
+            $head = & git -C $src rev-parse HEAD
+            if ($head -ne $dep.Sha) { throw "CYMATICA_DEPS_SRC: $src is at $head, CMakeLists.txt pins $($dep.Sha)." }
+            $depArgs += "-DFETCHCONTENT_SOURCE_DIR_$($dep.Name.ToUpper())=$src"
+        }
+        Write-Host "[build.ps1] Dependencies from $env:CYMATICA_DEPS_SRC" -ForegroundColor Cyan
+    }
+
     $werror = if ($WarningsAsErrors) { 'ON' } else { 'OFF' }
-    Invoke-Checked cmake @('--preset', $preset, "-DCYMATICA_WARNINGS_AS_ERRORS=$werror")
+    Invoke-Checked cmake (@('--preset', $preset, "-DCYMATICA_WARNINGS_AS_ERRORS=$werror") + $depArgs)
     # -k 0: keep building after a failed unit, so one run reports every error (with /WX, every warning)
     Invoke-Checked cmake @('--build', '--preset', $preset, '--', '-k', '0')
 

@@ -46,7 +46,7 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 4 | D-M3-04 (mapping musica → pattern) e D-M3-07 (commit horizon), **in sequenza** dopo i punti 1–3 | Gemini, revisione Claude | **deciso** il 2026-12-10 ([documento](M3_0_Music_Decisions_Proposal.md)): revisione di Claude **OK al giro 3** il 2026-12-10 ([prompt](M3_0_Music_Decisions_Review_Prompt.md)). Giro 1 NON OK con `DIF-M30M-01..11`, giro 2 NON OK con `DIF-M30M-12..18`, tutti corretti. Scelte del titolare: 1 approvata il 2026-12-09; 2 (brano del livello) approvata il 2026-12-10, dopo l'ascolto informale di tre WAV d'esempio di Gemini; 3 (40–300 BPM) approvata il 2026-12-10. L'ascolto dell'esperto per ora è prematuro, secondo il titolare: resta in M6 (`SEM-39`). Riportate in ADR-0011 |
 | 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | **fatto** il 2026-12-10 ([ADR-0011](adr/0011-m3-entry-decisions.md)); review di Gemini **OK al giro 2** ([prompt](M3_0_ADR-0011_Review_Prompt.md)). A-01: **in M3 i livelli non hanno muri** (titolare, 2026-12-10; SEM-40) |
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); CI ordinaria verde su `60070a1` |
-| 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le piste sono da fare. Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
+| 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le cartelle delle piste sono pronte ([messaggi d'avvio](M3_2_Start_Prompts.md)). Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4848,3 +4848,9 @@ Osservazioni, tutte accolte: coda modificabile nel riassunto di D-M3-07, rimando
 **Revisione di Gemini di M3.1, giro 2 (2026-12-10): OK, zero difetti aperti.** DIF-M31-01..04 chiusi; forme e moti riletti sul file, bastano per le cinque famiglie. Copre anche la CI snellita. Osservazioni:
 - l'invulnerabilità durante il dash, letta prima o dopo il passo, è sfasata di un tick: NT-22, in M3.2a e M3.2d;
 - `hasGridIndex(16)` vero su un contesto vuoto: **scartata**, la lettura resta dentro l'array e il ponte riempie sempre la griglia.
+
+**M3.1 su `main` e cartelle delle piste (2026-12-10).** M3.1 è in `655a33f`; CI ordinaria [48616385487](https://github.com/naturewhisp/cymatica/actions/runs/48616385487): `success`. D-M3-08 attuata:
+- **Cartelle:** `cymatica-wt\m3-visual`, `m3-music` e `m3-core`, sui branch omonimi, create da `scripts/new_worktree.ps1`. Lo script rifiuta un nome già usato, uno non valido e una quarta pista (provati).
+- **Librerie condivise:** `CYMATICA_DEPS_SRC` in `build.ps1`. Una copia mancante o a un commit diverso ferma la build (provati).
+- **Prova in una cartella nuova:** con la variabile, Release da zero in 78 s, 386/386; senza, Debug da zero in 131 s, solo build; tolta la variabile a build già fatta, Release di nuovo verde. Nessun warning; le copie delle librerie restano intatte.
+- **Avvio di M3.2:** una chat nuova per pista, con i [messaggi pronti](M3_2_Start_Prompts.md).
