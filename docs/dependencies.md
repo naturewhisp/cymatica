@@ -1,16 +1,16 @@
 # CYMATICA — Inventario dipendenze
 
 Documento normativo richiesto da `CYMATICA_Specifica_Agentica_Sviluppo.md` §28.5 e `AGENTS.md` §2.
-Ultimo aggiornamento: 2026-11-10 (CONS-01: cattura loopback spostata nel target diagnostico `cymatica_audio_diag`, eccezione registrata nella scheda di miniaudio; nessuna nuova dipendenza). Precedente: 2026-11-09 (censiti gli strumenti offline di ricerca; nessuna nuova dipendenza del prodotto). Precedente: 2026-10-19 (Milestone 2 — M2.4 Inc-1 completato e Gate pre-Inc-2 chiuso: zero nuove dipendenze esterne).
+Ultimo aggiornamento: 2026-12-10 (M3.1: nlohmann/json anche in `cymatica_generation`, raylib anche in `cymatica_graphics`; nessuna nuova dipendenza). Precedente: 2026-11-10 (CONS-01: cattura loopback spostata nel target diagnostico `cymatica_audio_diag`, eccezione registrata nella scheda di miniaudio; nessuna nuova dipendenza). Precedente: 2026-11-09 (censiti gli strumenti offline di ricerca; nessuna nuova dipendenza del prodotto). Precedente: 2026-10-19 (Milestone 2 — M2.4 Inc-1 completato e Gate pre-Inc-2 chiuso: zero nuove dipendenze esterne).
 
 ## Riepilogo dipendenze attive
 
 | Nome | Versione | Commit / Tag | Acquisizione | Licenza | Target | Owner interno |
 |---|---|---|---|---|---|---|
 | **miniaudio** | 0.11.25 | `9634bedb5b5a2ca38c1ee7108a9358a4e233f14d` | Vendored in `third_party/miniaudio/` | Public Domain / MIT No Attribution | `cymatica_audio` | `engine/audio` |
-| **raylib** | 6.0 | `dbc56a87da87d973a9c5baa4e7438a9d20121d28` | CMake `FetchContent` (pinned SHA) | Zlib | `cymatica_game` | `apps/cymatica_game` |
+| **raylib** | 6.0 | `dbc56a87da87d973a9c5baa4e7438a9d20121d28` | CMake `FetchContent` (pinned SHA) | Zlib | `cymatica_game`, `cymatica_graphics` | `apps/cymatica_game`, `engine/graphics` |
 | **Catch2** | v3.16.0 | `317ac1ed4c0bb6e6b91eafc817e05c488feffcb3` | CMake `FetchContent` (pinned SHA) | BSL-1.0 (Boost) | `cymatica_tests` | Test suite |
-| **nlohmann/json** | v3.11.3 | `9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03` | CMake `FetchContent` (pinned SHA) | MIT | `cymatica_replay`, `cymatica_cacp` | `engine/replay`, `engine/cacp` |
+| **nlohmann/json** | v3.11.3 | `9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03` | CMake `FetchContent` (pinned SHA) | MIT | `cymatica_replay`, `cymatica_cacp`, `cymatica_generation` | `engine/replay`, `engine/cacp`, `engine/generation` |
 
 ---
 
@@ -62,7 +62,7 @@ Ultimo aggiornamento: 2026-11-10 (CONS-01: cattura loopback spostata nel target 
 - **Licenza:** MIT (permissiva, compatibile commerciale e open source).
 - **Piattaforme:** Tutte (C++ standard).
 - **Target CMake:** `nlohmann_json::nlohmann_json`.
-- **Vincoli architetturali:** Confinata ai target `cymatica_replay` e `cymatica_cacp` (dal 2026-10-29, Inc-5 fase 5d: verità sigillata, pacchetto di valutazione e checker di `evaluation_result_v0`, ADR-0006 D-M2-15) e ai relativi test. Stessa versione e stesso SHA, nessuna nuova dipendenza. `engine/core` e `engine/audio` restano indipendenti da JSON (ADR-0002).
+- **Vincoli architetturali:** Confinata ai target `cymatica_replay`, `cymatica_generation` (catalogo dei pattern, D-M3-03) e `cymatica_cacp` (dal 2026-10-29, Inc-5 fase 5d: verità sigillata, pacchetto di valutazione e checker di `evaluation_result_v0`, ADR-0006 D-M2-15) e ai relativi test. Stessa versione e stesso SHA, nessuna nuova dipendenza. `engine/core` e `engine/audio` restano indipendenti da JSON (ADR-0002).
 - **Configurazione CMake:** `JSON_BuildTests=OFF`, `JSON_Install=OFF`.
 
 ---

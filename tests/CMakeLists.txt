@@ -44,6 +44,7 @@ add_executable(cymatica_tests
     unit/test_development_measures.cpp
     unit/test_trama_diagnosis.cpp
     unit/test_m2_suite.cpp
+    unit/test_m3_contracts.cpp
 )
 
 target_link_libraries(cymatica_tests
@@ -52,6 +53,9 @@ target_link_libraries(cymatica_tests
         cymatica_core
         cymatica_audio
         cymatica_cacp
+        cymatica_gameplay
+        cymatica_generation
+        cymatica_graphics
         cymatica_replay
         nlohmann_json::nlohmann_json
         cymatica_compile_options

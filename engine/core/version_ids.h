@@ -21,6 +21,9 @@ struct PolicyVersionId {
 
 inline constexpr PolicyVersionId DEFAULT_POLICY_VERSION_ID{1, 0, 1, 0};
 
+// Policy of the pattern generator (D-M3-04): keys of the Pattern and Director draws, gameplay_policy_version in RunRecord
+inline constexpr PolicyVersionId GAMEPLAY_POLICY_VERSION_ID{1, 0, 1, 0};
+
 // Generator version for stable pseudo-random streams (§15.3, ADR-0002)
 inline constexpr std::uint32_t RNG_VERSION = 1;
 

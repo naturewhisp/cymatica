@@ -127,7 +127,7 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 
 | ID | Sotto-fase | Cosa verificare | Origine | Esito |
 |---|---|---|---|---|
-| NT-01 | M3.1 | Il sedicesimo è giusto nei metri con denominatore 2, 4, 8 e 16 | Gemini, giro 2 | aperta |
+| NT-01 | M3.1 | Il sedicesimo è giusto nei metri con denominatore 2, 4, 8 e 16 | Gemini, giro 2 | **fatta** il 2026-12-10: due test «NT-01» in `tests/unit/test_m3_contracts.cpp` |
 | NT-02 | M3.2a | Rifare la partita dalla registrazione dà lo stesso stato, anche con una pausa in mezzo; una sospensione tecnica è segnalata | Gemini, giro 2 | aperta |
 | NT-03 | M3.2a, M3.4 | La coda dei tasti si legge in un solo punto per frame: pausa e dash premuti nello stesso frame arrivano entrambi | Gemini, giro 1 | aperta |
 | NT-04 | M3.2b | Pool pieno: una minaccia finisce e un'altra comincia nello stesso passo, con frame audio diversi. Nessun annuncio resta senza posto | Gemini, giro 2 | aperta |
@@ -147,6 +147,8 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-18 | M3.2b, M3.4 | Con consegna del piano ritardata oltre la scadenza, scatta `RecoveryWindow` + fallback musicale senza bloccare audio o tick, registrando `planner_deadline_miss` e impostando `pureSeedEligible = false` in Pure Seed | D-M3-07 | aperta |
 | NT-19 | M3.2b | Un pattern in cui preavviso, attivazione e fine di una minaccia non cadono in tre tick crescenti è scartato | ADR-0011, P-10 | aperta |
 | NT-20 | M3.3 | Nessun muro nei livelli dei seed `100..199` | ADR-0011, A-01 | aperta |
+| NT-21 | M3.3 | `CandidateGenerator::rewindTo` torna indietro di almeno 24 slot (12 frasi in orizzonte nel caso limite), pause comprese | Gemini, M3.1 giro 1 | aperta |
+| NT-22 | M3.2a, M3.2d | Il segno del dash dura gli stessi 6 tick dell'invulnerabilità: `PlayerState::invulnerable()` letto prima del passo è falso nel primo tick del dash, letto dopo è falso nell'ultimo | Gemini, M3.1 giro 2 | aperta |
 
 ## 4. Gantt, parallelismi e dipendenze
 

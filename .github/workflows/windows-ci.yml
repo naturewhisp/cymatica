@@ -56,7 +56,7 @@ jobs:
         run: |
           .\scripts\build.ps1 -Clean -Config Release -Test -Headless -WarningsAsErrors
 
-      - name: Clean Build and fast Headless CTest (Debug, without [slow])
+      - name: Clean Build and fast Headless CTest (Debug, without [slow] and [m2_archive])
         if: matrix.config == 'Debug'
         shell: pwsh
         run: |

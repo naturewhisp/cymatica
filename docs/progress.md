@@ -45,8 +45,8 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 3 | D-M3-02, -03, -06, -08, -10, -11 | Claude, revisione Gemini | **deciso** il 2026-12-09 ([documento](M3_0_Decisions_Proposal.md)); revisione di Gemini **OK al giro 2** ([prompt](M3_0_Decisions_Review_Prompt.md)), approvate dal titolare. Riportate in ADR-0011 |
 | 4 | D-M3-04 (mapping musica → pattern) e D-M3-07 (commit horizon), **in sequenza** dopo i punti 1–3 | Gemini, revisione Claude | **deciso** il 2026-12-10 ([documento](M3_0_Music_Decisions_Proposal.md)): revisione di Claude **OK al giro 3** il 2026-12-10 ([prompt](M3_0_Music_Decisions_Review_Prompt.md)). Giro 1 NON OK con `DIF-M30M-01..11`, giro 2 NON OK con `DIF-M30M-12..18`, tutti corretti. Scelte del titolare: 1 approvata il 2026-12-09; 2 (brano del livello) approvata il 2026-12-10, dopo l'ascolto informale di tre WAV d'esempio di Gemini; 3 (40–300 BPM) approvata il 2026-12-10. L'ascolto dell'esperto per ora è prematuro, secondo il titolare: resta in M6 (`SEM-39`). Riportate in ADR-0011 |
 | 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | **fatto** il 2026-12-10 ([ADR-0011](adr/0011-m3-entry-decisions.md)); review di Gemini **OK al giro 2** ([prompt](M3_0_ADR-0011_Review_Prompt.md)). A-01: **in M3 i livelli non hanno muri** (titolare, 2026-12-10; SEM-40) |
-| 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); la prova su GitHub arriva col push |
-| 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | da fare. Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
+| 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); CI ordinaria verde su `60070a1` |
+| 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le piste sono da fare. Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4820,3 +4820,31 @@ Osservazioni, tutte accolte: coda modificabile nel riassunto di D-M3-07, rimando
 - **Difetto trovato e corretto:** i preset confrontavano le etichette per sottostringa, quindi `device` escludeva anche i 7 test `device_probe`. Dalla loro nascita (M2.5.1) **non giravano nella CI né nella suite headless**, compreso quello sul PCM indipendente dalla dimensione dei blocchi. Ora il confronto è esatto: i test headless passano da 361 a 368. I 7 passano tutti, quindi nessun esito di M2 cambia.
 - **Verifica locale** (`build.ps1 -Test -Headless -WarningsAsErrors`, non da zero): Release 368/368 in 17,8 s; Debug 368/368 in 337 s; `x64-debug-fast` 354/354 in 32 s; nessun warning. La decisione della notturna è provata eseguendo il suo script nei quattro casi: commit uguale (salta), diverso, avvio manuale e confronto fallito (gira).
 - **Non provato:** i workflow su GitHub, che girano solo dopo il push.
+
+**CI snellita, esito su GitHub (2026-12-10).** Push di `60070a1` fatto dall'agente su richiesta esplicita del titolare. CI ordinaria [48608109959](https://github.com/naturewhisp/cymatica/actions/runs/48608109959): `success` in Release e Debug. CI completa avviata a mano, [48608164882](https://github.com/naturewhisp/cymatica/actions/runs/48608164882): sono passati il controllo iniziale e la Release; poi anche la Debug: `success`, in meno di 20 minuti. Il salto della notturna si vedrà alla prima notte senza commit.
+
+**M3.1, contratti in codice (2026-12-10).** Attua [ADR-0011](adr/0011-m3-entry-decisions.md) §1.1. Solo interfacce: i corpi sono di M3.2 e M3.3.
+- **Moduli nuovi:** `cymatica_gameplay`, `cymatica_generation`, `cymatica_graphics` (nomi di P-01). Tipi condivisi in `engine/core`: tempo, comandi, minacce, contesto musicale. `generation` non vede né `audio` né `gameplay`.
+- **Senza preavviso una minaccia non si costruisce:** `HazardTiming` nasce solo con almeno 0,6 s di preavviso e con i tre momenti in tre tick crescenti (P-10).
+- **`RunRecord`:** tre campi facoltativi (`gameplay_policy_version`, `mapping_mode`, `catalog_fingerprint`), tutti o nessuno. I record di M2 non li scrivono.
+- **NT-01:** fatta.
+- **Scelte reversibili:** elencate nel [prompt](M3_1_Review_Prompt.md).
+- **Verifica locale** (`build.ps1 -Test -Headless -WarningsAsErrors`, non da zero): Release 385/385, Debug 385/385, nessun warning; 17 test nuovi.
+- **Non fatto:** la preparazione dei worktree di D-M3-08 (`new_worktree.ps1`, `CYMATICA_DEPS_SRC`), da fare prima di M3.2. Il gioco non cambia, quindi non c'è nulla da guardare o ascoltare (AGENTS §5.1.2).
+
+**Revisione di Gemini di M3.1, giro 1 (2026-12-10): NON OK, quattro difetti.** Verificati sul codice: tutti confermati e corretti.
+
+| Difetto | Gravità | Esito | Correzione |
+|---|---|---|---|
+| DIF-M31-01, la pausa dopo sei slot pieni guarda avanti, ma il generatore non vede la frase seguente | HIGH | confermato | `nextPhraseHasMusicalRest` nel contesto, `nextPhrase` nel ponte |
+| DIF-M31-02, la coda del piano non sa dire quali posti sono occupati | MED | confermato | `OccupancyInterval` in `engine/core`; `PlanScheduler::occupancy()` |
+| DIF-M31-03, alla grafica mancano fase del battito, figura di Chladni e posizione seguente del Seme | MED | confermato, e più ampio: neppure il generatore diceva quale figura usa | tre campi in `SimulationView`; `ChladniFigure` anche in `PatternBuffer`; «nessuna» al posto dei valori 3 e 5 proposti |
+| DIF-M31-04, un conteggio fuori contratto autorizza una lettura oltre la griglia | LOW | confermato | controllo completo in `hasGridIndex` |
+
+- **Osservazioni accolte:** commento su `isFallbackPhrase`; `logicalSkewFrames` nel manifest; estremo esatto di `valueAt` (l'errore esiste: 0–0,05 in tre passi); nome del passo in CI; commento di `build.ps1`; notturna, che ora guarda l'ultima esecuzione conclusa e non l'ultima riuscita. La profondità di `rewindTo` è NT-21, in M3.3.
+- **Limite del giro 1:** al punto 4 Gemini cita una forma `Band` e moti con nome (`Stationary`, `Linear`…) che nel codice non esistono. Il giro 2 richiede quella verifica.
+- **Verifica:** Release 386/386, Debug 386/386, nessun warning (build non da zero). La nuova regola della notturna è provata in locale nei quattro casi; un'ultima esecuzione fallita non è stata provata dal vero, solo con il filtro.
+
+**Revisione di Gemini di M3.1, giro 2 (2026-12-10): OK, zero difetti aperti.** DIF-M31-01..04 chiusi; forme e moti riletti sul file, bastano per le cinque famiglie. Copre anche la CI snellita. Osservazioni:
+- l'invulnerabilità durante il dash, letta prima o dopo il passo, è sfasata di un tick: NT-22, in M3.2a e M3.2d;
+- `hasGridIndex(16)` vero su un contesto vuoto: **scartata**, la lettura resta dentro l'array e il ponte riempie sempre la griglia.

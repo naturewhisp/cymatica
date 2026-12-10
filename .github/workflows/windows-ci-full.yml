@@ -2,7 +2,7 @@ name: Windows CI (full)
 
 # Full headless validation (ADR-0006, CI frequency tiers): every headless test in Release and Debug, including the
 # tests tagged [slow] that the ordinary CI skips in Debug. Nightly on main and on demand; not run on every push.
-# The nightly run skips the suite when main has not changed since the last successful run of this workflow; a run on
+# The nightly run skips the suite when the last run of this workflow on main passed on the same commit; a run on
 # demand never skips it.
 on:
   schedule:
@@ -26,7 +26,7 @@ jobs:
       run: ${{ steps.decide.outputs.run }}
     steps:
       # Fail-open: if the previous run cannot be read, the suite runs.
-      - name: Compare with the last successful run on main
+      - name: Compare with the last finished run on main
         id: decide
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,8 +36,8 @@ jobs:
         run: |
           run=true
           if [ "$EVENT" = "schedule" ]; then
-            last=$(gh api "repos/$REPO/actions/workflows/windows-ci-full.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""') || last=""
-            echo "Last successful run: ${last:-unknown}; current commit: $SHA"
+            last=$(gh api "repos/$REPO/actions/workflows/windows-ci-full.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0] | select(.conclusion == "success") | .head_sha') || last=""
+            echo "Last run, if it passed: ${last:-none}; current commit: $SHA"
             if [ "$last" = "$SHA" ]; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"

@@ -12,7 +12,7 @@
 .PARAMETER Test
     Run CTest after building.
 .PARAMETER Headless
-    With -Test, skip tests labelled "device" (they need audio hardware).
+    With -Test, skip tests labelled "device", "perf" or "gpu" (docs/ci.md 1.1).
 .PARAMETER Run
     Launch cymatica_game after building.
 .PARAMETER SmokeSeconds

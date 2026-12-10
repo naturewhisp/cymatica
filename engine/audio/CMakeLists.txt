@@ -14,6 +14,7 @@ add_library(cymatica_audio STATIC
     music_clock.cpp
     music_clock.h
     music_intent.h
+    music_pattern_bridge.h
     music_planner.cpp
     music_planner.h
     music_position.h

@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -36,6 +37,18 @@ struct TimingProfile {
     [[nodiscard]] bool operator==(const TimingProfile& other) const noexcept = default;
 };
 
+// Reasons of recordIntervention with a fixed name (D-M3-07)
+inline constexpr std::string_view kPlannerDeadlineMiss = "planner_deadline_miss";
+
+// What identifies the generated threats of a run (D-M3-04). Absent from the records made before M3.
+struct GameplayVersions {
+    std::uint32_t policyVersion{core::GAMEPLAY_POLICY_VERSION_ID.toU32()};
+    std::string mappingMode{"structural"}; // beat, roles or structural
+    std::uint64_t catalogFingerprint{0};
+
+    [[nodiscard]] bool operator==(const GameplayVersions& other) const noexcept = default;
+};
+
 struct RunRecord {
     std::uint32_t schemaVersion{core::RUN_RECORD_SCHEMA_VERSION};
     std::string buildId{"cymatica-dev"};
@@ -47,6 +60,7 @@ struct RunRecord {
     std::string difficultyPolicy{"standard-adaptive"};
     bool pureSeedEligible{true};
     TimingProfile timingProfile{};
+    std::optional<GameplayVersions> gameplay;
     std::vector<DecisionRecord> decisions;
     std::vector<RuntimeIntervention> runtimeInterventions;
     std::map<std::string, double> finalMetrics; // Spec §15.7 schema: "final_metrics": {} (DIF-M1-14)

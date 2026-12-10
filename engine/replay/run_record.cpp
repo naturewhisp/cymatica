@@ -10,6 +10,35 @@ namespace cymatica::replay {
 
 using json = nlohmann::json;
 
+namespace {
+
+std::string hex64(std::uint64_t value) {
+    std::ostringstream ss;
+    ss << "0x" << std::hex << std::setfill('0') << std::setw(16) << value;
+    return ss.str();
+}
+
+std::uint64_t parseHex64(const json& value, const std::string& name) {
+    if (!value.is_string()) throw std::runtime_error("RunRecord: '" + name + "' must be a hex string");
+    const std::string s = value.get<std::string>();
+    if (s.size() != 18 || s[0] != '0' || s[1] != 'x') {
+        throw std::runtime_error("RunRecord: " + name + " must be 0x plus 16 hexadecimal digits");
+    }
+    std::uint64_t parsed = 0;
+    for (std::size_t i = 2; i < s.size(); ++i) {
+        const char c = s[i];
+        unsigned digit = 0;
+        if (c >= '0' && c <= '9') digit = static_cast<unsigned>(c - '0');
+        else if (c >= 'a' && c <= 'f') digit = static_cast<unsigned>(c - 'a') + 10;
+        else if (c >= 'A' && c <= 'F') digit = static_cast<unsigned>(c - 'A') + 10;
+        else throw std::runtime_error("RunRecord: invalid hexadecimal digit in " + name);
+        parsed = (parsed << 4) | digit;
+    }
+    return parsed;
+}
+
+} // namespace
+
 bool RunRecord::validate(std::string* error) const {
     if (schemaVersion != core::RUN_RECORD_SCHEMA_VERSION) {
         if (error) *error = "unsupported schema_version " + std::to_string(schemaVersion);
@@ -30,6 +59,11 @@ bool RunRecord::validate(std::string* error) const {
                      ") inconsistent with sample_rate / simulation_hz (" +
                      std::to_string(timingProfile.sampleRate / timingProfile.simulationHz) + ")";
         }
+        return false;
+    }
+    if (gameplay && gameplay->mappingMode != "beat" && gameplay->mappingMode != "roles" &&
+        gameplay->mappingMode != "structural") {
+        if (error) *error = "unknown mapping_mode " + gameplay->mappingMode;
         return false;
     }
     for (const auto& [k, v] : finalMetrics) {
@@ -69,9 +103,7 @@ std::string RunRecord::toJson() const {
     };
     j["rng_version"] = rngVersion;
 
-    std::ostringstream ss;
-    ss << "0x" << std::hex << std::setfill('0') << std::setw(16) << runSeed;
-    j["run_seed"] = ss.str();
+    j["run_seed"] = hex64(runSeed);
     j["run_seed_u64"] = runSeed;
 
     j["mode"] = mode;
@@ -83,6 +115,12 @@ std::string RunRecord::toJson() const {
         {"simulation_hz", timingProfile.simulationHz},
         {"frames_per_tick", timingProfile.framesPerTick}
     };
+
+    if (gameplay) {
+        j["gameplay_policy_version"] = gameplay->policyVersion;
+        j["mapping_mode"] = gameplay->mappingMode;
+        j["catalog_fingerprint"] = hex64(gameplay->catalogFingerprint);
+    }
 
     json decArray = json::array();
     for (const auto& d : decisions) {
@@ -159,25 +197,9 @@ RunRecord RunRecord::fromJson(std::string_view jsonStr) {
         seedValue = j["run_seed_u64"].get<std::uint64_t>();
     }
     if (hasSeedStr) {
-        if (!j["run_seed"].is_string()) {
-            throw std::runtime_error("RunRecord: 'run_seed' must be a hex string");
-        }
-        const std::string s = j["run_seed"].get<std::string>();
-        std::uint64_t parsedSeed = 0;
-        if (s.size() != 18 || s[0] != '0' || s[1] != 'x') {
-            throw std::runtime_error("RunRecord: run_seed must be 0x plus 16 hexadecimal digits");
-        }
-        for (std::size_t i = 2; i < s.size(); ++i) {
-            const char c = s[i];
-            unsigned digit = 0;
-            if (c >= '0' && c <= '9') digit = static_cast<unsigned>(c - '0');
-            else if (c >= 'a' && c <= 'f') digit = static_cast<unsigned>(c - 'a') + 10;
-            else if (c >= 'A' && c <= 'F') digit = static_cast<unsigned>(c - 'A') + 10;
-            else throw std::runtime_error("RunRecord: invalid hexadecimal digit in run_seed");
-            parsedSeed = (parsedSeed << 4) | digit;
-        }
+        const std::uint64_t parsedSeed = parseHex64(j["run_seed"], "run_seed");
         if (hasSeedU64 && parsedSeed != seedValue) {
-            throw std::runtime_error("RunRecord: inconsistent run_seed (" + s + ") and run_seed_u64 (" + std::to_string(seedValue) + ")");
+            throw std::runtime_error("RunRecord: inconsistent run_seed (" + hex64(parsedSeed) + ") and run_seed_u64 (" + std::to_string(seedValue) + ")");
         }
         seedValue = parsedSeed;
     }
@@ -221,6 +243,21 @@ RunRecord RunRecord::fromJson(std::string_view jsonStr) {
     r.mode = j.value("mode", "infinite");
     r.difficultyPolicy = j.value("difficulty_policy", "standard-adaptive");
     r.pureSeedEligible = j.value("pure_seed_eligible", true);
+
+    // D-M3-04: the three fields together, or none
+    const bool hasPolicy = j.contains("gameplay_policy_version");
+    const bool hasMapping = j.contains("mapping_mode");
+    const bool hasCatalog = j.contains("catalog_fingerprint");
+    if (hasPolicy || hasMapping || hasCatalog) {
+        if (!hasPolicy || !hasMapping || !hasCatalog || !j["mapping_mode"].is_string()) {
+            throw std::runtime_error("RunRecord: incomplete gameplay versions");
+        }
+        r.gameplay = GameplayVersions{
+            .policyVersion = readU32(j["gameplay_policy_version"], "gameplay_policy_version"),
+            .mappingMode = j["mapping_mode"].get<std::string>(),
+            .catalogFingerprint = parseHex64(j["catalog_fingerprint"], "catalog_fingerprint"),
+        };
+    }
 
     if (j.contains("decisions") && j["decisions"].is_array()) {
         for (const auto& elem : j["decisions"]) {

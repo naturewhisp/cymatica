@@ -41,7 +41,7 @@ Prima di integrare si lancia comunque la suite intera (AGENTS §6.3).
 
 ### 1.2 Notturna condizionata
 
-La CI completa notturna confronta il commit di `main` con quello della sua ultima esecuzione riuscita. Se è lo stesso, salta la suite e lo scrive nel riepilogo. Se il confronto non riesce, la suite gira. L'avvio manuale non salta mai, ed è **obbligatorio prima di chiudere una fase**. Decisione del titolare del 2026-12-09 ([proposta d'ingresso di M3](M3_Entry_Proposal.md) §5.3).
+La CI completa notturna confronta il commit di `main` con quello della sua ultima esecuzione conclusa. Se è lo stesso ed era riuscita, salta la suite e lo scrive nel riepilogo. Se il confronto non riesce, la suite gira. L'avvio manuale non salta mai, ed è **obbligatorio prima di chiudere una fase**. Decisione del titolare del 2026-12-09 ([proposta d'ingresso di M3](M3_Entry_Proposal.md) §5.3).
 
 Limite: se `main` resta fermo a lungo, un aggiornamento della macchina di GitHub si scopre solo al commit seguente.
 
