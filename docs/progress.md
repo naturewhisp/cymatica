@@ -4863,3 +4863,5 @@ Osservazioni, tutte accolte: coda modificabile nel riassunto di D-M3-07, rimando
 - una creazione fallita a metà non spiegava cosa restava: ora lo dice.
 
 Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerShell 7. Release 386/386 con e senza `CYMATICA_DEPS_SRC`, build incrementali; dopo quella prova è cambiato solo `new_worktree.ps1`, che la build non usa. Nessun secondo giro di revisione.
+
+**Chiarimento al contratto M3.1 (2026-12-10).** Una pista ha segnalato che `sixteenthOnsetMask` non diceva l'ordine dei bit. Fissato nel commento di `phrase_music_context.h`: il bit 0 è il primo sedicesimo della battuta. Una nota conta nel sedicesimo che la contiene e i bit oltre la fine della battuta sono 0. Solo commento, nessun cambio di codice.

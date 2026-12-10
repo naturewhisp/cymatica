@@ -56,7 +56,9 @@ struct PhraseMusicContext {
     std::array<std::uint64_t, kPhraseBars + 1> barStartFrames{};
     std::uint64_t transportEpoch{0};
 
-    // Activity, [slot][role] or [role][bar]; the bass lane counts in Corpo
+    // Activity, [slot][role] or [role][bar]; the bass lane counts in Corpo.
+    // sixteenthOnsetMask: bit k (value 1u << k) is sixteenth k of that bar, so bit 0 is the downbeat. An onset counts in
+    // the sixteenth that contains it; bits from sixteenthsPerBar[bar] on are 0.
     std::array<std::array<std::uint32_t, kPhraseBars>, kMusicRoleCount> sixteenthOnsetMask{};
     std::array<std::array<std::uint16_t, kMusicRoleCount>, kMaxPhraseSlots> slotRoleOnsetCount{};
     std::array<std::uint16_t, kMaxPhraseSlots> slotTotalOnsets{};
