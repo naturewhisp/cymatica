@@ -1,8 +1,15 @@
 # Drawing and VisualProbe (M3). raylib stays private: no other module sees it through these headers.
 add_library(cymatica_graphics STATIC
+    arena_renderer.cpp
     arena_renderer.h
     contract_check.cpp
+    frame_capture.cpp
+    frame_capture.h
+    scene.cpp
+    scene.h
     visual_invariants.h
+    visual_palette.cpp
+    visual_palette.h
     visual_probe.h
 )
 

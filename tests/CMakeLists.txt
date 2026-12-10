@@ -50,7 +50,17 @@ add_executable(cymatica_tests
     unit/test_m3_music_bridge.cpp
     unit/test_m3_level_form.cpp
     unit/test_m3_planning_horizon.cpp
+    unit/test_visual_scene.cpp
+    unit/test_visual_probe.cpp
+    unit/test_arena_renderer.cpp
 )
+
+# The drawing tests need the pool of the threats, which M3.2b writes: until then, a stand-in of the tests. Remove
+# these lines and unit/hazard_pool_fake.cpp when M3.2b lands.
+get_target_property(gameplay_sources cymatica_gameplay SOURCES)
+if(NOT gameplay_sources MATCHES "hazard_pool[^;]*\.cpp")
+    target_sources(cymatica_tests PRIVATE unit/hazard_pool_fake.cpp)
+endif()
 
 target_link_libraries(cymatica_tests
     PRIVATE
