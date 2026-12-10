@@ -32,7 +32,7 @@ Gli header di M3.1 non sono cambiati. Di ogni famiglia un pattern è corto (atti
 
 ### Prove
 
-Build pulita con `-WarningsAsErrors`; test headless **415/415** in Release, di cui 37 `[patterns]`. In Debug **414/415** al primo giro: è fallito un test di M2 (`test_m2_suite.cpp:44`), che da solo è poi passato; i 37 `[patterns]` passano. Il test usa una cartella fissa in `%TEMP%`, e poco dopo risultava in esecuzione un altro `cymatica_tests.exe`, di un'altra cartella: causa possibile, non dimostrata.
+Build pulita con `-WarningsAsErrors`; test headless **415/415** in Release, di cui 37 `[patterns]`. In Debug **414/415** al primo giro: è fallito un test di M2 (`test_m2_suite.cpp:44`), che rilanciato da solo è passato due volte: per la torre di controllo non è un difetto della pista; i 37 `[patterns]` passano. Il test usa una cartella fissa in `%TEMP%`, e un'altra pista stava lanciando i test insieme a questa: causa probabile, non dimostrata.
 
 | Cosa | Esito |
 |---|---|
