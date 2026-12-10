@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "ring.echo",
+  "generator": "expanding_ring",
+  "roles": ["pressure"],
+  "archetypes": ["synthetic", "organic"],
+  "duration": 12,
+  "telegraph": 6,
+  "parameters": {
+    "cx": { "min": 0.4, "max": 0.6, "steps": 2 },
+    "cy": { "min": 0.5, "max": 0.5, "steps": 0 },
+    "gap": { "min": 0.2, "max": 0.3, "steps": 1 },
+    "gap_angle": { "min": 0, "max": 0.75, "steps": 3 },
+    "speed": { "min": 0.17, "max": 0.22, "steps": 2 },
+    "thickness": { "min": 0.03, "max": 0.03, "steps": 0 },
+    "turn": { "min": 0.1, "max": 0.25, "steps": 1 },
+    "waves": { "min": 2, "max": 2, "steps": 0 }
+  },
+  "safe_baseline": { "cx": 0, "cy": 0, "gap": 1, "gap_angle": 0, "speed": 0, "thickness": 0, "turn": 0, "waves": 0 },
+  "transforms": [
+    { "kind": "rotate_90", "descriptors": {} },
+    { "kind": "mirror", "descriptors": {} },
+    { "kind": "shift_sixteenths", "descriptors": {} }
+  ],
+  "hard_limits": { "max_simultaneous_hazards": 2, "requires_dash": false },
+  "descriptors": { "curvature": 1, "density": 0.2, "rhythm_complexity": 0.2, "symmetry": 0.6 }
+}

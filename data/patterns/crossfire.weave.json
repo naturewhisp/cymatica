@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "crossfire.weave",
+  "generator": "cartesian_crossfire",
+  "roles": ["pressure"],
+  "archetypes": ["synthetic"],
+  "duration": 12,
+  "telegraph": 6,
+  "parameters": {
+    "lanes": { "min": 4, "max": 6, "steps": 2 },
+    "offset": { "min": 0, "max": 0.25, "steps": 1 },
+    "radius": { "min": 0.015, "max": 0.015, "steps": 0 },
+    "speed": { "min": 0.2, "max": 0.28, "steps": 2 },
+    "waves": { "min": 3, "max": 4, "steps": 1 }
+  },
+  "safe_baseline": { "lanes": 0, "offset": 0, "radius": 0, "speed": 0, "waves": 0 },
+  "transforms": [
+    { "kind": "rotate_90", "descriptors": {} },
+    { "kind": "mirror", "descriptors": {} },
+    { "kind": "shift_sixteenths", "descriptors": {} }
+  ],
+  "hard_limits": { "max_simultaneous_hazards": 24, "requires_dash": false },
+  "descriptors": { "curvature": 0, "density": 0.4, "rhythm_complexity": 0.4, "symmetry": 0.8 }
+}
