@@ -43,16 +43,24 @@ D-M3-01 chiede che il segno si spezzi nel tick della fine, quando il pool ha gi�
 
 ## 4. Prove
 
-Comandi, dalla radice del worktree:
+Comandi, dalla radice del worktree; l'ultimo lancia i test della scheda grafica, che `-Headless` esclude:
 
 ```powershell
 $env:CYMATICA_DEPS_SRC = 'C:\Users\dendo\Documents\GitHub\cymatica-wt\deps'
-.\scripts\build.ps1 -Config Release -Test -WarningsAsErrors
+.\scripts\build.ps1 -Config Release -Test -Headless -WarningsAsErrors
+ctest --test-dir build\x64-release -L '^gpu$' --output-on-failure
 ```
 
-Senza `-Headless`, perché i test `[gpu]` girino davvero: con `-Headless` sono esclusi.
+| Controllo, 2026-12-10, sul codice di `c334023` | Risultato |
+|---|---|
+| Release, senza scheda grafica, avvisi come errori | 403/403 (386 prima della pista) |
+| Debug, senza scheda grafica, avvisi come errori | 403/403 |
+| Test `[gpu]`, Release e Debug | 16/16 in entrambe |
+| Pool pieni (512 dischi e 128 anelli) a 720p, con la rilettura dei pixel | 4,7–7,9 ms per immagine in Release |
+| Cattura di prova | 27 MB su 256 |
+| 19 difetti messi apposta, uno alla volta, nel disegno e in VisualProbe | 19/19 presi dai test `[render]` |
 
-@@RESULTS@@
+**Un fallimento, non della grafica.** In una corsa di Debug è fallito una volta `full_m2_suite: an unwritable manifest path…`; da solo e nella corsa seguente è passato. **Causa probabile, non dimostrata:** usa per circa 50 secondi una cartella temporanea a nome fisso, `cymatica_m2_suite_unwritable`, comune a tutti i worktree. Se due piste lanciano i test insieme, una cancella la cartella dell'altra. Non l'ho toccato, perché non è un file della pista; i miei test usano nomi unici.
 
 **Sequenza di prova.** Il test «VisualProbe records a hand-made scene» scrive in `artifacts/cacp/visual_probe_m3_2d/`: 320 tick, due viste, manifest e tre fogli riassuntivi. **Sono dati scritti a mano, non un livello generato:** nessun seed è estratto, e il manifest lo dice (`mapping_mode: fixture`). La cartella non è versionata e si rigenera con il test: non va conservata.
 
@@ -78,6 +86,6 @@ Senza `-Headless`, perché i test `[gpu]` girino davvero: con `-Headless` sono e
 
 ## 6. Da sapere per le altre piste
 
-- **M3.2b, pool finto.** `tests/unit/hazard_pool_fake.cpp` definisce i metodi di `HazardPool`, solo nei test. **Va tolto quando arriva M3.2b**, insieme alle sue righe in `tests/CMakeLists.txt`. Attenzione: se restano tutti e due, il linker non dà errore e i test usano in silenzio quello finto. Per questo `tests/CMakeLists.txt` lo esclude da sé appena `cymatica_gameplay` ha un file `hazard_pool*.cpp`; se M3.2b usa un altro nome, l'esclusione non scatta.
+- **M3.2b, pool finto.** `tests/unit/hazard_pool_fake.cpp` definisce i metodi di `HazardPool`, solo nei test. **Va tolto quando arriva M3.2b**, insieme alle sue righe in `tests/CMakeLists.txt`. Attenzione: se restano tutti e due, il linker può non dare errore e i test usare in silenzio quello finto. Per questo `tests/CMakeLists.txt` lo esclude da sé appena `cymatica_gameplay` ha un file `hazard_pool*.cpp`; se M3.2b usa un altro nome, l'esclusione non scatta.
 - **M3.2a, estremi degli archi.** Archi e anelli con varco sono disegnati con le estremità tagliate lungo il raggio. `touchesPlayer` deve usare la stessa forma, altrimenti il bordo visibile non è il limite della collisione.
 - **M3.4.** `cymatica_game` deve collegare `cymatica_graphics`. `ArenaRenderer` si crea dopo `InitWindow` e si distrugge prima di `CloseWindow`. Per le catture: `runVisualProbe` con due funzioni, una che porta la simulazione a un tick e una che chiama `captureView`. La skill `cacp-testing` si aggiorna allora, con lo scenario da riga di comando.
