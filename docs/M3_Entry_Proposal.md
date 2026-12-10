@@ -136,7 +136,7 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-07 | M3.2d | Preavvisi vicino al bordo visibili per intero nelle immagini catturate | Gemini, giro 2 | aperta |
 | NT-08 | M3.2d | Le luci ausiliarie (bordo del pericolo, anello del Seme, riempimento del preavviso) hanno soglie proprie nel test sui pixel | Gemini, giro 1 | aperta |
 | NT-09 | M3.2d | Preavvisi piccoli e Seme leggibili a 720p; raggi del preavviso non confusi con i grani sulle linee nodali | D-M3-01; Gemini, giro 1 | aperta |
-| NT-10 | M3.2d | La piastra di M1, che oggi viola la tavola (linee troppo chiare, nessun bordo), è corretta | D-M3-01 | aperta |
+| NT-10 | M3.2d, M3.4 | La piastra di M1, che oggi viola la tavola (linee troppo chiare, nessun bordo), è corretta: M3.2d scrive quella nuova, M3.4 la sostituisce in `main.cpp` | D-M3-01 | aperta |
 | NT-11 | M3.4 | Lampi di più minacce insieme misurati sul gioco; il giudizio finale resta a M7 | D-M3-01 | aperta |
 | NT-12 | M3.5 | I test `gpu`, che la CI non può eseguire, sono passati in locale sul commit finale | Gemini, giro 1 | aperta |
 | NT-13 | M3.2e | `LevelFormM3_v1` (10 frasi, 40 battute): tutti i `1 536` profili producono `1 536` impronte musicali distinte, zero furti Regola 2 su Corpo ai confini di sezione e nota massima del Vettore `<= MIDI 86`; su 100 seed (`100..199`, mai `1..3`) durata in `[60,0, 90,0] s`, `Applied` sui due `SetTempoMap`, `>= 90` impronte musicali distinte, golden di M2 invariati e ascolto cieco CACP WAV (AGENTS §5.4) registrato | D-M3-04 | aperta |
@@ -148,7 +148,7 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-19 | M3.2b | Un pattern in cui preavviso, attivazione e fine di una minaccia non cadono in tre tick crescenti è scartato | ADR-0011, P-10 | aperta |
 | NT-20 | M3.3 | Nessun muro nei livelli dei seed `100..199` | ADR-0011, A-01 | aperta |
 | NT-21 | M3.3 | `CandidateGenerator::rewindTo` torna indietro di almeno 24 slot (12 frasi in orizzonte nel caso limite), pause comprese | Gemini, M3.1 giro 1 | aperta |
-| NT-22 | M3.2a, M3.2d | Il segno del dash dura gli stessi 6 tick dell'invulnerabilità: `PlayerState::invulnerable()` letto prima del passo è falso nel primo tick del dash, letto dopo è falso nell'ultimo | Gemini, M3.1 giro 2 | aperta |
+| NT-22 | M3.2a, M3.2d, M3.4 | Il segno del dash dura gli stessi 6 tick dell'invulnerabilità: `PlayerState::invulnerable()` letto prima del passo è falso nel primo tick del dash, letto dopo è falso nell'ultimo. Il segno legge `SimulationView::invulnerable`, che M3.4 riempie anche per `VisualProbe` | Gemini, M3.1 giro 2 | aperta |
 
 ## 4. Gantt, parallelismi e dipendenze
 

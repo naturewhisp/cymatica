@@ -26,6 +26,9 @@ struct SimulationView {
     core::ChladniFigure figure{}; // of the pattern shown; none = the plate at rest
     bool showPlayer{true};     // false in the jukebox
     std::uint32_t ticksSinceHit{UINT32_MAX}; // the ring of the Seme breaks for a quarter of a second
+    // During step `tick`, as PlayerStep::invulnerable: true for all the ticks of a dash, and only those (NT-22).
+    // VisualProbe's picture of boundary k also carries the value of step k, whose command is already known.
+    bool invulnerable{false};
 };
 
 } // namespace cymatica::gameplay

@@ -4865,3 +4865,5 @@ Osservazioni, tutte accolte: coda modificabile nel riassunto di D-M3-07, rimando
 Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerShell 7. Release 386/386 con e senza `CYMATICA_DEPS_SRC`, build incrementali; dopo quella prova è cambiato solo `new_worktree.ps1`, che la build non usa. Nessun secondo giro di revisione.
 
 **Chiarimento al contratto M3.1 (2026-12-10).** Una pista ha segnalato che `sixteenthOnsetMask` non diceva l'ordine dei bit. Fissato nel commento di `phrase_music_context.h`: il bit 0 è il primo sedicesimo della battuta. Una nota conta nel sedicesimo che la contiene e i bit oltre la fine della battuta sono 0. Solo commento, nessun cambio di codice.
+
+**Contratto M3.1, un campo in più (2026-12-10).** Su richiesta della pista grafica, `SimulationView` ha in fondo `invulnerable`, con valore di partenza `false`: senza, il segno del dash durerebbe 5 tick invece di 6 (NT-22). La `VisualProbe` fotografa prima del moto, quindi chi riempie la vista (M3.4) deve darle il valore del passo che sta per iniziare. NT-10 si chiude in M3.4, perché la piastra vecchia sta in `main.cpp`.
