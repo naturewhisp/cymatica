@@ -44,7 +44,7 @@ Le modifiche al `PATH` utente valgono solo per terminali aperti dopo la modifica
 $env:CYMATICA_DEPS_SRC = 'C:\Users\dendo\Documents\GitHub\cymatica-wt\deps'
 ```
 
-`build.ps1` controlla che ogni libreria sia al commit fissato in `CMakeLists.txt`, e altrimenti si ferma. Senza la variabile tutto resta come prima.
+`build.ps1` controlla che ogni libreria sia al commit fissato in `CMakeLists.txt` e senza modifiche, e altrimenti si ferma. Senza la variabile tutto resta come prima. Il Metodo 2 qui sotto non fa questo controllo e riusa la scelta dell'ultima build.
 
 ---
 

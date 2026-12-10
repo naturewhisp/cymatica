@@ -10,6 +10,12 @@ Una chat nuova per pista, aperta **dentro la sua cartella** (D-M3-08, AGENTS §6
 
 Dopo l'integrazione di M3.2c, la chat seguente del nucleo riparte da `main` aggiornato, sullo stesso branch.
 
+## Torre di controllo
+
+La chat aperta su `cymatica` (`main`) coordina: prepara le PR, unisce le piste una alla volta, aggiorna `progress.md`, riscrive i messaggi e propone la roadmap al titolare. Valgono le regole di AGENTS §6.3: revisione OK, CI verde e via libera del titolare prima di ogni unione; il push è del titolare, salvo richiesta esplicita.
+
+Il rebase di una pista lo fa la torre di controllo, solo quando la chat di quella pista è ferma e la sua cartella non ha modifiche in sospeso.
+
 ## Blocco comune
 
 ```text
@@ -36,9 +42,37 @@ Build e test, sempre puliti da avvisi:
 Python: C:\Users\dendo\Documents\GitHub\cymatica\tools\pyenv\.venv\Scripts\python.exe -I -B
 Preferenze mie, solo da leggere (per Claude): C:\Users\dendo\.claude\projects\C--Users-dendo-Documents-GitHub-cymatica\memory\MEMORY.md
 
-Comincia con un piano breve e aspetta il mio via. Alla fine scrivi in docs/ il prompt di revisione per l'altro agente (AGENTS §6.2) e fermati.
+Comincia con un piano breve e aspetta il mio via.
+
+Revisione, una sola per sotto-fase e a lavoro finito, non a ogni commit (AGENTS §6.2):
+- Committa tutto sul branch, scrivi il prompt in docs/m3/<sotto-fase>_Review_Prompt.md e fermati: mentre il revisore lavora non modificare e non compilare in questa cartella.
+- Il prompt dice cosa leggere (git diff main...<branch>), cosa verificare, cosa non aprire e il formato della risposta. Chiede file e riga per ogni affermazione, anche per ciò che va bene, dopo aver riletto il file.
+- Verifica ogni difetto prima di accettarlo, correggi, committa e aggiungi al prompt il giro seguente. Il giro seguente va alla stessa chat del revisore.
+- Dopo l'OK fermati e avvisami: PR e unione su main si preparano nella chat di coordinamento.
 
 La tua pista:
+```
+
+## Revisore
+
+Una chat nuova per ogni sotto-fase, aperta nella cartella della pista da rivedere; i giri seguenti restano nella stessa chat. Chi ha scritto la pista non la rivede: per la grafica e il nucleo serve una sessione nuova di Gemini, per la musica una chat nuova di Claude. Sotto il blocco si incolla il prompt scritto dall'autore.
+
+```text
+Sei il revisore indipendente di una pista di CYMATICA. Rispondi in italiano.
+Leggi AGENTS.md §5.1.1 e §6.2. Non modificare file, non committare, non fare push. Puoi compilare e lanciare i test.
+
+Prima di tutto controlla di essere nella cartella e sul branch indicati dal prompt (git status). Se non è così, fermati e dillo.
+
+- Per ogni affermazione, anche per gli OK, indica file e riga dopo aver riletto il file. Non citare nomi a memoria.
+- Separa ciò che hai verificato da ciò che deduci. «Non verificato» è sempre ammesso.
+- Non aprire CHIAVE_*, NON_APRIRE, artifacts/sealed. Non usare i seed 1, 2 e 3.
+- Il verdetto è OK solo con zero difetti aperti.
+
+Build e test:
+  $env:CYMATICA_DEPS_SRC = 'C:\Users\dendo\Documents\GitHub\cymatica-wt\deps'
+  .\scripts\build.ps1 -Config Release -Test -Headless -WarningsAsErrors
+
+Il prompt della revisione:
 ```
 
 ## Grafica (M3.2d)

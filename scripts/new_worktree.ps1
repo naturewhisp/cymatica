@@ -11,8 +11,8 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidatePattern('^[a-z][a-z0-9]*$')][string]$Track,
-    [ValidatePattern('^m[0-9]+$')][string]$Milestone = 'm3',
+    [ValidatePattern('^[a-z][a-z0-9]*$', Options = 'None')][string]$Track,
+    [ValidatePattern('^m[0-9]+$', Options = 'None')][string]$Milestone = 'm3',
     [switch]$DepsOnly
 )
 
@@ -34,13 +34,18 @@ $deps = Join-Path $base 'deps'
 foreach ($dep in Get-PinnedDependencies $main) {
     $dir = Join-Path $deps $dep.Name
     if (Test-Path $dir) {
-        $head = Invoke-Git @('-C', $dir, 'rev-parse', 'HEAD')
-        if ($head -ne $dep.Sha) { throw "$dir is at $head, CMakeLists.txt pins $($dep.Sha): rename that folder and run again." }
+        Assert-PinnedSource $dir $dep
         continue
     }
     # The sources the main checkout already downloaded, else the official repository.
     $local = Join-Path $main "build\x64-release\_deps\$($dep.Name)-src"
-    $from = if (Test-Path (Join-Path $local '.git')) { $local } else { $dep.Url }
+    $from = $dep.Url
+    if (Test-Path (Join-Path $local '.git')) {
+        $ErrorActionPreference = 'Continue'  # Windows PowerShell 5.1 stops on any redirected stderr
+        & git -C $local cat-file -e "$($dep.Sha)^{commit}" 2>$null
+        $ErrorActionPreference = 'Stop'
+        if ($LASTEXITCODE -eq 0) { $from = $local }
+    }
     Write-Host "[new_worktree] $($dep.Name) from $from" -ForegroundColor Cyan
     $partial = "$dir.partial-$PID"
     Invoke-Git @('clone', '--quiet', '--no-checkout', $from, $partial)
@@ -56,7 +61,8 @@ if (-not $DepsOnly) {
     if ($LASTEXITCODE -eq 0) { throw "Branch $branch already exists." }
     $open = @(Invoke-Git @('-C', $main, 'worktree', 'list', '--porcelain') | Where-Object { $_ -like "branch refs/heads/$Milestone/*" })
     if ($open.Count -ge 3) { throw "Three tracks of $Milestone are already open (D-M3-08)." }
-    Invoke-Git @('-C', $main, 'worktree', 'add', '--quiet', '-b', $branch, $path, 'main')
+    try { Invoke-Git @('-C', $main, 'worktree', 'add', '--quiet', '-b', $branch, $path, 'main') }
+    catch { throw "$_. Nothing is removed: look at $path and at branch $branch before running again." }
     Write-Host "[new_worktree] $path on $branch" -ForegroundColor Green
 }
 Write-Host "Before building in a worktree:"

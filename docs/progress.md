@@ -4854,3 +4854,12 @@ Osservazioni, tutte accolte: coda modificabile nel riassunto di D-M3-07, rimando
 - **Librerie condivise:** `CYMATICA_DEPS_SRC` in `build.ps1`. Una copia mancante o a un commit diverso ferma la build (provati).
 - **Prova in una cartella nuova:** con la variabile, Release da zero in 78 s, 386/386; senza, Debug da zero in 131 s, solo build; tolta la variabile a build già fatta, Release di nuovo verde. Nessun warning; le copie delle librerie restano intatte.
 - **Avvio di M3.2:** una chat nuova per pista, con i [messaggi pronti](M3_2_Start_Prompts.md).
+
+**Script delle piste, revisione di un subagente (2026-12-10): NON OK, 1 MED e 4 LOW.** La revisione è affidata a un subagente per scelta del titolare. Confermati e corretti tutti e cinque:
+- la copia delle librerie modificata a mano passava il controllo: ora la build e lo script si fermano (MED);
+- una dichiarazione scritta in minuscolo in `CMakeLists.txt` sfuggiva al controllo dei commit;
+- sorgenti locali vecchi bloccavano lo script: ora usa il repository ufficiale;
+- `-Milestone M3` in maiuscolo dava un branch rotto: ora è rifiutato;
+- una creazione fallita a metà non spiegava cosa restava: ora lo dice.
+
+Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerShell 7. Release 386/386 con e senza `CYMATICA_DEPS_SRC`, build incrementali; dopo quella prova è cambiato solo `new_worktree.ps1`, che la build non usa. Nessun secondo giro di revisione.

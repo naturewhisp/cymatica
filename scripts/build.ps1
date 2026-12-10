@@ -77,13 +77,11 @@ try {
 
     $depArgs = @('-U', 'FETCHCONTENT_SOURCE_DIR_*', '-U', 'FETCHCONTENT_FULLY_DISCONNECTED')
     if ($env:CYMATICA_DEPS_SRC) {
-        # An overridden source directory skips CMake's own pin, so the commit is checked here.
+        # An overridden source directory skips CMake's own pin, so the copy is checked here.
         $depArgs = @('-DFETCHCONTENT_FULLY_DISCONNECTED=ON')
         foreach ($dep in Get-PinnedDependencies $repoRoot) {
             $src = Join-Path $env:CYMATICA_DEPS_SRC $dep.Name
-            if (-not (Test-Path (Join-Path $src '.git'))) { throw "CYMATICA_DEPS_SRC: $src is missing. Run scripts/new_worktree.ps1 -DepsOnly." }
-            $head = & git -C $src rev-parse HEAD
-            if ($head -ne $dep.Sha) { throw "CYMATICA_DEPS_SRC: $src is at $head, CMakeLists.txt pins $($dep.Sha)." }
+            Assert-PinnedSource $src $dep
             $depArgs += "-DFETCHCONTENT_SOURCE_DIR_$($dep.Name.ToUpper())=$src"
         }
         Write-Host "[build.ps1] Dependencies from $env:CYMATICA_DEPS_SRC" -ForegroundColor Cyan
