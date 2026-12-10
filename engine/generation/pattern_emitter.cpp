@@ -12,13 +12,14 @@ namespace {
 constexpr double kTicksPerSecond = static_cast<double>(core::kSimulationHz);
 constexpr double kEdge = static_cast<double>(core::kArenaInnerEdgeU);
 
-// Ticks until the centre of a threat crosses the inner line of the border; 0 when it never does.
-std::uint64_t ticksToLeave(const core::HazardMotion& m) noexcept {
+// Ticks until a threat has wholly crossed the inner line of the border; 0 when it never does. `reach` is its size
+// around its centre.
+std::uint64_t ticksToLeave(const core::HazardMotion& m, double reach) noexcept {
     constexpr double kNever = std::numeric_limits<double>::infinity();
     double ticks = kNever;
     const auto axis = [&](double p, double v) {
-        if (v > 0.0) ticks = std::min(ticks, (kEdge - p) / v);
-        if (v < 0.0) ticks = std::min(ticks, (-kEdge - p) / v);
+        if (v > 0.0) ticks = std::min(ticks, (kEdge + reach - p) / v);
+        if (v < 0.0) ticks = std::min(ticks, (-kEdge - reach - p) / v);
     };
     axis(m.x, m.velocityX);
     axis(m.y, m.velocityY);
@@ -32,6 +33,17 @@ std::uint64_t ticksToPassCorners(const core::HazardBody& b, const core::HazardMo
     const double dy = kEdge + std::abs(static_cast<double>(m.y));
     const double reach = std::sqrt(dx * dx + dy * dy) + static_cast<double>(b.halfThickness) - static_cast<double>(b.radius);
     return static_cast<std::uint64_t>(std::max(reach / static_cast<double>(m.radialVelocity), 0.0)) + 1;
+}
+
+// The frames of the grid grow, and stay so far from the largest number that no sum below overflows.
+bool soundGrid(const core::PhraseMusicContext& music) noexcept {
+    constexpr std::uint64_t kLastFrame = 1ULL << 48; // at 48 kHz, 185 years
+    const std::size_t last = core::kLeadSixteenths + music.phraseSixteenthCount;
+    if (!music.hasGridIndex(last) || music.gridSixteenthFrames[last] > kLastFrame) return false;
+    for (std::size_t i = core::kLeadSixteenths - music.leadSixteenthCount; i < last; ++i) {
+        if (music.gridSixteenthFrames[i] >= music.gridSixteenthFrames[i + 1]) return false;
+    }
+    return true;
 }
 
 } // namespace
@@ -56,8 +68,8 @@ PatternEmitter::PatternEmitter(const PatternDefinition& definition, const Patter
     for (std::size_t i = 0; good && i < specs.size(); ++i) {
         good = definition.parameters[i].name == specs[i].name && parameters.steps[i] <= definition.parameters[i].steps;
     }
-    good = good && context.endSixteenth <= context.music.phraseSixteenthCount &&
-           context.music.hasGridIndex(core::kLeadSixteenths + context.endSixteenth);
+    good = good && context.anchorSixteenth <= context.endSixteenth &&
+           context.endSixteenth <= context.music.phraseSixteenthCount && soundGrid(context.music);
     if (!good || !readTransforms()) fail(GenerateResult::InvalidParameters);
 }
 
@@ -180,13 +192,14 @@ bool PatternEmitter::emit(const Threat& t) noexcept {
     if (t.lifeSixteenths > 0) {
         const auto& grid = context_.music.gridSixteenthFrames;
         const std::size_t index = core::kLeadSixteenths + activationSixteenth_;
-        // Past the end of the phrase the grid is not known: the sixteenths go on at the same pace.
+        // Past the end of the phrase the grid is not known: the sixteenths go on at the pace of the activation.
         end = context_.music.hasGridIndex(index + t.lifeSixteenths)
                   ? grid[index + t.lifeSixteenths]
                   : activationFrame_ + t.lifeSixteenths * (grid[index + 1] - grid[index]);
     } else {
         const bool straight = t.shape == core::HazardShape::Disc || t.shape == core::HazardShape::Bar;
-        const std::uint64_t ticks = straight ? ticksToLeave(motion) : ticksToPassCorners(body, motion);
+        const std::uint64_t ticks = straight ? ticksToLeave(motion, t.shape == core::HazardShape::Disc ? body.radius
+                                                                                    : std::hypot(body.halfLength, body.halfThickness)) : ticksToPassCorners(body, motion);
         if (ticks == 0) return fail(GenerateResult::InvalidParameters); // it would never leave
         end = (core::frameToTick(activationFrame_) + ticks) * core::kFramesPerTick;
     }

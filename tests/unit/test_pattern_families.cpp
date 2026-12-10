@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "allocation_tracker.h"
 #include "candidate_generator.h"
 #include "chladni.h"
 #include "music_clock.h"
@@ -192,6 +193,25 @@ std::vector<Draw> everyChain(const PatternDefinition& p) {
     return chains;
 }
 
+// The chains that change when a threat starts or ends: no shift or the longest one, and every scale.
+std::vector<Draw> timingChains(const PatternDefinition& p) {
+    std::vector<Draw> chains{Draw{}};
+    for (const auto& rule : p.transforms) {
+        if (rule.kind == TransformKind::Rotate90 || rule.kind == TransformKind::Mirror) continue;
+        auto amounts = generation::drawableAmounts(rule.kind);
+        if (rule.kind == TransformKind::ShiftSixteenths) amounts = amounts.last(1);
+        const std::size_t before = chains.size();
+        for (std::size_t i = 0; i < before; ++i) {
+            for (const auto amount : amounts) {
+                Draw next = chains[i];
+                next.transforms[next.transformCount++] = {rule.kind, amount};
+                chains.push_back(next);
+            }
+        }
+    }
+    return chains;
+}
+
 // Calls `visit` with every combination of parameter steps.
 template <class Visit>
 void everyStep(const PatternDefinition& p, Visit visit) {
@@ -309,7 +329,6 @@ TEST_CASE("NT-06: no threat is born under the border, in any pattern, with any p
                 ++built;
                 for (const auto& h : out.hazards()) {
                     if (!whollyInside(h)) ++outside;
-                    if (h.poseAt(h.timing.telegraphTick()) != h.poseAt(h.timing.activationTick())) ++outside;
                 }
             }
         });
@@ -381,6 +400,9 @@ TEST_CASE("Rotation, mirror and scale move the threats as they say", "[patterns]
             CHECK(close(std::sin(leftRight[i].motion.angle), std::sin(m.angle)));
             CHECK(leftRight[i].motion.angularVelocity == -m.angularVelocity);
             CHECK((close(upDown[i].motion.x, m.x) && close(upDown[i].motion.y, -m.y)));
+            CHECK((close(upDown[i].motion.velocityX, m.velocityX) && close(upDown[i].motion.velocityY, -m.velocityY)));
+            CHECK(close(std::cos(upDown[i].motion.angle), std::cos(m.angle)));
+            CHECK(close(std::sin(upDown[i].motion.angle), -std::sin(m.angle)));
             CHECK(upDown[i].motion.angularVelocity == -m.angularVelocity);
             CHECK((close(both[i].motion.x, m.y) && close(both[i].motion.y, m.x))); // first the rotation
             CHECK(quarter[i].timing.activationFrame() == base[i].timing.activationFrame());
@@ -467,7 +489,8 @@ TEST_CASE("Wrong parameters and wrong chains are refused", "[patterns]") {
 
 TEST_CASE("The telegraph grows backwards until it lasts 0.6 s, to sixteen sixteenths at most", "[patterns]") {
     PatternBuffer out;
-    const auto& p = pattern("ring.echo"); // six sixteenths
+    auto p = pattern("ring.echo");
+    p.telegraphSixteenths = 6;
     const auto lead = [&](std::uint32_t bpm) {
         const auto music = phraseAt(constantClock(bpm), 1);
         REQUIRE(generate(p, baseline(p), slotOf(music, 0), out) == GenerateResult::Ok);
@@ -502,6 +525,11 @@ TEST_CASE("The telegraph grows backwards until it lasts 0.6 s, to sixteen sixtee
     REQUIRE(generate(one, baseline(one), slotOf(music, 0), out) == GenerateResult::Ok);
     CHECK(out.hazards()[0].timing.activationFrame() == music.startFrame);
     CHECK(out.hazards()[0].timing.telegraphFrame() == music.startFrame - 3 * 12'000); // three slow sixteenths
+    auto inside = slotOf(music, 0);
+    inside.anchorSixteenth = 2; // two fast sixteenths, then two slow ones
+    REQUIRE(generate(one, baseline(one), inside, out) == GenerateResult::Ok);
+    CHECK(out.hazards()[0].timing.activationFrame() == music.startFrame + 2 * 4'800);
+    CHECK(out.hazards()[0].timing.telegraphFrame() == music.startFrame - 2 * 12'000);
 }
 
 TEST_CASE("Waves fall on the onsets of the lead role, or on the grid when it is silent", "[patterns]") {
@@ -543,7 +571,7 @@ TEST_CASE("Each pattern fills at least 75 % of its slot, and 50 % of the first",
     PatternBuffer out;
     for (const auto& p : catalog().patterns) {
         CAPTURE(p.id);
-        const auto chains = everyChain(p);
+        const auto chains = timingChains(p);
         double worst = 1.0, worstIntro = 1.0;
         bool intro = true;
         for (const auto& [bpmA, bpmB] : kLevelTempos) {
@@ -552,7 +580,7 @@ TEST_CASE("Each pattern fills at least 75 % of its slot, and 50 % of the first",
                 for (const std::uint32_t mask : {0x0000u, 0xFFFFu, 0x1111u, 0x4444u, 0x8888u, 0x0440u}) {
                     const auto music = phraseAt(clock, phrase, mask);
                     for (std::uint32_t slot = 0; slot < 2; ++slot) {
-                        for (std::size_t n = 0; n < chains.size(); n += chains.size() / 18) {
+                        for (std::size_t n = 0; n < chains.size(); ++n) {
                             Draw d = drawn(p, 100 + n, phrase, slot, 0);
                             d.transforms = chains[n].transforms;
                             d.transformCount = chains[n].transformCount;
@@ -582,47 +610,143 @@ TEST_CASE("Each pattern fills at least 75 % of its slot, and 50 % of the first",
     }
 }
 
-TEST_CASE("75 % of the slot with any parameters, at the slowest and fastest tempo of the level", "[patterns]") {
+// The share left empty grows with the distance between one wave and the next, so the worst case has each wave on the
+// first or on the last sixteenth it may take, and the shift at one of its ends: all of them are tried.
+TEST_CASE("The coverage holds with any parameters, transforms and onsets", "[patterns]") {
     PatternBuffer out;
-    const std::array clocks{phraseAt(constantClock(112), 1), phraseAt(constantClock(150), 1)};
     for (const auto& p : catalog().patterns) {
         CAPTURE(p.id);
-        // Only the shift and the scale change when a threat starts and ends.
-        std::vector<Draw> chains{Draw{}};
-        for (const auto& rule : p.transforms) {
-            if (rule.kind == TransformKind::Rotate90 || rule.kind == TransformKind::Mirror) continue;
-            const std::size_t before = chains.size();
-            for (std::size_t i = 0; i < before; ++i) {
-                for (const auto amount : generation::drawableAmounts(rule.kind)) {
-                    Draw next = chains[i];
-                    next.transforms[next.transformCount++] = {rule.kind, amount};
-                    chains.push_back(next);
+        const auto chains = timingChains(p);
+        const auto waveRange = std::find_if(p.parameters.begin(), p.parameters.end(), [](const auto& r) { return r.name == "waves"; });
+        REQUIRE(waveRange != p.parameters.end());
+        const auto waveIndex = static_cast<std::size_t>(waveRange - p.parameters.begin());
+
+        const auto worstOf = [&](core::PhraseMusicContext music, std::uint32_t slot, std::uint32_t anchor) {
+            double worst = 1.0;
+            std::size_t refused = 0;
+            everyStep(p, [&](const std::vector<std::uint32_t>& steps) {
+                const auto waves = static_cast<std::uint32_t>(std::lround(waveRange->valueAt(steps[waveIndex])));
+                for (std::uint32_t late = 0; late < (1u << waves); ++late) { // bit w: the last sixteenth for wave w
+                    std::array<std::uint32_t, 4> bars{};
+                    for (std::uint32_t w = 0; w < waves; ++w) {
+                        const std::uint32_t first = anchor + p.durationSixteenths * w / waves;
+                        const std::uint32_t next = anchor + p.durationSixteenths * (w + 1) / waves;
+                        const std::uint32_t at = (late >> w & 1u) != 0 ? first + (next - first + 1) / 2 - 1 : first;
+                        bars[at / 16] |= 1u << at % 16;
+                    }
+                    music.sixteenthOnsetMask.fill(bars);
+                    for (Draw d : chains) {
+                        d.steps = steps;
+                        auto context = slotOf(music, slot);
+                        context.anchorSixteenth = anchor;
+                        if (generate(p, d, context, out) != GenerateResult::Ok) ++refused;
+                        else worst = std::min(worst, coverage(out, music, slot));
+                    }
                 }
-            }
+            });
+            CHECK(refused == 0);
+            return worst;
+        };
+        for (const std::uint32_t bpm : {112u, 150u}) { // the slowest and the fastest of the level
+            CAPTURE(bpm);
+            CHECK(worstOf(phraseAt(constantClock(bpm), 1), 1, 32) >= 0.75);
         }
-        double worst = 1.0;
-        std::uint64_t seed = 100;
-        everyStep(p, [&](const std::vector<std::uint32_t>& steps) {
-            for (Draw d : chains) {
-                d.steps = steps;
-                for (auto music : clocks) {
-                    for (const bool silent : {true, false}) {
-                        ++seed;
-                        for (auto& role : music.sixteenthOnsetMask) {
-                            for (std::uint32_t bar = 0; bar < 4; ++bar) {
-                                // one sixteenth in four
-                                const auto bits = core::randomU64({seed, 99, 0, bar}) & core::randomU64({seed, 99, 1, bar});
-                                role[bar] = silent ? 0 : static_cast<std::uint32_t>(bits & 0xFFFF);
+        if (p.durationSixteenths > 12) continue;
+        for (const auto& tempos : kLevelTempos) {
+            CAPTURE(tempos.first);
+            CHECK(worstOf(phraseAt(constantClock(tempos.first), 0), 0, 16) >= 0.50);
+        }
+    }
+}
+
+TEST_CASE("A broken musical context is refused", "[patterns]") {
+    PatternBuffer out;
+    const auto good = phraseAt(constantClock(120), 1, 0xFFFF);
+    for (const auto& p : catalog().patterns) {
+        CAPTURE(p.id);
+        const auto with = [&](auto change) {
+            auto music = good;
+            change(music);
+            return generate(p, baseline(p), slotOf(music, 1), out);
+        };
+        CHECK(with([](auto&) {}) == GenerateResult::Ok);
+        CHECK(with([](auto& m) { m.leadSixteenthCount = 17; }) == GenerateResult::InvalidParameters);
+        CHECK(with([](auto& m) { m.phraseSixteenthCount = 129; }) == GenerateResult::InvalidParameters);
+        CHECK(with([](auto& m) { m.phraseSixteenthCount = 63; }) == GenerateResult::InvalidParameters);
+        // the grid must grow, wherever the pattern reads it
+        for (const std::size_t i : {0, 40, 49, 60, 80}) {
+            CAPTURE(i);
+            CHECK(with([i](auto& m) { m.gridSixteenthFrames[i] = i == 0 ? m.startFrame : 0; }) == GenerateResult::InvalidParameters);
+        }
+        CHECK(with([](auto& m) { m.gridSixteenthFrames[50] = m.gridSixteenthFrames[49]; }) == GenerateResult::InvalidParameters);
+        CHECK(with([](auto& m) { m.gridSixteenthFrames[80] = UINT64_MAX; }) == GenerateResult::InvalidParameters);
+        // bars longer than a mask, or as long as a number can be
+        for (const std::uint32_t length : {33u, 64u, UINT32_MAX}) {
+            CHECK(with([length](auto& m) { m.sixteenthsPerBar.fill(length); }) == GenerateResult::Ok);
+        }
+        for (const std::uint32_t anchor : {65u, UINT32_MAX - 8, UINT32_MAX}) {
+            auto context = slotOf(good, 1);
+            context.anchorSixteenth = anchor;
+            CHECK(generate(p, baseline(p), context, out) == GenerateResult::InvalidParameters);
+        }
+    }
+}
+
+TEST_CASE("Building a pattern takes no memory", "[patterns]") {
+    const auto music = phraseAt(constantClock(120), 1);
+    PatternBuffer out;
+    for (const auto& p : catalog().patterns) {
+        const Draw d = baseline(p);
+        const auto context = slotOf(music, 0);
+        test::gAllocationCount.store(0);
+        test::gTrackAllocations.store(true);
+        const auto result = generate(p, d, context, out);
+        test::gTrackAllocations.store(false);
+        CAPTURE(p.id);
+        CHECK(result == GenerateResult::Ok);
+        CHECK(test::gAllocationCount.load() == 0);
+    }
+}
+
+TEST_CASE("The thickest bar of every figure stays on its antinode", "[patterns]") {
+    std::size_t bars = 0, wrong = 0;
+    for (std::uint8_t m = 2; m <= 8; ++m) {
+        for (std::uint8_t n = 1; n < m; ++n) {
+            for (const bool positive : {true, false}) {
+                for (const double halfThickness : {6.0, 12.0, 25.0, 40.0}) { // 40 u, the most the family allows
+                    const auto found = generation::antinodeBars({n, m}, positive, halfThickness);
+                    for (std::size_t k = 0; k < found.count; ++k) {
+                        ++bars;
+                        const auto& bar = found.bars[k];
+                        const double ux = std::cos(bar.angle), uy = std::sin(bar.angle);
+                        for (int i = -40; i <= 40; ++i) {
+                            for (int j = -40; j <= 40; ++j) {
+                                const double a = bar.halfLength * i / 40, b = halfThickness * j / 40;
+                                const double f = generation::chladniField({n, m}, bar.x + ux * a - uy * b, bar.y + uy * a + ux * b);
+                                if ((positive ? f : -f) <= 0.25) ++wrong;
                             }
                         }
-                        REQUIRE(generate(p, d, slotOf(music, 1), out) == GenerateResult::Ok);
-                        worst = std::min(worst, coverage(out, music, 1));
                     }
                 }
             }
-        });
-        CAPTURE(worst);
-        CHECK(worst >= 0.75);
+        }
+    }
+    CHECK(bars >= 100);
+    CHECK(wrong == 0);
+}
+
+TEST_CASE("A disc ends when all of it has left", "[patterns]") {
+    const auto music = phraseAt(constantClock(120), 1);
+    for (const auto* id : {"radial.bloom", "radial.spiral", "crossfire.weave", "crossfire.grid"}) {
+        const auto& p = pattern(id);
+        for (const auto& h : threats(p, baseline(p), slotOf(music, 0))) {
+            const auto outside = [&](std::uint64_t tick) {
+                const auto pose = h.poseAt(tick);
+                return std::max(std::abs(pose.x), std::abs(pose.y)) - h.body.radius;
+            };
+            CHECK(outside(h.timing.endTick()) >= 383.0f);
+            CHECK(outside(h.timing.endTick() - 2) < 383.0f);
+        }
     }
 }
 

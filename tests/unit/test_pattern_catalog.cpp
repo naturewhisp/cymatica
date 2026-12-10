@@ -10,6 +10,7 @@
 #include <array>
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <functional>
 #include <set>
 #include <string>
@@ -186,7 +187,7 @@ TEST_CASE("One broken rule, one error in the right place", "[patterns]") {
         {"/roles", "must not be empty", [](json& j) { j["roles"] = json::array(); }},
         {"/roles/1", "repeated", [](json& j) { j["roles"] = {"pressure", "pressure"}; }},
         {"/roles/0", "must be a name", [](json& j) { j["roles"] = {3}; }},
-        {"/archetypes", "unknown archetype", [](json& j) { j["archetypes"] = {"baroque"}; }},
+        {"/archetypes/0", "unknown archetype", [](json& j) { j["archetypes"] = {"baroque"}; }},
         {"/duration", "from 1 to 128", [](json& j) { j["duration"] = 0; }},
         {"/duration", "from 1 to 128", [](json& j) { j["duration"] = 2.5; }},
         {"/telegraph", "from 1 to 16", [](json& j) { j["telegraph"] = 17; }},
@@ -351,7 +352,8 @@ TEST_CASE("The fingerprint is of the contents alone", "[patterns]") {
 }
 
 TEST_CASE("A folder is read file by file, and only its JSON", "[patterns]") {
-    const auto folder = std::filesystem::temp_directory_path() / "cymatica_test_patterns";
+    // a name of its own: another worktree may be running the same test
+    const auto folder = std::filesystem::temp_directory_path() / ("cymatica_test_patterns_" + std::to_string(std::random_device{}()));
     std::filesystem::remove_all(folder);
     std::filesystem::create_directories(folder);
     CHECK(generation::loadPatternCatalog(folder).errors.at(0).reason == "no pattern file");

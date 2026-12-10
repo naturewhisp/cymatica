@@ -102,7 +102,7 @@ public:
         d.archetypes = names(root, Pointer("/archetypes"));
         for (std::size_t i = 0; i < d.archetypes.size(); ++i) {
             if (!contains(kArchetypes, d.archetypes[i])) {
-                fail(Pointer("/archetypes"), "unknown archetype '" + d.archetypes[i] + "'");
+                fail(Pointer("/archetypes") / i, "unknown archetype '" + d.archetypes[i] + "'");
             }
         }
         d.durationSixteenths = unsignedField(root, Pointer("/duration"), 1, core::kMaxPhraseSixteenths).value_or(0);
@@ -512,7 +512,7 @@ CatalogLoadResult loadPatternCatalog(const std::filesystem::path& directory) {
     }
     if (error) return {.catalog = {}, .errors = {{nameOf(directory), "", "cannot read the folder: " + error.message()}}};
 
-    auto result = parsePatternCatalog(sources);
+    auto result = sources.empty() && !unreadable.empty() ? CatalogLoadResult{} : parsePatternCatalog(sources);
     if (!unreadable.empty()) {
         result.catalog = {};
         result.errors.insert(result.errors.begin(), unreadable.begin(), unreadable.end());

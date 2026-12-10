@@ -5,7 +5,7 @@
   "roles": ["pressure"],
   "archetypes": ["synthetic", "organic"],
   "duration": 12,
-  "telegraph": 6,
+  "telegraph": 7,
   "parameters": {
     "life": { "min": 20, "max": 22, "steps": 1 },
     "m": { "min": 5, "max": 7, "steps": 1 },

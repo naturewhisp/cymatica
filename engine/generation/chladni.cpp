@@ -4,7 +4,8 @@
 #include <cmath>
 #include <cstdint>
 #include <numbers>
-#include <vector>
+#include <span>
+#include <tuple>
 
 namespace cymatica::generation {
 
@@ -56,7 +57,7 @@ AntinodeBars antinodeBars(core::ChladniFigure figure, bool positive, double half
     const double reach = kEdge - halfThickness - 0.5;
     const auto at = [reach](int i) { return -reach + 2.0 * reach * i / (kLattice - 1); };
 
-    std::vector<std::int64_t> field(static_cast<std::size_t>(kLattice) * kLattice);
+    std::array<std::int64_t, static_cast<std::size_t>(kLattice) * kLattice> field{}; // no memory is taken: it runs in game
     const auto cell = [&field](int i, int j) -> std::int64_t& {
         return field[static_cast<std::size_t>(j) * kLattice + static_cast<std::size_t>(i)];
     };
@@ -91,16 +92,21 @@ AntinodeBars antinodeBars(core::ChladniFigure figure, bool positive, double half
         int i;
         int j;
     };
-    std::vector<Peak> peaks;
+    // Two peaks never touch, so there is at most one every two points of the lattice.
+    std::array<Peak, static_cast<std::size_t>((kLattice + 1) / 2) * ((kLattice + 1) / 2)> peaks;
+    std::size_t peakCount = 0;
     const std::int64_t threshold = std::llround(kPeak * kQuantum);
     for (int j = 0; j < kLattice; ++j) {
         for (int i = 0; i < kLattice; ++i) {
-            if (cell(i, j) >= threshold && isPeak(i, j)) peaks.push_back({cell(i, j), i, j});
+            if (cell(i, j) >= threshold && isPeak(i, j)) peaks[peakCount++] = {cell(i, j), i, j};
         }
     }
-    std::stable_sort(peaks.begin(), peaks.end(), [](const Peak& a, const Peak& b) { return a.value > b.value; });
+    const std::span found(peaks.data(), peakCount);
+    std::sort(found.begin(), found.end(), [](const Peak& a, const Peak& b) {
+        return std::tie(b.value, a.j, a.i) < std::tie(a.value, b.j, b.i);
+    });
 
-    for (const Peak& p : peaks) {
+    for (const Peak& p : found) {
         AntinodeBar best{.x = at(p.i), .y = at(p.j)};
         for (const double angle : {0.0, kPi / 2.0, kPi / 4.0, 3.0 * kPi / 4.0}) { // of equal lengths, along an axis
             const double half =
