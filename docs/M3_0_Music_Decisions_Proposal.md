@@ -1,7 +1,7 @@
 # M3.0 — Proposta per D-M3-04 e D-M3-07
 
 - **Data:** 2026-12-09. **Baseline:** ramo `main`, commit `bfb9c11`.
-- **Stato:** scelta 1 del §0 approvata dal titolare il 2026-12-09; scelta 2 approvata dal titolare il 2026-12-10, dopo l'ascolto di tre WAV d'esempio (i due estremi e il seed 100); scelta 3 approvata dal titolare il 2026-12-10; revisione tecnica conclusa **OK al giro 3** il 2026-12-10 (con le 5 note non bloccanti del giro 3 già recepite qui). Diventa `accepted for implementation` in ADR-0011. **Nessun valore qui è `validated`.**
+- **Stato:** scelta 1 del §0 approvata dal titolare il 2026-12-09; scelta 2 approvata dal titolare il 2026-12-10, dopo l'ascolto di tre WAV d'esempio (i due estremi e il seed 100); scelta 3 approvata dal titolare il 2026-12-10; revisione tecnica conclusa **OK al giro 3** il 2026-12-10 (con le 5 note non bloccanti del giro 3 già recepite qui). `accepted for implementation` con [ADR-0011](adr/0011-m3-entry-decisions.md). **Nessun valore qui è `validated`.**
 - **Autore:** Gemini (musica e orologio musicale). **Revisore:** Claude ([prompt](M3_0_Music_Decisions_Review_Prompt.md): **OK al giro 3**, 2026-12-10; chiusi `DIF-M30M-01..18` e recepite tutte le osservazioni non bloccanti).
 - **Dipendenze rispettate:** D-M3-01 ([firme visive](M3_D-M3-01_Proposal.md)), D-M3-02, -03, -06, -08, -10, -11 ([decisioni approvate](M3_0_Decisions_Proposal.md)), D-M3-05 ([proposta d'ingresso](M3_Entry_Proposal.md) §8.2), [ADR-0003](adr/0003-m2-decisions-contracts.md), [ADR-0005](adr/0005-m2-4-inc4-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md). I seed `1`, `2` e `3` sono riservati alla prova finale (D-M3-10) e vietati per prove o tarature.
 

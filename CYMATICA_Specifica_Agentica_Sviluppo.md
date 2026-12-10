@@ -477,7 +477,7 @@ Contratto richiesto entro M1:
 - Distinguere `renderCursor` (primo frame ancora da sintetizzare), `presentationCursor` (stima del frame in uscita udibile) e `simulationTick`. Pubblicare qualità/invalidità della stima di presentazione: non fingere precisione sample-accurate sul tempo udito quando il backend non la offre.
 - Mantenere una sola tempo map versionata. BPM indica quarter-note/minute; numeratore, denominatore, suddivisioni e confini di frase sono espliciti. Nel primo prototipo è ammesso limitarsi a 4/4 e tempo costante, rifiutando altri casi anziché interpretarli male.
 - Convertire posizioni musicali in frame assoluti con aritmetica razionale o accumulo del resto e arrotondamento documentato; non sommare ripetutamente durate float arrotondate. `beatPhase` è una vista derivata, mai autorità.
-- Per eventi alla stessa data usare ordine stabile `(sampleFrame, eventPriority, eventId)`. Specificare la priorità di note-off, note-on e controlli e congelarla nella versione del scheduler.
+- Per eventi alla stessa data usare ordine stabile `(sampleFrame, eventPriority, eventId)`. Nella simulazione la data è il tick: dentro un passo l'ordine è `(eventPriority, sampleFrame, eventId)` ([ADR-0011](docs/adr/0011-m3-entry-decisions.md) §2, P-10). Specificare la priorità di note-off, note-on e controlli e congelarla nella versione del scheduler.
 - Il frame limite del tick k è `floor(k * internalSampleRate / simulationHz)` con aritmetica controllata contro overflow. Un evento gameplay entra nel primo tick il cui limite è maggiore o uguale alla sua data. La callback audio lo applica invece all'offset esatto nel blocco, anche se il blocco attraversa più eventi.
 - Input acquisiti con timestamp monotono vengono assegnati a un tick tramite la mappatura della run e registrati; replay usa i tick registrati. La valutazione ritmica può usare il timestamp sub-tick, mentre la collisione resta fixed-step.
 - Latenza audio, input e display richiedono misure separate. La calibrazione modifica la mappatura percettiva/valutazione ritmica, non sposta silenziosamente hitbox o seed. Registrare offset e profilo di timing nel RunRecord.
@@ -3246,6 +3246,8 @@ Ogni passaggio registra comando/procedura, build/commit, ambiente, esito e posiz
 
 ### Milestone 3 — Pattern catalog e generatore costruttivo
 
+**Decisioni d'ingresso:** D-M3-01..11 in [ADR-0011](docs/adr/0011-m3-entry-decisions.md).
+
 **Obiettivo:** produrre livelli da Music Intent senza adattamento.
 
 Deliverable:
@@ -3657,9 +3659,9 @@ Le seguenti decisioni non bloccano M0, ma vanno risolte prima della milestone in
 2. ~~Quale parser/schema JSON adottare? — M0/M1.~~ Risolta: `nlohmann/json` v3.11.3, ADR-0002 (D-M0-05 / D-M1-04).
 3. Confermare il profilo 120 Hz iniziale e i criteri di compatibilità per eventuali profili 60 Hz. — M1 (120 Hz validato in ADR-0002 D-M1-01); rivalidazione M5.
 4. ~~Quale algoritmo stable random interno usare? — M1.~~ Risolta: Stafford Mix 13 (SplitMix64 finalizer, `rng_version=1`), ADR-0002 (D-M1-02).
-5. Quanto deve durare il commit horizon per BPM estremi? — M3/M4.
+5. Quanto deve durare il commit horizon per BPM estremi? — valori iniziali in ADR-0011 (D-M3-07); verifica M4.
 6. Quale discretizzazione reachability offre il miglior compromesso? — M4.
-7. Congelare regola del dash, disponibilità e obbligatorietà per preset. — prima della giocabilità M3 e della validazione M4; tuning M5.
+7. Congelare regola del dash, disponibilità e obbligatorietà per preset. — regola e disponibilità in ADR-0011 (D-M3-05), mai obbligatorio in M3; obbligatorietà per preset M4; tuning M5.
 8. Quale metrica definisce pressione osservata? — M6.
 9. Quanto adattamento è comunicato esplicitamente al giocatore? — M6/DESIGN.
 10. Quali coppie di archetipi possono fondersi entro il contratto a policy primaria unica di §17.6? — M7.

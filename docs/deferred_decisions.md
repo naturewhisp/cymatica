@@ -5,7 +5,7 @@ Richiesta del titolare, 2026-12-09: semplificare ora è giusto, ma ogni semplifi
 - **Questo è l'unico elenco.** Chi semplifica aggiunge qui una riga nella stessa modifica.
 - **All'ingresso di una milestone** si legge la sua tabella e ogni voce riceve un esito con la data: **confermata**, **cambiata** (con la decisione che la sostituisce) o **rinviata** (a quale milestone e perché). Nessuna voce si chiude da sola e nessuna riga si cancella.
 - Una voce non è una promessa: dice quando riparlarne, non che si farà.
-- I suggerimenti degli ascoltatori esperti restano in [ADR-0007](adr/0007-m2-5-entry-decisions.md) §8.1 e seguenti.
+- I suggerimenti degli ascoltatori esperti restano in [ADR-0007](adr/0007-m2-5-entry-decisions.md) §8.1 e seguenti; da M3 i nuovi sono in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
 
 Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (specifica §32).
 
@@ -32,6 +32,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-30 | Ricarica contata dalla partenza del dash; contro un muro il Seme resta invulnerabile per tutti i 6 tick | Vanno bene per il validatore e per chi gioca? | D-M3-02 | aperta |
 | SEM-33 | Un solo pattern attivo per slot di 2 battute, senza sovrapporre due famiglie | Due pattern di ruoli diversi insieme (DESIGN §14.4), certificati dal validatore | D-M3-04 | aperta |
 | SEM-34 | Tempi di gioco limitati a 40–300 BPM e margine operativo fisso di 200 ms sul thread coordinatore | Ricalibrare margine e anticipo col costo reale del validatore (open question 5) | D-M3-07 | aperta |
+| SEM-40 | I livelli non hanno muri: esistono solo nei test | Muri nei livelli: chi li mette, dove, e se le minacce li attraversano | D-M3-04, D-M3-05 | aperta |
 
 ## M5 — quando il gioco prende la sua sensazione
 

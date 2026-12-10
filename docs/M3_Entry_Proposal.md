@@ -1,6 +1,6 @@
 # M3 — Proposta d'ingresso: sotto-fasi, ruoli, dipendenze e lavoro parallelo
 
-- **Data:** 2026-12-09. **Stato:** ingresso **autorizzato** dal titolare il 2026-12-09 (§8.1); le singole decisioni restano **proposed** fino ad ADR-0011. Testo originale: Non autorizza M3 e non prende decisioni: elenca quelle da prendere all'ingresso (AGENTS §1.1) e propone come organizzare il lavoro. Ogni decisione si registra in un ADR d'ingresso (ADR-0011) dopo l'approvazione del titolare.
+- **Data:** 2026-12-09. **Stato:** ingresso **autorizzato** dal titolare il 2026-12-09 (§8.1); le decisioni sono in [ADR-0011](adr/0011-m3-entry-decisions.md), che vale su questo documento. Testo originale: Non autorizza M3 e non prende decisioni: elenca quelle da prendere all'ingresso (AGENTS §1.1) e propone come organizzare il lavoro. Ogni decisione si registra in un ADR d'ingresso (ADR-0011) dopo l'approvazione del titolare.
 - **Autore:** Claude. Integra il parere di Gemini del 2026-12-09 (§7). Per la regola di AGENTS §5.4, «ciascuno rivede l'altro», il documento va rivisto da Gemini prima dell'approvazione.
 - **Fonti:**
   - specifica §32, Milestone 3, e gate trasversali; §16.13; §31.5 e §31.6 (D-AO-03, AC-AO-03); open questions 5 e 7;
@@ -75,6 +75,8 @@ Vanno prese all'ingresso solo quelle che bloccano lavoro di M3; le altre restano
 
 ## 3. Sotto-fasi e ripartizione
 
+**Nomi delle cartelle:** valgono quelli di [ADR-0011](adr/0011-m3-entry-decisions.md) §2, P-01 (`engine/generation`, `engine/graphics`), non quelli della tabella.
+
 **Regola di AGENTS §5.4 da M3:**
 - **musica a Gemini**, grafica a Claude, il resto intercambiabile;
 - **ciascuno rivede l'altro**, anche per la review di §5.1.1;
@@ -137,6 +139,14 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-10 | M3.2d | La piastra di M1, che oggi viola la tavola (linee troppo chiare, nessun bordo), è corretta | D-M3-01 | aperta |
 | NT-11 | M3.4 | Lampi di più minacce insieme misurati sul gioco; il giudizio finale resta a M7 | D-M3-01 | aperta |
 | NT-12 | M3.5 | I test `gpu`, che la CI non può eseguire, sono passati in locale sul commit finale | Gemini, giro 1 | aperta |
+| NT-13 | M3.2e | `LevelFormM3_v1` (10 frasi, 40 battute): tutti i `1 536` profili producono `1 536` impronte musicali distinte, zero furti Regola 2 su Corpo ai confini di sezione e nota massima del Vettore `<= MIDI 86`; su 100 seed (`100..199`, mai `1..3`) durata in `[60,0, 90,0] s`, `Applied` sui due `SetTempoMap`, `>= 90` impronte musicali distinte, golden di M2 invariati e ascolto cieco CACP WAV (AGENTS §5.4) registrato | D-M3-04 | aperta |
+| NT-14 | M3.2e, M3.3 | Isolamento stream, `AuthoredT3`, cambi d'accordo e `--mapping`: consumare `Vfx`/`Cosmetic`/`AudioHumanization` non cambia contesto né minacce; `slotChordChanges` ignora i soli cambi di `HarmonicFunction` a parità di classi d'altezza della triade; con `AuthoredT3` attiva tutte e 4 le frasi di B espongono `ContourInversion` e alterare la ricetta scartata del generatore non cambia `PhraseMusicContext`; sul seed `100` `beat`, `roles` e `structural` danno audio identico e tre piani di minacce diversi | D-M3-04, D-M3-11 | aperta |
+| NT-15 | M3.3 | Su 100 seed (`100..199`), `100/100` piani di minacce distinti, tutti validi per D-M3-10 (`>= 3` famiglie, copertura unione tick `>= 60 %`; un livello sotto soglia fa fallire il controllo), slot `0` (`Intro`) con sole definizioni che attivano in `[16, 32)` (zero attivazioni `< frame 28 800`), apertura di B sempre diversa dall'apertura di A in `Structural`, pause in `{7, 17, 19}` o `{7, 15, 19}` (non contate in `PatternHistoryWindow`), zero famiglie il cui ruolo guida tace nello slot e ripartizione round-robin fra famiglie dei fino a `16` candidati/slot con chiavi distinte | D-M3-04 | aperta |
+| NT-16 | M3.2b, M3.2e | A tempo costante su `40..300 BPM` in `4/4`, `3/4`, `3/8` (e metro minimo `1/16`, `K = 12`) e, in `4/4` (e metri con `>= 6` sed./batt.), sui cambi lento → veloce `112 → 150 BPM` e `60 → 121 BPM`, finché restano frasi non ancora pianificate il coordinatore mantiene sempre `>= 48 000` frame di coda revocabile oltre $H_{\text{commit, act}}$ e zero consegne tardive; `BPM < 40` o `> 300` rifiutati | D-M3-07 | aperta |
+| NT-17 | M3.2b, M3.2e | Partizione esatta `F_expose < F_now + 9 600` (fissato) contro `>=` (revocabile): un `SetTempoMap` sopravvenuto lascia invariati al frame i pattern fissati (`committedBeforeTempoChange`) e revoca/riallinea sulla nuova griglia tutti quelli revocabili | D-M3-07 | aperta |
+| NT-18 | M3.2b, M3.4 | Con consegna del piano ritardata oltre la scadenza, scatta `RecoveryWindow` + fallback musicale senza bloccare audio o tick, registrando `planner_deadline_miss` e impostando `pureSeedEligible = false` in Pure Seed | D-M3-07 | aperta |
+| NT-19 | M3.2b | Un pattern in cui preavviso, attivazione e fine di una minaccia non cadono in tre tick crescenti è scartato | ADR-0011, P-10 | aperta |
+| NT-20 | M3.3 | Nessun muro nei livelli dei seed `100..199` | ADR-0011, A-01 | aperta |
 
 ## 4. Gantt, parallelismi e dipendenze
 
@@ -328,7 +338,7 @@ Claude ha proposto un'opzione raccomandata per ogni voce; il titolare ha scelto.
 | Aiuto all'atterraggio | Nessuno in M3; in M5 | — |
 | Comandi | Tastiera (WASD o frecce più un tasto dash) e gamepad, con la stessa fisica; il mouse col puntatore in M5 | — |
 
-**Stato:** decise dal titolare. In ADR-0011 diventano `accepted for implementation`, con i valori iniziali in unità e i criteri di verifica (per esempio la zona morta e il tasto dash), insieme all'allineamento di DESIGN §6.2.1 e a un'aggiunta a `PlayerProfile_v1`.
+**Stato:** decise dal titolare; regole e valori ora in [`PlayerProfile_v1`](player_contract_m1.md) §6. Testo originale: in ADR-0011 diventano `accepted for implementation`, con i valori iniziali in unità e i criteri di verifica (per esempio la zona morta e il tasto dash), insieme all'allineamento di DESIGN §6.2.1 e a un'aggiunta a `PlayerProfile_v1`.
 
 #### Da riesaminare all'ingresso di M4 (richiesta del titolare, 2026-12-09)
 

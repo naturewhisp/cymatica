@@ -1,6 +1,6 @@
 # M3.0 — Proposta per D-M3-02, -03, -06, -08, -10 e -11
 
-- **Data:** 2026-12-09. **Stato:** approvata dal titolare il 2026-12-09. Le decisioni diventano `accepted for implementation` con ADR-0011. Nessun valore qui è `validated`.
+- **Data:** 2026-12-09. **Stato:** approvata dal titolare il 2026-12-09. Le decisioni sono `accepted for implementation` con [ADR-0011](adr/0011-m3-entry-decisions.md). Nessun valore qui è `validated`.
 - **Autore:** Claude. **Revisore:** Gemini ([prompt](M3_0_Decisions_Review_Prompt.md)): **OK al giro 2**, 2026-12-09. Le sue quattro note sono entrate qui dopo l'OK; le verifiche sono a piano nella [proposta d'ingresso](M3_Entry_Proposal.md) §3.2.
 - **Fuori da qui:** D-M3-04 e D-M3-07 (Gemini), D-M3-05 ([decisa](M3_Entry_Proposal.md), §8.2), D-M3-01 ([decisa](M3_D-M3-01_Proposal.md)), D-M3-09 (non ora).
 
@@ -36,7 +36,7 @@ Approvato anche il **piano di prova** di §5, circa 15 minuti di gioco alla fine
 **Ordine dentro il passo `k`**, uguale per giocatore, agente e piano:
 1. controllo di sessione (pausa, reset, focus);
 2. comando del giocatore; fra le voci di un batch, prima i rilasci, poi gli assi, poi le pressioni;
-3. eventi del piano del tick `k`, in ordine `(sampleFrame, priorità, eventId)`, con priorità fine → attivazione → preavviso. La fine **libera subito il posto** della minaccia; la dissolvenza è solo un effetto visivo;
+3. eventi del piano del tick `k`, in ordine `(priorità, sampleFrame, eventId)`, con priorità fine → attivazione → preavviso ([ADR-0011](adr/0011-m3-entry-decisions.md) §2, P-10). La fine **libera subito il posto** della minaccia; la dissolvenza è solo un effetto visivo;
 4. *qui `VisualProbe` fotografa il confine `k`:* una minaccia che si attiva ora appare già accesa, nella posizione di partenza;
 5. moto del giocatore da `k` a `k+1`, con lo sweep contro muri e bordo;
 6. moto delle minacce, da `P(k − attivazione)` a `P(k + 1 − attivazione)`;
@@ -84,10 +84,10 @@ Completano `PlayerProfile_v1` e D-M3-05 senza cambiarli; ADR-0011 le riporta.
 | Spazio | `[0,1]²` nel file, `(p − 0,5) × 800` nel mondo. Velocità in arene al secondo (1 = 800 u/s). Le minacce nascono dentro il filo interno del bordo (±383 u): **un disco ci sta tutto**, così la cornice non nasconde il preavviso; onde, barre e archi possono avere l'origine sul filo |
 | Parametri | Ogni intervallo ha `min`, `max` e un numero intero di passi: `min + k × (max − min) / passi`, con `k` estratto da `RandomKey` (stream `Pattern`). Nessun passo decimale, quindi nessun errore d'arrotondamento sul numero dei valori |
 | Posizioni | Formula chiusa dal tick di attivazione, mai somme ripetute: nessuna deriva |
-| Forme | Disco, barra, anello (anche con un varco), arco; muro a parte, che blocca e non ferisce |
+| Forme | Disco, barra, anello (anche con un varco), arco. Il muro, che blocca e non ferisce, non è una forma dei pattern ([ADR-0011](adr/0011-m3-entry-decisions.md) §2, P-11) |
 | Preavviso | Una minaccia si crea solo fornendo preavviso, attivazione e fine, in quest'ordine: **senza preavviso non si può costruire** |
 | Figure di Chladni | `1 ≤ n < m ≤ 8`: esclude `m = n` e i doppioni a segno invertito. Una figura alla volta, senza fusioni |
-| Vincoli di M3 | `requires_dash` e `dash_passable` esistono ma devono essere falsi. Muri fissi per tutto il livello |
+| Vincoli di M3 | `requires_dash` esiste ma deve essere falso; lo stesso vale per `dash_passable`, che sta nel muro e non nei JSON (P-11). Muri fissi per tutto il livello; i livelli generati in M3 non ne hanno (ADR-0011 §3) |
 | Identità | Impronta del catalogo a 64 bit, sui contenuti in ordine di ID, con i mixer stabili di `engine/core`. Entra nel manifest e nel record della partita |
 
 **Cinque famiglie:** `RadialPulse`, `CartesianCrossfire`, `ExpandingRing`, `RotatingArc`, `NodalCorridor`. Usano tutte le forme e nessuna insegue il giocatore. Restano fuori `VectorPursuit` (dipende dal giocatore), `FractureBurst`, `DriftField` e `PolymetricOverlay` (più pattern insieme: serve il controllo di M4). `RecoveryWindow` è la pausa e non conta fra le cinque.

@@ -1,8 +1,8 @@
 # CYMATICA — Game, Audio and Visual Design
 
 **Documento:** design bible operativa  
-**Versione:** 0.3.3 — coerenza con la tavola delle firme visive (D-M3-01)
-**Data:** 2026-12-09
+**Versione:** 0.3.4 — regole del giocatore per M3 (D-M3-05)
+**Data:** 2026-12-10
 **Stato:** pre-produzione / vertical slice  
 **Specifica tecnica correlata:** `CYMATICA_Specifica_Agentica_Sviluppo.md`  
 **Regole agentiche:** `AGENTS.md`
@@ -37,6 +37,8 @@ Il repository di partenza è documentale. Questa versione mantiene identità, ar
 Il termine cimatica indica qui ispirazione artistica a figure nodali, non simulazione fisica sperimentalmente validata. Fairness significa minacce leggibili e una risposta praticabile entro il profilo dichiarato; non salvataggio automatico da ogni errore del giocatore.
 
 **0.3 (2026-10-06):** aggiunta l'identità visiva trasversale (§13.0), la grammatica funzionale delle forme, la gerarchia di luminanza e le palette funzionali (§13.3), il Seme invariante (§17.2) e i relativi gate (§23). Tesi, firme invarianti, bianco riservato al Seme e regola "il campo non mente" sono *accepted for implementation*. Valori di luminanza, palette e grammatica delle forme sono *proposed* fino alla validazione M7.
+
+**0.3.4 (2026-12-10):** D-M3-05, approvata dal titolare: §6.2.1 registra le regole del giocatore per M3, con i valori in `PlayerProfile_v1`; §6.2 dice quali comandi restano a M4 e M5; §24 Q3 è risolta.
 
 **0.3.3 (2026-12-09):** dopo la revisione di Gemini, §13.0, §13.2 e §14.2 si allineano alla grammatica di §13.3; le fasce di sfondo e contesto si separano (0–10 e 14–26).
 
@@ -210,7 +212,7 @@ Regole percettive:
 - oltre raggio: clamp alla distanza massima;
 - stessi costi e rischio del gamepad.
 
-I mapping sopra sono direzione di design, non contratto: tap/hold va riconciliato con §6.2.1 prima di M3 (un press non può eseguire un dash e poi essere reinterpretato come hold).
+I mapping sopra sono direzione di design, non contratto. In M3 vale §6.2.1: solo pressione breve a distanza fissa, muri solidi anche col dash, nessun aiuto all'atterraggio. Hold, anteprima, mouse e attraversamento dei muri si riaprono in M4 e M5 (`docs/deferred_decisions.md`).
 
 ### 6.2.1 Contratto da congelare prima di M3/M4
 
@@ -227,7 +229,15 @@ Prima della giocabilità M3 scegliere un unico profilo player implementabile e u
 | Quantizzazione | Distinguere movimento/collisione immediati e suono quantizzato; se l'azione stessa attende, mostrare attesa e fissare limite |
 | Device parity | Identico envelope fisico, assist dichiarati; verifica con utenti, non promessa di equivalenza perfetta |
 
-Profilo candidato per lo spike: dash immediato con accento musicale successivo e preview separata. È una proposta da provare, non una decisione creativa già approvata. Fino alla scelta, nessun pattern Standard deve richiedere un dash non definito.
+**Deciso per M3** (D-M3-05, titolare, 2026-12-09; [ADR-0011](docs/adr/0011-m3-entry-decisions.md)). Le regole e i valori sono in [`PlayerProfile_v1`](docs/player_contract_m1.md), §2–§4 e §6, l'unico profilo per gameplay e validator. In breve:
+
+- il dash parte alla pressione, subito e senza annullamento; la musica non lo ritarda;
+- da fermo va nell'ultima direzione;
+- attraversa i pericoli, mai i muri né il bordo;
+- durante la ricarica la pressione è rifiutata e non memorizzata;
+- **nessun pattern di M3 richiede il dash.**
+
+Accento musicale, preview separata e obbligatorietà per preset si decidono in M4 e M5.
 
 ### 6.3 Graze
 
@@ -1488,7 +1498,7 @@ Le domande sono gate di design, non autorizzazione agli agenti a introdurre risp
 
 1. Il Seme può attaccare direttamente o soltanto alterare il campo? — M5; l'attacco diretto non è requisito dello spike.
 2. Drop Shock riduce Dissonanza o soltanto pressione? — M5; fissare costo, attesa massima, target neutralizzabili, effetto durante pausa/danno e ordine rispetto a collisioni.
-3. Il dash quantizzato attende il boundary o esegue subito con risoluzione musicale successiva? — prima di M3/M4, secondo §6.2.1.
+3. Il dash quantizzato attende il boundary o esegue subito con risoluzione musicale successiva? — deciso: esegue subito (§6.2.1); la risoluzione musicale e la taratura restano a M5.
 4. Quanto può cambiare il comportamento del dash tra archetipi?
 5. Gli archetipi sono selezionati dal giocatore o emergono sempre dalla musica?
 6. Quanti layer letali simultanei sono accettabili per ciascun preset?

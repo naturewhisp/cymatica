@@ -11,16 +11,16 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 
 | Campo | Valore |
 |---|---|
-| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, sotto-fase d'ingresso **M3.0** (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 si registrano in ADR-0011 prima di M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
+| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, sotto-fase d'ingresso **M3.0** (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md); poi la CI snellita e M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
-| Design | 0.3.3 (baseline identità 0.3 approvata il 2026-10-06; osservazione agentica documentata il 2026-10-07; tavola delle firme visive, D-M3-01, il 2026-12-09) |
+| Design | 0.3.4 (baseline identità 0.3 approvata il 2026-10-06; osservazione agentica documentata il 2026-10-07; tavola delle firme visive, D-M3-01, il 2026-12-09; regole del giocatore per M3, D-M3-05, il 2026-12-10) |
 | Evidenza storica M1 | `b39bddb46449ee0b203c7234746185ba241d9a42`; Release 41/41, Debug 41/41, Headless 40/40, smoke exit 0, `/W4` zero warning; [evidenze](m1_review_round3.md). Questi risultati appartengono al gate M1. |
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
 | Target prodotti | `cymatica_audio` (static lib), `cymatica_audio_diag` (static lib, solo diagnostica: cattura loopback di `device_probe_v1`), `cymatica_core` (static lib), `cymatica_replay` (static lib), `cymatica_cacp` (static lib), `cymatica_game` (app), `cymatica_tests` (test runner) |
-| Ultimo aggiornamento | 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
+| Ultimo aggiornamento | 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
 
 ## Punto di ripartenza (2026-12-09)
 
@@ -40,13 +40,13 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 
 | Ordine | Lavoro | Chi | Stato |
 |---|---|---|---|
-| 1 | **D-M3-05, voci del giocatore** non coperte da `PlayerProfile_v1` | Claude ha preparato le opzioni; decisione insieme al titolare | **deciso** il 2026-12-09 ([proposta](M3_Entry_Proposal.md) §8.2): muri solidi, dash senza direzione nell'ultima direzione, dash mai obbligatorio in M3, le altre voci come raccomandate. Da trascrivere in ADR-0011 con i valori iniziali, allineando DESIGN §6.2.1 e `PlayerProfile_v1` |
-| 2 | **D-M3-01, tavola delle invarianti visive**: gate di DESIGN prima di M3.1 | Claude prepara; il titolare approva | **deciso** il 2026-12-09 ([documento](M3_D-M3-01_Proposal.md), [tavola](M3_visual_invariants/tavola.html)), riportato in DESIGN §13.3. Da richiamare in ADR-0011 |
-| 3 | D-M3-02, -03, -06, -08, -10, -11 | Claude, revisione Gemini | **deciso** il 2026-12-09 ([documento](M3_0_Decisions_Proposal.md)); revisione di Gemini **OK al giro 2** ([prompt](M3_0_Decisions_Review_Prompt.md)), approvate dal titolare. Da riportare in ADR-0011 |
-| 4 | D-M3-04 (mapping musica → pattern) e D-M3-07 (commit horizon), **in sequenza** dopo i punti 1–3 | Gemini, revisione Claude | **deciso** il 2026-12-10 ([documento](M3_0_Music_Decisions_Proposal.md)): revisione di Claude **OK al giro 3** il 2026-12-10 ([prompt](M3_0_Music_Decisions_Review_Prompt.md)). Giro 1 NON OK con `DIF-M30M-01..11`, giro 2 NON OK con `DIF-M30M-12..18`, tutti corretti. Scelte del titolare: 1 approvata il 2026-12-09; 2 (brano del livello) approvata il 2026-12-10, dopo l'ascolto informale di tre WAV d'esempio di Gemini; 3 (40–300 BPM) approvata il 2026-12-10. L'ascolto dell'esperto per ora è prematuro, secondo il titolare: resta in M6 (`SEM-39`). Da riportare in ADR-0011 |
-| 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | da fare |
+| 1 | **D-M3-05, voci del giocatore** non coperte da `PlayerProfile_v1` | Claude ha preparato le opzioni; decisione insieme al titolare | **deciso** il 2026-12-09 ([proposta](M3_Entry_Proposal.md) §8.2): muri solidi, dash senza direzione nell'ultima direzione, dash mai obbligatorio in M3, le altre voci come raccomandate. Riportata in [ADR-0011](adr/0011-m3-entry-decisions.md) e in [`PlayerProfile_v1`](player_contract_m1.md) §6 |
+| 2 | **D-M3-01, tavola delle invarianti visive**: gate di DESIGN prima di M3.1 | Claude prepara; il titolare approva | **deciso** il 2026-12-09 ([documento](M3_D-M3-01_Proposal.md), [tavola](M3_visual_invariants/tavola.html)), riportato in DESIGN §13.3 e in ADR-0011 |
+| 3 | D-M3-02, -03, -06, -08, -10, -11 | Claude, revisione Gemini | **deciso** il 2026-12-09 ([documento](M3_0_Decisions_Proposal.md)); revisione di Gemini **OK al giro 2** ([prompt](M3_0_Decisions_Review_Prompt.md)), approvate dal titolare. Riportate in ADR-0011 |
+| 4 | D-M3-04 (mapping musica → pattern) e D-M3-07 (commit horizon), **in sequenza** dopo i punti 1–3 | Gemini, revisione Claude | **deciso** il 2026-12-10 ([documento](M3_0_Music_Decisions_Proposal.md)): revisione di Claude **OK al giro 3** il 2026-12-10 ([prompt](M3_0_Music_Decisions_Review_Prompt.md)). Giro 1 NON OK con `DIF-M30M-01..11`, giro 2 NON OK con `DIF-M30M-12..18`, tutti corretti. Scelte del titolare: 1 approvata il 2026-12-09; 2 (brano del livello) approvata il 2026-12-10, dopo l'ascolto informale di tre WAV d'esempio di Gemini; 3 (40–300 BPM) approvata il 2026-12-10. L'ascolto dell'esperto per ora è prematuro, secondo il titolare: resta in M6 (`SEM-39`). Riportate in ADR-0011 |
+| 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | **fatto** il 2026-12-10 ([ADR-0011](adr/0011-m3-entry-decisions.md)); review di Gemini **OK al giro 2** ([prompt](M3_0_ADR-0011_Review_Prompt.md)). A-01: **in M3 i livelli non hanno muri** (titolare, 2026-12-10; SEM-40) |
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | da fare, prima di aprire le piste di M3.2 |
-| 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | dopo ADR-0011. Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
+| 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | da fare. Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4796,3 +4796,20 @@ Note non bloccanti, tutte accolte. **Su richiesta del titolare sono decise subit
 | `input_trace_v1` registra il comando davvero consegnato al passo `k`; stop e reset chiudono la registrazione. Con una sospensione tecnica la partita non si rifà identica (verificato in `main.cpp`: il tick salta) | NT-02 |
 | «Sedicesimo» va definito anche per i metri con denominatore 8 o 16: `MusicClock` li accetta e lì un battito non vale quattro sedicesimi | NT-01 |
 | Una minaccia che nasce sul bordo può restare nascosta sotto la cornice. Deciso: nasce dentro il filo interno (383 u) | NT-06, NT-07 |
+
+**ADR-0011, decisioni d'ingresso di M3 (2026-12-10): scritta, in attesa della revisione di Gemini.** [Documento](adr/0011-m3-entry-decisions.md), [prompt](M3_0_ADR-0011_Review_Prompt.md).
+- **Contenuto:** D-M3-01..11 in un elenco unico che rimanda alla fonte di ciascuna; D-M3-09 rinviata.
+- **Allineati:** `PlayerProfile_v1` §6, DESIGN 0.3.4 (§6.2, §6.2.1, §24 Q3), specifica §32 e §36 (5 e 7), AGENTS §1 e §5.3, proposta d'ingresso (NT-13..18).
+- **Trovato rileggendo:** quattro punti in contrasto fra le fonti e cinque impliciti, risolti in ADR-0011 §2. In più **A-01**: nessun documento diceva chi mette i muri nei livelli. Titolare: «Sì, senza muri» (SEM-40).
+- **Verifica:** solo documenti; build e test non applicabili.
+
+**Revisione di Gemini di ADR-0011, giro 1 (2026-12-10): NON OK, 2 difetti, verificati e corretti.**
+
+| Difetto | Gravità | Esito | Correzione |
+|---|---|---|---|
+| DIF-M30D-01 | MED | **Confermato in parte.** L'ordine per frame audio contraddiceva davvero il conto per tick e NT-04. In gioco però l'annuncio non resta senza posto: con al massimo 256 minacce prima e dopo il passo, durante il passo se ne tengono al massimo 512, cioè la capacità | P-10: prima la priorità, poi il frame. La correzione proposta da sola apriva un caso nuovo, la fine prima dell'attivazione della stessa minaccia se cadono nello stesso tick: chiuso chiedendo tre tick crescenti (NT-19). Precisata anche la specifica §7.5, che prescriveva l'altro ordine |
+| DIF-M30D-02 | LOW | **Confermato**, in tutti e tre i punti | Le eccezioni comprendono §3; P-11, i JSON dei pattern descrivono solo minacce; NT-20 per i muri, NT-11 e NT-12 al posto giusto. NT-20 è una riga nuova invece di un'aggiunta a NT-15, così NT-13..18 restano uguali alla proposta di Gemini |
+
+Osservazioni, tutte accolte: coda modificabile nel riassunto di D-M3-07, rimando a §5.2 fra le alternative, storia di DESIGN 0.3.4, «ultima direzione» come ultimo comando non nullo. P-01: l'occupazione dei pool passata per valore al generatore entra in M3.1 come vincolo di dipendenza (specifica §21.2).
+
+**Revisione di Gemini di ADR-0011, giro 2 (2026-12-10): OK, zero difetti aperti.** DIF-M30D-01 e -02 chiusi; d'accordo sul primo confermato in parte (256 + 256 = 512 posti). Nessuna osservazione nuova da destinare. Con questo la parte di decisioni di M3.0 è completa; restano la CI snellita (riga 6) e M3.1.

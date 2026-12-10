@@ -1,0 +1,101 @@
+# ADR-0011 — Decisioni d'ingresso di M3 (D-M3-01..11)
+
+- **Stato:**
+  - D-M3-01..08, -10 e -11: `accepted for implementation`, approvate dal titolare fra il 2026-12-09 e il 2026-12-10 (colonna «Approvata» di §1).
+  - D-M3-09: **rinviata**.
+  - Nessun valore è `validated`. Le precisazioni di §2 sono scelte di chi scrive, reversibili. La scelta del titolare sui muri (A-01) è in §3.
+  - Revisione di Gemini: **OK al giro 2**, 2026-12-10 ([prompt](../M3_0_ADR-0011_Review_Prompt.md)).
+- **Data:** 2026-12-10. **Milestone:** M3, sotto-fase M3.0. **Autore:** Claude; D-M3-04 e D-M3-07 di Gemini.
+- **Relazioni:**
+  - dà uno stato unico alle decisioni dei quattro documenti d'ingresso, senza copiarli;
+  - completa [`PlayerProfile_v1`](../player_contract_m1.md) (§6 di quel documento) e DESIGN §6.2.1;
+  - risponde alle open question 5 e 7 della specifica per la parte di M3;
+  - chiude D-AO-03 ([analisi CACP](../agent_control_observability.md));
+  - non cambia i contratti di M2 (ADR-0003..0010), gli ABI audio né i golden.
+
+**Come leggerlo.** Ogni riga di §1 dice **quale documento fa fede**: lì stanno i valori, le unità e i dettagli. Se questo riassunto e la fonte non coincidono, vale la fonte. Fanno eccezione §2 e §3, che valgono sulle fonti.
+
+Sigle delle fonti: **PI** [proposta d'ingresso](../M3_Entry_Proposal.md) · **FV** [firme visive](../M3_D-M3-01_Proposal.md) · **SD** [sei decisioni](../M3_0_Decisions_Proposal.md) · **MU** [decisioni musicali](../M3_0_Music_Decisions_Proposal.md) · **PP** [contratto del giocatore](../player_contract_m1.md).
+
+## 1. Le decisioni
+
+| ID | Scelta | Perché | Fonte che fa fede | Approvata |
+|---|---|---|---|---|
+| **D-M3-01** | **Firme visive, `VisualInvariants_v1`.** Sei segni distinti per forma, luce (L*) e movimento, rispettati già dai segnaposto. Opportunità tenue | Il pericolo si deve riconoscere anche in bianco e nero e prima dello spettacolo | FV §1; DESIGN §13.3 | 2026-12-09 |
+| **D-M3-02** | **Comandi e immagini.** Un solo `PlayerCommand` intero per tick, uguale per giocatore e agente; ordine fisso dentro il passo `k`; `input_trace_v1`; `VisualProbe` solo offline, con `visual_probe_v1` | Replay esatto, e un agente che gioca come una persona | SD §1 | 2026-12-09 |
+| **D-M3-03** | **Catalogo dei pattern.** Un JSON per pattern, caricato tutto o niente; cinque famiglie; tempi in sedicesimi; preavviso fra 0,6 s e 16 sedicesimi; senza preavviso una minaccia non si può costruire | Dati e non codice (specifica §4.7); nessun arrotondamento | SD §2 | 2026-12-09 |
+| **D-M3-04** | **Dalla musica ai pattern.** Guidano i quattro strumenti più la memoria dei temi (`Structural`); un pattern per slot; brano `LevelFormM3_v1` A–B–A′ di 40 battute, 69–81 s | Ciò che si vede segue ciò che si sente, e il tema che ritorna si riconosce | MU §0 (scelte 1 e 2), §1 | 2026-12-09 (1), 2026-12-10 (2) |
+| **D-M3-05** | **Voci del giocatore.** Muri solidi anche col dash; dash da fermo nell'ultima direzione; mai obbligatorio; nessuna inerzia, memoria, anteprima o aiuto | La regola più semplice da validare in M4; la sensazione va a M5 | PP §6; motivi e alternative in PI §8.2 | 2026-12-09 |
+| **D-M3-06** | **Budget.** 512 dischi (256 insieme nel piano), 128 fra barre, anelli e archi (64), 16 muri, coda di 1024, 64 creazioni per tick. Il preavviso occupa già il posto | Una minaccia annunciata ha sempre il posto per attivarsi | SD §3 | 2026-12-09 |
+| **D-M3-07** | **Quanto prima si fissa il piano.** Audio fisso entro 16 800 frame, pattern intero fisso se si mostra entro 9 600; orologio di gioco da 40 a 300 BPM | Nessuna minaccia già mostrata cambia; oltre a quelle fissate resta almeno 1 s di piano modificabile, finché ci sono frasi da pianificare | MU §0 (scelta 3), §2 | 2026-12-10 |
+| **D-M3-08** | **Lavoro in parallelo.** Un worktree e un branch per pista, al massimo tre; un solo owner per i file condivisi | Le piste non si disturbano | PI §5.2; AGENTS §6.3 | 2026-12-09 |
+| **D-M3-09** | **Preset Linux: rinviato.** Si riparla in M12, o prima se le piste aspettano la macchina locale (SEM-28) | Worktree e CI Windows bastano | PI §6, §8.1 | 2026-12-09 |
+| **D-M3-10** | **Prova di giocabilità.** Il titolare, tre livelli (seed 1, 2, 3), circa 15 minuti; soglie fissate prima | Il criterio «giocabile» chiede una persona (AGENTS §5.1) | SD §5 | 2026-12-09 |
+| **D-M3-11** | **Jukebox.** Strumento di sviluppo: stesso brano, stesso piano, stesso disegno del gioco. Non è un criterio di accettazione | Guardare e ascoltare insieme prima che il livello sia finito | SD §6; PI §3.1 | 2026-12-09 |
+
+### 1.1 Contratti, verifica e sotto-fase
+
+| ID | Contratti toccati | Come si verifica | Dove |
+|---|---|---|---|
+| D-M3-01 | `VisualInvariants_v1` | Fasce di luce misurate sui frame catturati; NT-07..11. Leggibilità: M7 | M3.2d; M3.4 per NT-11 |
+| D-M3-02 | `InputAction`, `PlayerCommand`, `input_trace_v1`, `visual_probe_v1` | AC-AO-03: stessa sequenza da tastiera simulata e da agente, stesso stato a ogni tick; una sequenza preavviso → attivazione → fine guardata e ascoltata; NT-02, NT-03, NT-12 | M3.1, M3.2a, M3.2d, M3.4; M3.5 per NT-12 |
+| D-M3-03 | Schema dei pattern (`schema_version` 1), impronta del catalogo | File sbagliati rifiutati col motivo giusto; stesso seed, stessi eventi; nessun evento senza preavviso su 1000 seed per famiglia; NT-01, NT-06 | M3.1, M3.2c |
+| D-M3-04 | `core::PhraseMusicContext`, `GeneratorConfig`, campi di `RunRecord` e del manifest | NT-13, NT-14, NT-15, NT-20 | M3.1, M3.2e, M3.3 |
+| D-M3-05 | `PlayerProfile_v1` §6 | Dash e muri, bordo, ricarica, invulnerabilità ai confini di tick; nella prova di D-M3-10 una partita per livello senza dash | M3.2a, M3.5 |
+| D-M3-06 | Pool, coda del piano | Pool pieno e oltre; zero allocazioni in gioco; tick sotto 1 ms (p95, Release); NT-04, NT-05, NT-19 | M3.2b |
+| D-M3-07 | `PlanScheduler`, `RunRecord` (`planner_deadline_miss`), manifest | NT-16, NT-17, NT-18 | M3.1, M3.2b, M3.2e, M3.4 |
+| D-M3-08 | `scripts/new_worktree.ps1`, `CYMATICA_DEPS_SRC` in `scripts/build.ps1` | Build da zero in un worktree nuovo, con e senza la variabile | Prima di M3.2 |
+| D-M3-10 | — | Soglie di SD §5 | M3.5 |
+| D-M3-11 | `--jukebox`, `--mapping`, scenario `jukebox_v1` | Stesso seed, stessi eventi del gioco; nessun codice di disegno proprio | M3.2d, M3.4 (§2, P-03) |
+
+Le **NT** sono in PI §3.2: una sotto-fase non si integra finché le sue righe non hanno un esito.
+
+## 2. Precisazioni
+
+Rileggendo le fonti insieme sono emersi punti in contrasto o lasciati impliciti. Questi valgono sulle fonti.
+
+| ID | Punto | Cosa vale | Perché |
+|---|---|---|---|
+| **P-01** | I moduli hanno nomi diversi fra PI (`engine/patterns`, `engine/render`), SD e la specifica §21 | `engine/generation`, `engine/graphics`, `engine/gameplay`. In M3 anche il generatore di candidati sta in `engine/generation` (MU), benché §21 lo metta in `engine/intelligence`. Riceve i posti occupati dei pool come dato (M3.1), senza dipendere da `engine/gameplay` | §21 è una struttura proposta. `intelligence` nasce con il direttore adattivo, in M6: lì si decide se spostarlo |
+| **P-02** | Se nessun candidato va bene, SD §3 dice che resta vuota la **frase**, MU §1.3 lo **slot** | Lo slot di 2 battute | MU è venuta dopo ed è più precisa |
+| **P-03** | Quando arriva il jukebox: PI dice «alla fine di M3.2d», SD «dopo M3.2b e M3.2d», MU «in M3.4» | **In due tempi.** Dopo M3.2b e M3.2d: minacce di prova sul brano di M2.5. In M3.4: il livello vero, con `--mapping`. La riga in `main.cpp` per il primo tempo la integra il suo owner | Prima di M3.3 non esistono pattern generati, quindi nemmeno mapping da confrontare |
+| **P-04** | I seed 1, 2 e 3 sono vietati solo «per mettere a punto» | Anche jukebox, catture e test usano i seed da 100 in su | Vedere prima quei livelli cambierebbe la prova |
+| **P-05** | Camminando contro un muro o il bordo | Il Seme **scivola** lungo la superficie. Solo il dash si ferma | Fermarsi del tutto, camminando in diagonale, sembrerebbe un comando perso |
+| **P-06** | Comandi di movimento durante il dash | La direzione si fissa alla partenza, con lunghezza sempre 96 u; nei 6 tick muove solo il dash. Gli assi premuti intanto valgono dal tick seguente e aggiornano l'«ultima direzione», che è l'ultimo comando di movimento non nullo: scivolare o fermarsi contro un muro non la cambia | Completa «distanza fissa» |
+| **P-07** | Colpi durante l'invulnerabilità | Non contano e non consumano il colpo della minaccia: se al settimo tick il Seme è ancora dentro, il colpo conta | Altrimenti si potrebbe attraversare e restarci |
+| **P-08** | «Mai obbligatorio» (D-M3-05) e «M3 non garantisce che ogni pattern sia schivabile» (D-M3-10) | Non si contraddicono: in M3 il catalogo dichiara `requires_dash = false` e si prova giocando senza dash; a dimostrarlo è M4 | — |
+| **P-09** | Graze nel contratto del giocatore | In M3 il raggio esiste ma non genera eventi; arriva con M5 | Specifica §32 |
+| **P-10** | Ordine degli eventi del piano nel passo `k`: SD §1.1 metteva prima il frame audio, quindi un preavviso poteva passare davanti alla fine che libera il suo posto | **`(priorità, sampleFrame, eventId)`**, con priorità fine → attivazione → preavviso. Preavviso, attivazione e fine di una minaccia cadono in tre tick diversi e crescenti, altrimenti il pattern è scartato | Dentro un passo la simulazione vede un solo istante, il tick: per la specifica §7.5 quegli eventi hanno la stessa data. Con tre tick diversi la fine non può precedere l'attivazione della stessa minaccia |
+| **P-11** | I muri nel formato dei pattern: SD §2 elenca il muro fra le forme | I JSON di `data/patterns/` descrivono **solo minacce**: disco, barra, anello, arco. Il muro è un elemento di `engine/gameplay`, con `dash_passable` falso; quel campo non entra nei JSON. `requires_dash` sì, e deve essere falso | Un muro non ha preavviso, attivazione e fine, che lo schema impone a tutti |
+
+## 3. A-01: i muri nei livelli
+
+**Deciso dal titolare il 2026-12-10: in M3 i livelli generati non hanno muri.** Nessuna fonte diceva chi li mette: MU §1.3 esclude che lo faccia un pattern.
+
+- **Cosa resta:** le regole dei muri (D-M3-03, D-M3-05), il loro segno (D-M3-01) e i 16 posti (D-M3-06) si implementano e si provano nei test (M3.2a, M3.2b) e nelle immagini di prova (M3.2d). Il bordo della piastra c'è sempre.
+- **Perché:** muri e minacce insieme possono lasciare senza uscita, e in M3 nessuno lo verifica.
+- **Alternativa scartata:** poche disposizioni disegnate a mano, scelte dal seed. Si riapre in M4 (SEM-40), insieme alla domanda se le minacce attraversano i muri.
+- **Verifica:** NT-20.
+
+## 4. Open question
+
+| Domanda | Risposta in M3 | Cosa resta |
+|---|---|---|
+| Specifica §36.5, commit horizon | D-M3-07 | Verifica e taratura in M4 (SEM-34) |
+| Specifica §36.7, dash | Regola e disponibilità: D-M3-05. Obbligatorietà: mai in M3 | Per preset in M4 (SEM-02); taratura in M5 |
+| DESIGN §24 Q3, dash e battito | Parte subito (`PlayerProfile_v1` §4) | Taratura in M5 |
+| DESIGN §24 Q10, segni visivi | D-M3-01 | Leggibilità in M7 |
+| D-AO-03, Diagnostic Observation Bundle | È il manifest `visual_probe_v1`, senza maschere | Maschere in M4 (SEM-15) |
+
+## 5. Alternative considerate
+
+Le alternative di ogni decisione, con il motivo dello scarto, sono nelle fonti: FV §3, SD §0 e §2, MU §0 e le schede finali di §1 e §2, PI §5.2, §6 e §8.2. Quelle scartate **solo per semplificare** sono nel registro unico [`deferred_decisions.md`](../deferred_decisions.md) (SEM-01..40), da riesaminare all'ingresso di M4, M5, M6 e M7 (AGENTS §1.2).
+
+Per questo documento:
+- **copiare qui tutti i valori.** Scartato: due copie della stessa regola prima o poi si contraddicono;
+- **un ADR per decisione.** Scartato: le undici si approvano e si leggono insieme.
+
+## 6. Registro dei suggerimenti degli esperti
+
+- Nessuna voce di ADR-0007 §8.1 e §8.2 con destinazione M3 è aperta: le quattro sono state chiuse in M3.0a.
+- **Da M3 i suggerimenti nuovi entrano qui** (AGENTS §5.3). Per ora nessuno. Le voci di ADR-0007 con altra destinazione restano là.
