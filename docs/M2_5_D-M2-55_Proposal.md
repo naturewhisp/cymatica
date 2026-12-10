@@ -74,3 +74,8 @@ Prime due sessioni cieche valide sullo stesso pacchetto: una accurata su ogni fa
 
 Nel controllo cieco di chiusura di CP-3 ([risultati](research/M2_5_CP3_Gemini_Check_Results.md)) la sessione a ragionamento basso ha dato quattro istanti sbagliati con sicurezza (R3); quella a ragionamento medio ha dichiarato «non so». Con livelli diversi, inoltre, la concordanza di R4 e R8 confronta due strumenti diversi. **Da allora le due sessioni usano lo stesso livello, medio**, e il livello si registra con le risposte. Su proposta di Gemini, con il via libera del titolare. Una coppia sola non prova che il medio sia migliore: si riesamina alla taratura del gate successivo.
 
+## 10. Una sola sessione per i controlli (2026-12-10)
+
+**Approvata dal titolare, modifica R4.** Basta una sessione quando l'ascolto è un controllo, non sceglie fra versioni, e dopo è già previsto un ascolto umano. La seconda si fa solo se la prima segnala un problema o risponde «non so» su una voce pre-registrata. Se l'ascolto decide o può cambiare la musica, le sessioni restano due. Prima applicazione: NT-13.
+
+Motivo: le sessioni costano tempo, e in E5 la concordanza è stata di 173 voci su 176. Limite: E5 misurava la presenza dei ruoli su un brano; sulla forma, in I10 bis (§8), una sessione su due aveva sbagliato due fatti. Con una sola sessione un difetto non notato emerge più tardi, all'ascolto umano: per NT-13, M3.5 e il gate dell'esperto in M6. Il resto di D-M2-55 non cambia.

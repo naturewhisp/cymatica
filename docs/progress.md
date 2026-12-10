@@ -4867,3 +4867,5 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 **Chiarimento al contratto M3.1 (2026-12-10).** Una pista ha segnalato che `sixteenthOnsetMask` non diceva l'ordine dei bit. Fissato nel commento di `phrase_music_context.h`: il bit 0 è il primo sedicesimo della battuta. Una nota conta nel sedicesimo che la contiene e i bit oltre la fine della battuta sono 0. Solo commento, nessun cambio di codice.
 
 **Contratto M3.1, un campo in più (2026-12-10).** Su richiesta della pista grafica, `SimulationView` ha in fondo `invulnerable`, con valore di partenza `false`: senza, il segno del dash durerebbe 5 tick invece di 6 (NT-22). La `VisualProbe` fotografa prima del moto, quindi chi riempie la vista (M3.4) deve darle il valore del passo che sta per iniziare. NT-10 si chiude in M3.4, perché la piastra vecchia sta in `main.cpp`.
+
+**Ascolto cieco, una sessione per i controlli (titolare, 2026-12-10).** D-M2-55 R4 cambia: una sessione basta per un controllo seguito da un ascolto umano, la seconda solo se la prima segnala un problema o un dubbio; due quando l'ascolto decide ([§10](M2_5_D-M2-55_Proposal.md), AGENTS §5.4). Si applica da NT-13.
