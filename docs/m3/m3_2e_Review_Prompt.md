@@ -6,6 +6,7 @@ Prompt per il revisore indipendente, Claude (`AGENTS.md` §5.4, §6.2), 2026-12-
 
 - Non aprire `CHIAVE_*`, `NON_APRIRE`, `artifacts/sealed`. Non usare i seed `1`, `2` e `3` (salvo verificare che `runLevelFormM3Offline` li rifiuti).
 - Non modificare file. Riporta i difetti come `DIF-M32E-NN`, con gravità (`HIGH` / `MED` / `LOW`), `file:riga`, prova e correzione proposta.
+- Cita `file:riga` per ogni affermazione — **anche per ciò che va bene**, dopo aver riletto il file.
 - Separa ciò che hai verificato da ciò che deduci. «Non verificato» è sempre ammesso.
 - Il verdetto è **OK** solo con zero difetti aperti; altrimenti **NON OK**.
 - Le scelte approvate in [ADR-0011](../adr/0011-m3-entry-decisions.md) e [M3_0_Music_Decisions_Proposal.md](../M3_0_Music_Decisions_Proposal.md) non sono in discussione; segnala solo divergenze, bug o contraddizioni.
@@ -56,9 +57,12 @@ Atteso: build con 0 warning `/W4 /WX`, CTest `400/400`, `[music_planner]` `53/53
 
 ## Formato della risposta
 
+Cita `file:riga` per ogni affermazione — **anche per ciò che va bene**, dopo aver riletto il file.
+
 ```text
 VERDETTO: OK | NON OK
 Difetti: DIF-M32E-NN | gravità | file:riga | prova | correzione
+Verificato (con `file:riga`): ...
 Osservazioni non bloccanti
 Non verificato
 ```
