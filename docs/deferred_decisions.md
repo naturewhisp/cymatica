@@ -46,6 +46,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-21 | Opportunità tenue | Si nota abbastanza, quando varrà punti col Graze? Gemini, alla cieca, la trova da cercare | D-M3-01 | aperta |
 | SEM-31 | Le opportunità non compaiono nei livelli | Generarle, insieme a Graze e Risonanza (DESIGN §24 Q15) | D-M3-03 | aperta |
 | SEM-35 | Nessun suono dedicato all'accensione del preavviso | Eventuali suoni di preavviso (DESIGN §16.2), che anticipano il blocco di `L_audio` prima di `F_tel` | D-M3-07 | aperta |
+| SEM-41 | Il Seme non lascia traccia, nemmeno nel dash | La Traccia (DESIGN §13.0, §15.5): serve la storia delle posizioni, che `SimulationView` non porta | D-M3-01 | aperta |
 
 ## M6 — quando il gioco si adatta
 
@@ -66,6 +67,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-26 | Prova di giocabilità con una persona sola | Più persone e dispositivi, secondo DESIGN §23 | D-M3-10 | aperta |
 | SEM-32 | Una figura di Chladni alla volta, senza parametri che si muovono | Fusioni e parametri dinamici (specifica §17.3) | D-M3-03 | aperta |
 | SEM-38 | Una sola tabella musica → pattern (stile Sintetico provvisorio) | Tabelle e pesi per archetipo (Sintetico, Organico e terzo archetipo) e verifica umana della riconoscibilità dei ritorni musicali e spaziali (specifica §16.13, DESIGN §23) | D-M3-04 | aperta |
+| SEM-42 | Al cambio di figura i grani saltano al posto nuovo | Farli migrare (DESIGN §13.0): serve sapere da quando vale la figura | D-M3-01 | aperta |
 
 ## Dopo M7
 

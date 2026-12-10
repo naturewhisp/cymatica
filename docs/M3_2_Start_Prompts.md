@@ -117,7 +117,7 @@ M3.2b, pool delle minacce e coda del piano. Cartella m3-core, branch m3/core, ap
 Fonti: docs/M3_0_Decisions_Proposal.md §1.1 e §3; docs/M3_0_Music_Decisions_Proposal.md §2; ADR-0011 §2, P-10.
 Header: engine/gameplay/hazard_pool.h e plan_scheduler.h.
 File tuoi: engine/gameplay/ (non player.*), i test relativi (etichetta [gameplay]; [perf] per i tempi).
-Note: NT-04, NT-05, NT-19 e la tua parte di NT-16, NT-17 e NT-18.
+Note: NT-04, NT-05, NT-19, NT-24 e la tua parte di NT-16, NT-17 e NT-18.
 ```
 
 ## Nucleo, 3 di 3: giocatore (M3.2a)
@@ -127,5 +127,5 @@ M3.2a, giocatore senza grafica e comandi. Cartella m3-core, branch m3/core, appu
 Fonti: docs/player_contract_m1.md; docs/M3_0_Decisions_Proposal.md §1.1 e §1.3; ADR-0011 §2, P-04..P-09.
 Header: engine/gameplay/player.h, engine/core/player_command.h e input_*.
 File tuoi: engine/gameplay/player*, engine/core/input_*, i test relativi (etichetta [gameplay]).
-Note: NT-02, NT-03 e la tua parte di NT-22.
+Note: NT-02, NT-03, NT-23 e la tua parte di NT-22.
 ```

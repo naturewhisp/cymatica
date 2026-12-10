@@ -4869,3 +4869,9 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 **Contratto M3.1, un campo in più (2026-12-10).** Su richiesta della pista grafica, `SimulationView` ha in fondo `invulnerable`, con valore di partenza `false`: senza, il segno del dash durerebbe 5 tick invece di 6 (NT-22). La `VisualProbe` fotografa prima del moto, quindi chi riempie la vista (M3.4) deve darle il valore del passo che sta per iniziare. NT-10 si chiude in M3.4, perché la piastra vecchia sta in `main.cpp`.
 
 **Ascolto cieco, una sessione per i controlli (titolare, 2026-12-10).** D-M2-55 R4 cambia: una sessione basta per un controllo seguito da un ascolto umano, la seconda solo se la prima segnala un problema o un dubbio; due quando l'ascolto decide ([§10](M2_5_D-M2-55_Proposal.md), AGENTS §5.4). Si applica da NT-13.
+
+**Segnalazioni della pista grafica (2026-12-10).** M3.2d è scritta e aspetta la revisione di Gemini; su `main` non c'è ancora.
+- **Test di M2 instabile:** causa riprodotta. `full_m2_suite: an unwritable manifest path…` usa una cartella temporanea a nome fisso; se un altro worktree la cancella durante la prova, il test fallisce. Ora ogni build ha la sua cartella (`test_tmp`), tramite CTest. Le piste la ricevono al rebase; fino ad allora non lanciano insieme la suite di Debug.
+- **Pool finto e archi:** NT-24 (M3.2b) e NT-23 (M3.2a).
+- **Semplificazioni:** SEM-41 (traccia del Seme, M5) e SEM-42 (grani che saltano, M7).
+- **Opportunità e nodo sicuro** hanno solo colore e fascia di luce: coerente con D-M3-01, che in M3 non li usa.

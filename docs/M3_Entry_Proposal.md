@@ -149,6 +149,8 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-20 | M3.3 | Nessun muro nei livelli dei seed `100..199` | ADR-0011, A-01 | aperta |
 | NT-21 | M3.3 | `CandidateGenerator::rewindTo` torna indietro di almeno 24 slot (12 frasi in orizzonte nel caso limite), pause comprese | Gemini, M3.1 giro 1 | aperta |
 | NT-22 | M3.2a, M3.2d, M3.4 | Il segno del dash dura gli stessi 6 tick dell'invulnerabilità: `PlayerState::invulnerable()` letto prima del passo è falso nel primo tick del dash, letto dopo è falso nell'ultimo. Il segno legge `SimulationView::invulnerable`, che M3.4 riempie anche per `VisualProbe` | Gemini, M3.1 giro 2 | aperta |
+| NT-23 | M3.2a | Archi e anelli con varco: la collisione ha le estremità tagliate lungo il raggio, come il disegno di M3.2d | M3.2d | aperta |
+| NT-24 | M3.2b | Il pool vero sta in `engine/gameplay/hazard_pool.cpp`; quello finto di M3.2d (`tests/unit/hazard_pool_fake.cpp`) e le sue righe in `tests/CMakeLists.txt` sono tolti | M3.2d | aperta |
 
 ## 4. Gantt, parallelismi e dipendenze
 
