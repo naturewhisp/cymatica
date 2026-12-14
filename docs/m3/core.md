@@ -2,7 +2,7 @@
 
 ## M3.2c — Pattern
 
-- **Data:** 2026-12-10. **Branch:** `m3/core`, dalla base `d62fa84`. **Stato:** giro 1 NON OK, corretto; da rivedere (giro 2).
+- **Data:** 2026-12-10. **Branch:** `m3/core`, dalla base `d62fa84`. **Stato:** revisione chiusa con OK al giro 2 (2026-12-14), su `f5f4baa`.
 - **Fonti:** [SD §2](../M3_0_Decisions_Proposal.md), [MU §1.3](../M3_0_Music_Decisions_Proposal.md), [ADR-0011](../adr/0011-m3-entry-decisions.md). Nessun valore è `validated`.
 
 ### Cosa c'è
@@ -67,6 +67,10 @@ Osservazioni:
 | 6, doppio controllo nei generatori | scartata: le definizioni passano solo dal catalogo |
 | 7, test | accolta: tolta la riga inutile, aggiunti specchio alto-basso e preavviso a cavallo del cambio di tempo |
 | 8, barre spesse | il problema non c'è: provato su tutte le figure fino a 40 u, codice invariato e test aggiunto |
+
+### Revisione, giro 2 (2026-12-14): OK
+
+Zero difetti aperti; `DIF-M32C-01`, `-02` e `-03` chiusi e verificati, nessun difetto nuovo. Il revisore conferma con un ragionamento suo che il test sui casi peggiori basta e che il limite di 625 massimi è esatto. Sono giustificati anche gli scarti delle osservazioni 2, 3 in parte, 6 e 8. Ha compilato e provato solo Release, 415/415; Debug l'ho provato io (vedi «Prove»).
 
 ### Per le altre sotto-fasi
 
