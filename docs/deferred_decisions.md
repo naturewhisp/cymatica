@@ -33,6 +33,9 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-33 | Un solo pattern attivo per slot di 2 battute, senza sovrapporre due famiglie | Due pattern di ruoli diversi insieme (DESIGN §14.4), certificati dal validatore | D-M3-04 | aperta |
 | SEM-34 | Tempi di gioco limitati a 40–300 BPM e margine operativo fisso di 200 ms sul thread coordinatore | Ricalibrare margine e anticipo col costo reale del validatore (open question 5) | D-M3-07 | aperta |
 | SEM-40 | I livelli non hanno muri: esistono solo nei test | Muri nei livelli: chi li mette, dove, e se le minacce li attraversano | D-M3-04, D-M3-05 | aperta |
+| SEM-43 | `min_safe_area` (specifica §11.1) non è nello schema dei pattern | Rimetterlo, quando il validatore lo può misurare | M3.2c | aperta |
+| SEM-44 | In `NodalCorridor` il centro della piastra è sempre libero | Un giocatore fermo lì non rischia mai con questa famiglia: va bene? | M3.2c | aperta |
+| SEM-45 | Molte barre di `NodalCorridor` stanno lungo il bordo | Quanto contano davvero per chi gioca | M3.2c | aperta |
 
 ## M5 — quando il gioco prende la sua sensazione
 
@@ -68,6 +71,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-32 | Una figura di Chladni alla volta, senza parametri che si muovono | Fusioni e parametri dinamici (specifica §17.3) | D-M3-03 | aperta |
 | SEM-38 | Una sola tabella musica → pattern (stile Sintetico provvisorio) | Tabelle e pesi per archetipo (Sintetico, Organico e terzo archetipo) e verifica umana della riconoscibilità dei ritorni musicali e spaziali (specifica §16.13, DESIGN §23) | D-M3-04 | aperta |
 | SEM-42 | Al cambio di figura i grani saltano al posto nuovo | Farli migrare (DESIGN §13.0): serve sapere da quando vale la figura | D-M3-01 | aperta |
+| SEM-46 | Le figure di Chladni con più di 16 barre per segno sono rifiutate | Ammetterle, con un budget proprio | M3.2c | aperta |
 
 ## Dopo M7
 

@@ -82,6 +82,8 @@ Zero difetti aperti; `DIF-M32C-01`, `-02` e `-03` chiusi e verificati, nessun di
 
 ### Semplificazioni da portare in `deferred_decisions.md`
 
+Portate il 2026-12-14, all'integrazione: `SEM-43`, `-44`, `-45` (M4) e `-46` (M7). Le note per M3.3 e M3.4 sono `NT-25` e `NT-26`.
+
 | Oggi | Da riaprire | Quando |
 |---|---|---|
 | `min_safe_area` (specifica §11.1) non è nello schema | Rimetterlo, quando il validatore lo può misurare | M4 |

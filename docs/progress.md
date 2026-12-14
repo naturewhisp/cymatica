@@ -20,7 +20,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
 | Target prodotti | `cymatica_audio` (static lib), `cymatica_audio_diag` (static lib, solo diagnostica: cattura loopback di `device_probe_v1`), `cymatica_core` (static lib), `cymatica_replay` (static lib), `cymatica_cacp` (static lib), `cymatica_game` (app), `cymatica_tests` (test runner) |
-| Ultimo aggiornamento | 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
+| Ultimo aggiornamento | 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
 
 ## Punto di ripartenza (2026-12-09)
 
@@ -4875,3 +4875,13 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Pool finto e archi:** NT-24 (M3.2b) e NT-23 (M3.2a).
 - **Semplificazioni:** SEM-41 (traccia del Seme, M5) e SEM-42 (grani che saltano, M7).
 - **Opportunità e nodo sicuro** hanno solo colore e fascia di luce: coerente con D-M3-01, che in M3 non li usa.
+
+**M3.2c su `main` (2026-12-14).** Prima pista di M3.2 integrata: catalogo dei pattern, cinque famiglie, trasformazioni e dieci pattern in `data/patterns` ([appunti della pista](m3/core.md)).
+- **Revisione di Gemini:** giro 1 NON OK con `DIF-M32C-01..03`, verificati e corretti; giro 2 **OK**, zero difetti aperti ([prompt](m3/M3.2c_Review_Prompt.md)).
+- **Integrazione:** branch `m3/core` riallineato su `main` (`c121da5`), copia di prima in `scartato_m3-core-prima-del-rebase`. Sul branch: Release da zero 415/415, Debug 415/415. PR [naturewhisp/cymatica#2](https://github.com/naturewhisp/cymatica/pull/2) su `c64df6e`: [Windows CI 49355185302](https://github.com/naturewhisp/cymatica/actions/runs/49355185302), `success` in Release e Debug. Unita su via libera del titolare: merge `4129e7f`.
+- **Dopo l'unione, su `main`:** Release da zero con `-WarningsAsErrors` 415/415, Debug 415/415, zero warning.
+- **Note tecniche:** NT-06 **fatta**. Nuove, dagli appunti della pista: NT-25 (M3.4, da dove il gioco installato legge `data/patterns`) e NT-26 (M3.3, limite complessivo degli annunci per tick).
+- **Semplificazioni:** `SEM-43..45` (M4: `min_safe_area`, centro libero e barre sul bordo in `NodalCorridor`) e `SEM-46` (M7: figure con più di 16 barre per segno).
+- **Per M3.3:** i parametri con `followsTension` si scelgono dalla tensione, gli altri dal seed; per `--mapping beat` basta un contesto con le maschere a zero (appunti della pista).
+- **CI notturna:** il 12, 13 e 14 dicembre la corsa completa su `main` senza commit nuovi si è fermata in 5–8 s, come previsto da [ci.md](ci.md) §1.1.
+- **Prossimo:** la pista nucleo riparte con M3.2b sul branch `m3/core`, dopo il riallineamento; le piste grafica e musica si riallineano quando le loro chat sono ferme.

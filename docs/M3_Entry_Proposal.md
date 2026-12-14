@@ -132,7 +132,7 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-03 | M3.2a, M3.4 | La coda dei tasti si legge in un solo punto per frame: pausa e dash premuti nello stesso frame arrivano entrambi | Gemini, giro 1 | aperta |
 | NT-04 | M3.2b | Pool pieno: una minaccia finisce e un'altra comincia nello stesso passo, con frame audio diversi. Nessun annuncio resta senza posto | Gemini, giro 2 | aperta |
 | NT-05 | M3.2b | Una minaccia che attraversa il Seme per più tick conta un colpo solo; il segno si azzera quando il posto si riusa | Gemini, giro 1 | aperta |
-| NT-06 | M3.2c | Nessuna minaccia nasce sotto la cornice, in tutte le famiglie e dopo le trasformazioni | Gemini, giro 2 | aperta |
+| NT-06 | M3.2c | Nessuna minaccia nasce sotto la cornice, in tutte le famiglie e dopo le trasformazioni | Gemini, giro 2 | **fatta** il 2026-12-10: tutti i parametri e tutte le catene di trasformazioni dei dieci pattern, 0 nascite sotto la cornice ([appunti](m3/core.md)); integrata su `main` il 2026-12-14 |
 | NT-07 | M3.2d | Preavvisi vicino al bordo visibili per intero nelle immagini catturate | Gemini, giro 2 | aperta |
 | NT-08 | M3.2d | Le luci ausiliarie (bordo del pericolo, anello del Seme, riempimento del preavviso) hanno soglie proprie nel test sui pixel | Gemini, giro 1 | aperta |
 | NT-09 | M3.2d | Preavvisi piccoli e Seme leggibili a 720p; raggi del preavviso non confusi con i grani sulle linee nodali | D-M3-01; Gemini, giro 1 | aperta |
@@ -151,6 +151,8 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-22 | M3.2a, M3.2d, M3.4 | Il segno del dash dura gli stessi 6 tick dell'invulnerabilità: `PlayerState::invulnerable()` letto prima del passo è falso nel primo tick del dash, letto dopo è falso nell'ultimo. Il segno legge `SimulationView::invulnerable`, che M3.4 riempie anche per `VisualProbe` | Gemini, M3.1 giro 2 | aperta |
 | NT-23 | M3.2a | Archi e anelli con varco: la collisione ha le estremità tagliate lungo il raggio, come il disegno di M3.2d | M3.2d | aperta |
 | NT-24 | M3.2b | Il pool vero sta in `engine/gameplay/hazard_pool.cpp`; quello finto di M3.2d (`tests/unit/hazard_pool_fake.cpp`) e le sue righe in `tests/CMakeLists.txt` sono tolti | M3.2d | aperta |
+| NT-25 | M3.4 | Da dove il gioco installato legge `data/patterns`: lo decide l'owner di `main.cpp` e del `CMakeLists.txt` della radice | M3.2c | aperta |
+| NT-26 | M3.3 | Due ondate a cavallo di un cambio di tempo possono annunciarsi nello stesso tick: il limite di 64 annunci per tick vale per il pattern da solo, quello complessivo lo controlla la coda | M3.2c | aperta |
 
 ## 4. Gantt, parallelismi e dipendenze
 
