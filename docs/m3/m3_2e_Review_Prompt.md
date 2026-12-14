@@ -79,6 +79,23 @@ Cosa ricontrollare su `git diff 3337f2d..m3/music` (e sullo stato finale `git di
    - `tests/unit/test_m3_level_form.cpp`: tabella completa 10 frasi §1.4, accordi B per `bHarmony ∈ {0, 1, 2}`, motivi AURA/base, verifiche su `transportEpoch`, `fallbackPhraseCount == 0` sui 1 536 profili, `tempo_ack_a` e contatori scheduler nel manifest.
 6. Eventuali nuovi difetti partono da `DIF-M32E-06`.
 
+## Giro 3 (2026-12-14)
+
+Il giro 2 è terminato **NON OK** per l'unico difetto aperto `DIF-M32E-06`, risolto in `tests/unit/test_m3_music_bridge.cpp`, con il registro di Giro 2 in [`docs/m3/music.md`](music.md) §2, §3 e §6.
+
+Cosa ricontrollare su `git diff aa41938..m3/music` (e sullo stato finale `git diff main...m3/music`):
+
+1. **`DIF-M32E-06` (`tests/unit/test_m3_music_bridge.cpp`, blocco `targetTensionMilli`):**
+   - Coperti entrambi i rami di `engine/audio/music_pattern_bridge.cpp:381-386`:
+     - traccia vuota (`trEmpty.targetTensionMilli == 0`) + `ph.targetTension = 0.45f` → `ctxFallback->targetTensionMilli == 450`;
+     - valori discordi (`trDiff.targetTensionMilli = 300`, `ph.targetTension = 0.70f`) → `ctxTraceWins->targetTensionMilli == 300`.
+2. **Osservazioni non bloccanti di Giro 2 (`Obs-G2 1..3`) registrate in `docs/m3/music.md` §6:**
+   - `Obs-G2 1` (`|| tr.fallbackTriggered` in `valid`): **scartata con motivo** (nessun profilo cade mai in fallback, `fallbackPhraseCount == 0` su tutti i `1 536` profili verificato nei test; un fallback provocato ad hoc avrebbe costo sproporzionato).
+   - `Obs-G2 2` (controllo `deferredScheduledEvents` nella sonda): **accettata così com'è** (campo già verificato direttamente dai test su `LevelFormM3ProbeResult` e manifest JSON).
+   - `Obs-G2 3` (`schedulerBackpressureDrops` duplicato di `backpressureDrops`): **rinviata all'integrazione / M3.4** (per non toccare `engine/cacp/` durante la chiusura di un difetto solo sui test al Giro 3).
+3. **Verifiche di Giro 3 (`docs/m3/music.md` §3):** CTest `403/403` (`53.82 s`), `[music_planner]` `56/56` (`1,729,288` asserzioni), `0` warning `/W4 /WX`, nessun file in `engine/*` modificato dopo `aa41938`.
+4. Eventuali nuovi difetti partono da `DIF-M32E-07`.
+
 ## Formato della risposta
 
 Cita `file:riga` per ogni affermazione — **anche per ciò che va bene**, dopo aver riletto il file.

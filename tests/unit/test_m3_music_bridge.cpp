@@ -646,6 +646,20 @@ TEST_CASE("DIF-M32E-03: PhraseMusicContext populates slot thresholds, velocity, 
             const auto ctx700 = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = tr, .intents = {}});
             REQUIRE(ctx700.has_value());
             CHECK(ctx700->targetTensionMilli == 700);
+
+            // DIF-M32E-06: distinguish trace.targetTensionMilli == 0 fallback vs non-zero trace precedence
+            ph.targetTension = 0.45f;
+            const PhraseDecisionTrace trEmpty{};
+            const auto ctxFallback = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = trEmpty, .intents = {}});
+            REQUIRE(ctxFallback.has_value());
+            CHECK(ctxFallback->targetTensionMilli == 450);
+
+            ph.targetTension = 0.70f;
+            PhraseDecisionTrace trDiff{};
+            trDiff.targetTensionMilli = 300;
+            const auto ctxTraceWins = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = trDiff, .intents = {}});
+            REQUIRE(ctxTraceWins.has_value());
+            CHECK(ctxTraceWins->targetTensionMilli == 300);
         }
 
         for (const auto& [ms, expectedMs, dispIn, expectedDisp] :

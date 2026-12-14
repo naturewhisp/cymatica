@@ -3,7 +3,7 @@
 - **Data:** 2026-12-14 (inizio 2026-12-10)
 - **Branch / base:** `m3/music` su `main` (`9cc36ca`)
 - **Riferimenti normativi:** [ADR-0011](../adr/0011-m3-entry-decisions.md) (`D-M3-04`, `D-M3-07`, `D-M3-08`), [M3_0_Music_Decisions_Proposal.md](../M3_0_Music_Decisions_Proposal.md) (§1.2, §1.4, §1.5, §2.1–§2.4, §3), [M3_Entry_Proposal.md](../M3_Entry_Proposal.md) (§3.2, §5.2).
-- **Stato:** Giro 2 di revisione completato e verificato in locale (`403/403` CTest Release headless, `56/56` `[music_planner]`, `0` warning `/W4 /WX`); pronto per il Giro 2 della revisione incrociata (Claude) prima della PR verso `main`.
+- **Stato:** Giro 3 di revisione completato e verificato in locale (`403/403` CTest Release headless, `56/56` `[music_planner]`, `0` warning `/W4 /WX`); pronto per il Giro 3 della revisione incrociata (Claude) prima della PR verso `main`.
 
 ## 1. Perimetro e file toccati
 
@@ -31,27 +31,29 @@
    - `Obs 4` (`planning_horizon.h`/`.cpp` + `music_pattern_bridge.cpp`): estratti `kTwoBarSlotMinSixteenthsPerBar`, `barsPerSlotForSixteenths`, `BarBeatAnchor` e `barBeatAnchor` in `planning_horizon.h`/`.cpp` ed eliminato il `beatAtBar` duplicato da `music_pattern_bridge.cpp`.
    - `Obs 1 / Obs 2 / Obs 3` (`level_form_m3.*`, `level_form_m3_probe.*` + `test_m3_level_form.cpp`): aggiunto `initialTransportEpoch = 1ULL` a `planLevelFormM3` (`2ULL` da `runLevelFormM3Offline`, così `contexts`, `intents`, `noteOffs` e motore usano uniformemente `{2, 3, 4}`); aggiunto `fallbackPhraseCount` a `LevelFormM3PlanResult` con verifica `!tr.fallbackTriggered` per `valid`; aggiunti `tempoAckA`, `backpressureDrops`, `deferredScheduledEvents`, `droppedScheduledEvents` al manifest JSON.
    - `DIF-M32E-01 / DIF-M32E-02 / DIF-M32E-03` (`tests/unit/`): oracolo indipendente sulle chiavi `MusicForm` (`100..106`) / `Harmony` di §1.5 su 5 seed e 2 policy; tabella completa delle 10 frasi di `LevelFormM3_v1`, `bHarmony ∈ {0, 1, 2}` e motivi AURA/base; copertura esplicita di tutti gli 11 gruppi di campi segnalati in `PhraseMusicContext` (inclusi soglia 8, `AuthoredT3` su tutti gli indici A/A′ e `FallbackKind::PadSustainOnly` → `isFallbackPhrase == false`).
+4. **Correzione di Giro 3 (2026-12-14):**
+   - `DIF-M32E-06` (`tests/unit/test_m3_music_bridge.cpp`): aggiunti due controlli falsificabili distinti sui rami di `targetTensionMilli` (`engine/audio/music_pattern_bridge.cpp:381-386`): traccia vuota (`0`) con `ph.targetTension = 0.45f` → `450` (fallback su `phrase.targetTension`) e valori discordi (`trDiff.targetTensionMilli = 300`, `ph.targetTension = 0.70f`) → `300` (precedenza della traccia).
 
-## 3. Evidenze di build, test e CACP (verificate da `verifier`, Giro 2, 2026-12-14)
+## 3. Evidenze di build, test e CACP (verificate da `verifier`, Giro 3, 2026-12-14)
 
 - **Build pulita & suite completa:**
   - Comando: `.\scripts\build.ps1 -Config Release -Test -Headless -WarningsAsErrors`
   - Esito: `0` warning (`/W4 /WX`), exit code `0`.
-  - CTest (`x64-release-headless`): **`403/403`** test passati (`0` falliti, `57.41 s`). Golden M2 invariati (`fixture-m2-4-v1` `0.007 s`, `A->B probe` `0.000 s`, `fixture_probe_v1` `1.567 s`, `planner_probe_v1` `0.117 s`).
+  - CTest (`x64-release-headless`): **`403/403`** test passati (`0` falliti, `53.82 s`). Golden M2 invariati (`fixture-m2-4-v1` `0.005 s`, `A->B probe` `0.000 s`, `fixture_probe_v1` `1.492 s`, `planner_probe_v1` `0.114 s`).
 - **Suite mirata `[music_planner]`:**
   - Comando: `.\build\x64-release\tests\cymatica_tests.exe "[music_planner]" -d yes`
-  - Esito: **`56/56`** test case passati (`1,729,284` asserzioni).
+  - Esito: **`56/56`** test case passati (`1,729,288` asserzioni).
   - Tempi M3.2e misurati:
-    - `NT-13` 100 seed (`100..199`, `[slow]`): `53.055 s`
-    - `NT-13` 1 536 profili (`0..1535`, `[slow]`): `1.067 s` (`1536/1536` impronte distinte, `fallbackPhraseCount == 0`, `0` furti Corpo ai confini, `maxVettoreMidi <= 86`)
-    - `NT-13` seed 100 WAV+manifest (`[slow]`): `0.554 s`
-    - `NT-16` slow→fast (`112->150`, `60->121` su metri `>= 6` sed./batt.): `0.551 s`
-    - `NT-16` constant-tempo (`40..300` BPM su `4/4`, `3/4`, `3/8`, `1/16`, `K_0 == 12` a `300 BPM 1/16`): `0.458 s`
-    - `DIF-M32E-01` (`NT-14`): `0.017 s`
-    - `LevelFormM3_v1` structure & bijection: `0.011 s`
-    - `DIF-M32E-02 & Obs 1/2`: `0.001 s`
+    - `NT-13` 100 seed (`100..199`, `[slow]`): `47.347 s`
+    - `NT-13` 1 536 profili (`0..1535`, `[slow]`): `1.045 s` (`1536/1536` impronte distinte, `fallbackPhraseCount == 0`, `0` furti Corpo ai confini, `maxVettoreMidi <= 86`)
+    - `NT-13` seed 100 WAV+manifest (`[slow]`): `0.506 s`
+    - `NT-16` slow→fast (`112->150`, `60->121` su metri `>= 6` sed./batt.): `0.538 s`
+    - `NT-16` constant-tempo (`40..300` BPM su `4/4`, `3/4`, `3/8`, `1/16`, `K_0 == 12` a `300 BPM 1/16`): `0.425 s`
+    - `DIF-M32E-01` (`NT-14`): `0.022 s`
+    - `LevelFormM3_v1` structure & bijection: `0.009 s`
+    - `DIF-M32E-02 & Obs 1/2`: `0.002 s`
     - `LevelFormM3_v1` determinism (seed 100): `0.001 s`
-    - `DIF-M32E-03`, `DIF-M32E-05`, `NT-16` validation, `NT-17` boundaries, `NT-17` rollback & realignment, reserved seeds `1..3` + JSON, `sixteenthOnsetMask`, grid/nullopt: `0.000 s` ciascuno.
+    - `DIF-M32E-03` (inclusi i 2 controlli `DIF-M32E-06`), `DIF-M32E-05`, `NT-16` validation, `NT-17` boundaries, `NT-17` rollback & realignment, reserved seeds `1..3` + JSON, `sixteenthOnsetMask`, grid/nullopt: `0.000 s` ciascuno.
 - **Artefatto CACP seed `100`:**
   - WAV: `artifacts/cacp/level_form_m3_seed_100.wav` (SHA-256 `c2ad8c65574e14879e7d4a761859c991129521ad976311c13a3bb30892d966f2`)
   - Manifest: `artifacts/cacp/level_form_m3_seed_100_manifest.json` (`verdict: "PASS"`, `profile.index = 1436`, `duration_seconds = 69.23633333333333`, `max_vettore_midi = 81`, `boundary_corpo_steals = 0`, `dropped_frames = 0`, `backpressure_drops = 0`, `deferred_scheduled_events = 0`, `dropped_scheduled_events = 0`, `clipped_samples = 0`, `peak_dbfs = -4.3672285079956055`, `tempo_ack_a = Applied @ 0 epoch 2`, `tempo_ack_b = Applied @ 1047272 epoch 3`, `tempo_ack_a_prime = Applied @ 2276072 epoch 4`, `stop_ack = Applied @ 3323344 epoch 5`).
@@ -80,3 +82,12 @@
   - `Obs 3` (**accolta** e implementata): aggiunti `tempo_ack_a`, `backpressure_drops`, `deferred_scheduled_events`, `dropped_scheduled_events` in `LevelFormM3ProbeResult` e manifest JSON.
   - `Obs 4` (**accolta** e implementata): estratti `kTwoBarSlotMinSixteenthsPerBar`, `barsPerSlotForSixteenths`, `BarBeatAnchor`, `barBeatAnchor` in `engine/audio/planning_horizon.h`/`.cpp` e riusati in `engine/audio/music_pattern_bridge.cpp`.
   - `Obs 5` (**rinviata al momento dell'integrazione** su `main` secondo `AGENTS §6.3`): per non riscrivere la storia del branch `m3/music` durante la revisione aperta.
+
+## 6. Registro revisione Giro 2
+
+- **Difetti (`DIF-M32E-06`):**
+  - `DIF-M32E-06` (**confermato** e risolto in `tests/unit/test_m3_music_bridge.cpp`): aggiunti i due controlli distinti sui rami di `targetTensionMilli` (`0 / 0.45f -> 450` e `300 / 0.70f -> 300`).
+- **Osservazioni non bloccanti di Giro 2 (`Obs-G2 1..3`):**
+  - `Obs-G2 1` (`|| tr.fallbackTriggered` in `valid`): **scartata con motivo** (nessun profilo cade mai in fallback, `fallbackPhraseCount == 0` su tutti i `1 536` profili verificato nei test; un fallback provocato ad hoc avrebbe costo sproporzionato).
+  - `Obs-G2 2` (controllo `deferredScheduledEvents` nella sonda): **accettata così com'è** (il campo è già verificato direttamente dai test su `LevelFormM3ProbeResult` e manifest JSON).
+  - `Obs-G2 3` (`schedulerBackpressureDrops` duplicato di `backpressureDrops`): **rinviata all'integrazione / M3.4** (per non toccare `engine/cacp/` durante la chiusura di un difetto solo sui test al Giro 3).
