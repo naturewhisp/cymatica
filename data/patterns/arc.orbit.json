@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "arc.orbit",
+  "generator": "rotating_arc",
+  "roles": ["pressure", "rhythmic_precision"],
+  "archetypes": ["synthetic", "organic"],
+  "duration": 27,
+  "telegraph": 6,
+  "parameters": {
+    "angle": { "min": 0, "max": 0.12, "steps": 2 },
+    "arms": { "min": 2, "max": 3, "steps": 1 },
+    "drift": { "min": 0.1, "max": 0.16, "steps": 2 },
+    "life": { "min": 14, "max": 18, "steps": 2 },
+    "radius": { "min": 0.08, "max": 0.1, "steps": 1 },
+    "span": { "min": 0.1, "max": 0.2, "steps": 1 },
+    "spin": { "min": 0.1, "max": 0.2, "steps": 2 },
+    "thickness": { "min": 0.03, "max": 0.03, "steps": 0 },
+    "waves": { "min": 3, "max": 3, "steps": 0 }
+  },
+  "safe_baseline": { "angle": 0, "arms": 0, "drift": 0, "life": 0, "radius": 0, "span": 0, "spin": 0, "thickness": 0, "waves": 0 },
+  "transforms": [
+    { "kind": "rotate_90", "descriptors": {} },
+    { "kind": "mirror", "descriptors": {} },
+    { "kind": "shift_sixteenths", "descriptors": {} },
+    { "kind": "scale", "descriptors": {"density": -0.05} }
+  ],
+  "hard_limits": { "max_simultaneous_hazards": 9, "requires_dash": false },
+  "descriptors": { "curvature": 1, "density": 0.3, "rhythm_complexity": 0.3, "symmetry": 0.8 }
+}

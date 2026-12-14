@@ -1,10 +1,17 @@
 # Pattern catalog and candidate generator (M3). Headless: no raylib, no audio, no gameplay (ADR-0011 P-01).
 add_library(cymatica_generation STATIC
     candidate_generator.h
+    chladni.cpp
+    chladni.h
     contract_check.cpp
     pattern_buffer.h
+    pattern_catalog.cpp
     pattern_catalog.h
     pattern_definition.h
+    pattern_emitter.cpp
+    pattern_emitter.h
+    pattern_families.cpp
+    pattern_family.h
     pattern_registry.h
 )
 

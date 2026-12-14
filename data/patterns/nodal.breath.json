@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "nodal.breath",
+  "generator": "nodal_corridor",
+  "roles": ["pressure", "rhythmic_precision"],
+  "archetypes": ["synthetic", "organic"],
+  "duration": 28,
+  "telegraph": 6,
+  "parameters": {
+    "life": { "min": 8, "max": 12, "steps": 2 },
+    "m": { "min": 4, "max": 6, "steps": 1 },
+    "n": { "min": 2, "max": 2, "steps": 0 },
+    "thickness": { "min": 0.025, "max": 0.03, "steps": 1 },
+    "waves": { "min": 4, "max": 4, "steps": 0 }
+  },
+  "safe_baseline": { "life": 0, "m": 0, "n": 0, "thickness": 0, "waves": 0 },
+  "transforms": [
+    { "kind": "rotate_90", "descriptors": {} },
+    { "kind": "mirror", "descriptors": {} },
+    { "kind": "shift_sixteenths", "descriptors": {} }
+  ],
+  "hard_limits": { "max_simultaneous_hazards": 64, "requires_dash": false },
+  "descriptors": { "curvature": 0.2, "density": 0.4, "rhythm_complexity": 0.5, "symmetry": 1 }
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "radial.bloom",
+  "generator": "radial_pulse",
+  "roles": ["pressure"],
+  "archetypes": ["synthetic", "organic"],
+  "duration": 12,
+  "telegraph": 7,
+  "parameters": {
+    "arms": { "min": 8, "max": 12, "steps": 2 },
+    "cx": { "min": 0.3, "max": 0.7, "steps": 1 },
+    "cy": { "min": 0.35, "max": 0.35, "steps": 0 },
+    "radius": { "min": 0.0125, "max": 0.0125, "steps": 0 },
+    "speed": { "min": 0.12, "max": 0.16, "steps": 2 },
+    "turn": { "min": 0, "max": 0.5, "steps": 2 },
+    "waves": { "min": 2, "max": 2, "steps": 0 }
+  },
+  "safe_baseline": { "arms": 0, "cx": 0, "cy": 0, "radius": 0, "speed": 0, "turn": 0, "waves": 0 },
+  "transforms": [
+    { "kind": "rotate_90", "descriptors": {} },
+    { "kind": "mirror", "descriptors": {} },
+    { "kind": "shift_sixteenths", "descriptors": {} }
+  ],
+  "hard_limits": { "max_simultaneous_hazards": 24, "requires_dash": false },
+  "descriptors": { "curvature": 0.3, "density": 0.4, "rhythm_complexity": 0.2, "symmetry": 0.9 }
+}
