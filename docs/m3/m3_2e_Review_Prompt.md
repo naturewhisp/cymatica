@@ -57,24 +57,27 @@ Atteso: build con 0 warning `/W4 /WX`, CTest `403/403`, `[music_planner]` `56/56
 
 ## Giro 2 (2026-12-14)
 
-Il giro 1 è terminato **NON OK**; le correzioni richieste sui difetti (`DIF-M32E-01`, `DIF-M32E-02`, `DIF-M32E-03`, `DIF-M32E-05`) e sulle osservazioni non bloccanti (`Obs 1..4`) sono state applicate e committate su `m3/music` (vedi [`docs/m3/music.md`](music.md) §2 e §3).
+Il giro 1 è terminato **NON OK**; tutti e 5 i difetti (`DIF-M32E-01..05`) sono stati confermati e risolti, le osservazioni `Obs 1..4` sono state accolte e implementate su `m3/music`, e `Obs 5` è stata rinviata al momento dell'integrazione su `main` secondo `AGENTS §6.3` (vedi [`docs/m3/music.md`](music.md) §2, §3, §4, §5).
 
 Cosa ricontrollare su `git diff 3337f2d..m3/music` (e sullo stato finale `git diff main...m3/music`):
 
-1. **`DIF-M32E-05` (saturazione cut frame in `planning_horizon.*` e test):**
+1. **`DIF-M32E-04` e `Obs 5` (stato NT-13 e registro revisione in `docs/m3/music.md`):**
+   - In `docs/m3/music.md` §4 la riga `NT-13` è segnata **`parziale (aperta)`**, esplicitando la direttiva della Torre di controllo per cui l'ascolto cieco agente (`1` sessione nuova fuori dal repository a ragionamento medio secondo `AGENTS §5.4` aggiornato; seconda solo se problema o «non so»; pre-registrazione, controlli B0 e chiave mai nel repository) segue **dopo l'OK di Claude** su codice e test, sicché NT-13 e M3.2e restano aperte fino al suo esito.
+   - In `docs/m3/music.md` §5 sono registrati gli esiti di `DIF-M32E-01..05` e `Obs 1..5`, inclusa `Obs 5` (**rinviata al rebase d'integrazione** su `main` secondo `AGENTS §6.3` per non riscrivere la storia durante la revisione aperta).
+2. **`DIF-M32E-05` (saturazione cut frame in `planning_horizon.*` e test):**
    - `engine/audio/planning_horizon.h` include `"unsigned_math.h"`, definisce `saturatingAudioCutFrame` e `saturatingPatternCutFrame` derivandoli solo da `core::audioCutFrame(0)` / `core::patternCutFrame(0)` (`sim_time.h`) senza duplicare costanti, e li usa in `isAudioEventCommitted`, `isPatternCommitted`, `shouldPlanPhrase` e `commitHorizonActivationEnd` (rimosso l'helper duplicato in `planning_horizon.cpp`).
    - `tests/unit/test_m3_planning_horizon.cpp` verifica le soglie di saturazione presso `UINT64_MAX`, la partizione complementare e l'assenza di overflow in `shouldPlanPhrase` / `commitHorizonActivationEnd`.
-2. **`Obs 4` (rimozione duplicazione `beatAtBar` e soglia `8`):**
+3. **`Obs 4` (rimozione duplicazione `beatAtBar` e soglia `8`):**
    - `engine/audio/planning_horizon.h`/`.cpp` espongono `kTwoBarSlotMinSixteenthsPerBar`, `barsPerSlotForSixteenths`, `BarBeatAnchor` e `barBeatAnchor(clock, bar)`.
    - `engine/audio/music_pattern_bridge.cpp` include `planning_horizon.h`, rimuove `beatAtBar` e riusa `barBeatAnchor` e `barsPerSlotForSixteenths`.
-3. **`Obs 1`, `Obs 2`, `Obs 3` (`level_form_m3.*`, `level_form_m3_probe.*`):**
+4. **`Obs 1`, `Obs 2`, `Obs 3` (`level_form_m3.*`, `level_form_m3_probe.*`):**
    - `planLevelFormM3(..., initialTransportEpoch = 1ULL)` propaga `initialTransportEpoch + sectionIndex` sia a `planner.planPhrase(...)` sia a `ctxInput.transportEpoch`; `runLevelFormM3Offline` chiama `planLevelFormM3(..., 2ULL)` e schedula direttamente `intent.transportEpoch` / `off.transportEpoch` (`{2, 3, 4}`).
    - `LevelFormM3PlanResult::fallbackPhraseCount` conta i fallback e `result.valid` richiede `!tr.fallbackTriggered`.
    - `LevelFormM3ProbeResult` e il manifest JSON includono `tempo_ack_a`, `backpressure_drops`, `deferred_scheduled_events`, `dropped_scheduled_events`.
-4. **`DIF-M32E-01`, `DIF-M32E-02`, `DIF-M32E-03` (copertura test):**
+5. **`DIF-M32E-01`, `DIF-M32E-02`, `DIF-M32E-03` (copertura test):**
    - `tests/unit/test_m3_music_bridge.cpp`: oracolo indipendente delle chiavi §1.5 (`MusicForm` `100..106` e `Harmony`) su `{100, 101, 123, 150, 199}` e due policy; asserzioni su tutti gli 11 punti di `PhraseMusicContext` (soglia 8 su `7/16`, `2/4`, `3/8`, `5/8`; `roleMeanVelocityMilli`; `bassMode`; `isFirstPhraseWithTrama`; `targetTensionMilli`; `displacementSixteenths`; `cadenceGoal` / `metricState`; `motifContourSign`; `isPulsoMasked`; tutti gli indici A/A′ di `AuthoredT3`; `FallbackKind::PadSustainOnly` vs `SilentRecovery`).
    - `tests/unit/test_m3_level_form.cpp`: tabella completa 10 frasi §1.4, accordi B per `bHarmony ∈ {0, 1, 2}`, motivi AURA/base, verifiche su `transportEpoch`, `fallbackPhraseCount == 0` sui 1 536 profili, `tempo_ack_a` e contatori scheduler nel manifest.
-5. Eventuali nuovi difetti partono da `DIF-M32E-06`.
+6. Eventuali nuovi difetti partono da `DIF-M32E-06`.
 
 ## Formato della risposta
 

@@ -61,7 +61,22 @@
 
 | ID | Parte di M3.2e | Esito in M3.2e | Residuo per altre piste |
 |---|---|---|---|
-| **NT-13** | Struttura 10 frasi/40 battute, `1536/1536` impronte distinte, `0` furti Corpo ai confini, `Vettore <= 86`, 100 seed (`100..199`) in `[60, 90] s` con `SetTempoMap` `Applied`, golden M2 invariati, WAV+manifest CACP seed 100 | **verificata** (`tests/unit/test_m3_level_form.cpp`) | Ascolto cieco agente secondo `D-M2-55` / `AGENTS §5.4` fuori dal repository (aperto per sessione cieca dedicata) |
+| **NT-13** | Struttura 10 frasi/40 battute, `1536/1536` impronte distinte, `0` furti Corpo ai confini, `Vettore <= 86`, 100 seed (`100..199`) in `[60, 90] s` con `SetTempoMap` `Applied`, golden M2 invariati, WAV+manifest CACP seed 100 | **parziale (aperta)** (`tests/unit/test_m3_level_form.cpp`) | Per direttiva della Torre di controllo, l'ascolto cieco agente di NT-13 (`1` sessione nuova fuori dal repository a ragionamento medio secondo `AGENTS §5.4` aggiornato; seconda sessione solo in caso di problema o «non so»; pre-registrazione, controlli B0 e chiave mai nel repository) si esegue **dopo l'OK di Claude** su codice e test; NT-13 e M3.2e restano aperte fino al suo esito |
 | **NT-14** | Isolamento stream (`Vfx`, `Cosmetic`, `AudioHumanization`), `slotChordChanges`, test falsificabile `AuthoredT3` (`ContourInversion` su tutta B, ricetta scartata ignorata), `nextPhraseHasMusicalRest` | **verificata** (`tests/unit/test_m3_music_bridge.cpp`) | Verifica `--mapping` (`beat`/`roles`/`structural`) sul generatore in **M3.3 / M3.4** |
 | **NT-16** | Validazione `[40, 300]` BPM e `<= 32` sed./batt., orizzonte a tempo costante (`4/4`, `3/4`, `3/8`, `1/16` con `K_0 = 12` a `300 BPM 1/16`) e lento→veloce (`112->150`, `60->121` BPM) con coda `>= 48 000` frame e zero consegne tardive | **verificata** (`tests/unit/test_m3_planning_horizon.cpp`) | Integrazione nel loop con `PlanScheduler` in **M3.2b / M3.4** |
 | **NT-17** | Partizione complementare esatta (`F_now + 9 600` e `F_now + 16 800`), rollback `AudioScheduler::revokeFromFrame` + checkpoint `MusicPlanner` + riallineamento `PhraseMusicContext` su `SetTempoMap` sopravvenuto | **verificata** (`tests/unit/test_m3_planning_horizon.cpp`) | Flag `committedBeforeTempoChange` sui pattern fissati di `PlanScheduler` in **M3.2b / M3.4** |
+
+## 5. Registro revisione Giro 1
+
+- **Difetti (`DIF-M32E-01..05`):**
+  - `DIF-M32E-01` (**confermato** e risolto): aggiunto oracolo indipendente delle chiavi §1.5 (`MusicForm` `100..106`, `Harmony`) in `tests/unit/test_m3_music_bridge.cpp`.
+  - `DIF-M32E-02` (**confermato** e risolto): aggiunta tabella completa delle 10 frasi §1.4, accordi B (`bHarmony ∈ {0, 1, 2}`) e motivi AURA/base in `tests/unit/test_m3_level_form.cpp`.
+  - `DIF-M32E-03` (**confermato** e risolto): aggiunte asserzioni esplicite su tutti gli 11 punti di `PhraseMusicContext` in `tests/unit/test_m3_music_bridge.cpp`.
+  - `DIF-M32E-04` (**confermato** e risolto sul registro): `NT-13` aggiornata in §4 a **`parziale (aperta)`**; l'ascolto cieco agente secondo `AGENTS §5.4` aggiornato si esegue dopo l'OK di Claude su codice e test.
+  - `DIF-M32E-05` (**confermato** e risolto): introdotti `saturatingAudioCutFrame` / `saturatingPatternCutFrame` in `engine/audio/planning_horizon.h` e test presso `UINT64_MAX` in `tests/unit/test_m3_planning_horizon.cpp`.
+- **Osservazioni non bloccanti (`Obs 1..5`):**
+  - `Obs 1` (**accolta** e implementata): `initialTransportEpoch` su `planLevelFormM3`, allineato a `2ULL` in `runLevelFormM3Offline` (`{2, 3, 4}` uniformi tra `contexts`, `intents`, `noteOffs` e motore).
+  - `Obs 2` (**accolta** e implementata): `fallbackPhraseCount` in `LevelFormM3PlanResult` e vincolo `!tr.fallbackTriggered` per `valid`.
+  - `Obs 3` (**accolta** e implementata): aggiunti `tempo_ack_a`, `backpressure_drops`, `deferred_scheduled_events`, `dropped_scheduled_events` in `LevelFormM3ProbeResult` e manifest JSON.
+  - `Obs 4` (**accolta** e implementata): estratti `kTwoBarSlotMinSixteenthsPerBar`, `barsPerSlotForSixteenths`, `BarBeatAnchor`, `barBeatAnchor` in `engine/audio/planning_horizon.h`/`.cpp` e riusati in `engine/audio/music_pattern_bridge.cpp`.
+  - `Obs 5` (**rinviata al momento dell'integrazione** su `main` secondo `AGENTS §6.3`): per non riscrivere la storia del branch `m3/music` durante la revisione aperta.
