@@ -19,6 +19,7 @@ struct LevelFormM3ProbeResult {
     std::string contentFingerprintHex{};
     std::int32_t maxVettoreMidi{0};
     std::uint32_t boundaryCorpoRule2Steals{0};
+    audio::AudioCommandAck tempoAckA{};
     audio::AudioCommandAck tempoAckB{};
     audio::AudioCommandAck tempoAckAPrime{};
     audio::AudioCommandAck stopAck{};
@@ -27,6 +28,7 @@ struct LevelFormM3ProbeResult {
     std::uint64_t droppedFrames{0};
     std::uint64_t droppedScheduledEvents{0};
     std::uint64_t deferredScheduledEvents{0};
+    std::uint64_t backpressureDrops{0};
     std::uint64_t schedulerBackpressureDrops{0};
     std::uint32_t clippedSamples{0};
     float peakAmplitude{0.0f};

@@ -1,7 +1,7 @@
 #include "music_pattern_bridge.h"
 
+#include "planning_horizon.h"
 #include "sim_time.h"
-#include "unsigned_math.h"
 
 #include <algorithm>
 #include <array>
@@ -12,11 +12,6 @@
 namespace cymatica::audio {
 
 namespace {
-
-struct BarAnchor {
-    std::uint64_t beat{0};
-    TempoMap tempoMap{};
-};
 
 [[nodiscard]] bool isValidTempoMapForBridge(const TempoMap& tm,
                                             std::uint32_t& outSpb,
@@ -38,37 +33,6 @@ struct BarAnchor {
     outSpb = spb;
     outBarSteps = static_cast<std::uint32_t>(barSteps);
     return true;
-}
-
-[[nodiscard]] std::optional<BarAnchor> beatAtBar(const MusicClock& clock, std::uint64_t bar) noexcept {
-    const std::size_t segCount = clock.segmentCount();
-    if (segCount == 0U) {
-        return std::nullopt;
-    }
-    std::size_t segIdx = 0;
-    for (std::size_t i = 1; i < segCount; ++i) {
-        if (clock.segment(i).startBar <= bar) {
-            segIdx = i;
-        } else {
-            break;
-        }
-    }
-    while (segIdx > 0U && clock.segment(segIdx).startBar == bar && clock.segment(segIdx).beatOffsetInBar != 0U) {
-        --segIdx;
-    }
-    const auto& seg = clock.segment(segIdx);
-    const std::uint64_t beatsPerBar = seg.tempoMap.beatsPerBar;
-    if (beatsPerBar == 0ULL || seg.beatOffsetInBar >= beatsPerBar) {
-        return std::nullopt;
-    }
-    const std::uint64_t deltaBars = (bar >= seg.startBar) ? (bar - seg.startBar) : 0ULL;
-    const std::uint64_t beatsToNextBar = (seg.beatOffsetInBar == 0U) ? 0ULL : (beatsPerBar - seg.beatOffsetInBar);
-    const std::uint64_t remainingBars =
-        (deltaBars == 0ULL) ? 0ULL : (deltaBars - (seg.beatOffsetInBar == 0U ? 0ULL : 1ULL));
-    const std::uint64_t deltaBeats = (deltaBars == 0ULL)
-        ? 0ULL
-        : core::saturatingAdd(beatsToNextBar, core::saturatingMul(remainingBars, beatsPerBar));
-    return BarAnchor{.beat = core::saturatingAdd(seg.startBeat, deltaBeats), .tempoMap = seg.tempoMap};
 }
 
 struct ValidatedBar {
@@ -113,23 +77,20 @@ struct ValidatedBar {
         return std::nullopt;
     }
 
-    const auto anchor = beatAtBar(clock, absBar);
-    if (!anchor.has_value()) {
-        return std::nullopt;
-    }
+    const BarBeatAnchor anchor = barBeatAnchor(clock, absBar);
     std::uint32_t spb = 0;
     std::uint32_t barSteps = 0;
-    if (!isValidTempoMapForBridge(anchor->tempoMap, spb, barSteps)) {
+    if (!isValidTempoMapForBridge(anchor.tempoMap, spb, barSteps)) {
         return std::nullopt;
     }
-    if (clock.frameAtBeat(anchor->beat) != barStart) {
+    if (clock.frameAtBeat(anchor.beat) != barStart) {
         return std::nullopt;
     }
-    if (clock.frameAtBeatStep(anchor->beat, barSteps, spb) != barEnd) {
+    if (clock.frameAtBeatStep(anchor.beat, barSteps, spb) != barEnd) {
         return std::nullopt;
     }
     return ValidatedBar{
-        .barBeat = anchor->beat,
+        .barBeat = anchor.beat,
         .spb = spb,
         .barSteps = barSteps,
         .startFrame = barStart,
@@ -246,7 +207,7 @@ std::optional<core::PhraseMusicContext> buildPhraseMusicContext(const PhraseCont
     ctx.globalPhraseIndex = input.globalPhraseIndex;
     ctx.startBar = phrase.startBar;
     ctx.barCount = static_cast<std::uint32_t>(core::kPhraseBars);
-    ctx.barsPerSlot = static_cast<std::uint8_t>((minSixteenths >= 8U) ? 2U : 4U);
+    ctx.barsPerSlot = barsPerSlotForSixteenths(minSixteenths);
     ctx.slotCount = static_cast<std::uint8_t>(core::kPhraseBars / ctx.barsPerSlot);
     ctx.phraseSixteenthCount = phraseSixteenthCount;
     ctx.startFrame = phrase.startFrame;

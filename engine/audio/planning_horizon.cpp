@@ -44,31 +44,30 @@ std::size_t segmentIndexForBeat(const MusicClock& clock, std::uint64_t beat) noe
     return segIdx;
 }
 
-std::uint64_t beatAtBar(const MusicClock& clock, std::uint64_t bar) noexcept {
+} // namespace
+
+BarBeatAnchor barBeatAnchor(const MusicClock& clock, std::uint64_t bar) noexcept {
+    if (clock.segmentCount() == 0U) {
+        return BarBeatAnchor{};
+    }
     const auto& seg = clock.segment(segmentIndexForBar(clock, bar));
     const std::uint64_t beatsPerBar = seg.tempoMap.beatsPerBar;
-    if (beatsPerBar == 0) {
-        return seg.startBeat;
+    if (beatsPerBar == 0ULL) {
+        return BarBeatAnchor{.beat = seg.startBeat, .tempoMap = seg.tempoMap};
     }
     const std::uint64_t deltaBars = (bar >= seg.startBar) ? (bar - seg.startBar) : 0ULL;
     const std::uint64_t beatsToNextBar =
-        (seg.beatOffsetInBar == 0 || seg.beatOffsetInBar >= beatsPerBar) ? 0ULL : (beatsPerBar - seg.beatOffsetInBar);
+        (seg.beatOffsetInBar == 0U || seg.beatOffsetInBar >= beatsPerBar) ? 0ULL : (beatsPerBar - seg.beatOffsetInBar);
     const std::uint64_t remainingBars =
-        (deltaBars == 0) ? 0ULL : (deltaBars - (seg.beatOffsetInBar == 0 ? 0ULL : 1ULL));
-    const std::uint64_t deltaBeats = (deltaBars == 0)
+        (deltaBars == 0ULL) ? 0ULL : (deltaBars - (seg.beatOffsetInBar == 0U ? 0ULL : 1ULL));
+    const std::uint64_t deltaBeats = (deltaBars == 0ULL)
         ? 0ULL
         : core::saturatingAdd(beatsToNextBar, core::saturatingMul(remainingBars, beatsPerBar));
-    return core::saturatingAdd(seg.startBeat, deltaBeats);
+    return BarBeatAnchor{
+        .beat = core::saturatingAdd(seg.startBeat, deltaBeats),
+        .tempoMap = seg.tempoMap,
+    };
 }
-
-std::uint64_t saturatingPatternCutFrame(std::uint64_t nowFrame) noexcept {
-    if (nowFrame > (std::numeric_limits<std::uint64_t>::max)() - core::kOperationalMarginFrames) {
-        return (std::numeric_limits<std::uint64_t>::max)();
-    }
-    return core::patternCutFrame(nowFrame);
-}
-
-} // namespace
 
 GameplayClockStatus validateGameplayTempoMap(const TempoMap& map) noexcept {
     if (!MusicClock::isSupportedTempoMap(map, core::kSampleRate)) {
@@ -122,7 +121,7 @@ std::optional<std::uint64_t> frameSixteenthsBefore(const MusicClock& clock,
         return clock.frameAtBar(startBar);
     }
 
-    std::uint64_t curBeat = beatAtBar(clock, startBar);
+    std::uint64_t curBeat = barBeatAnchor(clock, startBar).beat;
     std::uint64_t remaining = maxLeadSixteenths;
     while (remaining > 0 && curBeat > 0) {
         const std::size_t segIdx = segmentIndexForBeat(clock, curBeat - 1ULL);
@@ -166,8 +165,8 @@ std::optional<PhraseSlotMetrics> computePhraseSlotMetrics(const MusicClock& cloc
     std::uint32_t totalSixteenths = 0;
     for (std::uint32_t b = 0; b < barCount; ++b) {
         const std::uint64_t bar = static_cast<std::uint64_t>(startBar) + b;
-        const std::size_t segIdx = segmentIndexForBar(clock, bar);
-        const auto& map = clock.segment(segIdx).tempoMap;
+        const auto anchor = barBeatAnchor(clock, bar);
+        const auto& map = anchor.tempoMap;
         if (validateGameplayTempoMap(map) != GameplayClockStatus::Ok) {
             return std::nullopt;
         }
@@ -183,7 +182,7 @@ std::optional<PhraseSlotMetrics> computePhraseSlotMetrics(const MusicClock& cloc
         return std::nullopt;
     }
 
-    const std::uint8_t barsPerSlot = (minSixteenthsPerBar >= 8U) ? 2U : 4U;
+    const std::uint8_t barsPerSlot = barsPerSlotForSixteenths(minSixteenthsPerBar);
     if (barCount % barsPerSlot != 0U) {
         return std::nullopt;
     }

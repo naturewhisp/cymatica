@@ -10,6 +10,8 @@
 
 #include <array>
 #include <cstdint>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 using namespace cymatica;
@@ -344,30 +346,67 @@ TEST_CASE("buildPhraseMusicContext fills 145-entry sixteenth grid, leadSixteenth
 
 TEST_CASE("NT-14: stream isolation, slotChordChanges, AuthoredT3 falsifiable test, and nextPhraseHasMusicalRest",
           "[music_planner]") {
-    SECTION("Consuming Vfx, Cosmetic, and AudioHumanization streams does not alter LevelFormM3Profile or PhraseMusicContext") {
-        for (const std::uint64_t seed : {100ULL, 101ULL, 123ULL}) {
-            const LevelFormM3Profile baseProfile = drawLevelFormM3Profile(seed);
-            const LevelFormM3PlanResult basePlan = planLevelFormM3(seed, baseProfile);
-            REQUIRE(basePlan.valid);
+    SECTION("DIF-M32E-01: independent profile oracle matches MusicForm/Harmony RandomKeys and resists Vfx/Cosmetic/AudioHumanization draws") {
+        const std::array<core::PolicyVersionId, 2> policies{{
+            kPlannerPolicyVersion,
+            core::PolicyVersionId{1U, 0U, 99U, 0U}
+        }};
+        for (const core::PolicyVersionId& policy : policies) {
+            const std::uint32_t policyU32 = policy.toU32();
+            for (const std::uint64_t seed : {100ULL, 101ULL, 123ULL, 150ULL, 199ULL}) {
+                CAPTURE(seed, policyU32);
+                const auto drawForm = [&](std::uint32_t slot) noexcept -> std::uint64_t {
+                    const core::RandomKey key{
+                        seed,
+                        static_cast<std::uint32_t>(core::StreamId::MusicForm),
+                        core::deriveDecisionId(0U, 0U, 0U, slot, policyU32),
+                        0U
+                    };
+                    return core::randomU64(key, policyU32);
+                };
 
-            // Consume non-gameplay / humanization streams
-            volatile std::uint64_t sink = 0;
-            for (std::uint32_t i = 0; i < 64U; ++i) {
-                for (const core::StreamId sid :
-                     {core::StreamId::Vfx, core::StreamId::Cosmetic, core::StreamId::AudioHumanization}) {
-                    const core::RandomKey key{seed, static_cast<std::uint32_t>(sid), i + 1ULL, i};
-                    sink ^= core::randomU64(key);
-                    sink ^= static_cast<std::uint64_t>(core::randomRangeI32(key, -100, 100));
+                LevelFormM3Profile expected{};
+                expected.tempoPairIndex = static_cast<std::uint8_t>(drawForm(100U) % 4ULL);
+                expected.tonicPairIndex = static_cast<std::uint8_t>(drawForm(101U) % 4ULL);
+                expected.auraMotifA = (drawForm(102U) % 2ULL) != 0ULL;
+                expected.auraMotifB = (drawForm(103U) % 2ULL) != 0ULL;
+                expected.useAuthoredT3 = (drawForm(104U) % 2ULL) != 0ULL;
+                expected.bDisplacementSteps = static_cast<std::uint8_t>(((drawForm(105U) % 2ULL) == 0ULL) ? 2U : 3U);
+                expected.aPrimePulsoRest = (drawForm(106U) % 2ULL) != 0ULL;
+
+                const core::RandomKey harmonyKey{
+                    seed,
+                    static_cast<std::uint32_t>(core::StreamId::Harmony),
+                    core::deriveDecisionId(1U, 0U, 12U, 0U, policyU32),
+                    0U
+                };
+                expected.bHarmony = static_cast<std::uint8_t>(core::randomU64(harmonyKey, policyU32) % 3ULL);
+
+                const LevelFormM3Profile baseProfile = drawLevelFormM3Profile(seed, policy);
+                CHECK(baseProfile == expected);
+
+                const LevelFormM3PlanResult basePlan = planLevelFormM3(seed, baseProfile, policy);
+                REQUIRE(basePlan.valid);
+
+                // Consume non-gameplay / humanization streams
+                volatile std::uint64_t sink = 0;
+                for (std::uint32_t i = 0; i < 64U; ++i) {
+                    for (const core::StreamId sid :
+                         {core::StreamId::Vfx, core::StreamId::Cosmetic, core::StreamId::AudioHumanization}) {
+                        const core::RandomKey key{seed, static_cast<std::uint32_t>(sid), i + 1ULL, i};
+                        sink ^= core::randomU64(key, policyU32);
+                        sink ^= static_cast<std::uint64_t>(core::randomRangeI32(key, -100, 100, policyU32));
+                    }
                 }
-            }
-            (void)sink;
+                (void)sink;
 
-            const LevelFormM3Profile afterProfile = drawLevelFormM3Profile(seed);
-            const LevelFormM3PlanResult afterPlan = planLevelFormM3(seed, afterProfile);
-            REQUIRE(afterPlan.valid);
-            CHECK(afterProfile == baseProfile);
-            CHECK(afterPlan.contexts == basePlan.contexts);
-            CHECK(afterPlan.contentFingerprint.sameContent(basePlan.contentFingerprint));
+                const LevelFormM3Profile afterProfile = drawLevelFormM3Profile(seed, policy);
+                const LevelFormM3PlanResult afterPlan = planLevelFormM3(seed, afterProfile, policy);
+                REQUIRE(afterPlan.valid);
+                CHECK(afterProfile == baseProfile);
+                CHECK(afterPlan.contexts == basePlan.contexts);
+                CHECK(afterPlan.contentFingerprint.sameContent(basePlan.contentFingerprint));
+            }
         }
     }
 
@@ -515,5 +554,220 @@ TEST_CASE("NT-14: stream isolation, slotChordChanges, AuthoredT3 falsifiable tes
         CHECK_FALSE(planNoRest.contexts[7].nextPhraseHasMusicalRest);
         CHECK(planNoRest.contexts[8].nextPhraseHasMusicalRest);
         CHECK_FALSE(planNoRest.contexts[9].nextPhraseHasMusicalRest);
+    }
+}
+
+TEST_CASE("DIF-M32E-03: PhraseMusicContext populates slot thresholds, velocity, bass, Trama, tension, displacement, goals, contour, masks, AuthoredT3 A/A', and fallback kind",
+          "[music_planner]") {
+    SECTION("(1) barsPerSlot and slotCount threshold at 8 sixteenths/bar") {
+        struct ThresholdCase {
+            std::uint32_t num;
+            std::uint32_t den;
+            std::uint8_t expectedBarsPerSlot;
+            std::uint8_t expectedSlotCount;
+        };
+        const std::array<ThresholdCase, 4> cases{{
+            {7U, 16U, 4U, 1U}, // 7 sixteenths/bar
+            {2U, 4U, 2U, 2U},  // 8 sixteenths/bar
+            {3U, 8U, 4U, 1U},  // 6 sixteenths/bar
+            {5U, 8U, 2U, 2U}   // 10 sixteenths/bar
+        }};
+        for (const auto& tc : cases) {
+            CAPTURE(tc.num, tc.den);
+            const auto clockOpt = MusicClock::create(core::kSampleRate, makeMeterTempoMap(tc.num, tc.den, 120U));
+            REQUIRE(clockOpt.has_value());
+            const PhrasePlan ph = makeSyntheticPhrase(*clockOpt, 0U, 0U, 0U, ModalScale{}, constantTriadChords());
+            const auto ctx = buildPhraseMusicContext({.clock = *clockOpt, .phrase = ph, .trace = {}, .intents = {}});
+            REQUIRE(ctx.has_value());
+            CHECK(ctx->barsPerSlot == tc.expectedBarsPerSlot);
+            CHECK(ctx->slotCount == tc.expectedSlotCount);
+        }
+    }
+
+    const auto clockOpt = MusicClock::create(core::kSampleRate, makeMeterTempoMap(4U, 4U, 120U));
+    REQUIRE(clockOpt.has_value());
+    const MusicClock& clock = *clockOpt;
+
+    SECTION("(2) roleMeanVelocityMilli rounds multi-note means and leaves silent roles at 0") {
+        const PhrasePlan ph = makeSyntheticPhrase(clock, 0U, 0U, 0U, ModalScale{}, constantTriadChords());
+        PhraseDecisionTrace trace{};
+        const std::array<MusicIntentEvent, 5> intents{{
+            MusicIntentEvent{.eventId = 1, .sampleFrame = ph.startFrame, .role = MusicRole::Pulso,
+                             .pitchHz = 65.41f, .velocity = 0.90f, .durationFrames = 400U},
+            MusicIntentEvent{.eventId = 2, .sampleFrame = ph.startFrame + 6000ULL, .role = MusicRole::Pulso,
+                             .pitchHz = 65.41f, .velocity = 0.80f, .durationFrames = 400U},
+            MusicIntentEvent{.eventId = 3, .sampleFrame = ph.startFrame + 12000ULL, .role = MusicRole::Pulso,
+                             .pitchHz = 65.41f, .velocity = 0.40f, .durationFrames = 400U},
+            MusicIntentEvent{.eventId = 4, .sampleFrame = ph.startFrame, .role = MusicRole::Vettore,
+                             .pitchHz = midiNoteToPitchHz(62), .velocity = 0.25f, .durationFrames = 800U},
+            MusicIntentEvent{.eventId = 5, .sampleFrame = ph.startFrame + 6000ULL, .role = MusicRole::Vettore,
+                             .pitchHz = midiNoteToPitchHz(64), .velocity = 0.75f, .durationFrames = 800U}
+        }};
+        const auto ctx = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = trace, .intents = intents});
+        REQUIRE(ctx.has_value());
+        CHECK(ctx->roleMeanVelocityMilli[static_cast<std::size_t>(MusicRole::Pulso)] == 700U);
+        CHECK(ctx->roleMeanVelocityMilli[static_cast<std::size_t>(MusicRole::Corpo)] == 0U);
+        CHECK(ctx->roleMeanVelocityMilli[static_cast<std::size_t>(MusicRole::Trama)] == 0U);
+        CHECK(ctx->roleMeanVelocityMilli[static_cast<std::size_t>(MusicRole::Vettore)] == 500U);
+    }
+
+    SECTION("(3)-(7) & (9) bassMode, isFirstPhraseWithTrama, targetTensionMilli, displacementSixteenths, cadenceGoal, metricState, isPulsoMasked") {
+        for (const auto& [bm, expectedBm] : std::array<std::pair<BassMode, core::PhraseBassMode>, 3>{{
+                 {BassMode::None, core::PhraseBassMode::None},
+                 {BassMode::Pedal, core::PhraseBassMode::Pedal},
+                 {BassMode::Cells, core::PhraseBassMode::Cells}}}) {
+            PhrasePlan ph = makeSyntheticPhrase(clock, 0U, 0U, 0U, ModalScale{}, constantTriadChords());
+            ph.bassMode = bm;
+            const auto ctx = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = {}, .intents = {}});
+            REQUIRE(ctx.has_value());
+            CHECK(ctx->bassMode == expectedBm);
+        }
+
+        for (const bool firstTrama : {false, true}) {
+            const PhrasePlan ph = makeSyntheticPhrase(clock, 0U, 0U, 0U, ModalScale{}, constantTriadChords());
+            const auto ctx = buildPhraseMusicContext({
+                .clock = clock, .phrase = ph, .trace = {}, .intents = {}, .isFirstPhraseWithTrama = firstTrama
+            });
+            REQUIRE(ctx.has_value());
+            CHECK(ctx->isFirstPhraseWithTrama == firstTrama);
+        }
+
+        {
+            PhrasePlan ph = makeSyntheticPhrase(clock, 0U, 0U, 0U, ModalScale{}, constantTriadChords());
+            ph.targetTension = 0.20f;
+            PhraseDecisionTrace tr{};
+            tr.targetTensionMilli = 200;
+            const auto ctx200 = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = tr, .intents = {}});
+            REQUIRE(ctx200.has_value());
+            CHECK(ctx200->targetTensionMilli == 200);
+
+            ph.targetTension = 0.70f;
+            tr.targetTensionMilli = 700;
+            const auto ctx700 = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = tr, .intents = {}});
+            REQUIRE(ctx700.has_value());
+            CHECK(ctx700->targetTensionMilli == 700);
+        }
+
+        for (const auto& [ms, expectedMs, dispIn, expectedDisp] :
+             std::array<std::tuple<MetricState, core::PhraseMetricState, std::int32_t, std::int32_t>, 4>{{
+                 {MetricState::Ancorato, core::PhraseMetricState::Ancorato, 2, 0},
+                 {MetricState::Spostato, core::PhraseMetricState::Spostato, 2, 2},
+                 {MetricState::Spostato, core::PhraseMetricState::Spostato, 3, 3},
+                 {MetricState::Ritorno, core::PhraseMetricState::Ritorno, 2, 0}}}) {
+            PhrasePlan ph = makeSyntheticPhrase(clock, 1U, 1U, 4U, ModalScale{}, constantTriadChords());
+            ph.metricState = ms;
+            ph.pulsoDisplacementSteps = dispIn;
+            const auto ctx = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = {}, .intents = {}});
+            REQUIRE(ctx.has_value());
+            CHECK(ctx->metricState == expectedMs);
+            CHECK(ctx->displacementSixteenths == expectedDisp);
+        }
+
+        for (const auto& [cg, expectedCg] : std::array<std::pair<CadenceGoal, core::PhraseCadenceGoal>, 4>{{
+                 {CadenceGoal::Sustain, core::PhraseCadenceGoal::Sustain},
+                 {CadenceGoal::HalfCadence, core::PhraseCadenceGoal::HalfCadence},
+                 {CadenceGoal::ModalResolution, core::PhraseCadenceGoal::ModalResolution},
+                 {CadenceGoal::ContrastShift, core::PhraseCadenceGoal::ContrastShift}}}) {
+            PhrasePlan ph = makeSyntheticPhrase(clock, 0U, 0U, 0U, ModalScale{}, constantTriadChords());
+            ph.cadenceGoal = cg;
+            const auto ctx = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = {}, .intents = {}});
+            REQUIRE(ctx.has_value());
+            CHECK(ctx->cadenceGoal == expectedCg);
+        }
+
+        for (const bool maskPulso : {false, true}) {
+            PhrasePlan ph = makeSyntheticPhrase(clock, 2U, 1U, 0U, ModalScale{}, constantTriadChords());
+            ph.maskPulso = maskPulso;
+            const auto ctx = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = {}, .intents = {}});
+            REQUIRE(ctx.has_value());
+            CHECK(ctx->isPulsoMasked == maskPulso);
+        }
+    }
+
+    SECTION("(8) motifContourSign for ascending (+1), descending (-1), flat (0), and <2 Vettore notes (0)") {
+        const PhrasePlan ph = makeSyntheticPhrase(clock, 0U, 0U, 0U, ModalScale{}, constantTriadChords());
+        const auto buildSign = [&](std::vector<std::int32_t> midis) -> std::int8_t {
+            std::vector<MusicIntentEvent> intents;
+            for (std::size_t idx = 0; idx < midis.size(); ++idx) {
+                intents.push_back(MusicIntentEvent{
+                    .eventId = idx + 1ULL,
+                    .sampleFrame = ph.startFrame + idx * 6000ULL,
+                    .role = MusicRole::Vettore,
+                    .pitchHz = midiNoteToPitchHz(midis[idx]),
+                    .velocity = 0.8f,
+                    .durationFrames = 800U
+                });
+            }
+            const auto ctx = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = {}, .intents = intents});
+            REQUIRE(ctx.has_value());
+            return ctx->motifContourSign;
+        };
+
+        CHECK(buildSign({62, 69}) == 1);
+        CHECK(buildSign({69, 62}) == -1);
+        CHECK(buildSign({65, 69, 65}) == 0);
+        CHECK(buildSign({65}) == 0);
+        CHECK(buildSign({}) == 0);
+    }
+
+    SECTION("(10) complete AuthoredT3 mapping across A (0..7) and A' (16..23)") {
+        struct T3Case {
+            std::uint32_t sectionIndex;
+            std::uint32_t phraseIndex;
+            std::uint32_t melodyTablePhrase;
+            core::PhraseMotifTransform expectedTransform;
+            core::PhraseMotifOrigin expectedOrigin;
+            std::uint32_t expectedWinningMotifId;
+        };
+        const std::array<T3Case, 16> cases{{
+            {0U, 0U, 0U, core::PhraseMotifTransform::Identity, core::PhraseMotifOrigin::SectionBase, 0x54330000U},
+            {0U, 1U, 1U, core::PhraseMotifTransform::PassingOrnament, core::PhraseMotifOrigin::PreviousWinner, 0x54330001U},
+            {0U, 2U, 2U, core::PhraseMotifTransform::PassingOrnament, core::PhraseMotifOrigin::PreviousWinner, 0x54330002U},
+            {0U, 3U, 3U, core::PhraseMotifTransform::PassingOrnament, core::PhraseMotifOrigin::PreviousWinner, 0x54330003U},
+            {0U, 4U, 4U, core::PhraseMotifTransform::Identity, core::PhraseMotifOrigin::PreviousWinner, 0x54330004U},
+            {0U, 5U, 5U, core::PhraseMotifTransform::ModalTranspose, core::PhraseMotifOrigin::PreviousWinner, 0x54330005U},
+            {0U, 6U, 6U, core::PhraseMotifTransform::PassingOrnament, core::PhraseMotifOrigin::PreviousWinner, 0x54330006U},
+            {0U, 7U, 7U, core::PhraseMotifTransform::Identity, core::PhraseMotifOrigin::SectionBase, 0x54330007U},
+            {2U, 0U, 16U, core::PhraseMotifTransform::Identity, core::PhraseMotifOrigin::RecallSectionOpening, 0x54330000U},
+            {2U, 1U, 17U, core::PhraseMotifTransform::PassingOrnament, core::PhraseMotifOrigin::PreviousWinner, 0x54330011U},
+            {2U, 2U, 18U, core::PhraseMotifTransform::PassingOrnament, core::PhraseMotifOrigin::PreviousWinner, 0x54330012U},
+            {2U, 3U, 19U, core::PhraseMotifTransform::PassingOrnament, core::PhraseMotifOrigin::PreviousWinner, 0x54330013U},
+            {2U, 4U, 20U, core::PhraseMotifTransform::Identity, core::PhraseMotifOrigin::PreviousWinner, 0x54330014U},
+            {2U, 5U, 21U, core::PhraseMotifTransform::ModalTranspose, core::PhraseMotifOrigin::PreviousWinner, 0x54330015U},
+            {2U, 6U, 22U, core::PhraseMotifTransform::PassingOrnament, core::PhraseMotifOrigin::PreviousWinner, 0x54330016U},
+            {2U, 7U, 23U, core::PhraseMotifTransform::Identity, core::PhraseMotifOrigin::SectionBase, 0x54330017U}
+        }};
+        for (const auto& tc : cases) {
+            CAPTURE(tc.melodyTablePhrase);
+            PhrasePlan ph = makeSyntheticPhrase(clock, tc.sectionIndex, tc.phraseIndex, 0U, ModalScale{}, constantTriadChords());
+            ph.melodySource = MelodySource::AuthoredT3;
+            ph.melodyTablePhrase = tc.melodyTablePhrase;
+            ph.recallSection = 7U;
+            PhraseDecisionTrace tr{};
+            tr.melodySource = static_cast<std::uint8_t>(MelodySource::AuthoredT3);
+            tr.winningTransformKind = MotifTransformKind::Liquidation; // must be ignored
+            const auto ctx = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = tr, .intents = {}});
+            REQUIRE(ctx.has_value());
+            CHECK(ctx->effectiveMotifTransform == tc.expectedTransform);
+            CHECK(ctx->motifOrigin == tc.expectedOrigin);
+            CHECK(ctx->recallSectionIndex == 0U);
+            CHECK(ctx->winningMotifId == tc.expectedWinningMotifId);
+        }
+    }
+
+    SECTION("(11) isFallbackPhrase is true only for FallbackKind::SilentRecovery") {
+        const PhrasePlan ph = makeSyntheticPhrase(clock, 0U, 0U, 0U, ModalScale{}, constantTriadChords());
+        for (const auto& [fk, expected] : std::array<std::pair<FallbackKind, bool>, 4>{{
+                 {FallbackKind::None, false},
+                 {FallbackKind::RarefiedMotif, false},
+                 {FallbackKind::PadSustainOnly, false},
+                 {FallbackKind::SilentRecovery, true}}}) {
+            CAPTURE(static_cast<int>(fk));
+            PhraseDecisionTrace tr{};
+            tr.fallbackKind = fk;
+            const auto ctx = buildPhraseMusicContext({.clock = clock, .phrase = ph, .trace = tr, .intents = {}});
+            REQUIRE(ctx.has_value());
+            CHECK(ctx->isFallbackPhrase == expected);
+        }
     }
 }

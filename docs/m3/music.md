@@ -1,9 +1,9 @@
 # Pista M3.2e — Musica e orizzonte di pianificazione (`m3/music`)
 
-- **Data:** 2026-12-10
+- **Data:** 2026-12-14 (inizio 2026-12-10)
 - **Branch / base:** `m3/music` su `main` (`9cc36ca`)
 - **Riferimenti normativi:** [ADR-0011](../adr/0011-m3-entry-decisions.md) (`D-M3-04`, `D-M3-07`, `D-M3-08`), [M3_0_Music_Decisions_Proposal.md](../M3_0_Music_Decisions_Proposal.md) (§1.2, §1.4, §1.5, §2.1–§2.4, §3), [M3_Entry_Proposal.md](../M3_Entry_Proposal.md) (§3.2, §5.2).
-- **Stato:** implementazione e verifica locale completate (`400/400` CTest Release headless, `53/53` `[music_planner]`, 0 warning `/W4 /WX`); pronta per revisione incrociata (Claude) prima della PR verso `main`.
+- **Stato:** Giro 2 di revisione completato e verificato in locale (`403/403` CTest Release headless, `56/56` `[music_planner]`, `0` warning `/W4 /WX`); pronto per il Giro 2 della revisione incrociata (Claude) prima della PR verso `main`.
 
 ## 1. Perimetro e file toccati
 
@@ -12,7 +12,7 @@
   - `level_form_m3.h`, `level_form_m3.cpp`: parametrizzazione chiusa a `1 536` profili di `LevelFormM3_v1` (10 frasi, 40 battute `4/4`, `3 + 4 + 3` A–B–A′, `planLevelFormM3`).
   - `planning_horizon.h`, `planning_horizon.cpp`: validazione clock/metri gameplay (`[40, 300]` BPM, `<= 32` sedicesimi/battuta), orizzonti `shouldPlanPhrase` / `commitHorizonActivationEnd` / `tempoMapDispatchLeadFrames` e partizioni complementari commit/revoke (`D-M3-07`), usando esclusivamente le costanti/funzioni di `engine/core/sim_time.h`.
 - **Nuovo scenario CACP offline (`engine/cacp/`):**
-  - `level_form_m3_probe.h`, `level_form_m3_probe.cpp`: `runLevelFormM3Offline` (rifiuto esplicito dei seed `1..3`, comando `SetTempoMap` iniziale della sezione A a frame `0` prima di `Start` con epoch nello scheduler `intent.transportEpoch + 1ULL`, export WAV stereo 16-bit e manifest JSON RFC 8259 tramite `nlohmann::json`).
+  - `level_form_m3_probe.h`, `level_form_m3_probe.cpp`: `runLevelFormM3Offline` (rifiuto esplicito dei seed `1..3`, comando `SetTempoMap` iniziale della sezione A a frame `0` prima di `Start` con `initialTransportEpoch = 2ULL` passato a `planLevelFormM3`, export WAV stereo 16-bit, `tempo_ack_a`, contatori scheduler e manifest JSON RFC 8259 tramite `nlohmann::json`).
 - **Build di modulo e test:**
   - `engine/audio/CMakeLists.txt`, `engine/cacp/CMakeLists.txt`, `tests/CMakeLists.txt`.
   - `tests/unit/test_m3_music_bridge.cpp` (`[music_planner]`).
@@ -26,30 +26,36 @@
 
 1. **Epoch iniziale su `SetTempoMap` in `level_form_m3_probe.cpp`:** `AudioEngine` si inizializza a `120 BPM` (`transportEpoch = 1`). Per i profili di `LevelFormM3_v1` con sezione A diversa da `120 BPM` (come il seed `100`, `profileIndex = 1436`, coppia `(132, 150)` BPM), inviare solo `SetTempoMap` al confine B faceva fallire il controllo di allineamento beat del clock a `120 BPM`. È stato quindi inviato `SetTempoMap` per la sezione A a `targetSampleFrame = 0` prima di `Start` (portando A su `epoch = 2`, B su `epoch = 3`, A′ su `epoch = 4`, `Stop` su `epoch = 5`), mantenendo invariato `audio_engine.*`.
 2. **Confronto bit-esatto di `PhraseMusicContext` nei test:** `PhraseMusicContext` contiene byte di padding non garantiti identici attraverso ritorni per valore di `std::optional`; nel test falsificabile `AuthoredT3` (`tests/unit/test_m3_music_bridge.cpp`) il confronto usa `operator==` su tutti i campi della struct anziché `std::memcmp`.
+3. **Correzioni di Giro 2 (2026-12-14):**
+   - `DIF-M32E-05` (`planning_horizon.h`/`.cpp` + `test_m3_planning_horizon.cpp`): aggiunti `saturatingAudioCutFrame(nowFrame)` e `saturatingPatternCutFrame(nowFrame)` usando esclusivamente `core::audioCutFrame(0)` / `core::patternCutFrame(0)` e `core::saturatingAdd` (con branch `std::is_constant_evaluated()` per `constexpr`), applicati in `isAudioEventCommitted`, `isPatternCommitted`, `shouldPlanPhrase` e `commitHorizonActivationEnd`, eliminando l'helper duplicato in `planning_horizon.cpp` e coprendo i bordi presso `UINT64_MAX`.
+   - `Obs 4` (`planning_horizon.h`/`.cpp` + `music_pattern_bridge.cpp`): estratti `kTwoBarSlotMinSixteenthsPerBar`, `barsPerSlotForSixteenths`, `BarBeatAnchor` e `barBeatAnchor` in `planning_horizon.h`/`.cpp` ed eliminato il `beatAtBar` duplicato da `music_pattern_bridge.cpp`.
+   - `Obs 1 / Obs 2 / Obs 3` (`level_form_m3.*`, `level_form_m3_probe.*` + `test_m3_level_form.cpp`): aggiunto `initialTransportEpoch = 1ULL` a `planLevelFormM3` (`2ULL` da `runLevelFormM3Offline`, così `contexts`, `intents`, `noteOffs` e motore usano uniformemente `{2, 3, 4}`); aggiunto `fallbackPhraseCount` a `LevelFormM3PlanResult` con verifica `!tr.fallbackTriggered` per `valid`; aggiunti `tempoAckA`, `backpressureDrops`, `deferredScheduledEvents`, `droppedScheduledEvents` al manifest JSON.
+   - `DIF-M32E-01 / DIF-M32E-02 / DIF-M32E-03` (`tests/unit/`): oracolo indipendente sulle chiavi `MusicForm` (`100..106`) / `Harmony` di §1.5 su 5 seed e 2 policy; tabella completa delle 10 frasi di `LevelFormM3_v1`, `bHarmony ∈ {0, 1, 2}` e motivi AURA/base; copertura esplicita di tutti gli 11 gruppi di campi segnalati in `PhraseMusicContext` (inclusi soglia 8, `AuthoredT3` su tutti gli indici A/A′ e `FallbackKind::PadSustainOnly` → `isFallbackPhrase == false`).
 
-## 3. Evidenze di build, test e CACP (verificate da `verifier`, 2026-12-10)
+## 3. Evidenze di build, test e CACP (verificate da `verifier`, Giro 2, 2026-12-14)
 
 - **Build pulita & suite completa:**
   - Comando: `.\scripts\build.ps1 -Config Release -Test -Headless -WarningsAsErrors`
   - Esito: `0` warning (`/W4 /WX`), exit code `0`.
-  - CTest (`x64-release-headless`): **`400/400`** test passati (`0` falliti, `72.54 s`). Golden M2 invariati (`fixture-m2-4-v1` `0.009 s`, `A->B probe` `0.000 s`, `fixture_probe_v1` `2.199 s`, `planner_probe_v1` `0.140 s`).
+  - CTest (`x64-release-headless`): **`403/403`** test passati (`0` falliti, `57.41 s`). Golden M2 invariati (`fixture-m2-4-v1` `0.007 s`, `A->B probe` `0.000 s`, `fixture_probe_v1` `1.567 s`, `planner_probe_v1` `0.117 s`).
 - **Suite mirata `[music_planner]`:**
   - Comando: `.\build\x64-release\tests\cymatica_tests.exe "[music_planner]" -d yes`
-  - Esito: **`53/53`** test case passati (`1,724,432` asserzioni).
+  - Esito: **`56/56`** test case passati (`1,729,284` asserzioni).
   - Tempi M3.2e misurati:
-    - `NT-13` 100 seed (`100..199`, `[slow]`): `118.964 s`
-    - `NT-13` 1 536 profili (`0..1535`, `[slow]`): `1.382 s` (`1536/1536` impronte distinte, `0` furti Corpo ai confini, `maxVettoreMidi <= 86`)
-    - `NT-13` seed 100 WAV+manifest (`[slow]`): `0.693 s`
-    - `NT-16` slow→fast (`112->150`, `60->121` su metri `>= 6` sed./batt.): `0.736 s`
-    - `NT-16` constant-tempo (`40..300` BPM su `4/4`, `3/4`, `3/8`, `1/16`, `K_0 == 12` a `300 BPM 1/16`): `0.575 s`
-    - `LevelFormM3_v1` structure & bijection: `0.013 s`
-    - `NT-14` (isolamento stream, `slotChordChanges`, `AuthoredT3` falsificabile, `nextPhraseHasMusicalRest`): `0.005 s`
-    - `LevelFormM3_v1` determinism (seed 100): `0.002 s`
-    - `NT-16` validation, `NT-17` boundaries, `NT-17` rollback & realignment, reserved seeds `1..3` + JSON, `sixteenthOnsetMask`, grid/nullopt: `0.000 s` ciascuno.
+    - `NT-13` 100 seed (`100..199`, `[slow]`): `53.055 s`
+    - `NT-13` 1 536 profili (`0..1535`, `[slow]`): `1.067 s` (`1536/1536` impronte distinte, `fallbackPhraseCount == 0`, `0` furti Corpo ai confini, `maxVettoreMidi <= 86`)
+    - `NT-13` seed 100 WAV+manifest (`[slow]`): `0.554 s`
+    - `NT-16` slow→fast (`112->150`, `60->121` su metri `>= 6` sed./batt.): `0.551 s`
+    - `NT-16` constant-tempo (`40..300` BPM su `4/4`, `3/4`, `3/8`, `1/16`, `K_0 == 12` a `300 BPM 1/16`): `0.458 s`
+    - `DIF-M32E-01` (`NT-14`): `0.017 s`
+    - `LevelFormM3_v1` structure & bijection: `0.011 s`
+    - `DIF-M32E-02 & Obs 1/2`: `0.001 s`
+    - `LevelFormM3_v1` determinism (seed 100): `0.001 s`
+    - `DIF-M32E-03`, `DIF-M32E-05`, `NT-16` validation, `NT-17` boundaries, `NT-17` rollback & realignment, reserved seeds `1..3` + JSON, `sixteenthOnsetMask`, grid/nullopt: `0.000 s` ciascuno.
 - **Artefatto CACP seed `100`:**
   - WAV: `artifacts/cacp/level_form_m3_seed_100.wav` (SHA-256 `c2ad8c65574e14879e7d4a761859c991129521ad976311c13a3bb30892d966f2`)
-  - Manifest: `artifacts/cacp/level_form_m3_seed_100_manifest.json` (`verdict: "PASS"`, `profile.index = 1436`, `duration_seconds = 69.23633333333333`, `max_vettore_midi = 81`, `boundary_corpo_steals = 0`, `dropped_frames = 0`, `clipped_samples = 0`, `peak_dbfs = -4.3672285079956055`, `tempo_ack_b = Applied @ 1047272 epoch 3`, `tempo_ack_a_prime = Applied @ 2276072 epoch 4`, `stop_ack = Applied @ 3323344 epoch 5`).
-  - Ispezione multimodale (`verifier` su `audio/wav` via `read_file`): forma A–B–A′ nitida, transizioni e chiusura pulite senza click né clipping udibile.
+  - Manifest: `artifacts/cacp/level_form_m3_seed_100_manifest.json` (`verdict: "PASS"`, `profile.index = 1436`, `duration_seconds = 69.23633333333333`, `max_vettore_midi = 81`, `boundary_corpo_steals = 0`, `dropped_frames = 0`, `backpressure_drops = 0`, `deferred_scheduled_events = 0`, `dropped_scheduled_events = 0`, `clipped_samples = 0`, `peak_dbfs = -4.3672285079956055`, `tempo_ack_a = Applied @ 0 epoch 2`, `tempo_ack_b = Applied @ 1047272 epoch 3`, `tempo_ack_a_prime = Applied @ 2276072 epoch 4`, `stop_ack = Applied @ 3323344 epoch 5`).
+  - Ispezione multimodale (`verifier` su `audio/wav` via `read_file` al giro 1; WAV SHA-256 invariato al giro 2): forma A–B–A′ nitida, transizioni e chiusura pulite senza click né clipping udibile.
 
 ## 4. Stato delle Note Tecniche (M3.2e)
 

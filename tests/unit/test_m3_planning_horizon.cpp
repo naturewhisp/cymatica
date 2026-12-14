@@ -280,6 +280,52 @@ TEST_CASE("NT-17: exact commit/revoke boundary partitions with zero grey zone", 
     }
 }
 
+TEST_CASE("DIF-M32E-05: cut frames, partitions, and horizon helpers saturate cleanly near UINT64_MAX",
+          "[music_planner]") {
+    STATIC_CHECK(saturatingAudioCutFrame(UINT64_MAX) == UINT64_MAX);
+    STATIC_CHECK(saturatingPatternCutFrame(UINT64_MAX) == UINT64_MAX);
+    STATIC_CHECK(saturatingAudioCutFrame(UINT64_MAX - core::audioCutFrame(0ULL)) == UINT64_MAX);
+    STATIC_CHECK(saturatingPatternCutFrame(UINT64_MAX - core::kOperationalMarginFrames) == UINT64_MAX);
+
+    for (const std::uint64_t now : {
+             UINT64_MAX,
+             UINT64_MAX - 1ULL,
+             UINT64_MAX - core::kOperationalMarginFrames}) {
+        CAPTURE(now);
+        CHECK(saturatingPatternCutFrame(now) == UINT64_MAX);
+        CHECK(saturatingAudioCutFrame(now) == UINT64_MAX);
+    }
+
+    const std::uint64_t exactPatternSatBoundary = UINT64_MAX - core::kOperationalMarginFrames;
+    CHECK(saturatingPatternCutFrame(exactPatternSatBoundary - 1ULL) == UINT64_MAX - 1ULL);
+    CHECK(saturatingAudioCutFrame(exactPatternSatBoundary) == UINT64_MAX);
+
+    const std::uint64_t exactAudioSatBoundary = UINT64_MAX - core::audioCutFrame(0ULL);
+    CHECK(saturatingAudioCutFrame(exactAudioSatBoundary) == UINT64_MAX);
+    CHECK(saturatingAudioCutFrame(exactAudioSatBoundary - 1ULL) == UINT64_MAX - 1ULL);
+
+    for (const std::uint64_t frame : {0ULL, 48'000ULL, UINT64_MAX - 16'801ULL, UINT64_MAX - 1ULL}) {
+        CAPTURE(frame);
+        CHECK(isAudioEventCommitted(frame, UINT64_MAX));
+        CHECK_FALSE(isAudioEventRevocable(frame, UINT64_MAX));
+        CHECK(isPatternCommitted(frame, UINT64_MAX));
+        CHECK_FALSE(isPatternRevocable(frame, UINT64_MAX));
+    }
+    CHECK_FALSE(isAudioEventCommitted(UINT64_MAX, UINT64_MAX));
+    CHECK(isAudioEventRevocable(UINT64_MAX, UINT64_MAX));
+    CHECK_FALSE(isPatternCommitted(UINT64_MAX, UINT64_MAX));
+    CHECK(isPatternRevocable(UINT64_MAX, UINT64_MAX));
+
+    const auto clockOpt = MusicClock::create(core::kSampleRate, makeGameplayTempoMap(4U, 4U, 120U));
+    REQUIRE(clockOpt.has_value());
+    const auto pm = computePhraseSlotMetrics(*clockOpt, 4U);
+    REQUIRE(pm.has_value());
+    CHECK(shouldPlanPhrase(UINT64_MAX, *pm, pm->maxSlotDurationFrames));
+    CHECK(shouldPlanPhrase(exactPatternSatBoundary, *pm, pm->maxSlotDurationFrames));
+    CHECK(commitHorizonActivationEnd(UINT64_MAX, 96'000ULL, 192'000ULL) == UINT64_MAX);
+    CHECK(commitHorizonActivationEnd(exactPatternSatBoundary, 96'000ULL, 192'000ULL) == UINT64_MAX);
+}
+
 TEST_CASE("NT-17: unforeseen SetTempoMap revokes >= audioCutFrame, keeps < audioCutFrame invariant, restores planner checkpoint, and realigns PhraseMusicContext",
           "[music_planner]") {
     SECTION("Full planner + scheduler + PhraseMusicContext rollback and realignment at phrase boundary cut") {

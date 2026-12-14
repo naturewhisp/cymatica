@@ -150,9 +150,10 @@ TEST_CASE("runLevelFormM3Offline rejects reserved seeds 1..3 and emits valid RFC
     sample.wavFilePath = "C:\\cymatica\\artifacts\\cacp\\level_form_m3_seed_100.wav";
     sample.manifestFilePath = "C:\\cymatica\\artifacts\\cacp\\level_form_m3_seed_100_manifest.json";
     sample.contentFingerprintHex = "0123456789abcdef";
-    sample.tempoAckB = {2ULL, AudioCommandStatus::Applied, 1000ULL, 2ULL};
-    sample.tempoAckAPrime = {3ULL, AudioCommandStatus::Applied, 2000ULL, 3ULL};
-    sample.stopAck = {4ULL, AudioCommandStatus::Applied, 3000ULL, 3ULL};
+    sample.tempoAckA = {5ULL, AudioCommandStatus::Applied, 0ULL, 2ULL};
+    sample.tempoAckB = {2ULL, AudioCommandStatus::Applied, 1000ULL, 3ULL};
+    sample.tempoAckAPrime = {3ULL, AudioCommandStatus::Applied, 2000ULL, 4ULL};
+    sample.stopAck = {4ULL, AudioCommandStatus::Applied, 3000ULL, 5ULL};
 
     const std::string sampleJson = sample.toJson();
     const auto parsedSample = nlohmann::json::parse(sampleJson);
@@ -160,9 +161,177 @@ TEST_CASE("runLevelFormM3Offline rejects reserved seeds 1..3 and emits valid RFC
     CHECK(parsedSample.at("scenario") == "level_form_m3");
     CHECK(parsedSample.at("verdict") == "PASS");
     CHECK(parsedSample.at("wav_file_path") == "C:\\cymatica\\artifacts\\cacp\\level_form_m3_seed_100.wav");
+    CHECK(parsedSample.at("tempo_ack_a").at("status") == "Applied");
     CHECK(parsedSample.at("tempo_ack_b").at("status") == "Applied");
     CHECK(parsedSample.at("tempo_ack_a_prime").at("status") == "Applied");
     CHECK(parsedSample.at("stop_ack").at("status") == "Applied");
+    CHECK(parsedSample.at("backpressure_drops").get<std::uint64_t>() == 0ULL);
+    CHECK(parsedSample.at("deferred_scheduled_events").get<std::uint64_t>() == 0ULL);
+    CHECK(parsedSample.at("dropped_scheduled_events").get<std::uint64_t>() == 0ULL);
+}
+
+TEST_CASE("DIF-M32E-02 & Obs 1/2: full 10-phrase LevelFormM3_v1 parameter table, B harmonies, motifs, and transportEpoch alignment",
+          "[music_planner]") {
+    constexpr std::array<std::uint32_t, kLevelFormM3PhraseCount> kExpectedSections{0U, 0U, 0U, 1U, 1U, 1U, 1U, 2U, 2U, 2U};
+    constexpr std::array<std::uint32_t, kLevelFormM3PhraseCount> kExpectedPhraseInSec{0U, 1U, 2U, 0U, 1U, 2U, 3U, 0U, 1U, 2U};
+    constexpr std::array<std::uint32_t, kLevelFormM3PhraseCount> kExpectedStartBar{0U, 4U, 8U, 12U, 16U, 20U, 24U, 28U, 32U, 36U};
+    constexpr std::array<std::uint32_t, kLevelFormM3PhraseCount> kExpectedTablePhrase{0U, 2U, 7U, 8U, 10U, 13U, 15U, 16U, 21U, 23U};
+    constexpr std::array<float, 3> kExpectedBassVel{0.85f, 0.7904081343438277f, 0.8036633091043935f};
+
+    for (const bool aPrimePulsoRest : {false, true}) {
+        for (const std::uint8_t bDisp : {std::uint8_t{2U}, std::uint8_t{3U}}) {
+            for (const bool useT3 : {false, true}) {
+                LevelFormM3Profile p{};
+                p.tempoPairIndex = 1U; // (120, 140)
+                p.tonicPairIndex = 0U; // (62, 55)
+                p.aPrimePulsoRest = aPrimePulsoRest;
+                p.bDisplacementSteps = bDisp;
+                p.useAuthoredT3 = useT3;
+                p.bHarmony = 0U;
+
+                const auto clockOpt = makeLevelFormM3Clock(p);
+                REQUIRE(clockOpt.has_value());
+                const MusicClock& clock = *clockOpt;
+                const auto phrases = makeLevelFormM3Phrases(clock, p);
+
+                const std::uint64_t expectedCrossAB = clock.frameAtBeat(12ULL * 4ULL + 1ULL);
+                const std::uint64_t expectedCrossBAPrime = clock.frameAtBeat(28ULL * 4ULL + 1ULL);
+
+                for (std::size_t g = 0; g < kLevelFormM3PhraseCount; ++g) {
+                    CAPTURE(aPrimePulsoRest, bDisp, useT3, g);
+                    const PhrasePlan& ph = phrases[g];
+                    const std::uint32_t sec = kExpectedSections[g];
+                    CHECK(ph.sectionIndex == sec);
+                    CHECK(ph.phraseIndex == kExpectedPhraseInSec[g]);
+                    CHECK(ph.startBar == kExpectedStartBar[g]);
+                    CHECK(ph.barCount == 4U);
+
+                    constexpr std::array<float, kLevelFormM3PhraseCount> kBaseTensions{
+                        0.20f, 0.35f, 0.45f, 0.55f, 0.70f, 0.65f, 0.50f, 0.35f, 0.45f, 0.20f
+                    };
+                    const float expectedTension = (g == 8U && aPrimePulsoRest) ? 0.25f : kBaseTensions[g];
+                    CHECK(ph.targetTension == expectedTension);
+
+                    CHECK(ph.maskTrama == (g == 0U || g == 4U || g == 7U));
+                    CHECK(ph.maskPulso == (g == 8U && aPrimePulsoRest));
+
+                    const BassMode expectedBass =
+                        (g == 0U) ? BassMode::None
+                                  : ((g == 1U || g == 4U || g == 5U || g == 8U) ? BassMode::Cells : BassMode::Pedal);
+                    CHECK(ph.bassMode == expectedBass);
+                    CHECK(ph.bassCopyPairFrom == (g == 8U ? 1 : -1));
+                    CHECK(ph.bassPhraseNumber == g);
+                    CHECK(ph.bassVelocity == kExpectedBassVel[sec]);
+                    const double expectedBassBarSec = (sec == 1U) ? (240.0 / 140.0) : (240.0 / 120.0);
+                    CHECK(ph.bassBarSeconds == expectedBassBarSec);
+
+                    const CandidateRecipeSet expectedRecipe =
+                        (sec == 0U) ? CandidateRecipeSet::Standard
+                                    : ((sec == 1U) ? CandidateRecipeSet::ContrastB : CandidateRecipeSet::RepriseAPrime);
+                    CHECK(ph.recipeSet == expectedRecipe);
+                    CHECK(ph.melodyFollowsChords);
+                    CHECK(ph.melodySource == (useT3 ? MelodySource::AuthoredT3 : MelodySource::Generator));
+                    CHECK(ph.melodyTablePhrase == kExpectedTablePhrase[g]);
+
+                    const MetricState expectedMetric =
+                        (g == 4U) ? MetricState::Spostato : ((g == 5U) ? MetricState::Ritorno : MetricState::Ancorato);
+                    CHECK(ph.metricState == expectedMetric);
+                    CHECK(ph.pulsoDisplacementSteps == (g == 4U ? static_cast<std::int32_t>(bDisp) : 0));
+
+                    const MotifSource expectedMotifSrc =
+                        (g == 7U) ? MotifSource::RecallSectionOpening
+                                  : ((g == 1U || g == 4U || g == 5U || g == 8U) ? MotifSource::PreviousWinner
+                                                                                : MotifSource::SectionBase);
+                    CHECK(ph.motifSource == expectedMotifSrc);
+                    CHECK(ph.recallSection == 0U);
+
+                    const CadenceGoal expectedCadence =
+                        (g == 2U || g == 6U) ? CadenceGoal::ContrastShift
+                                             : ((g == 9U) ? CadenceGoal::ModalResolution : CadenceGoal::Sustain);
+                    CHECK(ph.cadenceGoal == expectedCadence);
+                    CHECK(ph.delayCorpoOnsetByOneBeat == (g == 3U || g == 7U));
+                    CHECK(ph.isCrossSectionPadPhrase == (g == 2U || g == 6U));
+                    if (g == 2U) {
+                        CHECK(ph.crossSectionNoteOffFrame == expectedCrossAB);
+                    } else if (g == 6U) {
+                        CHECK(ph.crossSectionNoteOffFrame == expectedCrossBAPrime);
+                    } else {
+                        CHECK(ph.crossSectionNoteOffFrame == 0ULL);
+                    }
+                    CHECK(ph.releaseLeadFrames == (g == 9U ? kFixtureM24V1ReleaseLeadFrames : 0ULL));
+                }
+            }
+        }
+    }
+
+    // Section B harmonies for bHarmony in {0, 1, 2}
+    for (const std::uint8_t bHarm : {std::uint8_t{0U}, std::uint8_t{1U}, std::uint8_t{2U}}) {
+        CAPTURE(bHarm);
+        LevelFormM3Profile p{};
+        p.bHarmony = bHarm;
+        const auto clockOpt = makeLevelFormM3Clock(p);
+        REQUIRE(clockOpt.has_value());
+        const auto phrases = makeLevelFormM3Phrases(*clockOpt, p);
+
+        if (bHarm == 0U) {
+            for (std::size_t g = 3U; g <= 6U; ++g) {
+                CHECK(phrases[g].chords[0].rootDegree == 0);
+                CHECK(phrases[g].chords[1].rootDegree == 5);
+                CHECK(phrases[g].chords[2].rootDegree == 6);
+                CHECK(phrases[g].chords[3].rootDegree == 0);
+                CHECK(phrases[g].chords[3].thirdChromaticOffset == 0);
+            }
+        } else {
+            const std::int8_t expectedLeadTone = (bHarm == 2U) ? std::int8_t{1} : std::int8_t{0};
+            for (std::size_t g = 3U; g <= 5U; ++g) {
+                CHECK(phrases[g].chords[0].rootDegree == 0);
+                CHECK(phrases[g].chords[1].rootDegree == 5);
+                CHECK(phrases[g].chords[2].rootDegree == 3);
+                CHECK(phrases[g].chords[3].rootDegree == 4);
+                CHECK(phrases[g].chords[3].thirdChromaticOffset == expectedLeadTone);
+            }
+            CHECK(phrases[6].chords[0].rootDegree == 0);
+            CHECK(phrases[6].chords[1].rootDegree == 3);
+            CHECK(phrases[6].chords[2].rootDegree == 4);
+            CHECK(phrases[6].chords[2].thirdChromaticOffset == expectedLeadTone);
+            CHECK(phrases[6].chords[3].rootDegree == 0);
+            CHECK(phrases[6].chords[3].openPadSustain);
+        }
+    }
+
+    // AURA vs authored section motifs
+    for (const bool auraA : {false, true}) {
+        for (const bool auraB : {false, true}) {
+            LevelFormM3Profile p{};
+            p.auraMotifA = auraA;
+            p.auraMotifB = auraB;
+            const FormPlan form = makeLevelFormM3Form(p);
+            CHECK(form.sections[0].sectionMotif ==
+                  (auraA ? MusicPlanner::makeDorianAuraMotif() : MusicPlanner::makeDorianBaseMotif()));
+            CHECK(form.sections[1].sectionMotif ==
+                  (auraB ? MusicPlanner::makeAeolianAuraMotif() : MusicPlanner::makeAeolianBaseMotif()));
+            CHECK(form.sections[2].sectionMotif ==
+                  (auraA ? MusicPlanner::makeDorianAuraMotif() : MusicPlanner::makeDorianBaseMotif()));
+        }
+    }
+
+    // Obs 1 & Obs 2: initialTransportEpoch == 2 aligns contexts, intents, and noteOffs to {2, 3, 4} with 0 fallbacks
+    const LevelFormM3Profile prof = drawLevelFormM3Profile(100ULL);
+    const LevelFormM3PlanResult plan = planLevelFormM3(100ULL, prof, kPlannerPolicyVersion, 2ULL);
+    REQUIRE(plan.valid);
+    CHECK(plan.fallbackPhraseCount == 0U);
+    for (std::size_t i = 0; i < kLevelFormM3PhraseCount; ++i) {
+        const std::uint64_t expectedEpoch = 2ULL + plan.phrases[i].sectionIndex;
+        CHECK(plan.contexts[i].transportEpoch == expectedEpoch);
+        CHECK_FALSE(plan.traces[i].fallbackTriggered);
+        for (const auto& intent : plan.intentsPerPhrase[i]) {
+            CHECK(intent.transportEpoch == expectedEpoch);
+        }
+    }
+    for (const auto& off : plan.noteOffs) {
+        CHECK(off.transportEpoch >= 2ULL);
+        CHECK(off.transportEpoch <= 4ULL);
+    }
 }
 
 TEST_CASE("NT-13: all 1536 LevelFormM3_v1 profiles yield 1536 distinct fingerprints, 0 boundary Corpo Rule-2 steals, and Vettore <= MIDI 86",
@@ -173,6 +342,7 @@ TEST_CASE("NT-13: all 1536 LevelFormM3_v1 profiles yield 1536 distinct fingerpri
         const LevelFormM3PlanResult plan = planLevelFormM3(100ULL, profile);
         CAPTURE(idx);
         REQUIRE(plan.valid);
+        CHECK(plan.fallbackPhraseCount == 0U);
         CHECK(plan.durationSeconds >= 60.0);
         CHECK(plan.durationSeconds <= 90.0);
         CHECK(plan.boundaryCorpoRule2Steals == 0U);
@@ -208,9 +378,13 @@ TEST_CASE("NT-13: 100 seeds (100..199) satisfy duration, SetTempoMap Applied, an
         REQUIRE(res.passed);
         CHECK(res.durationSeconds >= 60.0);
         CHECK(res.durationSeconds <= 90.0);
+        CHECK(res.tempoAckA.status == AudioCommandStatus::Applied);
         CHECK(res.tempoAckB.status == AudioCommandStatus::Applied);
         CHECK(res.tempoAckAPrime.status == AudioCommandStatus::Applied);
         CHECK(res.stopAck.status == AudioCommandStatus::Applied);
+        CHECK(res.backpressureDrops == 0ULL);
+        CHECK(res.deferredScheduledEvents == 0ULL);
+        CHECK(res.droppedScheduledEvents == 0ULL);
         CHECK(res.boundaryCorpoRule2Steals == 0U);
         CHECK(res.maxVettoreMidi <= 86);
         CHECK(res.droppedFrames == 0ULL);
@@ -228,9 +402,13 @@ TEST_CASE("NT-13: seed 100 generates valid WAV and RFC 8259 manifest in artifact
     REQUIRE(res.manifestWriteSuccess);
     CHECK(res.droppedFrames == 0ULL);
     CHECK(res.clippedSamples == 0U);
+    CHECK(res.tempoAckA.status == AudioCommandStatus::Applied);
     CHECK(res.tempoAckB.status == AudioCommandStatus::Applied);
     CHECK(res.tempoAckAPrime.status == AudioCommandStatus::Applied);
     CHECK(res.stopAck.status == AudioCommandStatus::Applied);
+    CHECK(res.backpressureDrops == 0ULL);
+    CHECK(res.deferredScheduledEvents == 0ULL);
+    CHECK(res.droppedScheduledEvents == 0ULL);
     CHECK(res.boundaryCorpoRule2Steals == 0U);
     CHECK(res.maxVettoreMidi <= 86);
     CHECK_FALSE(res.wavSha256.empty());
@@ -250,8 +428,16 @@ TEST_CASE("NT-13: seed 100 generates valid WAV and RFC 8259 manifest in artifact
     CHECK(manifest.at("clipped_samples").get<std::uint32_t>() == 0U);
     CHECK(manifest.at("boundary_corpo_steals").get<std::uint32_t>() == 0U);
     CHECK(manifest.at("max_vettore_midi").get<std::int32_t>() <= 86);
+    CHECK(manifest.at("tempo_ack_a").at("status") == "Applied");
+    CHECK(manifest.at("tempo_ack_a").at("sample_frame").get<std::uint64_t>() == 0ULL);
+    CHECK(manifest.at("tempo_ack_a").at("transport_epoch").get<std::uint64_t>() == 2ULL);
     CHECK(manifest.at("tempo_ack_b").at("status") == "Applied");
+    CHECK(manifest.at("tempo_ack_b").at("transport_epoch").get<std::uint64_t>() == 3ULL);
     CHECK(manifest.at("tempo_ack_a_prime").at("status") == "Applied");
+    CHECK(manifest.at("tempo_ack_a_prime").at("transport_epoch").get<std::uint64_t>() == 4ULL);
     CHECK(manifest.at("stop_ack").at("status") == "Applied");
+    CHECK(manifest.at("backpressure_drops").get<std::uint64_t>() == 0ULL);
+    CHECK(manifest.at("deferred_scheduled_events").get<std::uint64_t>() == 0ULL);
+    CHECK(manifest.at("dropped_scheduled_events").get<std::uint64_t>() == 0ULL);
     CHECK(manifest.at("wav_sha256") == res.wavSha256);
 }

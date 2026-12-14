@@ -307,7 +307,8 @@ std::array<PhrasePlan, kLevelFormM3PhraseCount> makeLevelFormM3Phrases(
 LevelFormM3PlanResult planLevelFormM3(
     std::uint64_t runSeed,
     const LevelFormM3Profile& profile,
-    core::PolicyVersionId policy) {
+    core::PolicyVersionId policy,
+    std::uint64_t initialTransportEpoch) {
     LevelFormM3PlanResult result{};
     result.profile = normalizeProfile(profile);
     result.form = makeLevelFormM3Form(result.profile);
@@ -338,7 +339,7 @@ LevelFormM3PlanResult planLevelFormM3(
     planner.setFormPlan(result.form);
 
     for (std::uint32_t i = 0; i < kLevelFormM3PhraseCount; ++i) {
-        const std::uint64_t epoch = static_cast<std::uint64_t>(result.phrases[i].sectionIndex) + 1ULL;
+        const std::uint64_t epoch = initialTransportEpoch + static_cast<std::uint64_t>(result.phrases[i].sectionIndex);
         planner.planPhrase(result.phrases[i], clock, 0ULL, epoch, result.intentsPerPhrase[i], nullptr);
     }
 
@@ -347,7 +348,10 @@ LevelFormM3PlanResult planLevelFormM3(
 
     bool allPlansOk = (result.traces.size() == kLevelFormM3PhraseCount);
     for (const auto& tr : result.traces) {
-        if (tr.planViolation != HardConstraintViolation::None) {
+        if (tr.fallbackTriggered) {
+            ++result.fallbackPhraseCount;
+        }
+        if (tr.planViolation != HardConstraintViolation::None || tr.fallbackTriggered) {
             allPlansOk = false;
         }
     }
@@ -375,7 +379,7 @@ LevelFormM3PlanResult planLevelFormM3(
                 .nextPhrase = (i + 1U < kLevelFormM3PhraseCount) ? &result.phrases[i + 1U] : nullptr,
                 .globalPhraseIndex = i,
                 .isFirstPhraseWithTrama = isFirstTrama,
-                .transportEpoch = static_cast<std::uint64_t>(ph.sectionIndex) + 1ULL
+                .transportEpoch = initialTransportEpoch + static_cast<std::uint64_t>(ph.sectionIndex)
             };
             const std::optional<core::PhraseMusicContext> ctx = buildPhraseMusicContext(ctxInput);
             if (ctx.has_value()) {

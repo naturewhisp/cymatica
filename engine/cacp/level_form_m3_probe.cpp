@@ -72,10 +72,14 @@ std::string LevelFormM3ProbeResult::toJson() const {
         {"content_fingerprint_hex", contentFingerprintHex},
         {"max_vettore_midi", maxVettoreMidi},
         {"boundary_corpo_steals", boundaryCorpoRule2Steals},
+        {"tempo_ack_a", ackJson(tempoAckA)},
         {"tempo_ack_b", ackJson(tempoAckB)},
         {"tempo_ack_a_prime", ackJson(tempoAckAPrime)},
         {"stop_ack", ackJson(stopAck)},
         {"dropped_frames", droppedFrames},
+        {"backpressure_drops", backpressureDrops},
+        {"deferred_scheduled_events", deferredScheduledEvents},
+        {"dropped_scheduled_events", droppedScheduledEvents},
         {"clipped_samples", clippedSamples},
         {"peak_dbfs", std::isfinite(peakDbfs) ? json(peakDbfs) : json(nullptr)},
         {"wav_file_path", wavFilePath},
@@ -105,7 +109,8 @@ LevelFormM3ProbeResult runLevelFormM3Offline(
     result.profile = profile;
     result.profileIndex = audio::levelFormM3ProfileIndex(profile);
 
-    const audio::LevelFormM3PlanResult plan = audio::planLevelFormM3(runSeed, profile);
+    const audio::LevelFormM3PlanResult plan =
+        audio::planLevelFormM3(runSeed, profile, audio::kPlannerPolicyVersion, 2ULL);
     result.profile = plan.profile;
     result.profileIndex = audio::levelFormM3ProfileIndex(plan.profile);
     result.durationSeconds = plan.durationSeconds;
@@ -149,11 +154,11 @@ LevelFormM3ProbeResult runLevelFormM3Offline(
     });
     for (const auto& phraseIntents : plan.intentsPerPhrase) {
         for (const auto& intent : phraseIntents) {
-            scheduler.scheduleIntent(intent, intent.transportEpoch + 1ULL);
+            scheduler.scheduleIntent(intent, intent.transportEpoch);
         }
     }
     for (const auto& off : plan.noteOffs) {
-        scheduler.scheduleNoteOff(off.eventId, off.role, off.sampleFrame, off.transportEpoch + 1ULL);
+        scheduler.scheduleNoteOff(off.eventId, off.role, off.sampleFrame, off.transportEpoch);
     }
 
     const std::uint64_t boundaryB = plan.sectionBoundariesFrames.boundaryB;
@@ -195,7 +200,6 @@ LevelFormM3ProbeResult runLevelFormM3Offline(
     bool sentTempoAPrime = false;
     bool sentStop = false;
     bool captureContinuous = true;
-    audio::AudioCommandAck tempoAckA{};
 
     for (std::uint64_t tick = 0ULL; tick < totalTicks; ++tick) {
         const std::uint64_t currentFrame = tick * kFramesPerTick;
@@ -241,7 +245,7 @@ LevelFormM3ProbeResult runLevelFormM3Offline(
         audio::AudioCommandAck ack{};
         while (engine.pollAck(ack)) {
             if (ack.commandId == 5ULL) {
-                tempoAckA = ack;
+                result.tempoAckA = ack;
             } else if (ack.commandId == 2ULL) {
                 result.tempoAckB = ack;
             } else if (ack.commandId == 3ULL) {
@@ -256,7 +260,8 @@ LevelFormM3ProbeResult runLevelFormM3Offline(
     result.droppedFrames = probe.droppedFrames();
     result.droppedScheduledEvents = engine.droppedScheduledEvents();
     result.deferredScheduledEvents = engine.deferredScheduledEvents();
-    result.schedulerBackpressureDrops = scheduler.backpressureDrops();
+    result.backpressureDrops = scheduler.backpressureDrops();
+    result.schedulerBackpressureDrops = result.backpressureDrops;
 
     engine.detachAudioProbe();
     engine.shutdown();
@@ -279,9 +284,9 @@ LevelFormM3ProbeResult runLevelFormM3Offline(
     result.peakAmplitude = maxAmp;
     result.peakDbfs = (maxAmp > 0.0f) ? (20.0f * std::log10(maxAmp)) : -120.0f;
 
-    const bool tempoAOk = tempoAckA.status == audio::AudioCommandStatus::Applied &&
-                          tempoAckA.sampleFrame == 0ULL &&
-                          tempoAckA.transportEpoch == 2ULL;
+    const bool tempoAOk = result.tempoAckA.status == audio::AudioCommandStatus::Applied &&
+                          result.tempoAckA.sampleFrame == 0ULL &&
+                          result.tempoAckA.transportEpoch == 2ULL;
     const bool tempoBOk = result.tempoAckB.status == audio::AudioCommandStatus::Applied &&
                           result.tempoAckB.sampleFrame == boundaryB &&
                           result.tempoAckB.transportEpoch == 3ULL;
@@ -294,7 +299,7 @@ LevelFormM3ProbeResult runLevelFormM3Offline(
                            result.totalCapturedFrames == result.requestedSampleFrames;
     const bool schedulingOk = result.droppedScheduledEvents == 0ULL &&
                               result.deferredScheduledEvents == 0ULL &&
-                              result.schedulerBackpressureDrops == 0ULL;
+                              result.backpressureDrops == 0ULL;
     const bool signalOk = finiteOk && result.clippedSamples == 0U && result.peakAmplitude < 1.0f;
     const bool durationOk = result.durationSeconds >= 60.0 && result.durationSeconds <= 90.0;
     const bool registerOk = result.maxVettoreMidi <= 86;

@@ -3,12 +3,28 @@
 #include "music_clock.h"
 #include "phrase_music_context.h"
 #include "sim_time.h"
+#include "unsigned_math.h"
 
 #include <cstdint>
+#include <limits>
 #include <optional>
+#include <type_traits>
 
 // Planning horizons, gameplay clock/meter validation, and commit/revoke partitions (D-M3-07).
 namespace cymatica::audio {
+
+inline constexpr std::uint32_t kTwoBarSlotMinSixteenthsPerBar = 8U;
+
+[[nodiscard]] constexpr std::uint8_t barsPerSlotForSixteenths(std::uint32_t minSixteenthsPerBar) noexcept {
+    return (minSixteenthsPerBar >= kTwoBarSlotMinSixteenthsPerBar) ? 2U : 4U;
+}
+
+struct BarBeatAnchor {
+    std::uint64_t beat{0};
+    TempoMap tempoMap{};
+};
+
+[[nodiscard]] BarBeatAnchor barBeatAnchor(const MusicClock& clock, std::uint64_t bar) noexcept;
 
 enum class GameplayClockStatus : std::uint8_t {
     Ok = 0,
@@ -60,9 +76,29 @@ struct PhraseSlotMetrics {
     std::uint64_t maxActiveQueuedSlotDurationFrames
 ) noexcept;
 
+[[nodiscard]] constexpr std::uint64_t saturatingAudioCutFrame(std::uint64_t nowFrame) noexcept {
+    constexpr std::uint64_t lead = core::audioCutFrame(0);
+    if (std::is_constant_evaluated()) {
+        return lead > (std::numeric_limits<std::uint64_t>::max)() - nowFrame
+            ? (std::numeric_limits<std::uint64_t>::max)()
+            : nowFrame + lead;
+    }
+    return core::saturatingAdd(nowFrame, lead);
+}
+
+[[nodiscard]] constexpr std::uint64_t saturatingPatternCutFrame(std::uint64_t nowFrame) noexcept {
+    constexpr std::uint64_t lead = core::patternCutFrame(0);
+    if (std::is_constant_evaluated()) {
+        return lead > (std::numeric_limits<std::uint64_t>::max)() - nowFrame
+            ? (std::numeric_limits<std::uint64_t>::max)()
+            : nowFrame + lead;
+    }
+    return core::saturatingAdd(nowFrame, lead);
+}
+
 // Complementary commit/revoke partitions with no grey zone (D-M3-07, spec §14.1).
 [[nodiscard]] constexpr bool isAudioEventCommitted(std::uint64_t sampleFrame, std::uint64_t nowFrame) noexcept {
-    return sampleFrame < core::audioCutFrame(nowFrame);
+    return sampleFrame < saturatingAudioCutFrame(nowFrame);
 }
 
 [[nodiscard]] constexpr bool isAudioEventRevocable(std::uint64_t sampleFrame, std::uint64_t nowFrame) noexcept {
@@ -70,7 +106,7 @@ struct PhraseSlotMetrics {
 }
 
 [[nodiscard]] constexpr bool isPatternCommitted(std::uint64_t exposeFrame, std::uint64_t nowFrame) noexcept {
-    return exposeFrame < core::patternCutFrame(nowFrame);
+    return exposeFrame < saturatingPatternCutFrame(nowFrame);
 }
 
 [[nodiscard]] constexpr bool isPatternRevocable(std::uint64_t exposeFrame, std::uint64_t nowFrame) noexcept {

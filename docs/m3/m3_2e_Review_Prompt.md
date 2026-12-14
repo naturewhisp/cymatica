@@ -53,7 +53,28 @@ $env:CYMATICA_DEPS_SRC = 'C:\Users\dendo\Documents\GitHub\cymatica-wt\deps'
 .\build\x64-release\tests\cymatica_tests.exe "[music_planner]" -d yes
 ```
 
-Atteso: build con 0 warning `/W4 /WX`, CTest `400/400`, `[music_planner]` `53/53`, WAV + manifest seed `100` validi in `artifacts/cacp/`.
+Atteso: build con 0 warning `/W4 /WX`, CTest `403/403`, `[music_planner]` `56/56`, WAV + manifest seed `100` validi in `artifacts/cacp/`.
+
+## Giro 2 (2026-12-14)
+
+Il giro 1 è terminato **NON OK**; le correzioni richieste sui difetti (`DIF-M32E-01`, `DIF-M32E-02`, `DIF-M32E-03`, `DIF-M32E-05`) e sulle osservazioni non bloccanti (`Obs 1..4`) sono state applicate e committate su `m3/music` (vedi [`docs/m3/music.md`](music.md) §2 e §3).
+
+Cosa ricontrollare su `git diff 3337f2d..m3/music` (e sullo stato finale `git diff main...m3/music`):
+
+1. **`DIF-M32E-05` (saturazione cut frame in `planning_horizon.*` e test):**
+   - `engine/audio/planning_horizon.h` include `"unsigned_math.h"`, definisce `saturatingAudioCutFrame` e `saturatingPatternCutFrame` derivandoli solo da `core::audioCutFrame(0)` / `core::patternCutFrame(0)` (`sim_time.h`) senza duplicare costanti, e li usa in `isAudioEventCommitted`, `isPatternCommitted`, `shouldPlanPhrase` e `commitHorizonActivationEnd` (rimosso l'helper duplicato in `planning_horizon.cpp`).
+   - `tests/unit/test_m3_planning_horizon.cpp` verifica le soglie di saturazione presso `UINT64_MAX`, la partizione complementare e l'assenza di overflow in `shouldPlanPhrase` / `commitHorizonActivationEnd`.
+2. **`Obs 4` (rimozione duplicazione `beatAtBar` e soglia `8`):**
+   - `engine/audio/planning_horizon.h`/`.cpp` espongono `kTwoBarSlotMinSixteenthsPerBar`, `barsPerSlotForSixteenths`, `BarBeatAnchor` e `barBeatAnchor(clock, bar)`.
+   - `engine/audio/music_pattern_bridge.cpp` include `planning_horizon.h`, rimuove `beatAtBar` e riusa `barBeatAnchor` e `barsPerSlotForSixteenths`.
+3. **`Obs 1`, `Obs 2`, `Obs 3` (`level_form_m3.*`, `level_form_m3_probe.*`):**
+   - `planLevelFormM3(..., initialTransportEpoch = 1ULL)` propaga `initialTransportEpoch + sectionIndex` sia a `planner.planPhrase(...)` sia a `ctxInput.transportEpoch`; `runLevelFormM3Offline` chiama `planLevelFormM3(..., 2ULL)` e schedula direttamente `intent.transportEpoch` / `off.transportEpoch` (`{2, 3, 4}`).
+   - `LevelFormM3PlanResult::fallbackPhraseCount` conta i fallback e `result.valid` richiede `!tr.fallbackTriggered`.
+   - `LevelFormM3ProbeResult` e il manifest JSON includono `tempo_ack_a`, `backpressure_drops`, `deferred_scheduled_events`, `dropped_scheduled_events`.
+4. **`DIF-M32E-01`, `DIF-M32E-02`, `DIF-M32E-03` (copertura test):**
+   - `tests/unit/test_m3_music_bridge.cpp`: oracolo indipendente delle chiavi §1.5 (`MusicForm` `100..106` e `Harmony`) su `{100, 101, 123, 150, 199}` e due policy; asserzioni su tutti gli 11 punti di `PhraseMusicContext` (soglia 8 su `7/16`, `2/4`, `3/8`, `5/8`; `roleMeanVelocityMilli`; `bassMode`; `isFirstPhraseWithTrama`; `targetTensionMilli`; `displacementSixteenths`; `cadenceGoal` / `metricState`; `motifContourSign`; `isPulsoMasked`; tutti gli indici A/A′ di `AuthoredT3`; `FallbackKind::PadSustainOnly` vs `SilentRecovery`).
+   - `tests/unit/test_m3_level_form.cpp`: tabella completa 10 frasi §1.4, accordi B per `bHarmony ∈ {0, 1, 2}`, motivi AURA/base, verifiche su `transportEpoch`, `fallbackPhraseCount == 0` sui 1 536 profili, `tempo_ack_a` e contatori scheduler nel manifest.
+5. Eventuali nuovi difetti partono da `DIF-M32E-06`.
 
 ## Formato della risposta
 

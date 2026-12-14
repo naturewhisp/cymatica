@@ -100,12 +100,14 @@ struct LevelFormM3PlanResult {
     double durationSeconds{0.0};
     std::int32_t maxVettoreMidi{0};
     std::uint32_t boundaryCorpoRule2Steals{0};
+    std::uint32_t fallbackPhraseCount{0};
     LevelFormM3SectionBoundaries sectionBoundariesFrames{};
 };
 
 [[nodiscard]] LevelFormM3PlanResult planLevelFormM3(
     std::uint64_t runSeed,
     const LevelFormM3Profile& profile,
-    core::PolicyVersionId policy = kPlannerPolicyVersion);
+    core::PolicyVersionId policy = kPlannerPolicyVersion,
+    std::uint64_t initialTransportEpoch = 1ULL);
 
 } // namespace cymatica::audio
