@@ -104,4 +104,4 @@
 - **Chi:** pacchetto preparato dalla chat di coordinamento (Claude), su richiesta del titolare. Chi ha scritto la musica non lo prepara e non lo ascolta.
 - **Pre-registrazione:** [documento](../research/M3_2e_Listening_Preregistration.md), SHA-256 (LF) `03d631ea5eec02ea70a1553851e0266f4730e701eea6a413849a07932ac3c934`, scritta prima dell'ascolto.
 - **Contenuto:** due brani interi (seed `100` e `102`) e sei coppie brevi, con una coppia identica e un duplicato nascosto. Zip `32923fcb…2985` e chiave in `artifacts/expert_listening` del checkout principale.
-- **Prossimo:** una sessione nuova a ragionamento medio; la seconda solo se una voce pre-registrata manca, è «non so» o un controllo fallisce. Con l'esito, riallineamento su `main` e PR.
+- **Sessione 1 (2026-12-15):** valida, controlli superati, forma e ritorni riconosciuti; due «non so» (nota fuori posto nel seed `100`, finale nel seed `102`). Serve la sessione 2. [Risultati](../research/M3_2e_Listening_Results.md).
