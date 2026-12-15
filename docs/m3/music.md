@@ -1,9 +1,9 @@
 # Pista M3.2e — Musica e orizzonte di pianificazione (`m3/music`)
 
-- **Data:** 2026-12-14 (inizio 2026-12-10)
+- **Data:** 2026-12-15 (inizio 2026-12-10)
 - **Branch / base:** `m3/music` su `main` (`9cc36ca`)
 - **Riferimenti normativi:** [ADR-0011](../adr/0011-m3-entry-decisions.md) (`D-M3-04`, `D-M3-07`, `D-M3-08`), [M3_0_Music_Decisions_Proposal.md](../M3_0_Music_Decisions_Proposal.md) (§1.2, §1.4, §1.5, §2.1–§2.4, §3), [M3_Entry_Proposal.md](../M3_Entry_Proposal.md) (§3.2, §5.2).
-- **Stato:** Giro 3 di revisione completato e verificato in locale (`403/403` CTest Release headless, `56/56` `[music_planner]`, `0` warning `/W4 /WX`); pronto per il Giro 3 della revisione incrociata (Claude) prima della PR verso `main`.
+- **Stato:** revisione incrociata di Claude su codice e test **OK al Giro 3** su `bc78fcf` (zero difetti aperti; `403/403` CTest Release headless, `56/56` `[music_planner]`, `0` warning `/W4 /WX`); `NT-13` e `M3.2e` restano aperte fino all'esito dell'ascolto cieco (pacchetto preparato dalla chat di coordinamento), e il rebase su `main` (`6ce8c11`) + build/test post-rebase si eseguono in coordinamento.
 
 ## 1. Perimetro e file toccati
 
@@ -63,7 +63,7 @@
 
 | ID | Parte di M3.2e | Esito in M3.2e | Residuo per altre piste |
 |---|---|---|---|
-| **NT-13** | Struttura 10 frasi/40 battute, `1536/1536` impronte distinte, `0` furti Corpo ai confini, `Vettore <= 86`, 100 seed (`100..199`) in `[60, 90] s` con `SetTempoMap` `Applied`, golden M2 invariati, WAV+manifest CACP seed 100 | **parziale (aperta)** (`tests/unit/test_m3_level_form.cpp`) | Per direttiva della Torre di controllo, l'ascolto cieco agente di NT-13 (`1` sessione nuova fuori dal repository a ragionamento medio secondo `AGENTS §5.4` aggiornato; seconda sessione solo in caso di problema o «non so»; pre-registrazione, controlli B0 e chiave mai nel repository) si esegue **dopo l'OK di Claude** su codice e test; NT-13 e M3.2e restano aperte fino al suo esito |
+| **NT-13** | Struttura 10 frasi/40 battute, `1536/1536` impronte distinte, `0` furti Corpo ai confini, `Vettore <= 86`, 100 seed (`100..199`) in `[60, 90] s` con `SetTempoMap` `Applied`, golden M2 invariati, WAV+manifest CACP seed 100 | **parziale (aperta)** (`tests/unit/test_m3_level_form.cpp`) | Per direttiva della Torre di controllo, l'ascolto cieco agente di NT-13 (`1` sessione nuova fuori dal repository a ragionamento medio secondo `AGENTS §5.4` aggiornato; seconda sessione solo in caso di problema o «non so»; pre-registrazione, controlli B0 e chiave mai nel repository; pacchetto di ascolto cieco preparato dal coordinamento) si esegue **dopo l'OK di Claude** su codice e test; NT-13 e M3.2e restano aperte fino al suo esito |
 | **NT-14** | Isolamento stream (`Vfx`, `Cosmetic`, `AudioHumanization`), `slotChordChanges`, test falsificabile `AuthoredT3` (`ContourInversion` su tutta B, ricetta scartata ignorata), `nextPhraseHasMusicalRest` | **verificata** (`tests/unit/test_m3_music_bridge.cpp`) | Verifica `--mapping` (`beat`/`roles`/`structural`) sul generatore in **M3.3 / M3.4** |
 | **NT-16** | Validazione `[40, 300]` BPM e `<= 32` sed./batt., orizzonte a tempo costante (`4/4`, `3/4`, `3/8`, `1/16` con `K_0 = 12` a `300 BPM 1/16`) e lento→veloce (`112->150`, `60->121` BPM) con coda `>= 48 000` frame e zero consegne tardive | **verificata** (`tests/unit/test_m3_planning_horizon.cpp`) | Integrazione nel loop con `PlanScheduler` in **M3.2b / M3.4** |
 | **NT-17** | Partizione complementare esatta (`F_now + 9 600` e `F_now + 16 800`), rollback `AudioScheduler::revokeFromFrame` + checkpoint `MusicPlanner` + riallineamento `PhraseMusicContext` su `SetTempoMap` sopravvenuto | **verificata** (`tests/unit/test_m3_planning_horizon.cpp`) | Flag `committedBeforeTempoChange` sui pattern fissati di `PlanScheduler` in **M3.2b / M3.4** |
@@ -91,3 +91,10 @@
   - `Obs-G2 1` (`|| tr.fallbackTriggered` in `valid`): **scartata con motivo** (nessun profilo cade mai in fallback, `fallbackPhraseCount == 0` su tutti i `1 536` profili verificato nei test; un fallback provocato ad hoc avrebbe costo sproporzionato).
   - `Obs-G2 2` (controllo `deferredScheduledEvents` nella sonda): **accettata così com'è** (il campo è già verificato direttamente dai test su `LevelFormM3ProbeResult` e manifest JSON).
   - `Obs-G2 3` (`schedulerBackpressureDrops` duplicato di `backpressureDrops`): **rinviata all'integrazione / M3.4** (per non toccare `engine/cacp/` durante la chiusura di un difetto solo sui test al Giro 3).
+
+## 7. Registro revisione Giro 3
+
+- **Verdetto:** **OK** (Claude, 2026-12-15, commit `bc78fcf`): `DIF-M32E-06` chiuso, zero difetti aperti su codice e test.
+- **Osservazioni non bloccanti di Giro 3 (`Obs-G3 1..2`):**
+  - `Obs-G3 1` (rebase su `main` `6ce8c11` con M3.2c integrata e build+test completi dopo il rebase): **rinviata alla chat di coordinamento** per l'unione su `main` (`AGENTS §6.3`).
+  - `Obs-G3 2` (rettifica del revisore: gli errori inseriti che sfuggivano al giro 1 erano `22`, non `23`): **presa d'atto** (giudizio invariato).
