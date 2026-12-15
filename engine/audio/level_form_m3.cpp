@@ -299,6 +299,9 @@ std::array<PhrasePlan, kLevelFormM3PhraseCount> makeLevelFormM3Phrases(
         ph.bassCopyPairFrom = (g == 8U) ? 1 : -1;
         ph.bassVelocity = kSectionBassVelocities[sec];
         ph.bassBarSeconds = (4.0 * 60.0 * static_cast<double>(bpm.denominator)) / static_cast<double>(bpm.numerator);
+        if (g == 9U) {
+            ph.resolveFinalBarToTonic = !norm.useAuthoredT3;
+        }
     }
 
     return phrases;
@@ -345,6 +348,7 @@ LevelFormM3PlanResult planLevelFormM3(
 
     result.traces = planner.decisionTraces();
     result.noteOffs = planner.plannedNoteOffs();
+    result.totalRule2Steals = planner.voiceTracker().heldVoiceSteals();
 
     bool allPlansOk = (result.traces.size() == kLevelFormM3PhraseCount);
     for (const auto& tr : result.traces) {

@@ -100,6 +100,7 @@ struct LevelFormM3PlanResult {
     double durationSeconds{0.0};
     std::int32_t maxVettoreMidi{0};
     std::uint32_t boundaryCorpoRule2Steals{0};
+    std::uint32_t totalRule2Steals{0};
     std::uint32_t fallbackPhraseCount{0};
     LevelFormM3SectionBoundaries sectionBoundariesFrames{};
 };

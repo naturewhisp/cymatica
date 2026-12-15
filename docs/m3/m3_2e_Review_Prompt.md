@@ -96,6 +96,25 @@ Cosa ricontrollare su `git diff aa41938..m3/music` (e sullo stato finale `git di
 3. **Verifiche di Giro 3 (`docs/m3/music.md` §3):** CTest `403/403` (`53.82 s`), `[music_planner]` `56/56` (`1,729,288` asserzioni), `0` warning `/W4 /WX`, nessun file in `engine/*` modificato dopo `aa41938`.
 4. Eventuali nuovi difetti partono da `DIF-M32E-07`.
 
+## Giro 4 (2026-12-15) — Opzione 1 post-ascolto cieco NT-13
+
+Dopo l'OK al Giro 3 (`bc78fcf`), il pacchetto cieco di NT-13 (`e14bcd8`) ha rilevato che la melodia del generatore nella frase `9` del seed `102` non chiudeva; il titolare ha approvato l'Opzione 1 (`resolveFinalBarToTonic`), documentata in [ADR-0011](../adr/0011-m3-entry-decisions.md) §1 e §2 (`P-12`) e in [`docs/m3/music.md`](music.md) §2, §3, §4, §8. Il riascolto cieco di verifica dell'Opzione 1 sarà preparato dalla chat di coordinamento.
+
+Cosa ricontrollare su `git diff e14bcd8..m3/music` (e sullo stato finale `git diff main...m3/music`):
+
+1. **`engine/audio/music_planner.h` e `engine/audio/music_planner.cpp` (`P-12`):**
+   - `PhrasePlan::resolveFinalBarToTonic{false}` (riga 289) è opt-in, spento per difetto e indipendente da `CadenceGoal::ModalResolution` da solo (fixture e golden di M2 invariati).
+   - `MusicPlanner::planPhrase` (righe 1885–1893) attiva `applyFinalBarTonicResolution` solo nel ramo `else if (phrase.resolveFinalBarToTonic)` dopo `if (phrase.melodySource == MelodySource::AuthoredT3)` (`AuthoredT3` intatto), ricalcolando `simulatedStealsCount` e `winnerTracker` sul candidato risolto.
+   - `MusicPlanner::applyFinalBarTonicResolution` (righe 2196–2291) sostituisce `Vettore` nell'ultima battuta (`lastBar`) con una nota lunga `[barStart, endFrame - releaseLeadFrames)` sulla tonica di `chords[lastBar % 4]` all'ottava più vicina con spareggio verso il basso (`diff <= 6`), alzata sopra `corpoUpper` entro `127`, troncando eventuali `Vettore` precedenti oltre `barStart` e validando con `validateHardConstraints`.
+2. **`engine/audio/level_form_m3.h` e `engine/audio/level_form_m3.cpp`:**
+   - `makeLevelFormM3Phrases` (righe 302–304) imposta `resolveFinalBarToTonic = !norm.useAuthoredT3` sulla sola frase `9`.
+   - `LevelFormM3PlanResult::totalRule2Steals` (`.h:103`, `.cpp:351`) registra `planner.voiceTracker().heldVoiceSteals()`.
+3. **`tests/unit/test_m3_level_form.cpp` e `docs/adr/0011-m3-entry-decisions.md`:**
+   - Verifica tabella su `resolveFinalBarToTonic`, test falsificabile sul seed `102` (`false` vs `true` con `ModalResolution`, + controprova `AuthoredT3` invariata), e controllo sui `1 536` profili (`totalRule2Steals == 0`, `boundaryCorpoRule2Steals == 0`, ultima nota `Vettore` in frase `9` `>= 3` battiti della triade / `rootDegree` per `!useAuthoredT3`).
+   - `docs/adr/0011-m3-entry-decisions.md` §1 (`D-M3-04`) e §2 (`P-12`) coerenti con codice e [`docs/m3/music.md`](music.md).
+4. **Verifiche di Giro 4 (`docs/m3/music.md` §3):** Release `404/404` (`48.72 s`), Debug `404/404` (`353.51 s`), `[music_planner]` `57/57` (`1,736,301` asserzioni), `0` warning `/W4 /WX` in entrambe.
+5. Eventuali nuovi difetti partono da `DIF-M32E-07`.
+
 ## Formato della risposta
 
 Cita `file:riga` per ogni affermazione — **anche per ciò che va bene**, dopo aver riletto il file.

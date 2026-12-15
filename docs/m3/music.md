@@ -3,13 +3,14 @@
 - **Data:** 2026-12-15 (inizio 2026-12-10)
 - **Branch / base:** `m3/music` su `main` (`9cc36ca`)
 - **Riferimenti normativi:** [ADR-0011](../adr/0011-m3-entry-decisions.md) (`D-M3-04`, `D-M3-07`, `D-M3-08`), [M3_0_Music_Decisions_Proposal.md](../M3_0_Music_Decisions_Proposal.md) (§1.2, §1.4, §1.5, §2.1–§2.4, §3), [M3_Entry_Proposal.md](../M3_Entry_Proposal.md) (§3.2, §5.2).
-- **Stato:** revisione incrociata di Claude su codice e test **OK al Giro 3** su `bc78fcf` (zero difetti aperti; `403/403` CTest Release headless, `56/56` `[music_planner]`, `0` warning `/W4 /WX`); `NT-13` e `M3.2e` restano aperte fino all'esito dell'ascolto cieco (pacchetto preparato dalla chat di coordinamento), e il rebase su `main` (`6ce8c11`) + build/test post-rebase si eseguono in coordinamento.
+- **Stato:** Opzione 1 (risoluzione alla tonica nella battuta finale della frase 9 con `MelodySource::Generator`, [ADR-0011](../adr/0011-m3-entry-decisions.md) §2 `P-12`) implementata e verificata in Release (`404/404`, `48.72 s`) e Debug (`404/404`, `353.51 s`) con `0` warning `/W4 /WX`, e `57/57` `[music_planner]` (`1,736,301` asserzioni); pronta per il Giro 4 di revisione incrociata (Claude). **`NT-13` e `M3.2e` restano aperte (`parziale (aperta)`)** in attesa del riascolto cieco preparato dal coordinamento; il rebase su `main` (`6ce8c11`) + build/test post-rebase si eseguono in coordinamento.
 
 ## 1. Perimetro e file toccati
 
 - **Nuovi sorgenti audio (`engine/audio/`):**
   - `music_pattern_bridge.cpp`: implementazione di `buildPhraseMusicContext` (`D-M3-04`).
-  - `level_form_m3.h`, `level_form_m3.cpp`: parametrizzazione chiusa a `1 536` profili di `LevelFormM3_v1` (10 frasi, 40 battute `4/4`, `3 + 4 + 3` A–B–A′, `planLevelFormM3`).
+  - `level_form_m3.h`, `level_form_m3.cpp`: parametrizzazione chiusa a `1 536` profili di `LevelFormM3_v1` (10 frasi, 40 battute `4/4`, `3 + 4 + 3` A–B–A′, `planLevelFormM3`, `totalRule2Steals`, `resolveFinalBarToTonic` sulla frase `9` quando `!useAuthoredT3`).
+  - `music_planner.h`, `music_planner.cpp` (Opzione 1 post-ascolto cieco): campo opt-in `PhrasePlan::resolveFinalBarToTonic{false}` e helper `MusicPlanner::applyFinalBarTonicResolution` (`P-12` in ADR-0011).
   - `planning_horizon.h`, `planning_horizon.cpp`: validazione clock/metri gameplay (`[40, 300]` BPM, `<= 32` sedicesimi/battuta), orizzonti `shouldPlanPhrase` / `commitHorizonActivationEnd` / `tempoMapDispatchLeadFrames` e partizioni complementari commit/revoke (`D-M3-07`), usando esclusivamente le costanti/funzioni di `engine/core/sim_time.h`.
 - **Nuovo scenario CACP offline (`engine/cacp/`):**
   - `level_form_m3_probe.h`, `level_form_m3_probe.cpp`: `runLevelFormM3Offline` (rifiuto esplicito dei seed `1..3`, comando `SetTempoMap` iniziale della sezione A a frame `0` prima di `Start` con `initialTransportEpoch = 2ULL` passato a `planLevelFormM3`, export WAV stereo 16-bit, `tempo_ack_a`, contatori scheduler e manifest JSON RFC 8259 tramite `nlohmann::json`).
@@ -33,37 +34,39 @@
    - `DIF-M32E-01 / DIF-M32E-02 / DIF-M32E-03` (`tests/unit/`): oracolo indipendente sulle chiavi `MusicForm` (`100..106`) / `Harmony` di §1.5 su 5 seed e 2 policy; tabella completa delle 10 frasi di `LevelFormM3_v1`, `bHarmony ∈ {0, 1, 2}` e motivi AURA/base; copertura esplicita di tutti gli 11 gruppi di campi segnalati in `PhraseMusicContext` (inclusi soglia 8, `AuthoredT3` su tutti gli indici A/A′ e `FallbackKind::PadSustainOnly` → `isFallbackPhrase == false`).
 4. **Correzione di Giro 3 (2026-12-14):**
    - `DIF-M32E-06` (`tests/unit/test_m3_music_bridge.cpp`): aggiunti due controlli falsificabili distinti sui rami di `targetTensionMilli` (`engine/audio/music_pattern_bridge.cpp:381-386`): traccia vuota (`0`) con `ph.targetTension = 0.45f` → `450` (fallback su `phrase.targetTension`) e valori discordi (`trDiff.targetTensionMilli = 300`, `ph.targetTension = 0.70f`) → `300` (precedenza della traccia).
+5. **Opzione 1 post-ascolto cieco NT-13 (2026-12-15, [ADR-0011](../adr/0011-m3-entry-decisions.md) §2 `P-12`):**
+   - Dopo le due sessioni cieche di NT-13 (`e14bcd8`, finale del seed `102` non risolutivo con `MelodySource::Generator`), aggiunto il flag opt-in `PhrasePlan::resolveFinalBarToTonic{false}` (`music_planner.h:289`) e `MusicPlanner::applyFinalBarTonicResolution(...)` (`music_planner.cpp:2196-2291`): quando `true` e `melodySource == MelodySource::Generator`, nella battuta finale (`bar 3`) sostituisce `Vettore` con una nota lunga sulla tonica dell'accordo (`rootDegree`) all'ottava più vicina con spareggio verso il basso (`diff <= 6`) e alzata sopra la voce superiore di `Corpo` entro `MIDI 127` (restando `<= MIDI 86` su tutti i `1 536` profili), troncando eventuali `Vettore` precedenti oltre `barStart` e validando con `validateHardConstraints` + `simulateCandidate`.
+   - `CadenceGoal::ModalResolution` da solo, `MelodySource::AuthoredT3` e tutte le fixture/golden di M2 restano invariati.
+   - `makeLevelFormM3Phrases` attiva `resolveFinalBarToTonic = !norm.useAuthoredT3` solo sulla frase `9`; `LevelFormM3PlanResult` espone `totalRule2Steals{0}` (`0` su tutti i `1 536` profili).
 
-## 3. Evidenze di build, test e CACP (verificate da `verifier`, Giro 3, 2026-12-14)
+## 3. Evidenze di build, test e CACP (verificate da `verifier`, Opzione 1 / Giro 4, 2026-12-15)
 
-- **Build pulita & suite completa:**
+- **Build pulita & suite completa Release:**
   - Comando: `.\scripts\build.ps1 -Config Release -Test -Headless -WarningsAsErrors`
   - Esito: `0` warning (`/W4 /WX`), exit code `0`.
-  - CTest (`x64-release-headless`): **`403/403`** test passati (`0` falliti, `53.82 s`). Golden M2 invariati (`fixture-m2-4-v1` `0.005 s`, `A->B probe` `0.000 s`, `fixture_probe_v1` `1.492 s`, `planner_probe_v1` `0.114 s`).
-- **Suite mirata `[music_planner]`:**
+  - CTest (`x64-release-headless`): **`404/404`** test passati (`0` falliti, `48.72 s`), inclusi `Option 1` (`0.05 s`), `NT-13 1536 profili` (`1.16 s`), `NT-13 seed 100` (`0.64 s`), `NT-13 100 seed` (`48.67 s`). Golden M2 invariati.
+- **Build pulita & suite completa Debug:**
+  - Comando: `.\scripts\build.ps1 -Config Debug -Test -Headless -WarningsAsErrors`
+  - Esito: `0` warning (`/W4 /WX`), exit code `0`.
+  - CTest (`x64-debug-headless`): **`404/404`** test passati (`0` falliti, `353.51 s`), inclusi `Option 1` (`0.03 s`), `NT-13 1536 profili` (`9.31 s`), `NT-13 seed 100` (`5.01 s`), `NT-13 100 seed` (`349.93 s`).
+- **Suite mirata Release `[music_planner]`:**
   - Comando: `.\build\x64-release\tests\cymatica_tests.exe "[music_planner]" -d yes`
-  - Esito: **`56/56`** test case passati (`1,729,288` asserzioni).
-  - Tempi M3.2e misurati:
-    - `NT-13` 100 seed (`100..199`, `[slow]`): `47.347 s`
-    - `NT-13` 1 536 profili (`0..1535`, `[slow]`): `1.045 s` (`1536/1536` impronte distinte, `fallbackPhraseCount == 0`, `0` furti Corpo ai confini, `maxVettoreMidi <= 86`)
-    - `NT-13` seed 100 WAV+manifest (`[slow]`): `0.506 s`
-    - `NT-16` slow→fast (`112->150`, `60->121` su metri `>= 6` sed./batt.): `0.538 s`
-    - `NT-16` constant-tempo (`40..300` BPM su `4/4`, `3/4`, `3/8`, `1/16`, `K_0 == 12` a `300 BPM 1/16`): `0.425 s`
-    - `DIF-M32E-01` (`NT-14`): `0.022 s`
-    - `LevelFormM3_v1` structure & bijection: `0.009 s`
-    - `DIF-M32E-02 & Obs 1/2`: `0.002 s`
-    - `LevelFormM3_v1` determinism (seed 100): `0.001 s`
-    - `DIF-M32E-03` (inclusi i 2 controlli `DIF-M32E-06`), `DIF-M32E-05`, `NT-16` validation, `NT-17` boundaries, `NT-17` rollback & realignment, reserved seeds `1..3` + JSON, `sixteenthOnsetMask`, grid/nullopt: `0.000 s` ciascuno.
+  - Esito: **`57/57`** test case passati (`1,736,301` asserzioni).
+  - Tempi M3.2e & golden M2 misurati in Release:
+    - `NT-13` 100 seed (`100..199`, `[slow]`): `45.789 s`
+    - `NT-13` 1 536 profili (`0..1535`, `[slow]`): `0.953 s` (`1536/1536` impronte distinte, `totalRule2Steals == 0`, `boundaryCorpoRule2Steals == 0`, `fallbackPhraseCount == 0`, `maxVettoreMidi <= 86`, ultima nota Vettore in battuta 3 della triade / `rootDegree` per `!useAuthoredT3` `>= 3` battiti)
+    - `NT-13` seed 100 WAV+manifest (`[slow]`): `0.495 s`
+    - `Option 1` (seed `102`, `[music_planner]`): `0.001 s`
+    - Golden M2 invariati: `fixture-m2-4-v1` `0.005 s`, `A->B probe` `0.000 s`, `fixture_probe_v1` `1.428 s`, `planner_probe_v1` `0.109 s`.
 - **Artefatto CACP seed `100`:**
-  - WAV: `artifacts/cacp/level_form_m3_seed_100.wav` (SHA-256 `c2ad8c65574e14879e7d4a761859c991129521ad976311c13a3bb30892d966f2`)
-  - Manifest: `artifacts/cacp/level_form_m3_seed_100_manifest.json` (`verdict: "PASS"`, `profile.index = 1436`, `duration_seconds = 69.23633333333333`, `max_vettore_midi = 81`, `boundary_corpo_steals = 0`, `dropped_frames = 0`, `backpressure_drops = 0`, `deferred_scheduled_events = 0`, `dropped_scheduled_events = 0`, `clipped_samples = 0`, `peak_dbfs = -4.3672285079956055`, `tempo_ack_a = Applied @ 0 epoch 2`, `tempo_ack_b = Applied @ 1047272 epoch 3`, `tempo_ack_a_prime = Applied @ 2276072 epoch 4`, `stop_ack = Applied @ 3323344 epoch 5`).
-  - Ispezione multimodale (`verifier` su `audio/wav` via `read_file` al giro 1; WAV SHA-256 invariato al giro 2): forma A–B–A′ nitida, transizioni e chiusura pulite senza click né clipping udibile.
+  - WAV: `artifacts/cacp/level_form_m3_seed_100.wav` (SHA-256 `c2ad8c65574e14879e7d4a761859c991129521ad976311c13a3bb30892d966f2`, invariato perché il seed `100` usa `AuthoredT3`)
+  - Manifest: `artifacts/cacp/level_form_m3_seed_100_manifest.json` (`verdict: "PASS"`, `profile.index = 1436`, `duration_seconds = 69.23633333333333`, `max_vettore_midi = 81`, `boundary_corpo_steals = 0`, `dropped_frames = 0`, `backpressure_drops = 0`, `deferred_scheduled_events = 0`, `dropped_scheduled_events = 0`, `clipped_samples = 0`, `peak_dbfs = -4.3672`, `tempo_ack_a = Applied @ 0 epoch 2`, `tempo_ack_b = Applied @ 1047272 epoch 3`, `tempo_ack_a_prime = Applied @ 2276072 epoch 4`, `stop_ack = Applied @ 3323344 epoch 5`).
 
 ## 4. Stato delle Note Tecniche (M3.2e)
 
 | ID | Parte di M3.2e | Esito in M3.2e | Residuo per altre piste |
 |---|---|---|---|
-| **NT-13** | Struttura 10 frasi/40 battute, `1536/1536` impronte distinte, `0` furti Corpo ai confini, `Vettore <= 86`, 100 seed (`100..199`) in `[60, 90] s` con `SetTempoMap` `Applied`, golden M2 invariati, WAV+manifest CACP seed 100 | **parziale (aperta)** (`tests/unit/test_m3_level_form.cpp`) | Per direttiva della Torre di controllo, l'ascolto cieco agente di NT-13 (`1` sessione nuova fuori dal repository a ragionamento medio secondo `AGENTS §5.4` aggiornato; seconda sessione solo in caso di problema o «non so»; pre-registrazione, controlli B0 e chiave mai nel repository; pacchetto di ascolto cieco preparato dal coordinamento) si esegue **dopo l'OK di Claude** su codice e test; NT-13 e M3.2e restano aperte fino al suo esito |
+| **NT-13** | Struttura 10 frasi/40 battute, `1536/1536` impronte distinte, `0` furti Corpo ai confini e `totalRule2Steals == 0`, `Vettore <= 86`, chiusura sulla tonica nella battuta finale (frase `9`, `!useAuthoredT3`), 100 seed (`100..199`) in `[60, 90] s` con `SetTempoMap` `Applied`, golden M2 invariati, WAV+manifest CACP seed 100 | **parziale (aperta)** (`tests/unit/test_m3_level_form.cpp`) | Riascolto cieco di verifica (pacchetto preparato dalla chat di coordinamento dopo l'Opzione 1 su `e14bcd8`, `AGENTS §5.4`); `NT-13` e `M3.2e` restano aperte fino al suo esito |
 | **NT-14** | Isolamento stream (`Vfx`, `Cosmetic`, `AudioHumanization`), `slotChordChanges`, test falsificabile `AuthoredT3` (`ContourInversion` su tutta B, ricetta scartata ignorata), `nextPhraseHasMusicalRest` | **verificata** (`tests/unit/test_m3_music_bridge.cpp`) | Verifica `--mapping` (`beat`/`roles`/`structural`) sul generatore in **M3.3 / M3.4** |
 | **NT-16** | Validazione `[40, 300]` BPM e `<= 32` sed./batt., orizzonte a tempo costante (`4/4`, `3/4`, `3/8`, `1/16` con `K_0 = 12` a `300 BPM 1/16`) e lento→veloce (`112->150`, `60->121` BPM) con coda `>= 48 000` frame e zero consegne tardive | **verificata** (`tests/unit/test_m3_planning_horizon.cpp`) | Integrazione nel loop con `PlanScheduler` in **M3.2b / M3.4** |
 | **NT-17** | Partizione complementare esatta (`F_now + 9 600` e `F_now + 16 800`), rollback `AudioScheduler::revokeFromFrame` + checkpoint `MusicPlanner` + riallineamento `PhraseMusicContext` su `SetTempoMap` sopravvenuto | **verificata** (`tests/unit/test_m3_planning_horizon.cpp`) | Flag `committedBeforeTempoChange` sui pattern fissati di `PlanScheduler` in **M3.2b / M3.4** |
@@ -106,3 +109,4 @@
 - **Contenuto:** due brani interi (seed `100` e `102`) e sei coppie brevi, con una coppia identica e un duplicato nascosto. Zip `32923fcb…2985` e chiave in `artifacts/expert_listening` del checkout principale.
 - **Sessione 1 (2026-12-15):** valida, controlli superati, forma e ritorni riconosciuti; due «non so» (nota fuori posto nel seed `100`, finale nel seed `102`). Serve la sessione 2. [Risultati](../research/M3_2e_Listening_Results.md).
 - **Sessione 2 (2026-12-15):** valida, controlli superati. Il finale del seed `102` manca in entrambe le sessioni: la melodia del generatore non chiude. **NT-13 resta aperta** e l'integrazione è ferma fino alla decisione del titolare sulle opzioni nei risultati. La nota del seed `100` è dubbia (voluta, secondo il piano) e si annota per M3.5.
+- **Decisione post-ascolto (Opzione 1, 2026-12-15):** il titolare ha scelto l'Opzione 1 (risoluzione alla tonica nella battuta finale della frase `9` con `MelodySource::Generator`, [ADR-0011](../adr/0011-m3-entry-decisions.md) §2 `P-12`); implementata e verificata al Giro 4 (`57/57` `[music_planner]`, `404/404` Release e Debug); il riascolto cieco di verifica è preparato dalla chat di coordinamento.

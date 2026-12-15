@@ -283,6 +283,10 @@ struct PhrasePlan {
     std::int32_t bassCopyPairFrom{-1};  // reuse the cell pair of this phrase number when it has one (A' recalls A)
     float bassVelocity{0.85f};          // the calibrated level of the section (bass -3 LU under Corpo)
     double bassBarSeconds{2.0};         // 4 x 60 / BPM, the prototype's bar length (note durations)
+    // Opt-in, off by default: when true and melodySource == MelodySource::Generator, replaces Vettore in the final
+    // bar with a sustained note on the chord tonic (D-M3-04 / NT-13). Decoupled from CadenceGoal::ModalResolution so
+    // M2 fixtures and goldens stay unchanged.
+    bool resolveFinalBarToTonic{false};
 };
 
 // Pacchetto 6b (D-M2-48): scale-degree offset of bar `bar` when the melody follows the chords: the chord root of the
@@ -757,6 +761,10 @@ private:
     // D-M2-56: replaces the winner's Vettore with the phrase of t3-melody-v1; false when refused (generator kept)
     bool applyMelodyTable(const PhrasePlan& phrase, const PhraseGrid& grid, std::uint64_t committedHorizonFrame,
                           PhraseCandidate& winner, PhraseDecisionTrace& trace) const;
+
+    // D-M3-04 / NT-13: replaces Vettore in the final bar with a sustained tonic note when opt-in is enabled
+    bool applyFinalBarTonicResolution(const PhrasePlan& phrase, const PhraseGrid& grid,
+                                      std::uint64_t committedHorizonFrame, PhraseCandidate& winner) const noexcept;
 
     // D-M2-57: commits the bass line of the phrase after the winner (its kicks choose the cell pair)
     void commitBassLine(const PhrasePlan& phrase, const PhraseGrid& grid, const PhraseCandidate& winner,

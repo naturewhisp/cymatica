@@ -6,7 +6,9 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -34,6 +36,14 @@ std::string formatProfile(const LevelFormM3Profile& p) {
         << ", disp=" << static_cast<int>(p.bDisplacementSteps)
         << ", pulsoRest=" << p.aPrimePulsoRest << "}";
     return oss.str();
+}
+
+std::int32_t pitchHzToMidiRounded(float pitchHz) noexcept {
+    return static_cast<std::int32_t>(std::lround(69.0 + 12.0 * std::log2(static_cast<double>(pitchHz) / 440.0)));
+}
+
+std::int32_t pitchClassMod12(std::int32_t midi) noexcept {
+    return ((midi % 12) + 12) % 12;
 }
 
 } // namespace
@@ -259,6 +269,7 @@ TEST_CASE("DIF-M32E-02 & Obs 1/2: full 10-phrase LevelFormM3_v1 parameter table,
                         CHECK(ph.crossSectionNoteOffFrame == 0ULL);
                     }
                     CHECK(ph.releaseLeadFrames == (g == 9U ? kFixtureM24V1ReleaseLeadFrames : 0ULL));
+                    CHECK(ph.resolveFinalBarToTonic == ((g == 9U) && !useT3));
                 }
             }
         }
@@ -334,8 +345,161 @@ TEST_CASE("DIF-M32E-02 & Obs 1/2: full 10-phrase LevelFormM3_v1 parameter table,
     }
 }
 
+TEST_CASE("Option 1: resolveFinalBarToTonic resolves phrase 9 bar 3 to chord tonic only when opted in with Generator",
+          "[music_planner]") {
+    const LevelFormM3Profile prof102 = drawLevelFormM3Profile(102ULL);
+    REQUIRE_FALSE(prof102.useAuthoredT3);
+
+    const auto clockOpt = makeLevelFormM3Clock(prof102);
+    REQUIRE(clockOpt.has_value());
+    const MusicClock& clock = *clockOpt;
+    const FormPlan form = makeLevelFormM3Form(prof102);
+    const auto phrases = makeLevelFormM3Phrases(clock, prof102);
+
+    const std::uint64_t bar3Start = clock.frameAtBar(39ULL);
+    const std::uint64_t threeBeatsFrames = clock.frameAtBeat(39ULL * 4ULL + 3ULL) - clock.frameAtBeat(39ULL * 4ULL);
+
+    MusicPlannerConfig cfg{};
+    cfg.runSeed = 102ULL;
+    cfg.policyVersion = kPlannerPolicyVersion;
+    cfg.candidateCount = 8U;
+    cfg.sampleRate = static_cast<std::uint32_t>(core::kSampleRate);
+    cfg.lookaheadFrames = AudioSchedulerConfig{}.lookaheadFrames;
+
+    MusicPlanner planner{cfg};
+    planner.setFormPlan(form);
+    std::vector<MusicIntentEvent> scratch;
+    for (std::uint32_t i = 0; i < 9U; ++i) {
+        planner.planPhrase(phrases[i], clock, 0ULL, static_cast<std::uint64_t>(phrases[i].sectionIndex) + 1ULL,
+                           scratch, nullptr);
+    }
+    const auto cpAfter8 = planner.createCheckpoint();
+
+    const auto findLastVettore = [](const std::vector<MusicIntentEvent>& intents) -> MusicIntentEvent {
+        bool found = false;
+        MusicIntentEvent best{};
+        for (const auto& e : intents) {
+            if (e.role == MusicRole::Vettore) {
+                if (!found || e.sampleFrame > best.sampleFrame ||
+                    (e.sampleFrame == best.sampleFrame && e.eventId > best.eventId)) {
+                    best = e;
+                    found = true;
+                }
+            }
+        }
+        REQUIRE(found);
+        return best;
+    };
+
+    // (a) resolveFinalBarToTonic = false with ModalResolution kept: last Vettore note stays < 3 beats
+    PhrasePlan p9Off = phrases[9];
+    p9Off.resolveFinalBarToTonic = false;
+    REQUIRE(p9Off.cadenceGoal == CadenceGoal::ModalResolution);
+    std::vector<MusicIntentEvent> intentsOff;
+    planner.planPhrase(p9Off, clock, 0ULL, 3ULL, intentsOff, nullptr);
+    const MusicIntentEvent lastOff = findLastVettore(intentsOff);
+    CHECK(lastOff.durationFrames < threeBeatsFrames);
+
+    // (b) resolveFinalBarToTonic = true: long tonic note at bar 3 downbeat, above Corpo upper voice, <= MIDI 86
+    planner.restoreCheckpoint(cpAfter8);
+    PhrasePlan p9On = phrases[9];
+    p9On.resolveFinalBarToTonic = true;
+    std::vector<MusicIntentEvent> intentsOn;
+    planner.planPhrase(p9On, clock, 0ULL, 3ULL, intentsOn, nullptr);
+    const MusicIntentEvent lastOn = findLastVettore(intentsOn);
+
+    CHECK(lastOn.sampleFrame == bar3Start);
+    CHECK(lastOn.sampleFrame + lastOn.durationFrames == p9On.endFrame - p9On.releaseLeadFrames);
+    CHECK(lastOn.durationFrames >= threeBeatsFrames);
+
+    const std::int32_t rootMidi =
+        chordToneMidi(p9On.scale, p9On.chords[3], p9On.chords[3].rootDegree);
+    const std::int32_t lastOnMidi = pitchHzToMidiRounded(lastOn.pitchHz);
+    CHECK(pitchClassMod12(lastOnMidi) == pitchClassMod12(rootMidi));
+    CHECK(lastOnMidi <= 86);
+
+    std::int32_t maxCorpoUpperBar3 = -1;
+    for (const auto& e : intentsOn) {
+        if (e.role == MusicRole::Corpo && e.lane == VoiceLane::Default) {
+            const std::uint64_t end = (e.durationFrames > 0U) ? (e.sampleFrame + e.durationFrames) : p9On.endFrame;
+            if (e.sampleFrame <= bar3Start && bar3Start < end) {
+                maxCorpoUpperBar3 = (std::max)(maxCorpoUpperBar3, pitchHzToMidiRounded(e.pitchHz));
+            }
+        }
+    }
+    REQUIRE(maxCorpoUpperBar3 >= 0);
+    CHECK(lastOnMidi > maxCorpoUpperBar3);
+
+    // Vettore notes before bar3Start and all non-Vettore notes stay musically unchanged (eventId shifts after bar 3)
+    const auto normalizeEventId = [](MusicIntentEvent e) noexcept {
+        e.eventId = 0ULL;
+        return e;
+    };
+    std::vector<MusicIntentEvent> nonVettoreOff;
+    std::vector<MusicIntentEvent> nonVettoreOn;
+    std::vector<MusicIntentEvent> preBar3VettoreOff;
+    std::vector<MusicIntentEvent> preBar3VettoreOn;
+    for (const auto& e : intentsOff) {
+        if (e.role != MusicRole::Vettore) {
+            nonVettoreOff.push_back(normalizeEventId(e));
+        } else if (e.sampleFrame < bar3Start) {
+            MusicIntentEvent trimmed = normalizeEventId(e);
+            if (trimmed.sampleFrame + trimmed.durationFrames > bar3Start) {
+                trimmed.durationFrames = static_cast<std::uint32_t>(bar3Start - trimmed.sampleFrame);
+            }
+            preBar3VettoreOff.push_back(trimmed);
+        }
+    }
+    for (const auto& e : intentsOn) {
+        if (e.role != MusicRole::Vettore) {
+            nonVettoreOn.push_back(normalizeEventId(e));
+        } else if (e.sampleFrame < bar3Start) {
+            preBar3VettoreOn.push_back(normalizeEventId(e));
+        }
+    }
+    CHECK(nonVettoreOn == nonVettoreOff);
+    CHECK(preBar3VettoreOn == preBar3VettoreOff);
+
+    // (c) With MelodySource::AuthoredT3, resolveFinalBarToTonic false vs true produces identical intents & traces
+    LevelFormM3Profile profT3 = prof102;
+    profT3.useAuthoredT3 = true;
+    const auto phrasesT3 = makeLevelFormM3Phrases(clock, profT3);
+    MusicPlanner plannerT3{cfg};
+    plannerT3.setFormPlan(makeLevelFormM3Form(profT3));
+    for (std::uint32_t i = 0; i < 9U; ++i) {
+        plannerT3.planPhrase(phrasesT3[i], clock, 0ULL, static_cast<std::uint64_t>(phrasesT3[i].sectionIndex) + 1ULL,
+                             scratch, nullptr);
+    }
+    const auto cpT3After8 = plannerT3.createCheckpoint();
+
+    PhrasePlan p9T3Off = phrasesT3[9];
+    p9T3Off.resolveFinalBarToTonic = false;
+    std::vector<MusicIntentEvent> intentsT3Off;
+    plannerT3.planPhrase(p9T3Off, clock, 0ULL, 3ULL, intentsT3Off, nullptr);
+    const PhraseDecisionTrace traceT3Off = plannerT3.decisionTraces().back();
+
+    plannerT3.restoreCheckpoint(cpT3After8);
+    PhrasePlan p9T3On = phrasesT3[9];
+    p9T3On.resolveFinalBarToTonic = true;
+    std::vector<MusicIntentEvent> intentsT3On;
+    plannerT3.planPhrase(p9T3On, clock, 0ULL, 3ULL, intentsT3On, nullptr);
+    const PhraseDecisionTrace traceT3On = plannerT3.decisionTraces().back();
+
+    CHECK(intentsT3On == intentsT3Off);
+    CHECK(traceT3On == traceT3Off);
+}
+
 TEST_CASE("NT-13: all 1536 LevelFormM3_v1 profiles yield 1536 distinct fingerprints, 0 boundary Corpo Rule-2 steals, and Vettore <= MIDI 86",
           "[music_planner][slow]") {
+    std::array<MusicClock, 4> clocksByTempoPair{};
+    for (std::uint8_t t = 0U; t < 4U; ++t) {
+        LevelFormM3Profile tp{};
+        tp.tempoPairIndex = t;
+        const auto cOpt = makeLevelFormM3Clock(tp);
+        REQUIRE(cOpt.has_value());
+        clocksByTempoPair[t] = *cOpt;
+    }
+
     std::map<std::uint64_t, std::vector<std::uint32_t>> byHash;
     for (std::uint32_t idx = 0U; idx < kLevelFormM3ProfileCount; ++idx) {
         const LevelFormM3Profile profile = levelFormM3ProfileFromIndex(idx);
@@ -345,8 +509,40 @@ TEST_CASE("NT-13: all 1536 LevelFormM3_v1 profiles yield 1536 distinct fingerpri
         CHECK(plan.fallbackPhraseCount == 0U);
         CHECK(plan.durationSeconds >= 60.0);
         CHECK(plan.durationSeconds <= 90.0);
+        CHECK(plan.totalRule2Steals == 0U);
         CHECK(plan.boundaryCorpoRule2Steals == 0U);
         CHECK(plan.maxVettoreMidi <= 86);
+
+        bool hasVettore9 = false;
+        MusicIntentEvent lastVettore9{};
+        for (const auto& e : plan.intentsPerPhrase[9]) {
+            if (e.role == MusicRole::Vettore) {
+                if (!hasVettore9 || e.sampleFrame > lastVettore9.sampleFrame ||
+                    (e.sampleFrame == lastVettore9.sampleFrame && e.eventId > lastVettore9.eventId)) {
+                    lastVettore9 = e;
+                    hasVettore9 = true;
+                }
+            }
+        }
+        REQUIRE(hasVettore9);
+
+        const MusicClock& clock = clocksByTempoPair[profile.tempoPairIndex];
+        const std::uint64_t threeBeatsFrames =
+            clock.frameAtBeat(39ULL * 4ULL + 3ULL) - clock.frameAtBeat(39ULL * 4ULL);
+        CHECK(lastVettore9.durationFrames >= threeBeatsFrames);
+
+        const ChordSpec& finalChord = plan.phrases[9].chords[3];
+        const ModalScale& finalScale = plan.phrases[9].scale;
+        const std::int32_t lastPc = pitchClassMod12(pitchHzToMidiRounded(lastVettore9.pitchHz));
+        const std::int32_t rootPc = pitchClassMod12(chordToneMidi(finalScale, finalChord, finalChord.rootDegree));
+        const std::int32_t thirdPc = pitchClassMod12(chordToneMidi(finalScale, finalChord, finalChord.thirdDegree));
+        const std::int32_t fifthPc = pitchClassMod12(chordToneMidi(finalScale, finalChord, finalChord.fifthDegree));
+        const bool inFinalTriad = (lastPc == rootPc || lastPc == thirdPc || lastPc == fifthPc);
+        CHECK(inFinalTriad);
+        if (!profile.useAuthoredT3) {
+            CHECK(lastPc == rootPc);
+        }
+
         byHash[plan.contentFingerprint.hash].push_back(idx);
     }
 
