@@ -159,6 +159,8 @@ TEST_CASE("Full pools: nothing is left out and nothing is allocated", "[render]"
     }
     CHECK(drawn == 2 * graphics::ThreatScene::kCapacity); // all ending, all starting
     CHECK(allocations == 0);
+    // No frame until the second wave ends: the first one, long dissolved, takes no place from it.
+    CHECK(scene.update({}, 300, 0.0f).size() == graphics::ThreatScene::kCapacity);
 }
 
 TEST_CASE("NT-22: the sign of the dash lasts its 6 ticks, the ring recharges from its start", "[render]") {

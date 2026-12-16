@@ -69,11 +69,13 @@ std::span<const ThreatDraw> ThreatScene::update(std::span<const core::PlannedHaz
     lastTick_ = tick;
     live = live.first(std::min(live.size(), kCapacity));
 
-    // A threat seen before its end, whose end has come. One that left the pool early is simply forgotten.
+    // Threats seen before their end, whose end has come; the dissolved ones leave their place first. One that left the
+    // pool early is simply forgotten.
+    const auto dissolved = [tick](const core::PlannedHazard& h) { return tick - h.timing.endTick() >= kDissolveTicks; };
+    std::erase_if(ended_, dissolved);
     for (const core::PlannedHazard& h : seen_) {
-        if (tick >= h.timing.endTick() && ended_.size() < kCapacity) ended_.push_back(h);
+        if (tick >= h.timing.endTick() && !dissolved(h) && ended_.size() < kCapacity) ended_.push_back(h);
     }
-    std::erase_if(ended_, [tick](const core::PlannedHazard& h) { return tick - h.timing.endTick() >= kDissolveTicks; });
 
     items_.clear();
     for (const core::PlannedHazard& h : ended_) {

@@ -26,7 +26,8 @@ constexpr float kTau = 2.0f * kPi;
 enum class Kind : int {
     Disc = 1,   // a = radius
     Box = 2,    // a = half length, b = half thickness
-    Sector = 3  // a = radius of the middle line, b = half thickness, c = half angle; c >= pi is a closed ring
+    Sector = 3  // a = radius of the middle line, b = half thickness, c = half angle; c >= pi is a closed ring.
+                // With a <= b there is no hole: a filled sector of radius a + b, and nothing when that is not positive
 };
 enum class Style : int {
     Fill = 0,
@@ -99,18 +100,21 @@ void main() {
     } else {
         float rho = length(local);
         float theta = atan(local.y, local.x);
-        float across = abs(rho - shape.x) - shape.y;
+        bool filled = shape.x <= shape.y;
+        float outer = shape.x + shape.y;
+        float across = filled ? rho - outer : abs(rho - shape.x) - shape.y;
         bool closed = shape.z >= PI;
         float beyond = abs(theta) - shape.z;
         float ends = closed ? -1e6 : (beyond < -0.5 * PI ? -rho : rho * sin(min(beyond, 0.5 * PI)));
         d = max(across, ends);
-        halfSize = shape.y;
+        halfSize = filled ? outer : shape.y;
         if (across >= ends) {
-            float edge = rho > shape.x ? shape.x + shape.y : max(shape.x - shape.y, 0.001);
+            float edge = filled || rho > shape.x ? outer : shape.x - shape.y;
             float span = closed ? PI : shape.z;
             run = (theta + span) * edge;
             total = 2.0 * span * edge;
-        } else { run = rho - shape.x + shape.y; total = 2.0 * shape.y; }
+        } else if (filled) { run = rho; total = outer; }
+        else { run = rho - shape.x + shape.y; total = 2.0 * shape.y; }
     }
 
     vec3 rgb = tint.rgb;
@@ -141,18 +145,18 @@ struct Shape {
     float angle{0.0f};
 };
 
-// The shape a threat has in this pose: its collision limit.
+// The shape a threat has in this pose: its collision limit. The radius of a ring that closes goes below zero, and the
+// ring is gone when the outer edge reaches the centre.
 Shape shapeOf(const core::HazardBody& body, const core::HazardPose& pose) noexcept {
-    const float radius = std::max(pose.radius, 0.0f);
     switch (body.shape) {
-        case core::HazardShape::Disc: return {Kind::Disc, radius, 0.0f, 0.0f, pose.x, pose.y, 0.0f};
+        case core::HazardShape::Disc: return {Kind::Disc, pose.radius, 0.0f, 0.0f, pose.x, pose.y, 0.0f};
         case core::HazardShape::Bar:
             return {Kind::Box, body.halfLength, body.halfThickness, 0.0f, pose.x, pose.y, pose.angle};
         case core::HazardShape::Ring: // halfSpan is half of the gap, around the angle
-            return {Kind::Sector, radius, body.halfThickness, body.halfSpan > 0.0f ? kPi - body.halfSpan : kTau,
+            return {Kind::Sector, pose.radius, body.halfThickness, body.halfSpan > 0.0f ? kPi - body.halfSpan : kTau,
                     pose.x, pose.y, pose.angle + kPi};
         case core::HazardShape::Arc:
-        default: return {Kind::Sector, radius, body.halfThickness, body.halfSpan, pose.x, pose.y, pose.angle};
+        default: return {Kind::Sector, pose.radius, body.halfThickness, body.halfSpan, pose.x, pose.y, pose.angle};
     }
 }
 
@@ -193,6 +197,8 @@ struct ArenaRenderer::Impl {
     Impl& operator=(const Impl&) = delete;
 
     void put(const Shape& s, Style style, Color colour) const {
+        if (s.kind == Kind::Disc && s.a <= 0.0f) return;
+        if (s.kind == Kind::Sector && s.a + s.b <= 0.0f) return;
         const float pad = 1.5f / layout.scale;
         float hx = s.a + pad;
         float hy = hx;
@@ -342,7 +348,7 @@ void ArenaRenderer::Impl::seme(const SemeDraw& s, const gameplay::PlayerProfile&
         ring(s.x, s.y, r, 1.5f, 0.0f, kTau, bright);
     } else {
         ring(s.x, s.y, r, 1.0f, 0.0f, kTau, solid(colourOf(Layer::Structure)));
-        ring(s.x, s.y, r, 1.0f, -0.5f * kPi + s.ringCharge * kPi, s.ringCharge >= 1.0f ? kTau : s.ringCharge * kPi, bright);
+        if (s.ringCharge > 0.0f) ring(s.x, s.y, r, 1.0f, -0.5f * kPi + s.ringCharge * kPi, s.ringCharge >= 1.0f ? kTau : s.ringCharge * kPi, bright);
     }
     if (s.dashing) ring(s.x, s.y, 7.0f, 1.0f, 0.0f, kTau, bright); // the ring doubles: nothing can touch it
     disc(s.x, s.y, profile.hitRadius, solid(colourOf(Layer::SemeCore)));
@@ -406,6 +412,7 @@ ArenaRenderer::ArenaRenderer() : impl_(std::make_unique<Impl>()) {}
 ArenaRenderer::~ArenaRenderer() = default;
 
 void ArenaRenderer::draw(const gameplay::SimulationView& view, ViewMode mode, int width, int height) {
+    if (width <= 0 || height <= 0) return; // a minimised window
     Impl& r = *impl_;
     r.layout = layoutFor(width, height);
     if (view.figure != r.figure) {
@@ -437,8 +444,9 @@ void ArenaRenderer::draw(const gameplay::SimulationView& view, ViewMode mode, in
     // Threats stay on the plate.
     const int clipX = static_cast<int>(std::floor(r.layout.x(-kBorderOuterU)));
     const int clipY = static_cast<int>(std::floor(r.layout.y(-kBorderOuterU)));
-    const int clipSize = static_cast<int>(std::ceil(2.0f * kBorderOuterU * r.layout.scale));
-    BeginScissorMode(clipX, clipY, clipSize, clipSize);
+    const int clipRight = static_cast<int>(std::ceil(r.layout.x(kBorderOuterU)));
+    const int clipBottom = static_cast<int>(std::ceil(r.layout.y(kBorderOuterU)));
+    BeginScissorMode(clipX, clipY, clipRight - clipX, clipBottom - clipY);
     BeginShaderMode(r.shader);
     for (const ThreatDraw& t : items) {
         if (t.phase == ThreatPhase::Dissolving) {

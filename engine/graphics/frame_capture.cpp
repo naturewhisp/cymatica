@@ -60,7 +60,10 @@ std::optional<FrameRgb> captureFrame(ArenaRenderer& renderer, const gameplay::Si
 }
 
 std::optional<std::size_t> writePng(const FrameRgb& frame, const std::filesystem::path& png) {
-    if (frame.rgb.empty()) return std::nullopt;
+    if (frame.width <= 0 || frame.height <= 0 ||
+        frame.rgb.size() != static_cast<std::size_t>(frame.width) * static_cast<std::size_t>(frame.height) * 3) {
+        return std::nullopt;
+    }
     std::vector<std::uint8_t> pixels = frame.rgb; // raylib takes a mutable pointer
     const Image image{pixels.data(), frame.width, frame.height, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8};
     int size = 0;

@@ -213,6 +213,98 @@ TEST_CASE("NT-08: danger core and border in their bands up to the collision limi
     }
 }
 
+TEST_CASE("NT-08: rings and arcs that open, turn or close are drawn as they collide", "[render][gpu]") {
+    // Radius of the middle line reached in tick 82, ten ticks after the activation.
+    struct Case {
+        float x, y, radius, halfThickness, halfSpan, angle;
+        bool arc;
+    };
+    const std::vector<Case> cases{
+        {-250, -250, 60, 8, 0.5f, 2.5f, false}, // with a gap
+        {0, -250, 60, 8, 2.4f, 1.0f, true},     // more than half a turn
+        {250, -250, 60, 8, 1.5f, -2.0f, true},
+        {-250, 0, 5.5f, 6, 0.0f, 0.0f, false},  // closing: the hole is gone
+        {0, 0, 6, 6, 0.0f, 0.0f, false},
+        {250, 0, -2, 8, 0.0f, 0.0f, false},     // past its centre, still a small disc
+        {-250, 250, -9, 8, 0.0f, 0.0f, false},  // nothing left
+        {0, 250, 5, 12, 0.6f, 0.7f, false},     // a gap in a filled ring
+        {250, 250, 4, 12, 0.8f, 0.4f, true},
+    };
+    // Straight from the definition in hazard.h, with no distance formula.
+    const auto touches = [](const Case& c, float x, float y) {
+        if (std::abs(std::hypot(x, y) - c.radius) > c.halfThickness) return false;
+        const float off = std::abs(std::remainder(std::atan2(y, x) - c.angle, 2.0f * kPi));
+        if (c.arc) return off <= c.halfSpan;
+        return c.halfSpan == 0.0f || off >= c.halfSpan;
+    };
+    // How many of the points within `reach` belong to the shape: all, none or some.
+    const auto around = [&](const Case& c, float x, float y, float reach) {
+        int in = touches(c, x, y), points = 1;
+        for (const float r : {reach / 3, reach * 2 / 3, reach}) {
+            for (int k = 0; k < 24; ++k) {
+                const float a = 2.0f * kPi * static_cast<float>(k) / 24.0f;
+                in += touches(c, x + r * std::cos(a), y + r * std::sin(a));
+                ++points;
+            }
+        }
+        return in == points ? 1 : in == 0 ? 0 : -1;
+    };
+    Stage stage;
+    std::uint64_t id = 1;
+    for (const Case& c : cases) {
+        const auto body = c.arc ? arcOf(20.0f, c.halfThickness, c.halfSpan) : ringOf(20.0f, c.halfThickness, c.halfSpan);
+        stage.add(threat(id++, 0, 72, 200, body, {.x = c.x, .y = c.y, .angle = c.angle, .radialVelocity = (c.radius - 20.0f) / 10.0f}));
+    }
+    stage.view.tick = 82;
+    const Shot s = stage.shot();
+    const Shot debug = stage.shot(ViewMode::Debug);
+    const float px = s.pixel();
+    for (std::size_t i = 0; i < cases.size(); ++i) {
+        const Case& c = cases[i];
+        CAPTURE(i);
+        int core = 0, coreWrong = 0, glow = 0, lineInside = 0;
+        s.each(c.x, c.y, 80, [&](float wx, float wy, float l, Rgb) {
+            const float x = wx - c.x, y = wy - c.y;
+            if (around(c, x, y, graphics::kDangerBorderU + 0.6f * px) == 1) {
+                ++core;
+                coreWrong += !inside(l, graphics::lightnessOf(Layer::DangerCore));
+            } else if (around(c, x, y, px) == 0) {
+                glow += l > graphics::lightnessOf(Layer::Context).max + 0.5f;
+            }
+        });
+        const float middle = c.angle + (c.arc ? 0.0f : kPi); // the label of the debug view starts here
+        const float labelX = c.x + c.radius * std::cos(middle), labelY = c.y + c.radius * std::sin(middle);
+        debug.each(c.x, c.y, 80, [&](float wx, float wy, float, Rgb colour) {
+            const float right = (wx - labelX) / px, down = (wy - labelY) / px;
+            if (right > 6.0f && right < 80.0f && down > -14.0f && down < 0.0f) return;
+            lineInside += around(c, wx - c.x, wy - c.y, 2.0f * px) == 1 && colour.r > colour.g + 8;
+        });
+        CHECK((core > 0) == (c.radius + c.halfThickness > 0.0f));
+        CHECK(coreWrong == 0);
+        CHECK(glow == 0);
+        CHECK(lineInside == 0); // no collision limit drawn where there is none
+    }
+    // The telegraph of a ring without a hole has no dashes in its middle.
+    stage.pool.clear();
+    stage.add(threat(50, 0, 72, 200, ringOf(5.5f, 6.0f)));
+    stage.view.tick = 0;
+    const Shot telegraph = stage.shot();
+    CHECK(telegraph.bright(0.0f, 0.0f, 13.0f, 45.0f) > 20);
+    CHECK(telegraph.bright(0.0f, 0.0f, 4.0f, 45.0f) == 0);
+}
+
+TEST_CASE("writePng refuses a frame whose size does not match its pixels", "[render]") {
+    const auto png = std::filesystem::temp_directory_path() / ("cymatica_write_png_" + std::to_string(std::random_device{}()) + ".png");
+    const std::vector<std::uint8_t> pixels(4 * 2 * 3, 128);
+    for (const auto& [w, h] : {std::pair{4, 3}, std::pair{400, 200}, std::pair{4, 1}, std::pair{0, 2}, std::pair{-4, -2}}) {
+        CAPTURE(w, h);
+        CHECK_FALSE(graphics::writePng({w, h, pixels}, png));
+        CHECK_FALSE(std::filesystem::exists(png));
+    }
+    CHECK(graphics::writePng({4, 2, pixels}, png));
+    std::filesystem::remove(png);
+}
+
 TEST_CASE("NT-08: a telegraph has a dashed outline in its band and a darker filling", "[render][gpu]") {
     Stage stage;
     stage.add(threat(1, 0, 100, 200, discOf(30.0f)));

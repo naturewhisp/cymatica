@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdio>
 #include <fstream>
+#include <limits>
 #include <system_error>
 #include <utility>
 
@@ -38,20 +39,22 @@ bool runVisualProbe(VisualProbeManifest& manifest, const std::filesystem::path& 
     manifest.complete = true;
     const auto ticks = visualProbeTicks(manifest.firstTick, manifest.lastTick, manifest.hazards);
     if (ticks.empty() || !hooks.advanceTo || !hooks.capture) return false;
+    if (manifest.lastTick > std::numeric_limits<std::uint64_t>::max() / core::kFramesPerTick) return false;
     std::error_code error;
     std::filesystem::create_directories(directory, error);
     if (error) return false;
 
-    std::uint64_t written = 0;
+    std::uint64_t written = 0; // the images kept; never over the budget
     std::uint64_t largest = 0; // the best guess of the next image
     bool stopped = false;
     for (const std::uint64_t tick : ticks) {
         VisualProbeScene scene;
         if (!stopped && !hooks.advanceTo(tick, scene)) stopped = true;
         std::vector<VisualProbeFrame> pair;
+        std::uint64_t pairBytes = 0;
         for (const char* view : {"player", "debug"}) {
             if (stopped) break;
-            if (written + largest > byteBudget) {
+            if (largest > byteBudget - written - pairBytes) {
                 stopped = true;
                 manifest.complete = false;
                 break;
@@ -66,12 +69,21 @@ bool runVisualProbe(VisualProbeManifest& manifest, const std::filesystem::path& 
             frame.activeHazards = scene.activeHazards;
             frame.walls = scene.walls;
             const auto size = hooks.capture(frame.view, directory / frame.file);
-            if (!size) break;
-            written += *size;
+            const bool tooLarge = size && *size > byteBudget - written - pairBytes;
+            if (!size || tooLarge) { // the guess was too low, or the capture failed, perhaps half way through the file
+                std::filesystem::remove(directory / frame.file, error);
+                if (tooLarge) {
+                    stopped = true;
+                    manifest.complete = false;
+                }
+                break;
+            }
+            pairBytes += *size;
             largest = std::max<std::uint64_t>(largest, *size);
             pair.push_back(std::move(frame));
         }
         if (pair.size() == 2) {
+            written += pairBytes;
             manifest.frames.insert(manifest.frames.end(), std::make_move_iterator(pair.begin()),
                                    std::make_move_iterator(pair.end()));
         } else {
@@ -93,6 +105,7 @@ VisualProbeHazard describeHazard(const core::PlannedHazard& hazard, std::string 
 
 std::vector<VisualProbeMoment> keyMoments(const VisualProbeManifest& manifest, const VisualProbeHazard& hazard,
                                           const std::string& view) {
+    if (hazard.telegraphTick >= hazard.activationTick || hazard.activationTick >= hazard.endTick) return {};
     const auto middle = [](std::uint64_t a, std::uint64_t b) { return a + (b - a) / 2; };
     struct Wanted {
         std::uint64_t tick;

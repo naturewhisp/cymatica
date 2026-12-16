@@ -32,15 +32,17 @@ struct VisualProbeHooks {
 
 // Captures the window firstTick..lastTick of `manifest`, whose hazards and provenance are already filled in, and
 // writes its frames, gaps and "visual_probe_v1.json" into `directory`. Both views of every tick, or none: a tick with
-// a failed image goes to missingTicks. The capture stops, with complete = false, before an image that would exceed
-// the budget. False when the window is not valid or the manifest cannot be written.
+// a failed image goes to missingTicks. The capture stops, with complete = false, at the image that would exceed the
+// budget, and the images kept never do. `complete` speaks of the budget only: a capture without gaps also has empty
+// missingTicks. False when the window is not valid or the manifest cannot be written.
 [[nodiscard]] bool runVisualProbe(VisualProbeManifest& manifest, const std::filesystem::path& directory,
                                   const VisualProbeHooks& hooks, std::uint64_t byteBudget = kVisualProbeByteBudget);
 
 [[nodiscard]] VisualProbeHazard describeHazard(const core::PlannedHazard& hazard, std::string patternId);
 
 // The images of the summary sheet of one threat: telegraph, halfway, last before activation, activation, halfway,
-// end. Indices into manifest.frames; moments outside the window are left out.
+// end. Indices into manifest.frames; moments outside the window are left out. Empty
+// when the three ticks of the threat do not increase.
 struct VisualProbeMoment {
     std::size_t frame{0};
     std::string label;

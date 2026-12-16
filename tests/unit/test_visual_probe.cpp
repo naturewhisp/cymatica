@@ -151,6 +151,97 @@ TEST_CASE("The byte budget stops the capture and says so", "[render][visual_prob
     CHECK(files == 5); // four images and the manifest: no half tick left behind
 }
 
+TEST_CASE("Images of any size stay inside the byte budget", "[render][visual_probe]") {
+    const Folder folder("uneven");
+    cacp::VisualProbeManifest m;
+    m.lastTick = 12;
+    std::vector<std::size_t> sizes; // of the images, in order; afterwards 100 each
+    std::size_t next = 0;
+    cacp::VisualProbeHooks hooks;
+    hooks.advanceTo = [](std::uint64_t, cacp::VisualProbeScene&) { return true; };
+    hooks.capture = [&](const std::string&, const std::filesystem::path& png) -> std::optional<std::size_t> {
+        const std::size_t size = next < sizes.size() ? sizes[next] : 100;
+        ++next;
+        if (!writeBytes(png, size == 0 ? 7 : size) || size == 0) return std::nullopt; // 0: fails with half a file written
+        return size;
+    };
+    const auto run = [&](std::uint64_t budget) {
+        next = 0;
+        std::filesystem::remove_all(folder.path);
+        REQUIRE(cacp::runVisualProbe(m, folder.path, hooks, budget));
+        std::uint64_t bytes = 0;
+        std::size_t images = 0;
+        for (const auto& e : std::filesystem::directory_iterator(folder.path)) {
+            if (e.path().extension() != ".png") continue;
+            bytes += e.file_size();
+            ++images;
+        }
+        CHECK(bytes <= budget);
+        CHECK(images == m.frames.size());
+    };
+    SECTION("a larger image near the limit") {
+        sizes = {100, 100, 100, 300};
+        run(500);
+        CHECK_FALSE(m.complete);
+        CHECK(m.frames.size() == 2);
+        CHECK(m.missingTicks == std::vector<std::uint64_t>{4, 8, 12});
+    }
+    SECTION("the very last image is too large") {
+        sizes = {100, 100, 100, 100, 100, 100, 100, 101};
+        run(800);
+        CHECK_FALSE(m.complete);
+        CHECK(m.missingTicks == std::vector<std::uint64_t>{12});
+    }
+    SECTION("a budget used to the last byte is enough") {
+        run(800);
+        CHECK(m.complete);
+        CHECK(m.missingTicks.empty());
+    }
+    SECTION("the first image is already too large") {
+        run(50);
+        CHECK_FALSE(m.complete);
+        CHECK(m.frames.empty());
+    }
+    SECTION("an image thrown away gives its bytes back") {
+        sizes = {100, 0}; // tick 0 loses its debug view
+        run(600);
+        CHECK(m.complete);
+        CHECK(m.missingTicks == std::vector<std::uint64_t>{0});
+        CHECK(m.frames.size() == 6);
+    }
+    SECTION("no limit") {
+        run(UINT64_MAX);
+        CHECK(m.complete);
+        CHECK(m.frames.size() == 8);
+    }
+}
+
+TEST_CASE("Ticks whose sample frame does not exist are refused", "[render][visual_probe]") {
+    const Folder folder("overflow");
+    cacp::VisualProbeManifest m;
+    cacp::VisualProbeHooks hooks;
+    hooks.advanceTo = [](std::uint64_t, cacp::VisualProbeScene&) { return true; };
+    hooks.capture = [](const std::string&, const std::filesystem::path& png) -> std::optional<std::size_t> {
+        return writeBytes(png, 1) ? std::optional<std::size_t>(1) : std::nullopt;
+    };
+    m.firstTick = m.lastTick = UINT64_MAX / 400;
+    CHECK(cacp::runVisualProbe(m, folder.path, hooks));
+    CHECK(m.frames.size() == 2);
+    m.firstTick = m.lastTick = UINT64_MAX / 400 + 1;
+    CHECK_FALSE(cacp::runVisualProbe(m, folder.path, hooks));
+    CHECK(m.frames.empty());
+}
+
+TEST_CASE("The summary sheet of a threat with impossible times is empty", "[render][visual_probe]") {
+    cacp::VisualProbeManifest m;
+    m.lastTick = 20;
+    for (std::uint64_t tick = 0; tick <= 20; ++tick) m.frames.push_back({.tick = tick, .view = "player"});
+    CHECK(cacp::keyMoments(m, hazard(1, 2, 10, 18), "player").size() == 6);
+    CHECK(cacp::keyMoments(m, hazard(1, 0, 0, 18), "player").empty());
+    CHECK(cacp::keyMoments(m, hazard(1, 10, 2, 18), "player").empty());
+    CHECK(cacp::keyMoments(m, hazard(1, 2, 18, 10), "player").empty());
+}
+
 TEST_CASE("A failed image is a gap, not the end of the capture", "[render][visual_probe]") {
     const Folder folder("gap");
     cacp::VisualProbeManifest m;
