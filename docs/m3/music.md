@@ -125,3 +125,10 @@
   - `Obs-G4 1` (includere nel pacchetto di riascolto cieco anche un finale senza salto d'ottava): **registrata per il riascolto cieco del coordinamento**.
   - `Obs-G4 2` (verifica su `planner.voiceTracker().slots()` dopo `planPhrase(p9On)`): **accolta** con test esplicito in `tests/unit/test_m3_level_form.cpp` (`Option 1`, seed `102`).
   - `Obs-G4 3` (rapporto tra `P-12` e «usando `MusicPlanner::planPhrase` invariato» di `MU §1.4`): **accolta** in [ADR-0011](../adr/0011-m3-entry-decisions.md) §2 `P-12`.
+
+## 10. NT-13, secondo ascolto: pacchetto dei finali pronto (2026-12-16)
+
+- **Revisione:** giro 5 **OK** su `30d981c`, riferito dal titolare alla chat di coordinamento.
+- **Pre-registrazione:** [documento](../research/M3_2e_Listening2_Preregistration.md), SHA-256 (LF) `f09f7b62f30389f427a1ce4bbcad325b0ad5c1ca57053c56d6c6db5cbdab831f`, scritta prima dell'ascolto.
+- **Contenuto:** brano intero del seed `102`, cinque finali e due coppie, con duplicato, coppia identica e il finale vecchio come controllo negativo. `Obs-G4 1` **accolta**: il seed `104` chiude senza salto d'ottava.
+- **Prossimo:** due sessioni nuove a ragionamento medio; la chiave si apre dopo la seconda. NT-13 resta aperta fino all'esito.
