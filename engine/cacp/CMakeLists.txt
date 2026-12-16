@@ -68,7 +68,10 @@ add_library(cymatica_cacp STATIC
     form_investigation.h
     warped_plan_render.cpp
     warped_plan_render.h
+    visual_probe_manifest.cpp
     visual_probe_manifest.h
+    visual_probe_session.cpp
+    visual_probe_session.h
     png_writer.cpp
     png_writer.h
     presence_stats.cpp
