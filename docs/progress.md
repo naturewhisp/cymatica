@@ -11,7 +11,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 
 | Campo | Valore |
 |---|---|
-| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, sotto-fase d'ingresso **M3.0** (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md); poi M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
+| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, sotto-fase **M3.2** dal 2026-12-10; M3.0 e M3.1 chiuse (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md); poi M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
@@ -20,7 +20,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
 | Target prodotti | `cymatica_audio` (static lib), `cymatica_audio_diag` (static lib, solo diagnostica: cattura loopback di `device_probe_v1`), `cymatica_core` (static lib), `cymatica_replay` (static lib), `cymatica_cacp` (static lib), `cymatica_game` (app), `cymatica_tests` (test runner) |
-| Ultimo aggiornamento | 2026-12-16: M3.2e (musica) integrata su `main` con la PR 3. 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
+| Ultimo aggiornamento | 2026-12-16: M3.2d (grafica) e M3.2e (musica) integrate su `main` con le PR 4 e 3. 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
 
 ## Punto di ripartenza (2026-12-09)
 
@@ -47,6 +47,8 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | **fatto** il 2026-12-10 ([ADR-0011](adr/0011-m3-entry-decisions.md)); review di Gemini **OK al giro 2** ([prompt](M3_0_ADR-0011_Review_Prompt.md)). A-01: **in M3 i livelli non hanno muri** (titolare, 2026-12-10; SEM-40) |
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); CI ordinaria verde su `60070a1` |
 | 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le cartelle delle piste sono pronte ([messaggi d'avvio](M3_2_Start_Prompts.md)). Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
+| 8 | M3.2, cinque lavori | Claude e Gemini, ciascuno rivede l'altro | **su `main`:** M3.2c (PR 2), M3.2e (PR 3), M3.2d (PR 4). **Da fare:** M3.2b (Claude, `m3/core`) e M3.2a (Gemini, `m3/player`), in parallelo |
+| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | il jukebox e M3.3 aspettano M3.2b; M3.4 aspetta anche M3.2a |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4900,3 +4902,12 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 **Lavoro in parallelo, regola cambiata (titolare, 2026-12-16).** Da una cartella per pista a **un branch per lavoro e una cartella per sviluppatore** (D-M3-08, AGENTS §6.3). Motivo: M3.2b e M3.2a usano file diversi, ma stavano in fila nella stessa cartella mentre Gemini aveva finito M3.2e. Due sviluppatori possono dividersi una pista, mai lo stesso branch.
 - **Subito:** Claude su M3.2b (`m3/core`), Gemini su M3.2a (`m3/player`, nuovo), insieme; ciascuno rivede l'altro ([messaggi d'avvio](M3_2_Start_Prompts.md)).
 - **In comune** restano solo gli elenchi di `engine/gameplay/CMakeLists.txt` e `tests/CMakeLists.txt`: i conflitti li risolve la torre di controllo.
+
+**M3.2d su `main` (2026-12-16).** Terza pista di M3.2 integrata: disegno dell'arena con le firme visive provvisorie di D-M3-01, vista di debug, `VisualProbe` ([appunti della pista](m3/visual.md)).
+- **Revisione di Gemini:** **OK al giro 2**; `DIF-M32d-01..05` chiusi ([prompt](m3/M3.2d_Review_Prompt.md)).
+- **Integrazione:** branch `m3/visual` riallineato su `6ca24f1`, copia di prima in `scartato_m3-visual-prima-del-rebase`. PR [naturewhisp/cymatica#4](https://github.com/naturewhisp/cymatica/pull/4) su `884bc9d`: [Windows CI 49898506958](https://github.com/naturewhisp/cymatica/actions/runs/49898506958), `success` in Release e Debug. Unita su via libera del titolare: merge `392647d`.
+- **Dopo l'unione, su `main`:** build da zero con `-WarningsAsErrors`, Release 455/455 e Debug 455/455, zero warning. Test `[gpu]`, che la CI non esegue: 17/17 in entrambe.
+- **Note tecniche:** NT-07, NT-08 e NT-09 **fatte**; NT-10 e NT-22 fatte per la parte di M3.2d. Nuova: NT-29 (M3.4, lettura del manifest di `VisualProbe`).
+- **Semplificazioni:** `SEM-41` (M5, Traccia) e `SEM-42` (M7, grani), già registrate.
+- **Non ancora nel gioco:** `cymatica_game` userà il nuovo disegno da M3.4. Le immagini guardate finora vengono da una scena scritta a mano; nessun valore visivo è `validated`.
+- **Prossimo:** M3.2b e M3.2a in parallelo. M3.2b toglie il pool finto dei test (NT-24).

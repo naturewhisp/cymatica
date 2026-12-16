@@ -133,10 +133,10 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-04 | M3.2b | Pool pieno: una minaccia finisce e un'altra comincia nello stesso passo, con frame audio diversi. Nessun annuncio resta senza posto | Gemini, giro 2 | aperta |
 | NT-05 | M3.2b | Una minaccia che attraversa il Seme per più tick conta un colpo solo; il segno si azzera quando il posto si riusa | Gemini, giro 1 | aperta |
 | NT-06 | M3.2c | Nessuna minaccia nasce sotto la cornice, in tutte le famiglie e dopo le trasformazioni | Gemini, giro 2 | **fatta** il 2026-12-10: tutti i parametri e tutte le catene di trasformazioni dei dieci pattern, 0 nascite sotto la cornice ([appunti](m3/core.md)); integrata su `main` il 2026-12-14 |
-| NT-07 | M3.2d | Preavvisi vicino al bordo visibili per intero nelle immagini catturate | Gemini, giro 2 | aperta |
-| NT-08 | M3.2d | Le luci ausiliarie (bordo del pericolo, anello del Seme, riempimento del preavviso) hanno soglie proprie nel test sui pixel | Gemini, giro 1 | aperta |
-| NT-09 | M3.2d | Preavvisi piccoli e Seme leggibili a 720p; raggi del preavviso non confusi con i grani sulle linee nodali | D-M3-01; Gemini, giro 1 | aperta |
-| NT-10 | M3.2d, M3.4 | La piastra di M1, che oggi viola la tavola (linee troppo chiare, nessun bordo), è corretta: M3.2d scrive quella nuova, M3.4 la sostituisce in `main.cpp` | D-M3-01 | aperta |
+| NT-07 | M3.2d | Preavvisi vicino al bordo visibili per intero nelle immagini catturate | Gemini, giro 2 | **fatta** il 2026-12-16 ([appunti](m3/visual.md) §3) |
+| NT-08 | M3.2d | Le luci ausiliarie (bordo del pericolo, anello del Seme, riempimento del preavviso) hanno soglie proprie nel test sui pixel | Gemini, giro 1 | **fatta** il 2026-12-16 ([appunti](m3/visual.md) §3) |
+| NT-09 | M3.2d | Preavvisi piccoli e Seme leggibili a 720p; raggi del preavviso non confusi con i grani sulle linee nodali | D-M3-01; Gemini, giro 1 | **fatta** il 2026-12-16 ([appunti](m3/visual.md) §3); da riguardare in M7 (SEM-25) |
+| NT-10 | M3.2d, M3.4 | La piastra di M1, che oggi viola la tavola (linee troppo chiare, nessun bordo), è corretta: M3.2d scrive quella nuova, M3.4 la sostituisce in `main.cpp` | D-M3-01 | **parte M3.2d fatta** il 2026-12-16 ([appunti](m3/visual.md) §3); resta `main.cpp`, M3.4 |
 | NT-11 | M3.4 | Lampi di più minacce insieme misurati sul gioco; il giudizio finale resta a M7 | D-M3-01 | aperta |
 | NT-12 | M3.5 | I test `gpu`, che la CI non può eseguire, sono passati in locale sul commit finale | Gemini, giro 1 | aperta |
 | NT-13 | M3.2e | `LevelFormM3_v1` (10 frasi, 40 battute): tutti i `1 536` profili producono `1 536` impronte musicali distinte, zero furti Regola 2 su Corpo ai confini di sezione e nota massima del Vettore `<= MIDI 86`; su 100 seed (`100..199`, mai `1..3`) durata in `[60,0, 90,0] s`, `Applied` sui due `SetTempoMap`, `>= 90` impronte musicali distinte, golden di M2 invariati e ascolto cieco CACP WAV (AGENTS §5.4) registrato | D-M3-04 | **fatta** il 2026-12-16: test in `test_m3_level_form.cpp` e due ascolti ciechi ([primo](research/M3_2e_Listening_Results.md), [secondo](research/M3_2e_Listening2_Results.md)); dal primo è nata la chiusura sulla tonica (ADR-0011, P-12) |
@@ -148,13 +148,14 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-19 | M3.2b | Un pattern in cui preavviso, attivazione e fine di una minaccia non cadono in tre tick crescenti è scartato | ADR-0011, P-10 | aperta |
 | NT-20 | M3.3 | Nessun muro nei livelli dei seed `100..199` | ADR-0011, A-01 | aperta |
 | NT-21 | M3.3 | `CandidateGenerator::rewindTo` torna indietro di almeno 24 slot (12 frasi in orizzonte nel caso limite), pause comprese | Gemini, M3.1 giro 1 | aperta |
-| NT-22 | M3.2a, M3.2d, M3.4 | Il segno del dash dura gli stessi 6 tick dell'invulnerabilità: `PlayerState::invulnerable()` letto prima del passo è falso nel primo tick del dash, letto dopo è falso nell'ultimo. Il segno legge `SimulationView::invulnerable`, che M3.4 riempie anche per `VisualProbe` | Gemini, M3.1 giro 2 | aperta |
+| NT-22 | M3.2a, M3.2d, M3.4 | Il segno del dash dura gli stessi 6 tick dell'invulnerabilità: `PlayerState::invulnerable()` letto prima del passo è falso nel primo tick del dash, letto dopo è falso nell'ultimo. Il segno legge `SimulationView::invulnerable`, che M3.4 riempie anche per `VisualProbe` | Gemini, M3.1 giro 2 | **parte M3.2d fatta** il 2026-12-16 ([appunti](m3/visual.md) §3); restano M3.2a e M3.4 |
 | NT-23 | M3.2a | Archi e anelli con varco: la collisione ha le estremità tagliate lungo il raggio, come il disegno di M3.2d | M3.2d | aperta |
 | NT-24 | M3.2b | Il pool vero sta in `engine/gameplay/hazard_pool.cpp`; quello finto di M3.2d (`tests/unit/hazard_pool_fake.cpp`) e le sue righe in `tests/CMakeLists.txt` sono tolti | M3.2d | aperta |
 | NT-25 | M3.4 | Da dove il gioco installato legge `data/patterns`: lo decide l'owner di `main.cpp` e del `CMakeLists.txt` della radice | M3.2c | aperta |
 | NT-26 | M3.3 | Due ondate a cavallo di un cambio di tempo possono annunciarsi nello stesso tick: il limite di 64 annunci per tick vale per il pattern da solo, quello complessivo lo controlla la coda | M3.2c | aperta |
 | NT-27 | M3.5 | Con la melodia del generatore l'ultima nota può cambiare di un'ottava (15 seed su 55 fra `100` e `199`, per esempio `102`): ascoltare se suona naturale. Nell'ascolto cieco una sessione dice «naturale», l'altra «non so» | M3.2e, secondo ascolto | aperta |
 | NT-28 | M3.4 | `LevelFormM3ProbeResult::schedulerBackpressureDrops` ripete `backpressureDrops`: tenerne uno solo | Claude, M3.2e giro 2 | aperta |
+| NT-29 | M3.4 | Chi legge il manifest di `VisualProbe` controlla sia `complete` sia `missingTicks` vuoto: se la simulazione si ferma prima, `complete` da solo non basta | Gemini, M3.2d giro 1 | aperta |
 
 ## 4. Gantt, parallelismi e dipendenze
 
