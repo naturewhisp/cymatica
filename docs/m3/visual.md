@@ -1,7 +1,7 @@
 # M3.2d, grafica: appunti della pista
 
 - **Branch:** `m3/visual`, base `ceb570e`. **Autore:** Claude. **Revisore:** Gemini, sessione nuova.
-- **Stato:** lavoro finito, in attesa di revisione. Nessun valore qui è `validated`.
+- **Stato:** giro 1 di revisione NON OK, difetti corretti (§7), in attesa del giro 2. Nessun valore qui è `validated`.
 
 ## 1. Cosa c'è di nuovo
 
@@ -29,7 +29,9 @@ D-M3-01 chiede che il segno si spezzi nel tick della fine, quando il pool ha gi�
 - A ogni disegno ricorda le minacce viste, con i loro tempi pianificati. Al primo disegno da `endTick` in poi le disegna spezzate, ferme dove sono finite, per 18 tick (0,15 s).
 - Una minaccia che sparisce **prima** della sua fine si dimentica e non lascia segni. Un tick che torna indietro (nuova partita) azzera tutto.
 - Dopo `endTick` una minaccia non è mai disegnata come pericolo, nemmeno se il pool non l'ha ancora tolta.
-- **Limite:** una minaccia finita prima della prima immagine di una cattura non si vede spezzare. Per le altre, il tick esatto della fine è sempre fra quelli catturati.
+- **Limiti:**
+  - una minaccia finita prima della prima immagine di una cattura, o proprio in quel tick, non si vede spezzare. Per le altre, il tick esatto della fine è sempre fra quelli catturati;
+  - se una minaccia sparisce prima della sua fine e fino a quella fine non si disegna nessuna immagine, il renderer non può saperlo e la mostra spezzata.
 
 ## 3. Note tecniche (esiti da riportare in M3_Entry_Proposal §3.2)
 
@@ -89,3 +91,37 @@ ctest --test-dir build\x64-release -L '^gpu$' --output-on-failure
 - **M3.2b, pool finto.** `tests/unit/hazard_pool_fake.cpp` definisce i metodi di `HazardPool`, solo nei test. **Va tolto quando arriva M3.2b**, insieme alle sue righe in `tests/CMakeLists.txt`. Attenzione: se restano tutti e due, il linker può non dare errore e i test usare in silenzio quello finto. Per questo `tests/CMakeLists.txt` lo esclude da sé appena `cymatica_gameplay` ha un file `hazard_pool*.cpp`; se M3.2b usa un altro nome, l'esclusione non scatta.
 - **M3.2a, estremi degli archi.** Archi e anelli con varco sono disegnati con le estremità tagliate lungo il raggio. `touchesPlayer` deve usare la stessa forma, altrimenti il bordo visibile non è il limite della collisione.
 - **M3.4.** `cymatica_game` deve collegare `cymatica_graphics`. `ArenaRenderer` si crea dopo `InitWindow` e si distrugge prima di `CloseWindow`. Per le catture: `runVisualProbe` con due funzioni, una che porta la simulazione a un tick e una che chiama `captureView`. La skill `cacp-testing` si aggiorna allora, con lo scenario da riga di comando.
+
+## 7. Revisione, giro 1 (2026-12-16)
+
+Verdetto di Gemini: NON OK, cinque difetti. Li ho verificati sul codice; i test nuovi fallivano prima della correzione. Correzioni in `ddf7017`.
+
+| Difetto | Esito | Cosa è cambiato |
+|---|---|---|
+| DIF-M32d-01, HIGH | **Confermato** | Il limite di byte si ricontrolla dopo ogni immagine: quella di troppo si cancella e `complete` diventa falso. Una coppia scartata restituisce i suoi byte. Si cancella anche il file lasciato a metà da una cattura fallita |
+| DIF-M32d-02, MED | **Confermato** | Un anello che si chiude perde il foro e poi si restringe fino a sparire. Nove casi confrontati sui pixel con la definizione di `hazard.h`: varco, archi oltre 180°, anelli in chiusura |
+| DIF-M32d-03, MED | **Confermato in parte** | L'ordine era sbagliato ed è corretto. Ma il caso descritto, 640 fini a 18 tick da altre 640, non può capitare: le due ondate sarebbero insieme nel pool, che ne tiene 640. Può capitare solo se il disegno salta decine di tick, ed è il caso del test |
+| DIF-M32d-04, LOW | **Confermato in parte** | Una finestra con `tick × 400` fuori scala si rifiuta. In `keyMoments` l'errore non può nascere da una minaccia vera, perché `HazardTiming` vuole tre tick crescenti; ora tempi impossibili danno un foglio vuoto |
+| DIF-M32d-05, LOW | **Confermato in parte** | `writePng` controlla le misure; `draw` esce subito se la finestra è a zero. **Respinto** il ripiego per `view.profile` nullo, vedi sotto |
+
+**Perché respingo il ripiego sul profilo.** `SimulationView::profile` parte già da `&kPlayerProfileV1` (`simulation_view.h`), quindi è nullo solo se qualcuno ce lo mette. Usarne un altro in silenzio disegnerebbe un Seme con misure diverse da quelle della collisione: un valore nascosto, che AGENTS §1.1 vieta. Con `dashCooldownTicks` a 0 non serve una guardia: il resto è sempre maggiore di zero, il risultato è meno infinito e `clamp` lo porta a 0.
+
+**Non provato da un test:** l'uscita di `draw` a finestra zero, perché non lascia niente da misurare.
+
+**Osservazioni:**
+
+| N. | Esito |
+|---|---|
+| 1, espressione in `tests/CMakeLists.txt` | Accolta |
+| 2, `complete` quando la simulazione si ferma prima | Accolta nel commento di `visual_probe_session.h`: una cattura senza buchi ha anche `missingTicks` vuoto. **M3.4** verifica che chi legge il manifest controlli entrambi |
+| 3, tacca dell'anello a ricarica zero | Accolta |
+| 4, ritaglio della piastra | Accolta |
+| 5, formulazione del limite | Accolta, §2 |
+| 6, etichette di debug sovrapposte | Scartata: solo nella vista debug e solo con minacce ravvicinate; i numeri stanno anche nel manifest |
+
+| Controllo, sul codice di `ddf7017` | Risultato |
+|---|---|
+| Release e Debug, senza scheda grafica, avvisi come errori | 407/407 in entrambe |
+| Test `[gpu]`, Release e Debug | 17/17 in entrambe |
+| Pool pieni a 720p, con la rilettura dei pixel | 4,4–4,6 ms per immagine in Release, quattro corse; una corsa precedente, isolata, 11 ms |
+| Foglio `sheet_123_player.png` rigenerato e riguardato | Nessuna differenza visibile dal giro 1 |
