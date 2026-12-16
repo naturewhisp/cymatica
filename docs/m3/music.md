@@ -3,7 +3,7 @@
 - **Data:** 2026-12-16 (inizio 2026-12-10)
 - **Branch / base:** `m3/music` su `main` (`9cc36ca`)
 - **Riferimenti normativi:** [ADR-0011](../adr/0011-m3-entry-decisions.md) (`D-M3-04`, `D-M3-07`, `D-M3-08`), [M3_0_Music_Decisions_Proposal.md](../M3_0_Music_Decisions_Proposal.md) (§1.2, §1.4, §1.5, §2.1–§2.4, §3), [M3_Entry_Proposal.md](../M3_Entry_Proposal.md) (§3.2, §5.2).
-- **Stato:** Giro 5 di revisione completato e verificato in Release (`405/405`, `51.98 s`) e Debug (`405/405`, `532.12 s`) con `0` warning `/W4 /WX`, e `58/58` `[music_planner]` (`1,768,610` asserzioni); pronta per il Giro 5 di revisione incrociata (Claude). **`NT-13` e `M3.2e` restano aperte (`parziale (aperta)`)** in attesa del riascolto cieco preparato dal coordinamento; il rebase su `main` (`6ce8c11`) + build/test post-rebase si eseguono in coordinamento.
+- **Stato (2026-12-16):** revisione **OK al giro 5**, NT-13 chiusa dopo il secondo ascolto cieco, branch riallineato su `main` (`6ce8c11`) con build e test completi verdi (§11). Pronta per la PR.
 
 ## 1. Perimetro e file toccati
 
@@ -71,7 +71,7 @@
 
 | ID | Parte di M3.2e | Esito in M3.2e | Residuo per altre piste |
 |---|---|---|---|
-| **NT-13** | Struttura 10 frasi/40 battute, `1536/1536` impronte distinte, `0` furti Corpo ai confini e `totalRule2Steals == 0`, `Vettore <= 86`, chiusura sulla tonica nella battuta finale (frase `9`, `!useAuthoredT3`), 100 seed (`100..199`) in `[60, 90] s` con `SetTempoMap` `Applied`, golden M2 invariati, WAV+manifest CACP seed 100 | **parziale (aperta)** (`tests/unit/test_m3_level_form.cpp`) | Riascolto cieco di verifica (pacchetto preparato dalla chat di coordinamento dopo l'Opzione 1 su `e14bcd8`, `AGENTS §5.4`); `NT-13` e `M3.2e` restano aperte fino al suo esito |
+| **NT-13** | Struttura 10 frasi/40 battute, `1536/1536` impronte distinte, `0` furti Corpo ai confini e `totalRule2Steals == 0`, `Vettore <= 86`, chiusura sulla tonica nella battuta finale (frase `9`, `!useAuthoredT3`), 100 seed (`100..199`) in `[60, 90] s` con `SetTempoMap` `Applied`, golden M2 invariati, WAV+manifest CACP seed 100 | **fatta** (2026-12-16): `tests/unit/test_m3_level_form.cpp` e due ascolti ciechi ([primo](../research/M3_2e_Listening_Results.md), [secondo](../research/M3_2e_Listening2_Results.md)) | Riascoltare in M3.5 il salto d'ottava sull'ultima nota (seed `102`) |
 | **NT-14** | Isolamento stream (`Vfx`, `Cosmetic`, `AudioHumanization`), `slotChordChanges`, test falsificabile `AuthoredT3` (`ContourInversion` su tutta B, ricetta scartata ignorata), `nextPhraseHasMusicalRest` | **verificata** (`tests/unit/test_m3_music_bridge.cpp`) | Verifica `--mapping` (`beat`/`roles`/`structural`) sul generatore in **M3.3 / M3.4** |
 | **NT-16** | Validazione `[40, 300]` BPM e `<= 32` sed./batt., orizzonte a tempo costante (`4/4`, `3/4`, `3/8`, `1/16` con `K_0 = 12` a `300 BPM 1/16`) e lento→veloce (`112->150`, `60->121` BPM) con coda `>= 48 000` frame e zero consegne tardive | **verificata** (`tests/unit/test_m3_planning_horizon.cpp`) | Integrazione nel loop con `PlanScheduler` in **M3.2b / M3.4** |
 | **NT-17** | Partizione complementare esatta (`F_now + 9 600` e `F_now + 16 800`), rollback `AudioScheduler::revokeFromFrame` + checkpoint `MusicPlanner` + riallineamento `PhraseMusicContext` su `SetTempoMap` sopravvenuto | **verificata** (`tests/unit/test_m3_planning_horizon.cpp`) | Flag `committedBeforeTempoChange` sui pattern fissati di `PlanScheduler` in **M3.2b / M3.4** |
@@ -132,4 +132,11 @@
 - **Pre-registrazione:** [documento](../research/M3_2e_Listening2_Preregistration.md), SHA-256 (LF) `f09f7b62f30389f427a1ce4bbcad325b0ad5c1ca57053c56d6c6db5cbdab831f`, scritta prima dell'ascolto.
 - **Contenuto:** brano intero del seed `102`, cinque finali e due coppie, con duplicato, coppia identica e il finale vecchio come controllo negativo. `Obs-G4 1` **accolta**: il seed `104` chiude senza salto d'ottava.
 - **Prossimo:** due sessioni nuove a ragionamento medio; la chiave si apre dopo la seconda. NT-13 resta aperta fino all'esito.
-- **Esito (2026-12-16):** due sessioni valide, [risultati](../research/M3_2e_Listening2_Results.md). Il finale corretto è «concluso» in entrambe, quello vecchio «interrotto» in entrambe. L'ultima nota con il salto d'ottava è dubbia e si annota per M3.5. Resta al titolare la deroga sulla coppia identica, dove una sessione ha risposto «non so»; poi NT-13 si chiude.
+- **Esito (2026-12-16):** due sessioni valide, [risultati](../research/M3_2e_Listening2_Results.md). Il finale corretto è «concluso» in entrambe, quello vecchio «interrotto» in entrambe. Sull'ultima nota con il salto d'ottava e sulla coppia identica una sessione ha detto «non so»: per la regola del titolare del 2026-12-16 vale la risposta dell'altra. Il salto si riascolta comunque in M3.5. **Parte d'ascolto di NT-13 chiusa.**
+
+## 11. Riallineamento su `main` (2026-12-16)
+
+- **Rebase** su `6ce8c11` dalla chat di coordinamento; un solo conflitto, l'elenco dei test in `tests/CMakeLists.txt`: tenuti tutti. La modifica della pista è identica a prima. `Obs 5`, `Obs-G3 1`: **chiuse**.
+- **Commit citati sopra:** il rebase li riscrive. `bc78fcf` è ora `a7d65b9`, `e14bcd8` è `badeb74`, `b5ae187` è `82538e8`, `30d981c` è `22da43a`. Gli originali restano in locale su `scartato_m3-music-prima-del-rebase`.
+- **Prove dopo il rebase**, build da zero con `-WarningsAsErrors`: Release `434/434` (`55,53 s`), Debug `434/434` (`432,88 s`), zero warning. WAV del seed `100` invariato (`c2ad8c65…`).
+- **Ancora da destinare all'integrazione:** `Obs-G2 3` (campo `schedulerBackpressureDrops` doppio, M3.4).
