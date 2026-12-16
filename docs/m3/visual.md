@@ -1,7 +1,7 @@
 # M3.2d, grafica: appunti della pista
 
 - **Branch:** `m3/visual`, base `ceb570e`. **Autore:** Claude. **Revisore:** Gemini, sessione nuova.
-- **Stato:** giro 1 di revisione NON OK, difetti corretti (§7), in attesa del giro 2. Nessun valore qui è `validated`.
+- **Stato:** revisione chiusa con **OK** al giro 2 (§7, §8). Pronto per PR e unione, che si preparano nella chat di coordinamento. Nessun valore qui è `validated`.
 
 ## 1. Cosa c'è di nuovo
 
@@ -125,3 +125,13 @@ Verdetto di Gemini: NON OK, cinque difetti. Li ho verificati sul codice; i test 
 | Test `[gpu]`, Release e Debug | 17/17 in entrambe |
 | Pool pieni a 720p, con la rilettura dei pixel | 4,4–4,6 ms per immagine in Release, quattro corse; una corsa precedente, isolata, 11 ms |
 | Foglio `sheet_123_player.png` rigenerato e riguardato | Nessuna differenza visibile dal giro 1 |
+
+## 8. Revisione, giro 2 (2026-12-16)
+
+Verdetto di Gemini su `4c64f25`: **OK**, zero difetti aperti. I cinque del giro 1 sono chiusi. Accettati il rifiuto del ripiego su `view.profile` e l'obiezione sul caso di DIF-M32d-03. Il revisore ha rilanciato i test in Release: 407/407 e 17/17 `[gpu]`.
+
+| Osservazione | Esito |
+|---|---|
+| L'etichetta di debug di un anello con raggio negativo finisce sul lato opposto, e resta anche quando l'anello è sparito | Scartata: solo nella vista debug. Che l'etichetta resti è utile, perché la minaccia occupa ancora il suo posto nel pool |
+
+Dopo l'OK è cambiato solo questo file.
