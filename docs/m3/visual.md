@@ -135,3 +135,14 @@ Verdetto di Gemini su `4c64f25`: **OK**, zero difetti aperti. I cinque del giro 
 | L'etichetta di debug di un anello con raggio negativo finisce sul lato opposto, e resta anche quando l'anello è sparito | Scartata: solo nella vista debug. Che l'etichetta resti è utile, perché la minaccia occupa ancora il suo posto nel pool |
 
 Dopo l'OK è cambiato solo questo file.
+
+## 9. Riallineamento su `main` (2026-12-16, chat di coordinamento)
+
+Branch riportato da `ceb570e` a `6ca24f1`, con M3.2c e M3.2e. Un solo conflitto, l'elenco dei test in `tests/CMakeLists.txt`: tenuti tutti. La modifica della pista è identica a prima. Copia precedente in `scartato_m3-visual-prima-del-rebase`.
+
+I commit citati sopra hanno un nome nuovo: `c334023` → `ad3e8b0`, `0df4ece` → `c7dabf8`, `ddf7017` → `c2f1172`, `4c64f25` → `41d0f18`, `0d0f590` → `f075971`.
+
+| Controllo, build da zero su `f075971`, avvisi come errori | Release | Debug |
+|---|---|---|
+| Senza scheda grafica | 455/455 | 455/455 |
+| Test `[gpu]`, che la CI non esegue | 17/17 | 17/17 |
