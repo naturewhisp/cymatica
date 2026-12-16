@@ -11,9 +11,12 @@ add_library(cymatica_audio STATIC
     event_chain.cpp
     event_chain.h
     event_chain_log.h
+    level_form_m3.cpp
+    level_form_m3.h
     music_clock.cpp
     music_clock.h
     music_intent.h
+    music_pattern_bridge.cpp
     music_pattern_bridge.h
     music_planner.cpp
     music_planner.h
@@ -22,6 +25,8 @@ add_library(cymatica_audio STATIC
     plan_canonical_hash.h
     plan_content_fingerprint.cpp
     plan_content_fingerprint.h
+    planning_horizon.cpp
+    planning_horizon.h
     master_limiter.cpp
     master_limiter.h
     realtime_exchange.h

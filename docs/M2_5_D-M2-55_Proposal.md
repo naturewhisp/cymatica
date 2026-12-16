@@ -79,3 +79,18 @@ Nel controllo cieco di chiusura di CP-3 ([risultati](research/M2_5_CP3_Gemini_Ch
 **Approvata dal titolare, modifica R4.** Basta una sessione quando l'ascolto è un controllo, non sceglie fra versioni, e dopo è già previsto un ascolto umano. La seconda si fa solo se la prima segnala un problema o risponde «non so» su una voce pre-registrata. Se l'ascolto decide o può cambiare la musica, le sessioni restano due. Prima applicazione: NT-13.
 
 Motivo: le sessioni costano tempo, e in E5 la concordanza è stata di 173 voci su 176. Limite: E5 misurava la presenza dei ruoli su un brano; sulla forma, in I10 bis (§8), una sessione su due aveva sbagliato due fatti. Con una sola sessione un difetto non notato emerge più tardi, all'ascolto umano: per NT-13, M3.5 e il gate dell'esperto in M6. Il resto di D-M2-55 non cambia.
+
+## 11. Una risposta vince su un «non so» (2026-12-16)
+
+**Regola del titolare, precisa R4.** Con due sessioni valide:
+
+| Sessione A | Sessione B | Vale |
+|---|---|---|
+| una risposta | la stessa | la risposta |
+| una risposta | «non so» | la risposta, **favorevole o contraria** |
+| una risposta | una risposta diversa | dubbia |
+| «non so» | «non so» | dubbia |
+
+Vale per tutte le voci chiuse, controlli B0 compresi: una coppia identica detta «uguali» da una sessione e «non so» dall'altra è superata. Non cambia la regola di §10: con una sola sessione, un «non so» su una voce pre-registrata chiede ancora la seconda.
+
+Motivo: «non so» è un'astensione onesta (R3), non un parere contrario. Limite: il risultato poggia su una sessione sola, quindi nei risultati si scrive quale delle due si è astenuta. Prima applicazione: [NT-13, secondo ascolto](research/M3_2e_Listening2_Results.md).

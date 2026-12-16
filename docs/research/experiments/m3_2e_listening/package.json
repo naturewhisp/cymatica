@@ -1,0 +1,21 @@
+{
+ "zip": "cymatica_ascolto_agente_m32e_2026-12-15.zip",
+ "zip_sha256": "32923fcb570222d726c1315dbd2d083402351780b0effa60365b890a9c4a2985",
+ "key_sha256": "eda23910aa656337e706ff848c3a752ecca81bcb44bb5a8fa450fbe063ae2b01",
+ "page_sha256": "cfe43364584e9359ef6bdf0dd04e02a6c22114746d03f75a009d52d49a5c79e0",
+ "source_wav_sha256": {
+  "100": "c2ad8c65574e14879e7d4a761859c991129521ad976311c13a3bb30892d966f2",
+  "102": "88ae3378f1b4f2bf3d7478ea0b42e879875bf896d57561920d2a283c09555cf6"
+ },
+ "files": [
+  "LEGGIMI.txt",
+  "brano_1.wav",
+  "brano_2.wav",
+  "coppia_1.wav",
+  "coppia_2.wav",
+  "coppia_3.wav",
+  "coppia_4.wav",
+  "coppia_5.wav",
+  "coppia_6.wav"
+ ]
+}

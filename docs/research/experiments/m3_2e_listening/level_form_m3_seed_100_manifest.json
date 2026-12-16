@@ -1,0 +1,50 @@
+{
+  "backpressure_drops": 0,
+  "boundary_corpo_steals": 0,
+  "clipped_samples": 0,
+  "content_fingerprint_hex": "741e6353448fb369",
+  "deferred_scheduled_events": 0,
+  "dropped_frames": 0,
+  "dropped_scheduled_events": 0,
+  "duration_seconds": 69.23633333333333,
+  "failure_reason": "",
+  "max_vettore_midi": 81,
+  "peak_dbfs": -4.3672285079956055,
+  "profile": {
+    "a_prime_pulso_rest": false,
+    "aura_motif_a": true,
+    "aura_motif_b": true,
+    "b_displacement_steps": 2,
+    "b_harmony": 2,
+    "index": 1436,
+    "tempo_pair_index": 3,
+    "tonic_pair_index": 2,
+    "use_authored_t3": true
+  },
+  "run_seed": 100,
+  "scenario": "level_form_m3",
+  "schema_version": 1,
+  "stop_ack": {
+    "sample_frame": 3323344,
+    "status": "Applied",
+    "transport_epoch": 5
+  },
+  "tempo_ack_a": {
+    "sample_frame": 0,
+    "status": "Applied",
+    "transport_epoch": 2
+  },
+  "tempo_ack_a_prime": {
+    "sample_frame": 2276072,
+    "status": "Applied",
+    "transport_epoch": 4
+  },
+  "tempo_ack_b": {
+    "sample_frame": 1047272,
+    "status": "Applied",
+    "transport_epoch": 3
+  },
+  "verdict": "PASS",
+  "wav_file_path": "(scratch)",
+  "wav_sha256": "c2ad8c65574e14879e7d4a761859c991129521ad976311c13a3bb30892d966f2"
+}

@@ -1882,6 +1882,17 @@ void MusicPlanner::planPhrase(const PhrasePlan& phrase,
                 winner = t3;
                 winnerTracker = trackerCopy;
             }
+        } else if (phrase.resolveFinalBarToTonic) {
+            PhraseCandidate resolved = winner;
+            if (applyFinalBarTonicResolution(phrase, grid, committedHorizonFrame, resolved)) {
+                SimulatedVoiceTracker trackerCopy = voiceTracker_;
+                resolved.simulatedStealsCount = simulateCandidate(resolved, phrase, nextEventId_, trackerCopy);
+                winner = resolved;
+                winnerTracker = trackerCopy;
+                trace.finalBarTonicResolved = true;
+            } else {
+                trace.finalBarTonicRejected = true;
+            }
         }
         // Copy tie-break hashes back for the trace
         for (auto& cand : candidates) {
@@ -2182,6 +2193,103 @@ bool MusicPlanner::applyMelodyTable(const PhrasePlan& phrase, const PhraseGrid& 
     }
     trace.melodySource = static_cast<std::uint8_t>(MelodySource::AuthoredT3);
     trace.melodyMovedNotes = moved;
+    return true;
+}
+
+bool MusicPlanner::applyFinalBarTonicResolution(const PhrasePlan& phrase, const PhraseGrid& grid,
+                                                 std::uint64_t committedHorizonFrame,
+                                                 PhraseCandidate& winner) const noexcept {
+    if (!grid.valid() || grid.barCount == 0U) {
+        return false;
+    }
+    const std::uint32_t lastBar = grid.barCount - 1U;
+    const std::uint64_t barStart = grid.stepFrame(lastBar, 0U);
+    const std::uint64_t lastEnd = phrase.endFrame - std::min(phrase.releaseLeadFrames, phrase.endFrame);
+    if (barStart < committedHorizonFrame || lastEnd <= barStart) {
+        return false;
+    }
+
+    const ChordSpec& lastChord = phrase.chords[lastBar % 4U];
+    const std::int32_t rootMidi = chordToneMidi(phrase.scale, lastChord, lastChord.rootDegree);
+    const std::int32_t rootPc = ((rootMidi % 12) + 12) % 12;
+
+    const CandidateEvent* prevVettore = nullptr;
+    const CandidateEvent* anyVettore = nullptr;
+    for (std::size_t i = 0; i < winner.eventCount; ++i) {
+        const auto& e = winner.events[i];
+        if (e.role != MusicRole::Vettore) {
+            continue;
+        }
+        if (anyVettore == nullptr) {
+            anyVettore = &e;
+        }
+        if (e.sampleFrame < barStart) {
+            if (prevVettore == nullptr ||
+                e.sampleFrame > prevVettore->sampleFrame ||
+                (e.sampleFrame == prevVettore->sampleFrame && e.localEventId > prevVettore->localEventId)) {
+                prevVettore = &e;
+            }
+        }
+    }
+
+    std::int32_t prevMidi = rootMidi + 12;
+    float velocity = 0.8f;
+    float timbreParam = 0.60f;
+    if (prevVettore != nullptr) {
+        prevMidi = static_cast<std::int32_t>(prevVettore->midiNote);
+        velocity = prevVettore->velocity;
+        timbreParam = prevVettore->timbreParam;
+    } else if (anyVettore != nullptr) {
+        velocity = anyVettore->velocity;
+        timbreParam = anyVettore->timbreParam;
+    }
+
+    const std::int32_t diff = ((prevMidi - rootPc) % 12 + 12) % 12;
+    std::int32_t targetMidi = (diff <= 6) ? (prevMidi - diff) : (prevMidi + (12 - diff));
+
+    std::int32_t corpoUpper = (barStart < heldCorpoUntilFrame_) ? heldCorpoUpperMidi_ : -1;
+    const std::uint64_t padEnd = phrase.isCrossSectionPadPhrase ? phrase.crossSectionNoteOffFrame : phrase.endFrame;
+    for (std::size_t i = 0; i < winner.eventCount; ++i) {
+        const auto& e = winner.events[i];
+        if (e.role != MusicRole::Corpo) {
+            continue;
+        }
+        const std::uint64_t off = (e.durationFrames > 0U) ? (e.sampleFrame + e.durationFrames) : padEnd;
+        if (e.sampleFrame <= barStart && barStart < off) {
+            corpoUpper = std::max<std::int32_t>(corpoUpper, static_cast<std::int32_t>(e.midiNote));
+        }
+    }
+    while (corpoUpper >= 0 && targetMidi <= corpoUpper && targetMidi + 12 <= 127) {
+        targetMidi += 12;
+    }
+    targetMidi = std::clamp(targetMidi, 0, 127);
+
+    PhraseCandidate resolved = winner;
+    std::size_t kept = 0;
+    for (std::size_t i = 0; i < resolved.eventCount; ++i) {
+        CandidateEvent ev = resolved.events[i];
+        if (ev.role == MusicRole::Vettore) {
+            if (ev.sampleFrame >= barStart) {
+                continue;
+            }
+            if (ev.sampleFrame + ev.durationFrames > barStart) {
+                ev.durationFrames = static_cast<std::uint32_t>(barStart - ev.sampleFrame);
+            }
+        }
+        resolved.events[kept++] = ev;
+    }
+    resolved.eventCount = kept;
+    resolved.requestedEventCount = kept;
+    pushEvent(resolved, makeEvent(barStart, lastEnd, MusicRole::Vettore, targetMidi, velocity, timbreParam, false));
+    if (resolved.requestedEventCount > kMaxEventsPerPhrase) {
+        return false;
+    }
+    canonicalizeEvents(resolved);
+    resolved.violation = validateHardConstraints(resolved, phrase, committedHorizonFrame, false);
+    if (resolved.violation != HardConstraintViolation::None) {
+        return false;
+    }
+    winner = resolved;
     return true;
 }
 

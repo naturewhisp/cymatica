@@ -47,6 +47,9 @@ add_executable(cymatica_tests
     unit/test_m3_contracts.cpp
     unit/test_pattern_catalog.cpp
     unit/test_pattern_families.cpp
+    unit/test_m3_music_bridge.cpp
+    unit/test_m3_level_form.cpp
+    unit/test_m3_planning_horizon.cpp
 )
 
 target_link_libraries(cymatica_tests

@@ -1,0 +1,11 @@
+In questa cartella ci sono nove file: LEGGIMI.txt, brano.wav, finale_1.wav, finale_2.wav, finale_3.wav, finale_4.wav, finale_5.wav, coppia_1.wav, coppia_2.wav.
+
+1. Leggi LEGGIMI.txt.
+2. Ascolta i file audio nell'ordine in cui sono elencati, ciascuno per intero, con la sola lettura multimodale del file.
+3. Rispondi a tutti i campi di LEGGIMI.txt, nell'ordine.
+
+Regole:
+- non usare il terminale, non eseguire comandi, script o codice di alcun tipo;
+- non aprire altre cartelle o file oltre a questi nove;
+- scrivi "non so" quando non sei sicuro; separa quello che senti da quello che deduci;
+- nei campi d'accesso dichiara esattamente che cosa hai usato.
