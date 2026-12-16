@@ -132,3 +132,4 @@
 - **Pre-registrazione:** [documento](../research/M3_2e_Listening2_Preregistration.md), SHA-256 (LF) `f09f7b62f30389f427a1ce4bbcad325b0ad5c1ca57053c56d6c6db5cbdab831f`, scritta prima dell'ascolto.
 - **Contenuto:** brano intero del seed `102`, cinque finali e due coppie, con duplicato, coppia identica e il finale vecchio come controllo negativo. `Obs-G4 1` **accolta**: il seed `104` chiude senza salto d'ottava.
 - **Prossimo:** due sessioni nuove a ragionamento medio; la chiave si apre dopo la seconda. NT-13 resta aperta fino all'esito.
+- **Esito (2026-12-16):** due sessioni valide, [risultati](../research/M3_2e_Listening2_Results.md). Il finale corretto è «concluso» in entrambe, quello vecchio «interrotto» in entrambe. L'ultima nota con il salto d'ottava è dubbia e si annota per M3.5. Resta al titolare la deroga sulla coppia identica, dove una sessione ha risposto «non so»; poi NT-13 si chiude.
