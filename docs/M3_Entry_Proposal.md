@@ -194,6 +194,8 @@ gantt
   - una pista intercambiabile alla volta, prima M3.2c (percorso critico), poi M3.2b e M3.2a.
 
   Così le tre piste intercambiabili vanno in serie: M3.2b finisce dopo M3.2c, e M3.3 parte più tardi di quanto mostra il Gantt. Il percorso critico diventa M3.2c → M3.2b → M3.3. Anche il jukebox, che aspetta M3.2b, slitta.
+
+  **Dal 2026-12-16** M3.2b (Claude) e M3.2a (Gemini) vanno insieme: usano file diversi e Gemini ha finito M3.2e.
 - **Jukebox:** dopo M3.2b (pool e scheduler) e M3.2d (render), su un flusso di prova della fixture. La versione con i pattern generati arriva dopo M3.3 (§3.1).
 
 ## 5. Lavoro parallelo su questa macchina: branch e worktree
@@ -214,6 +216,8 @@ Un worktree nuovo contiene solo i file versionati. Ecco cosa non avrebbe:
 I due worktree **vecchi** di M2.4 in `.claude/worktrees/` (`agent-a778…` e `agent-a871…`, fermi a `e88a898`) sono stati **archiviati e rimossi in M3.0a**, con l'autorizzazione del titolare. Le loro modifiche sono salvate come patch in `artifacts/scartato_worktree_*.patch`; i branch restano (`docs/progress.md`, voce M3.0a).
 
 ### 5.2 Regole proposte (D-M3-08)
+
+> **Cambiata dal titolare il 2026-12-16:** un branch per lavoro e una cartella per sviluppatore (AGENTS §6.3). Dei punti qui sotto è superato il 2; gli altri valgono.
 
 1. **Il checkout principale** (`cymatica`, su `main`) resta l'**unica casa del materiale non rigenerabile**: artifacts storici, chiavi, pacchetti sigillati, venv. Lì si fanno i merge, le prove sul device, gli ascolti e le verifiche integrate. Nessun agente sviluppa direttamente su `main` mentre ci sono piste aperte.
 2. **Un worktree per pista**, fratelli del repository e fuori da esso:

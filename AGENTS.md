@@ -187,9 +187,15 @@ Il revisore non modifica file. Nessuno approva da solo il proprio lavoro (§5.4)
 
 ### 6.3 Lavoro parallelo: branch e worktree (D-M3-08)
 
-- **Una pista, un worktree, un branch.** Il worktree sta in una cartella sorella del repository, il branch si chiama `<milestone>/<pista>` (per esempio `m3/visual`). Ogni worktree ha la sua `build/` e la sua `artifacts/`. Il dettaglio è nella [proposta d'ingresso di M3](docs/M3_Entry_Proposal.md) §5.2.
+- **Un branch per lavoro, una cartella per sviluppatore** (titolare, 2026-12-16; prima era una cartella per pista):
+  - il branch si chiama `<milestone>/<lavoro>` (per esempio `m3/player`) e ha un solo autore;
+  - due sviluppatori sulla stessa pista si dividono in lavori con file diversi, ciascuno con il suo branch e la sua PR. Mai in due sullo stesso branch;
+  - ogni sviluppatore ha la sua cartella (worktree), sorella del repository, e a lavoro integrato vi apre il branch seguente da `main` aggiornato;
+  - una cartella in più serve solo quando lo stesso sviluppatore ha davvero due lavori aperti insieme. Al massimo tre cartelle attive;
+  - il revisore legge il commit indicato nel prompt; se compila, lo fa nella cartella dell'autore, che intanto è ferma;
+  - ogni cartella ha la sua `build/` e la sua `artifacts/`. Il dettaglio è nella [proposta d'ingresso di M3](docs/M3_Entry_Proposal.md) §5.2.
 - **Il checkout principale** su `main` è l'unica sede del materiale non rigenerabile: archivi, chiavi, pacchetti sigillati, venv. Lì si fanno le integrazioni, le prove sul device e gli ascolti.
-- **Sul branch della sua pista** l'owner committa liberamente, senza chiedere a ogni commit.
+- **Sul branch del suo lavoro** l'owner committa liberamente, senza chiedere a ogni commit.
 - **Integrazione su `main`:**
   - una pista alla volta, nell'ordine delle dipendenze del piano della milestone;
   - prima la revisione incrociata della pista (§6.2);
@@ -201,7 +207,7 @@ Il revisore non modifica file. Nessuno approva da solo il proprio lavoro (§5.4)
 
   Dopo ogni integrazione: build e test completi su `main`, poi registrazione in `progress.md`, prima della pista successiva.
 - **File condivisi** (per esempio `CMakeLists.txt` della radice e `apps/cymatica_game/main.cpp`): un solo owner per ciascuno, dichiarato nel piano. Le altre piste chiedono le modifiche all'owner.
-- **`docs/progress.md`** si aggiorna solo sul checkout principale, all'integrazione. Sui branch, le note di lavoro stanno in un file della pista (`docs/<milestone>/<pista>.md`).
+- **`docs/progress.md`** si aggiorna solo sul checkout principale, all'integrazione. Sui branch, le note di lavoro stanno in un file del lavoro o della pista (`docs/<milestone>/<nome>.md`), uno per autore.
 
 ### 6.4 Regole pratiche
 

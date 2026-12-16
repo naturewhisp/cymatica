@@ -4896,3 +4896,7 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Note tecniche:** NT-13 **fatta**; NT-14, NT-16 e NT-17 fatte per la parte di M3.2e. Nuove: NT-27 (M3.5, salto d'ottava sull'ultima nota) e NT-28 (M3.4, campo doppio nella prova audio).
 - **Semplificazione:** `SEM-47` (M6: l'obiettivo di cadenza non guida la melodia del generatore).
 - **Prossimo:** integrazione di M3.2d (grafica), revisione di Gemini chiusa con OK al giro 2; poi M3.2b sul nucleo.
+
+**Lavoro in parallelo, regola cambiata (titolare, 2026-12-16).** Da una cartella per pista a **un branch per lavoro e una cartella per sviluppatore** (D-M3-08, AGENTS §6.3). Motivo: M3.2b e M3.2a usano file diversi, ma stavano in fila nella stessa cartella mentre Gemini aveva finito M3.2e. Due sviluppatori possono dividersi una pista, mai lo stesso branch.
+- **Subito:** Claude su M3.2b (`m3/core`), Gemini su M3.2a (`m3/player`, nuovo), insieme; ciascuno rivede l'altro ([messaggi d'avvio](M3_2_Start_Prompts.md)).
+- **In comune** restano solo gli elenchi di `engine/gameplay/CMakeLists.txt` e `tests/CMakeLists.txt`: i conflitti li risolve la torre di controllo.
