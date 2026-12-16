@@ -59,6 +59,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-36 | Brano del livello in forma fissa A–B–A′ di 40 battute in `4/4`, su tabelle chiuse di M2.5 | Forma aperta per `Infinite Resonance`, metri diversi dal `4/4` nel contenuto musicale, motivi generati di 4 battute (D-M2-56) e cambi di tempo graduali | D-M3-04 | aperta |
 | SEM-37 | Punteggio fisso di scelta famiglia e pausa ogni 6 slot pieni, senza leggere il giocatore né budget di sorpresa | `ExperienceTarget`, `PlayerModel`, `recoveryDebt`, `CandidateRetriever` (System 1), worker asincrono con deadline e ipotesi del budget condiviso di sorpresa (specifica §16.13) | D-M3-04, D-M3-07 | aperta |
 | SEM-39 | Le nuove coppie di tempo (`112–150 BPM`) e le tonalità più gravi (`Sib3..Do4`) di `LevelFormM3_v1` sono provate in M3 dal titolare, senza gate dedicato dell'esperto | Ascolto dell'esperto su registro e cambi di tempo (fuori ambito per l'ascoltatore agente, AGENTS §5.4 punto 5), insieme al timbro delle lead in M7 (ADR-0007 §8.1) | D-M3-04 | aperta |
+| SEM-47 | L'obiettivo di cadenza della frase non guida la melodia del generatore: solo l'ultima battuta del livello chiude, con una nota lunga sulla tonica | Cadenze vere anche a fine sezione e a fine frase, scelte dall'obiettivo armonico | ADR-0011, P-12 | aperta |
 
 ## M7 — quando il gioco diventa bello
 

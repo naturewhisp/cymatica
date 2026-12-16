@@ -20,7 +20,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
 | Target prodotti | `cymatica_audio` (static lib), `cymatica_audio_diag` (static lib, solo diagnostica: cattura loopback di `device_probe_v1`), `cymatica_core` (static lib), `cymatica_replay` (static lib), `cymatica_cacp` (static lib), `cymatica_game` (app), `cymatica_tests` (test runner) |
-| Ultimo aggiornamento | 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
+| Ultimo aggiornamento | 2026-12-16: M3.2e (musica) integrata su `main` con la PR 3. 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
 
 ## Punto di ripartenza (2026-12-09)
 
@@ -4885,3 +4885,14 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Per M3.3:** i parametri con `followsTension` si scelgono dalla tensione, gli altri dal seed; per `--mapping beat` basta un contesto con le maschere a zero (appunti della pista).
 - **CI notturna:** il 12, 13 e 14 dicembre la corsa completa su `main` senza commit nuovi si è fermata in 5–8 s, come previsto da [ci.md](ci.md) §1.1.
 - **Prossimo:** la pista nucleo riparte con M3.2b sul branch `m3/core`, dopo il riallineamento; le piste grafica e musica si riallineano quando le loro chat sono ferme.
+
+**M3.2e su `main` (2026-12-16).** Seconda pista di M3.2 integrata: ponte musica → pattern, brano `LevelFormM3_v1`, orizzonte di pianificazione ([appunti della pista](m3/music.md)).
+- **Revisione di Claude:** **OK al giro 5**; `DIF-M32E-01..08` chiusi ([prompt](m3/m3_2e_Review_Prompt.md)).
+- **Primo ascolto cieco** (NT-13, due sessioni, [risultati](research/M3_2e_Listening_Results.md)): forma, ritorni e contrasti riconosciuti; con la melodia del generatore il finale non chiudeva. Il titolare ha scelto una nota lunga sulla tonica nell'ultima battuta (ADR-0011, P-12).
+- **Secondo ascolto cieco** (due sessioni, [risultati](research/M3_2e_Listening2_Results.md)): i finali corretti suonano conclusi in entrambe, quello vecchio interrotto in entrambe. `accepted for implementation`, mai `validated`.
+- **Regola nuova del titolare:** con due sessioni, una risposta vince su un «non so», favorevole o contraria (AGENTS §5.4, [D-M2-55 §11](M2_5_D-M2-55_Proposal.md)). Nata dopo la lettura del secondo ascolto, dove vale come deroga.
+- **Integrazione:** branch `m3/music` riallineato su `6ce8c11`, copia di prima in `scartato_m3-music-prima-del-rebase`. PR [naturewhisp/cymatica#3](https://github.com/naturewhisp/cymatica/pull/3) su `ae7a59c`: [Windows CI 49890138785](https://github.com/naturewhisp/cymatica/actions/runs/49890138785), `success` in Release e Debug. Unita su via libera del titolare: merge `41654d1`.
+- **Dopo l'unione, su `main`:** build da zero con `-WarningsAsErrors`, Release 434/434 e Debug 434/434, zero warning.
+- **Note tecniche:** NT-13 **fatta**; NT-14, NT-16 e NT-17 fatte per la parte di M3.2e. Nuove: NT-27 (M3.5, salto d'ottava sull'ultima nota) e NT-28 (M3.4, campo doppio nella prova audio).
+- **Semplificazione:** `SEM-47` (M6: l'obiettivo di cadenza non guida la melodia del generatore).
+- **Prossimo:** integrazione di M3.2d (grafica), revisione di Gemini chiusa con OK al giro 2; poi M3.2b sul nucleo.
