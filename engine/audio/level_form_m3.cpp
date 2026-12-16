@@ -355,7 +355,7 @@ LevelFormM3PlanResult planLevelFormM3(
         if (tr.fallbackTriggered) {
             ++result.fallbackPhraseCount;
         }
-        if (tr.planViolation != HardConstraintViolation::None || tr.fallbackTriggered) {
+        if (tr.planViolation != HardConstraintViolation::None || tr.fallbackTriggered || tr.finalBarTonicRejected) {
             allPlansOk = false;
         }
     }

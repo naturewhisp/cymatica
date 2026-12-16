@@ -397,8 +397,24 @@ TEST_CASE("Option 1: resolveFinalBarToTonic resolves phrase 9 bar 3 to chord ton
     REQUIRE(p9Off.cadenceGoal == CadenceGoal::ModalResolution);
     std::vector<MusicIntentEvent> intentsOff;
     planner.planPhrase(p9Off, clock, 0ULL, 3ULL, intentsOff, nullptr);
+    const PhraseDecisionTrace traceOff = planner.decisionTraces().back();
+    CHECK_FALSE(traceOff.finalBarTonicResolved);
+    CHECK_FALSE(traceOff.finalBarTonicRejected);
     const MusicIntentEvent lastOff = findLastVettore(intentsOff);
     CHECK(lastOff.durationFrames < threeBeatsFrames);
+
+    bool hasPrevVettore = false;
+    MusicIntentEvent prevVettore{};
+    for (const auto& e : intentsOff) {
+        if (e.role == MusicRole::Vettore && e.sampleFrame < bar3Start) {
+            if (!hasPrevVettore || e.sampleFrame > prevVettore.sampleFrame ||
+                (e.sampleFrame == prevVettore.sampleFrame && e.eventId > prevVettore.eventId)) {
+                prevVettore = e;
+                hasPrevVettore = true;
+            }
+        }
+    }
+    REQUIRE(hasPrevVettore);
 
     // (b) resolveFinalBarToTonic = true: long tonic note at bar 3 downbeat, above Corpo upper voice, <= MIDI 86
     planner.restoreCheckpoint(cpAfter8);
@@ -406,16 +422,22 @@ TEST_CASE("Option 1: resolveFinalBarToTonic resolves phrase 9 bar 3 to chord ton
     p9On.resolveFinalBarToTonic = true;
     std::vector<MusicIntentEvent> intentsOn;
     planner.planPhrase(p9On, clock, 0ULL, 3ULL, intentsOn, nullptr);
+    const PhraseDecisionTrace traceOn = planner.decisionTraces().back();
+    CHECK(traceOn.finalBarTonicResolved);
+    CHECK_FALSE(traceOn.finalBarTonicRejected);
     const MusicIntentEvent lastOn = findLastVettore(intentsOn);
 
     CHECK(lastOn.sampleFrame == bar3Start);
     CHECK(lastOn.sampleFrame + lastOn.durationFrames == p9On.endFrame - p9On.releaseLeadFrames);
     CHECK(lastOn.durationFrames >= threeBeatsFrames);
+    CHECK(lastOn.velocity == prevVettore.velocity);
+    CHECK(lastOn.timbreParam == prevVettore.timbreParam);
 
     const std::int32_t rootMidi =
         chordToneMidi(p9On.scale, p9On.chords[3], p9On.chords[3].rootDegree);
+    const std::int32_t rootPc = pitchClassMod12(rootMidi);
     const std::int32_t lastOnMidi = pitchHzToMidiRounded(lastOn.pitchHz);
-    CHECK(pitchClassMod12(lastOnMidi) == pitchClassMod12(rootMidi));
+    CHECK(pitchClassMod12(lastOnMidi) == rootPc);
     CHECK(lastOnMidi <= 86);
 
     std::int32_t maxCorpoUpperBar3 = -1;
@@ -429,6 +451,25 @@ TEST_CASE("Option 1: resolveFinalBarToTonic resolves phrase 9 bar 3 to chord ton
     }
     REQUIRE(maxCorpoUpperBar3 >= 0);
     CHECK(lastOnMidi > maxCorpoUpperBar3);
+
+    const std::int32_t prevMidi = pitchHzToMidiRounded(prevVettore.pitchHz);
+    const std::int32_t diff = pitchClassMod12(prevMidi - rootPc);
+    std::int32_t expectedMidi = (diff <= 6) ? (prevMidi - diff) : (prevMidi + (12 - diff));
+    while (expectedMidi <= maxCorpoUpperBar3 && expectedMidi + 12 <= 127) {
+        expectedMidi += 12;
+    }
+    CHECK(lastOnMidi == expectedMidi);
+
+    // Obs-G4 2: SimulatedVoiceTracker records the active Vettore slot for the resolved bar-3 note
+    bool foundTrackerSlot = false;
+    for (const auto& slot : planner.voiceTracker().slots()) {
+        if (slot.active && slot.role == MusicRole::Vettore && slot.startFrame == bar3Start &&
+            slot.noteOffFrame == (p9On.endFrame - p9On.releaseLeadFrames)) {
+            foundTrackerSlot = true;
+            break;
+        }
+    }
+    CHECK(foundTrackerSlot);
 
     // Vettore notes before bar3Start and all non-Vettore notes stay musically unchanged (eventId shifts after bar 3)
     const auto normalizeEventId = [](MusicIntentEvent e) noexcept {
@@ -487,6 +528,334 @@ TEST_CASE("Option 1: resolveFinalBarToTonic resolves phrase 9 bar 3 to chord ton
 
     CHECK(intentsT3On == intentsT3Off);
     CHECK(traceT3On == traceT3Off);
+    CHECK_FALSE(traceT3On.finalBarTonicResolved);
+    CHECK_FALSE(traceT3On.finalBarTonicRejected);
+}
+
+TEST_CASE("DIF-M32E-07 & DIF-M32E-08: applyFinalBarTonicResolution octave rounding, Corpo ceiling, and horizon rejection",
+          "[music_planner]") {
+    const TempoMap tm120{
+        .bpm = RationalBpm{120U, 1U},
+        .timeSignatureNum = 4U,
+        .timeSignatureDen = 4U,
+        .subdivisionsPerBeat = 4U,
+        .beatsPerBar = 4U,
+        .barsPerPhrase = 4U
+    };
+    const auto clockOpt = MusicClock::create(core::kSampleRate, tm120);
+    REQUIRE(clockOpt.has_value());
+    const MusicClock& clock = *clockOpt;
+
+    const auto findLastVettore = [](const std::vector<MusicIntentEvent>& intents) -> MusicIntentEvent {
+        bool found = false;
+        MusicIntentEvent best{};
+        for (const auto& e : intents) {
+            if (e.role == MusicRole::Vettore) {
+                if (!found || e.sampleFrame > best.sampleFrame ||
+                    (e.sampleFrame == best.sampleFrame && e.eventId > best.eventId)) {
+                    best = e;
+                    found = true;
+                }
+            }
+        }
+        REQUIRE(found);
+        return best;
+    };
+
+    const auto findPrevVettore = [](const std::vector<MusicIntentEvent>& intents,
+                                    std::uint64_t barStart) -> MusicIntentEvent {
+        bool found = false;
+        MusicIntentEvent best{};
+        for (const auto& e : intents) {
+            if (e.role == MusicRole::Vettore && e.sampleFrame < barStart) {
+                if (!found || e.sampleFrame > best.sampleFrame ||
+                    (e.sampleFrame == best.sampleFrame && e.eventId > best.eventId)) {
+                    best = e;
+                    found = true;
+                }
+            }
+        }
+        REQUIRE(found);
+        return best;
+    };
+
+    MusicPlannerConfig cfg{};
+    cfg.runSeed = 100ULL;
+    cfg.policyVersion = kPlannerPolicyVersion;
+    cfg.candidateCount = 4U;
+    cfg.sampleRate = static_cast<std::uint32_t>(core::kSampleRate);
+    cfg.lookaheadFrames = AudioSchedulerConfig{}.lookaheadFrames;
+    cfg.vettoreReadsChord = false;
+
+    const ModalScale d4Dorian{62, ScaleMode::Dorian};
+    const std::array<ChordSpec, 4> tonicChords{{
+        ChordSpec{0, 2, 4, HarmonicFunction::Stability, false},
+        ChordSpec{0, 2, 4, HarmonicFunction::Stability, false},
+        ChordSpec{0, 2, 4, HarmonicFunction::Stability, false},
+        ChordSpec{0, 2, 4, HarmonicFunction::Resolution, false}
+    }};
+
+    SECTION("1. Nearest octave rounds UP when diff >= 7 and copies non-default velocity/timbreParam") {
+        Motif motif{};
+        motif.motifId = 9001U;
+        motif.targetRole = MusicRole::Vettore;
+        motif.registerOctaveOffset = 1;
+        motif.lengthSteps = 16U;
+        motif.noteCount = 1U;
+        motif.notes[0] = MotifNote{
+            .scaleDegree = 5, // B4 (71) + 12 = B5 (83) -> diff from D (pc 2) = 9 >= 7 -> rounds up to D6 (86)
+            .chromaticOffset = 0,
+            .stepOffset = 0U,
+            .durationSteps = 2U,
+            .velocity = 0.63f,
+            .isAnchor = false
+        };
+
+        FormPlan form{};
+        form.sectionCount = 1U;
+        form.sections[0] = SectionPlan{
+            .sectionIndex = 0U,
+            .startBar = 0U,
+            .barCount = 4U,
+            .tempoMap = tm120,
+            .scale = d4Dorian,
+            .baseTension = 0.0f,
+            .sectionMotif = motif,
+            .sustainPadIntoNextSection = false
+        };
+
+        PhrasePlan ph = MusicPlanner::makePhrasePlan(clock, form.sections[0], 0U, tonicChords, CadenceGoal::ModalResolution);
+        ph.targetTension = 0.0f;
+        ph.maskTrama = true;
+        ph.recipeSet = CandidateRecipeSet::RepriseAPrime;
+        ph.motifSource = MotifSource::SectionBase;
+        ph.resolveFinalBarToTonic = true;
+
+        MusicPlanner planner{cfg};
+        planner.setFormPlan(form);
+        std::vector<MusicIntentEvent> intents;
+        planner.planPhrase(ph, clock, 0ULL, 1ULL, intents, nullptr);
+
+        REQUIRE(planner.decisionTraces().size() == 1U);
+        const PhraseDecisionTrace& trace = planner.decisionTraces()[0];
+        REQUIRE_FALSE(trace.fallbackTriggered);
+
+        const std::uint64_t bar3Start = clock.frameAtBar(3ULL);
+        const MusicIntentEvent prev = findPrevVettore(intents, bar3Start);
+        REQUIRE(pitchHzToMidiRounded(prev.pitchHz) == 83);
+
+        const MusicIntentEvent last = findLastVettore(intents);
+        CHECK(last.sampleFrame == bar3Start);
+        CHECK(pitchHzToMidiRounded(last.pitchHz) == 86);
+        CHECK(last.velocity == 0.63f);
+        CHECK(last.timbreParam == 0.60f);
+        CHECK(trace.finalBarTonicResolved);
+        CHECK_FALSE(trace.finalBarTonicRejected);
+    }
+
+    SECTION("2. Exact 6-semitone tie rounds DOWN (diff == 6)") {
+        Motif motif{};
+        motif.motifId = 9002U;
+        motif.targetRole = MusicRole::Vettore;
+        motif.registerOctaveOffset = 1;
+        motif.lengthSteps = 16U;
+        motif.noteCount = 1U;
+        motif.notes[0] = MotifNote{
+            .scaleDegree = 3, // G4 (67) + 12 + 1 = G#5 (80) -> diff from D (pc 2) = 6 -> rounds down to D5 (74)
+            .chromaticOffset = 1,
+            .stepOffset = 0U,
+            .durationSteps = 2U,
+            .velocity = 0.72f,
+            .isAnchor = true
+        };
+
+        FormPlan form{};
+        form.sectionCount = 1U;
+        form.sections[0] = SectionPlan{
+            .sectionIndex = 0U,
+            .startBar = 0U,
+            .barCount = 4U,
+            .tempoMap = tm120,
+            .scale = d4Dorian,
+            .baseTension = 0.0f,
+            .sectionMotif = motif,
+            .sustainPadIntoNextSection = false
+        };
+
+        PhrasePlan ph = MusicPlanner::makePhrasePlan(clock, form.sections[0], 0U, tonicChords, CadenceGoal::ModalResolution);
+        ph.targetTension = 0.0f;
+        ph.maskTrama = true;
+        ph.recipeSet = CandidateRecipeSet::RepriseAPrime;
+        ph.motifSource = MotifSource::SectionBase;
+        ph.resolveFinalBarToTonic = true;
+
+        MusicPlanner planner{cfg};
+        planner.setFormPlan(form);
+        std::vector<MusicIntentEvent> intents;
+        planner.planPhrase(ph, clock, 0ULL, 1ULL, intents, nullptr);
+
+        REQUIRE(planner.decisionTraces().size() == 1U);
+        const PhraseDecisionTrace& trace = planner.decisionTraces()[0];
+        REQUIRE_FALSE(trace.fallbackTriggered);
+
+        const std::uint64_t bar3Start = clock.frameAtBar(3ULL);
+        const MusicIntentEvent prev = findPrevVettore(intents, bar3Start);
+        const std::int32_t prevMidi = pitchHzToMidiRounded(prev.pitchHz);
+        REQUIRE(prevMidi == 80);
+        REQUIRE(pitchClassMod12(prevMidi - 2) == 6);
+
+        const MusicIntentEvent last = findLastVettore(intents);
+        CHECK(pitchHzToMidiRounded(last.pitchHz) == 74);
+        CHECK(trace.finalBarTonicResolved);
+        CHECK_FALSE(trace.finalBarTonicRejected);
+    }
+
+    SECTION("3. Target tonic equal to sounding Corpo upper voice is lifted by +12 semitones") {
+        Motif motif{};
+        motif.motifId = 9003U;
+        motif.targetRole = MusicRole::Vettore;
+        motif.registerOctaveOffset = 0;
+        motif.lengthSteps = 16U;
+        motif.noteCount = 1U;
+        motif.notes[0] = MotifNote{
+            .scaleDegree = 5, // B4 (71) -> nearest A (pc 9) is A4 (69), equal to bar-0 open pad upper voice A4 (69)
+            .chromaticOffset = 0,
+            .stepOffset = 0U,
+            .durationSteps = 2U,
+            .velocity = 0.78f,
+            .isAnchor = false
+        };
+
+        FormPlan form{};
+        form.sectionCount = 1U;
+        form.sections[0] = SectionPlan{
+            .sectionIndex = 0U,
+            .startBar = 0U,
+            .barCount = 4U,
+            .tempoMap = tm120,
+            .scale = d4Dorian,
+            .baseTension = 0.0f,
+            .sectionMotif = motif,
+            .sustainPadIntoNextSection = false
+        };
+
+        const std::array<ChordSpec, 4> openPadToDominant{{
+            ChordSpec{0, 2, 4, HarmonicFunction::Stability, true},  // open pad (D3=50, A4=69) held across phrase
+            ChordSpec{0, 2, 4, HarmonicFunction::Stability, false},
+            ChordSpec{0, 2, 4, HarmonicFunction::Stability, false},
+            ChordSpec{4, 6, 1, HarmonicFunction::Resolution, false} // root = A4 (69)
+        }};
+
+        PhrasePlan ph = MusicPlanner::makePhrasePlan(clock, form.sections[0], 0U, openPadToDominant, CadenceGoal::ModalResolution);
+        ph.targetTension = 0.0f;
+        ph.maskTrama = true;
+        ph.recipeSet = CandidateRecipeSet::RepriseAPrime;
+        ph.motifSource = MotifSource::SectionBase;
+        ph.resolveFinalBarToTonic = true;
+
+        MusicPlanner planner{cfg};
+        planner.setFormPlan(form);
+        std::vector<MusicIntentEvent> intents;
+        planner.planPhrase(ph, clock, 0ULL, 1ULL, intents, nullptr);
+
+        REQUIRE(planner.decisionTraces().size() == 1U);
+        const PhraseDecisionTrace& trace = planner.decisionTraces()[0];
+        REQUIRE_FALSE(trace.fallbackTriggered);
+
+        const std::uint64_t bar3Start = clock.frameAtBar(3ULL);
+        std::int32_t corpoUpper = -1;
+        for (const auto& e : intents) {
+            if (e.role == MusicRole::Corpo && e.lane == VoiceLane::Default) {
+                const std::uint64_t end = (e.durationFrames > 0U) ? (e.sampleFrame + e.durationFrames) : ph.endFrame;
+                if (e.sampleFrame <= bar3Start && bar3Start < end) {
+                    corpoUpper = (std::max)(corpoUpper, pitchHzToMidiRounded(e.pitchHz));
+                }
+            }
+        }
+        REQUIRE(corpoUpper == 69);
+
+        const MusicIntentEvent prev = findPrevVettore(intents, bar3Start);
+        const std::int32_t prevMidi = pitchHzToMidiRounded(prev.pitchHz);
+        REQUIRE(prevMidi == 71);
+        const std::int32_t rootPc = pitchClassMod12(chordToneMidi(ph.scale, ph.chords[3], ph.chords[3].rootDegree));
+        const std::int32_t diff = pitchClassMod12(prevMidi - rootPc);
+        const std::int32_t nearestTonic = (diff <= 6) ? (prevMidi - diff) : (prevMidi + (12 - diff));
+        REQUIRE(nearestTonic == corpoUpper);
+
+        const MusicIntentEvent last = findLastVettore(intents);
+        CHECK(pitchHzToMidiRounded(last.pitchHz) == 81); // 69 + 12
+        CHECK(trace.finalBarTonicResolved);
+        CHECK_FALSE(trace.finalBarTonicRejected);
+    }
+
+    SECTION("4. Horizon rejection (committedHorizonFrame > barStart) sets finalBarTonicRejected without fallback") {
+        // Note on music_planner.cpp:2275-2277: generateCandidates (music_planner.cpp:1389-1391) clamps
+        // offStep <= steps, so any Vettore note in b < lastBar already ends <= barStart; the duration
+        // truncation guard at music_planner.cpp:2275-2277 is defensive and unreachable via planPhrase.
+        Motif motif{};
+        motif.motifId = 9004U;
+        motif.targetRole = MusicRole::Vettore;
+        motif.registerOctaveOffset = 0;
+        motif.lengthSteps = 16U;
+        motif.noteCount = 1U;
+        motif.notes[0] = MotifNote{
+            .scaleDegree = 4,
+            .chromaticOffset = 0,
+            .stepOffset = 4U,
+            .durationSteps = 2U,
+            .velocity = 0.80f,
+            .isAnchor = true
+        };
+
+        FormPlan form{};
+        form.sectionCount = 1U;
+        form.sections[0] = SectionPlan{
+            .sectionIndex = 0U,
+            .startBar = 0U,
+            .barCount = 1U,
+            .tempoMap = tm120,
+            .scale = d4Dorian,
+            .baseTension = 0.0f,
+            .sectionMotif = motif,
+            .sustainPadIntoNextSection = false
+        };
+
+        PhrasePlan ph{};
+        ph.sectionIndex = 0U;
+        ph.phraseIndex = 0U;
+        ph.startBar = 0U;
+        ph.barCount = 1U;
+        ph.startFrame = clock.frameAtBar(0ULL);
+        ph.endFrame = clock.frameAtBar(1ULL);
+        ph.scale = d4Dorian;
+        ph.chords = tonicChords;
+        ph.targetTension = 0.0f;
+        ph.cadenceGoal = CadenceGoal::ModalResolution;
+        ph.delayCorpoOnsetByOneBeat = true;
+        ph.maskTrama = true;
+        ph.metricState = MetricState::Spostato;
+        ph.pulsoDisplacementSteps = 1;
+        ph.motifSource = MotifSource::SectionBase;
+        ph.recipeSet = CandidateRecipeSet::RepriseAPrime;
+        ph.resolveFinalBarToTonic = true;
+
+        constexpr std::uint64_t kCommittedHorizon = 1ULL;
+        MusicPlanner planner{cfg};
+        planner.setFormPlan(form);
+        std::vector<MusicIntentEvent> intents;
+        planner.planPhrase(ph, clock, kCommittedHorizon, 1ULL, intents, nullptr);
+
+        REQUIRE(planner.decisionTraces().size() == 1U);
+        const PhraseDecisionTrace& trace = planner.decisionTraces()[0];
+        REQUIRE_FALSE(trace.fallbackTriggered);
+        CHECK_FALSE(trace.finalBarTonicResolved);
+        CHECK(trace.finalBarTonicRejected);
+        for (const auto& e : intents) {
+            if (e.role == MusicRole::Vettore) {
+                CHECK(e.sampleFrame >= kCommittedHorizon);
+            }
+        }
+    }
 }
 
 TEST_CASE("NT-13: all 1536 LevelFormM3_v1 profiles yield 1536 distinct fingerprints, 0 boundary Corpo Rule-2 steals, and Vettore <= MIDI 86",
@@ -512,6 +881,13 @@ TEST_CASE("NT-13: all 1536 LevelFormM3_v1 profiles yield 1536 distinct fingerpri
         CHECK(plan.totalRule2Steals == 0U);
         CHECK(plan.boundaryCorpoRule2Steals == 0U);
         CHECK(plan.maxVettoreMidi <= 86);
+
+        REQUIRE(plan.traces.size() == kLevelFormM3PhraseCount);
+        for (std::size_t i = 0U; i < kLevelFormM3PhraseCount; ++i) {
+            CAPTURE(i);
+            CHECK(plan.traces[i].finalBarTonicResolved == ((i == 9U) && !profile.useAuthoredT3));
+            CHECK_FALSE(plan.traces[i].finalBarTonicRejected);
+        }
 
         bool hasVettore9 = false;
         MusicIntentEvent lastVettore9{};

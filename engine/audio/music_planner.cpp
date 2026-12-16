@@ -1889,6 +1889,9 @@ void MusicPlanner::planPhrase(const PhrasePlan& phrase,
                 resolved.simulatedStealsCount = simulateCandidate(resolved, phrase, nextEventId_, trackerCopy);
                 winner = resolved;
                 winnerTracker = trackerCopy;
+                trace.finalBarTonicResolved = true;
+            } else {
+                trace.finalBarTonicRejected = true;
             }
         }
         // Copy tie-break hashes back for the trace

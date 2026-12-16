@@ -501,6 +501,9 @@ struct PhraseDecisionTrace {
     std::uint8_t melodySource{0};
     std::uint32_t melodyMovedNotes{0};
     bool melodyTableRejected{false};
+    // D-M3-04 / ADR-0011 P-12: opt-in final-bar tonic resolution on Generator phrases
+    bool finalBarTonicResolved{false};
+    bool finalBarTonicRejected{false};
 
     [[nodiscard]] constexpr bool operator==(const PhraseDecisionTrace& other) const noexcept = default;
 };

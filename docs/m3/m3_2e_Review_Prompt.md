@@ -115,6 +115,32 @@ Cosa ricontrollare su `git diff e14bcd8..m3/music` (e sullo stato finale `git di
 4. **Verifiche di Giro 4 (`docs/m3/music.md` §3):** Release `404/404` (`48.72 s`), Debug `404/404` (`353.51 s`), `[music_planner]` `57/57` (`1,736,301` asserzioni), `0` warning `/W4 /WX` in entrambe.
 5. Eventuali nuovi difetti partono da `DIF-M32E-07`.
 
+## Giro 5 (2026-12-16) — `DIF-M32E-07`, `DIF-M32E-08` e `Obs-G4 1..3`
+
+Il giro 4 è terminato **NON OK** con `DIF-M32E-07`, `DIF-M32E-08` e le osservazioni `Obs-G4 1..3`; tutte le correzioni e il registro di Giro 4 sono in [`docs/m3/music.md`](music.md) §2, §3 e §9. Il riascolto cieco di verifica dell'Opzione 1 sarà preparato dalla chat di coordinamento.
+
+Cosa ricontrollare su `git diff b5ae187..m3/music` (e sullo stato finale `git diff main...m3/music`):
+
+1. **`DIF-M32E-07` (tracciamento `finalBarTonicResolved` / `finalBarTonicRejected`):**
+   - `engine/audio/music_planner.h:504-506`: `PhraseDecisionTrace::finalBarTonicResolved{false}` e `finalBarTonicRejected{false}`.
+   - `engine/audio/music_planner.cpp:1885-1896`: nel ramo `else if (phrase.resolveFinalBarToTonic)`, successo → `trace.finalBarTonicResolved = true;`, rifiuto → `trace.finalBarTonicRejected = true;`.
+   - `engine/audio/level_form_m3.cpp:358`: `allPlansOk` fallisce anche quando `tr.finalBarTonicRejected` è `true`.
+   - `tests/unit/test_m3_level_form.cpp`: verifica i due flag su `traceOff`, `traceOn`, `traceT3On`, sui `1 536` profili (`i == 9 && !useAuthoredT3`, `!finalBarTonicRejected`), e sul caso di rifiuto a `committedHorizonFrame > barStart`.
+2. **`DIF-M32E-08` (copertura di `applyFinalBarTonicResolution` in `tests/unit/test_m3_level_form.cpp`):**
+   - Test seed `102`: ricalcolo indipendente di `expectedMidi`, verifica `velocity` e `timbreParam`.
+   - Nuovo `TEST_CASE("DIF-M32E-07 & DIF-M32E-08: ...")` (4 sezioni con `vettoreReadsChord = false`, `candidateCount = 4`, `120 BPM 4/4` e `REQUIRE` sulle precondizioni):
+     1. `diff >= 7` (`prevMidi == 83` → `lastMidi == 86`, `velocity == 0.63f`, `timbreParam == 0.60f`);
+     2. spareggio esatto `diff == 6` (`prevMidi == 80` → `lastMidi == 74`);
+     3. `targetMidi == corpoUpper == 69` → `lastMidi == 81` (`69 + 12`);
+     4. rifiuto per `committedHorizonFrame = 1ULL > barStart = 0ULL` senza fallback e senza note `Vettore < committedHorizonFrame`.
+   - Nota documentata sul motivo per cui la guardia di troncamento durata a `music_planner.cpp:2275-2277` (citata `:2272-2274` prima di `DIF-M32E-07`) non è raggiungibile da `planPhrase`: `generateCandidates` (`music_planner.cpp:1389-1391`) clampa `offStep <= steps`.
+3. **`Obs-G4 1..3`:**
+   - `Obs-G4 1` registrata in [`docs/m3/music.md`](music.md) §9 per il riascolto cieco del coordinamento (includere anche un finale senza salto d'ottava).
+   - `Obs-G4 2`: test esplicito in `tests/unit/test_m3_level_form.cpp` sullo slot attivo di `planner.voiceTracker().slots()` dopo `planPhrase(p9On)`.
+   - `Obs-G4 3`: [ADR-0011](../adr/0011-m3-entry-decisions.md) §2 `P-12` chiarisce la deroga puntuale a `MU §1.4` (`docs/M3_0_Music_Decisions_Proposal.md:105`) e cita `finalBarTonicResolved` / `finalBarTonicRejected`.
+4. **Verifiche di Giro 5 (`docs/m3/music.md` §3):** Release `405/405` (`51.98 s`), Debug `405/405` (`532.12 s`), `[music_planner]` `58/58` (`1,768,610` asserzioni), `0` warning `/W4 /WX` in entrambe, golden M2 invariati.
+5. Eventuali nuovi difetti partono da `DIF-M32E-09`.
+
 ## Formato della risposta
 
 Cita `file:riga` per ogni affermazione — **anche per ciò che va bene**, dopo aver riletto il file.
