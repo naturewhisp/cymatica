@@ -381,6 +381,34 @@ TEST_CASE("Quantum dash kinematics, wall stop, cooldown, facing rules, and NT-22
         }
         CHECK_THAT(state.x - x0, WithinAbs(96.0f, 1e-3f));
     }
+
+    // Giro 3 Obs 1: near-parallel (127, 1) motion (dash and walk) passing within < 0.001 u of a corner must never penetrate
+    // the wall on any single tick (neither approaching nor starting in contact).
+    const std::array<Wall, 1> cornerObsWall{
+        {{.centreX = 30.0f, .centreY = 20.0f, .halfWidth = 10.0f, .halfHeight = 10.0f}}};
+    const auto distToObsWall = [&](const PlayerState& st) {
+        const float cx = std::clamp(st.x, 20.0f, 40.0f);
+        const float cy = std::clamp(st.y, 10.0f, 30.0f);
+        return std::hypot(st.x - cx, st.y - cy);
+    };
+    for (const auto [sx, sy] : {
+             std::pair{12.0f, 6.9995f},
+             std::pair{18.0f, 6.9995f},
+             std::pair{19.9995f, 7.0f},
+             std::pair{20.0005f, 7.0f}}) {
+        // Dash with (127, 1)
+        state = PlayerState{.x = sx, .y = sy};
+        for (std::uint64_t t = 0; t < 6; ++t) {
+            stepPlayer(p, state, {.tick = t, .moveX = 127, .moveY = 1, .dashPressed = (t == 0)}, cornerObsWall);
+            CHECK(distToObsWall(state) >= p.hitRadius - 1e-4f);
+        }
+        // Walk with (127, 1)
+        state = PlayerState{.x = sx, .y = sy};
+        for (std::uint64_t t = 0; t < 20; ++t) {
+            stepPlayer(p, state, {.tick = t, .moveX = 127, .moveY = 1}, cornerObsWall);
+            CHECK(distToObsWall(state) >= p.hitRadius - 1e-4f);
+        }
+    }
 }
 
 TEST_CASE("touchesPlayer honours timing window, ignores invulnerability, and catches dash tunneling", "[gameplay]") {
@@ -660,7 +688,8 @@ TEST_CASE("touchesPlayer fails conservatively to true when budget exhausts on a 
         {.x = -24.5f, .y = 0.0f, .angle = 0.0f, .velocityX = 20.0f, .angularVelocity = 0.001f});
     CHECK(touchesPlayer(p, {.fromX = 0.0f, .fromY = 0.0f}, {.x = 0.0f, .y = 0.0f}, fastTransArc, 80));
 
-    // 3e. Extreme angular velocity bar from Giro 1 (80 rad/tick): budget exhausts -> conservative true.
+    // 3e. Extreme angular velocity bar from Giro 1 (80 rad/tick): crosses and actually hits the Seme
+    // (budget exhaustion on a non-touching case is covered by fastArc above).
     const auto extremeBar = makeHazard(
         105, 0, 80, 120,
         {.shape = core::HazardShape::Bar, .halfLength = 150.0f, .halfThickness = 4.0f},

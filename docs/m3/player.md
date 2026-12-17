@@ -2,7 +2,7 @@
 
 - **Branch:** `m3/player`, base `11e6b7a` (`main`). **Autore:** Gemini.
 - **Fonti:** [player_contract_m1.md](../player_contract_m1.md) §2–§6; [M3_0_Decisions_Proposal.md](../M3_0_Decisions_Proposal.md) §1.1, §1.3; [ADR-0011](../adr/0011-m3-entry-decisions.md) §2 (`P-04..P-09`); [M3_Entry_Proposal.md](../M3_Entry_Proposal.md) §3.2 (`NT-02`, `NT-03`, `NT-22`, `NT-23`).
-- **Stato:** correzioni del Giro 2 applicate e verificate su Release e Debug (`473/473`); pronto per il **Giro 3** di revisione (`M3.2a_Review_Prompt.md`). Nessun valore qui è `validated`.
+- **Stato:** revisione chiusa con **OK** al **Giro 3** (`400a2a1`), più chiusura delle due osservazioni non bloccanti (`Obs 1` e `Obs 2`) su richiesta del titolare e verifica completa su Release e Debug (`473/473`). Pronto per PR e unione su `main` dalla chat di coordinamento. Nessun valore qui è `validated`.
 
 ## 1. Perimetro e file toccati
 
@@ -24,7 +24,7 @@
 
 - **Camminata:** velocità massima `2,0 u/tick` normalizzando `(moveX, moveY)` per `max(127, hypot(moveX, moveY))`, nessuna inerzia.
 - **Scivolamento a iterazioni fisse:** `kMaxSlideIterations = 4` contro i 4 semipiani del bordo (`±380 u`) e i rettangoli arrotondati (somma di Minkowski con raggio `hitRadius = 3 u`) dei muri. A ogni impatto lo spostamento residuo viene proiettato lungo la tangente alla superficie; se la tangente punta dentro una superficie già toccata nello stesso passo (angolo/cuneo), il moto si ferma pulito.
-- **Partenza già a contatto e sfioramenti:** se una superficie è a distanza $\le 10^{-6}\text{ u}$, viene considerata a $t = 0$ solo se il moto residuo entra nella superficie oltre la tolleranza di sfioramento ($\vec{v}\cdot\vec{n} < -10^{-4}\cdot\|\vec{v}\|$, oppure $< -10^{-12}$ in caso di penetrazione $> 10^{-4}\text{ u}$); se il moto è parallelo o uscente, la superficie viene ignorata in quel passo così il Seme non resta mai incollato e non penetra. Sugli spigoli dei muri si ignorano gli sfioramenti puramente tangenziali entro `kGrazingEps = 1e-4 u` e `kTangencyCos = 1e-4`, così un dash parallelo che sfiora un muro o muri affiancati percorre sempre `96 u` (`DIF-M32a-02`).
+- **Partenza già a contatto e sfioramenti:** se una superficie è a distanza $\le 10^{-6}\text{ u}$, viene considerata a $t = 0$ solo se il moto residuo entra nella superficie oltre la tolleranza di sfioramento ($\vec{v}\cdot\vec{n} < -10^{-4}\cdot\|\vec{v}\|$, oppure $< -10^{-12}$ in caso di penetrazione $> 5\cdot 10^{-5}\text{ u}$); se il moto è parallelo o uscente, la superficie viene ignorata in quel passo così il Seme non resta mai incollato e non penetra. Sugli spigoli dei muri si ignorano gli sfioramenti puramente tangenziali entro `kGrazingEps = 5e-5 u` e `kTangencyCos = 1e-4`, così un dash parallelo che sfiora un muro o muri affiancati percorre sempre `96 u` (`DIF-M32a-02`) senza mai entrare nello spigolo su comandi quasi paralleli (`Obs 1` Giro 3).
 - **Dash:** distanza `96 u` in `6` tick (`16 u/tick`); direzione dal comando al tick di partenza oppure `facing` (iniziale `(0, -1)`). Nei tick successivi del dash gli assi aggiornano `facing` ma non deviano il dash; il contatto con muro o bordo non cambia `facing` (`ADR-0011 P-06`). Contro muro o bordo il dash si ferma al contatto (senza scivolare), ma consuma tutti i `6` tick e mantiene `PlayerStep::invulnerable = true` per tutti e soli i `6` tick. Ricarica di `60` tick dalla partenza; pressione in anticipo rifiutata e non memorizzata.
 
 ## 3. Collisioni (`touchesPlayer`)
@@ -64,12 +64,12 @@ Comandi lanciati dalla radice del worktree (`m3-music`), con `$env:CYMATICA_DEPS
 
 | Controllo | Esito |
 |---|---|
-| Release headless (`/W4 /WX`, 0 warning) | **473/473** passati (`54,92 s`) |
-| Debug headless (`/W4 /WX`, 0 warning) | **473/473** passati (`448,81 s`) |
-| Suite mirata `[gameplay]` (Release) | **25/25** test case passati (**4 396** asserzioni) |
+| Release headless (`/W4 /WX`, 0 warning) | **473/473** passati (`54,54 s`) |
+| Debug headless (`/W4 /WX`, 0 warning) | **473/473** passati (`495,55 s`) |
+| Suite mirata `[gameplay]` (Release) | **25/25** test case passati (**4 500** asserzioni) |
 | Oracolo indipendente `touchesPlayer` (2 001 campioni, 480 casi random su seed `100..103`, incluso dash; più oracolo bidirezionale SDF dello shader con `hitRadius = 0` su `NT-23`) | **0** falsi negativi; **0** falsi positivi oltre `0,01 u`; accordo bidirezionale sulla forma del disegno |
 | Zero allocazioni heap (`AllocationScope` su `stepPlayer` e `touchesPlayer`) | **0** allocazioni |
-| Benchmark `[gameplay][perf]` (Release): `stepPlayer` + `640` `touchesPlayer` (`512` dischi + `128` forme estese, `16` muri, seed `110`, `200` tick misurati dopo warmup) | **mediana `0,0111 ms`**, **p95 `0,0133 ms`**, **max `0,0154 ms`** (`hits=474`). Caso `128` archi rotanti a `0,01 u` dal taglio angolare risolti prima dell'esaurimento del budget: **mediana `0,0425 ms`**, **p95 `0,0463 ms`**, **max `0,0620 ms`**. Nota: il limite contrattuale di `1,0 ms` p95 vale per l'intero tick di simulazione, non solo per le collisioni |
+| Benchmark `[gameplay][perf]` (Release): `stepPlayer` + `640` `touchesPlayer` (`512` dischi + `128` forme estese, `16` muri, seed `110`, `200` tick misurati dopo warmup) | **mediana `0,0122 ms`**, **p95 `0,0177 ms`**, **max `0,0207 ms`** (`hits=474`). Caso `128` archi rotanti a `0,01 u` dal taglio angolare risolti prima dell'esaurimento del budget: **mediana `0,0418 ms`**, **p95 `0,0454 ms`**, **max `0,0469 ms`**. Nota: il limite contrattuale di `1,0 ms` p95 vale per l'intero tick di simulazione, non solo per le collisioni |
 
 ## 6. Cosa resta da collegare in M3.4
 
@@ -112,3 +112,12 @@ Verdetto di Claude su `2f9736a`: **NON OK**, 3 difetti (`DIF-M32a-02` residuo LO
 | `Obs 3` (Giro 2) | **Accolta** | Nel test SDF di `NT-23` usato `hitRadius = 0` per controllo bidirezionale (interno = tocca, esterno = manca) su arco e anello con varco |
 | `Obs 4` (Giro 2) | **Accolta** | Aggiornato §3 con il valore post-potatura `~0,042 u` sugli archi del catalogo |
 | `Obs 5` (Giro 2) | **Accolta** | Aggiunto in `test_player_commands.cpp` test esplicito di annullamento di `pendingDash` su `onFocusLost()` |
+
+## 10. Registro revisione, Giro 3 (2026-12-17)
+
+Verdetto di Claude su `400a2a1`: **OK**, zero difetti aperti (`DIF-M32a-02`, `DIF-M32a-03` e `DIF-M32a-07` chiusi). Su indicazione del titolare («entrambi») accolte e applicate anche entrambe le osservazioni non bloccanti del Giro 3, con nuova build e suite completa Release + Debug (`473/473` in entrambe, `0` warning).
+
+| Voce | Esito | Cosa è cambiato |
+|---|---|---|
+| `Obs 1` (Giro 3) | **Accolta** | `kGrazingEps` ridotto da `1e-4` a `5e-5` (`engine/gameplay/player.cpp:18`); aggiunto test in `tests/unit/test_player.cpp` su comando quasi parallelo `(127, 1)` (dash e camminata, in avvicinamento e da contatto vicino allo spigolo) con verifica `dist >= hitRadius - 1e-4f` a ogni tick |
+| `Obs 2` (Giro 3) | **Accolta** | Corretto il commento di `extremeBar` in `tests/unit/test_player.cpp` chiarendo che la barra colpisce davvero e il budget esaurito è provato da `fastArc` |

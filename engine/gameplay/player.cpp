@@ -15,7 +15,7 @@ namespace {
 constexpr double kPi = std::numbers::pi_v<double>;
 constexpr double kTau = 2.0 * kPi;
 constexpr double kContactEps = 1e-6;
-constexpr double kGrazingEps = 1e-4;
+constexpr double kGrazingEps = 5e-5;
 constexpr double kTangencyCos = 1e-4;
 constexpr double kDirEps = 1e-12;
 constexpr int kMaxSlideIterations = 4;
