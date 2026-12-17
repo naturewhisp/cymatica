@@ -6,8 +6,12 @@ add_library(cymatica_core STATIC
     input_action.h
     input_dispatcher.cpp
     input_dispatcher.h
+    input_frame.cpp
+    input_frame.h
     phrase_music_context.h
     player_command.h
+    player_command_stream.cpp
+    player_command_stream.h
     sim_time.h
     unsigned_math.h
     random_key.h

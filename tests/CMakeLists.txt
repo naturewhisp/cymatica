@@ -53,6 +53,8 @@ add_executable(cymatica_tests
     unit/test_visual_scene.cpp
     unit/test_visual_probe.cpp
     unit/test_arena_renderer.cpp
+    unit/test_player.cpp
+    unit/test_player_commands.cpp
 )
 
 # The drawing tests need the pool of the threats, which M3.2b writes: until then, a stand-in of the tests. Remove

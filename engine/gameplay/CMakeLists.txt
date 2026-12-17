@@ -3,6 +3,7 @@ add_library(cymatica_gameplay STATIC
     contract_check.cpp
     hazard_pool.h
     plan_scheduler.h
+    player.cpp
     player.h
     player_profile.h
     simulation_view.h
