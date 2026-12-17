@@ -145,11 +145,26 @@ TEST_CASE("Player walking speed is capped, diagonal-normalized, and inertia-free
 TEST_CASE("Player slides cleanly on borders, walls, corners, and starting in contact", "[gameplay]") {
     const auto& p = kPlayerProfileV1;
 
-    // 1. Diagonal walk against outer border (+380): slides along Y without crossing border.
+    // 1. Diagonal walk against all 4 borders (+-380): slides cleanly without crossing border.
     PlayerState state{.x = 379.5f, .y = 0.0f};
     stepPlayer(p, state, {.tick = 0, .moveX = 127, .moveY = 127}, {});
     CHECK_THAT(state.x, WithinAbs(380.0f, 1e-5f));
     CHECK(state.y > 0.9f);
+
+    state = PlayerState{.x = -379.5f, .y = 0.0f};
+    stepPlayer(p, state, {.tick = 0, .moveX = -127, .moveY = -127}, {});
+    CHECK_THAT(state.x, WithinAbs(-380.0f, 1e-5f));
+    CHECK(state.y < -0.9f);
+
+    state = PlayerState{.x = 0.0f, .y = 379.5f};
+    stepPlayer(p, state, {.tick = 0, .moveX = 127, .moveY = 127}, {});
+    CHECK_THAT(state.y, WithinAbs(380.0f, 1e-5f));
+    CHECK(state.x > 0.9f);
+
+    state = PlayerState{.x = 0.0f, .y = -379.5f};
+    stepPlayer(p, state, {.tick = 0, .moveX = -127, .moveY = -127}, {});
+    CHECK_THAT(state.y, WithinAbs(-380.0f, 1e-5f));
+    CHECK(state.x < -0.9f);
 
     // 2. Starting already in contact with a wall:
     // Wall centred at (0, 0) with half-size 20x20 -> surface for circle centre (R=3) is at +-23.
@@ -191,6 +206,28 @@ TEST_CASE("Player slides cleanly on borders, walls, corners, and starting in con
     }
     CHECK_THAT(state.x, WithinAbs(7.0f, 1e-4f));
     CHECK_THAT(state.y, WithinAbs(7.0f, 1e-4f));
+
+    // 4. Rounded convex corner of a wall: wall [0, 20] x [0, 20] has corner at (0, 0).
+    // Walking and dashing directly towards (0, 0) from (-10, -10) must stop on the circle of radius R=3 at (-3/sqrt(2), -3/sqrt(2)),
+    // NOT at the unrounded corner (-3, -3). Sliding obliquely around the corner keeps dist >= R.
+    const std::array<Wall, 1> cornerBox{{{.centreX = 10.0f, .centreY = 10.0f, .halfWidth = 10.0f, .halfHeight = 10.0f}}};
+    const float expectedCorner = -3.0f / std::sqrt(2.0f);
+    state = PlayerState{.x = -10.0f, .y = -10.0f};
+    for (std::uint64_t t = 0; t < 10; ++t) {
+        stepPlayer(p, state, {.tick = t, .moveX = 127, .moveY = 127}, cornerBox);
+    }
+    CHECK_THAT(state.x, WithinAbs(expectedCorner, 1e-3f));
+    CHECK_THAT(state.y, WithinAbs(expectedCorner, 1e-3f));
+    CHECK_THAT(std::hypot(state.x, state.y), WithinAbs(3.0f, 1e-3f));
+
+    // Asymmetric slide around the rounded corner
+    state = PlayerState{.x = -3.0f, .y = -2.2f};
+    for (std::uint64_t t = 0; t < 8; ++t) {
+        stepPlayer(p, state, {.tick = t, .moveX = 127, .moveY = 60}, cornerBox);
+        const float cx = std::clamp(state.x, 0.0f, 20.0f);
+        const float cy = std::clamp(state.y, 0.0f, 20.0f);
+        CHECK(std::hypot(state.x - cx, state.y - cy) >= 3.0f - 1e-4f);
+    }
 }
 
 TEST_CASE("Quantum dash kinematics, wall stop, cooldown, facing rules, and NT-22 boundaries", "[gameplay]") {
@@ -289,13 +326,45 @@ TEST_CASE("Quantum dash kinematics, wall stop, cooldown, facing rules, and NT-22
     }
     CHECK_THAT(state.x, WithinAbs(17.0f, 1e-4f));
 
-    // 6. Dash into border stops at +-380 u and stays invulnerable for 6 ticks.
-    state = PlayerState{.x = 350.0f, .y = 0.0f, .facingX = 1.0f, .facingY = 0.0f};
-    for (std::uint64_t t = 0; t < 6; ++t) {
-        const PlayerStep s = stepPlayer(p, state, {.tick = t, .dashPressed = (t == 0)}, {});
-        CHECK(s.invulnerable);
+    // 6. Dash into all 4 borders stops at +-380 u and stays invulnerable for 6 ticks.
+    for (const auto [sx, sy, fx, fy, ex, ey] : {
+             std::array<float, 6>{350.0f, 0.0f, 1.0f, 0.0f, 380.0f, 0.0f},
+             std::array<float, 6>{-350.0f, 0.0f, -1.0f, 0.0f, -380.0f, 0.0f},
+             std::array<float, 6>{0.0f, 350.0f, 0.0f, 1.0f, 0.0f, 380.0f},
+             std::array<float, 6>{0.0f, -350.0f, 0.0f, -1.0f, 0.0f, -380.0f}}) {
+        state = PlayerState{.x = sx, .y = sy, .facingX = fx, .facingY = fy};
+        for (std::uint64_t t = 0; t < 6; ++t) {
+            const PlayerStep s = stepPlayer(p, state, {.tick = t, .dashPressed = (t == 0)}, {});
+            CHECK(s.invulnerable);
+        }
+        CHECK_THAT(state.x, WithinAbs(ex, 1e-4f));
+        CHECK_THAT(state.y, WithinAbs(ey, 1e-4f));
     }
-    CHECK_THAT(state.x, WithinAbs(380.0f, 1e-4f));
+
+    // 7. DIF-M32a-02: parallel dash grazing a wall corner or running along adjacent walls travels full 96 u.
+    for (const float wallLeft : {10.0f, 32.0f, 64.0f, 80.0f}) {
+        const std::array<Wall, 1> sideWall{
+            {{.centreX = wallLeft + 15.0f, .centreY = 20.0f, .halfWidth = 15.0f, .halfHeight = 10.0f}}};
+        state = PlayerState{.x = 0.0f, .y = 7.0f, .facingX = 1.0f, .facingY = 0.0f};
+        for (std::uint64_t t = 0; t < 6; ++t) {
+            stepPlayer(p, state, {.tick = t, .dashPressed = (t == 0)}, sideWall);
+        }
+        CHECK_THAT(state.x, WithinAbs(96.0f, 1e-3f));
+        CHECK_THAT(state.y, WithinAbs(7.0f, 1e-4f));
+    }
+
+    // Two adjacent walls touching at x = 40, starting already in contact (including float micro-rounding).
+    const std::array<Wall, 2> adjacentWalls{{
+        {.centreX = 25.0f, .centreY = 20.0f, .halfWidth = 15.0f, .halfHeight = 10.0f},
+        {.centreX = 60.0f, .centreY = 20.0f, .halfWidth = 20.0f, .halfHeight = 10.0f}
+    }};
+    for (const float y0 : {7.0f, 7.0f + 1e-5f}) {
+        state = PlayerState{.x = 15.0f, .y = y0, .facingX = 1.0f, .facingY = 0.0f};
+        for (std::uint64_t t = 0; t < 6; ++t) {
+            stepPlayer(p, state, {.tick = t, .dashPressed = (t == 0)}, adjacentWalls);
+        }
+        CHECK_THAT(state.x - 15.0f, WithinAbs(96.0f, 1e-3f));
+    }
 }
 
 TEST_CASE("touchesPlayer honours timing window, ignores invulnerability, and catches dash tunneling", "[gameplay]") {
@@ -391,6 +460,41 @@ TEST_CASE("NT-23: Arc and gapped ring collision matches radial end caps and clos
         {.shape = core::HazardShape::Ring, .radius = -12.0f, .halfThickness = 10.0f, .halfSpan = 0.0f},
         {.x = 0.0f, .y = 0.0f, .radialVelocity = -1.0f});
     CHECK_FALSE(touchesPlayer(p, {.fromX = 0.0f, .fromY = 0.0f}, {.x = 0.0f, .y = 0.0f}, vanishedRing, 80));
+
+    // Obs 4: independent check against the exact SDF formula of arena_renderer.cpp:101-161
+    const auto shaderContains = [](double px, double py, const core::HazardBody& body, const core::HazardPose& pose) {
+        const bool isRing = body.shape == core::HazardShape::Ring;
+        const double mid = isRing ? (pose.angle + kPi) : pose.angle;
+        const double c = std::cos(mid);
+        const double s = std::sin(mid);
+        const double dx = px - pose.x;
+        const double dy = py - pose.y;
+        const double lx = dx * c + dy * s;
+        const double ly = -dx * s + dy * c;
+        const double rho = std::hypot(lx, ly);
+        const double theta = std::atan2(ly, lx);
+        const double z = isRing ? (body.halfSpan > 0.0f ? kPi - body.halfSpan : 2.0 * kPi) : body.halfSpan;
+        const bool filled = pose.radius <= body.halfThickness;
+        const double outer = pose.radius + body.halfThickness;
+        const double across = filled ? (rho - outer) : (std::abs(rho - pose.radius) - body.halfThickness);
+        const bool closed = z >= kPi;
+        const double beyond = std::abs(theta) - z;
+        const double ends = closed ? -1e6 : (beyond < -0.5 * kPi ? -rho : rho * std::sin((std::min)(beyond, 0.5 * kPi)));
+        return (std::max)(across, ends) <= 0.0;
+    };
+    // Verify along a grid covering the radial end cap of the arc
+    const core::HazardPose arcPose = arc.poseAt(80);
+    for (int ix = -15; ix <= 15; ++ix) {
+        for (int iy = -15; iy <= 15; ++iy) {
+            const double cx = 100.0 * u + static_cast<double>(ix) * 1.2;
+            const double cy = 100.0 * u + static_cast<double>(iy) * 1.2;
+            if (shaderContains(cx, cy, arc.body, arcPose)) {
+                // Any point inside the rendered shader SDF must register as a touch when the Seme is centred nearby.
+                const PlayerState s{.x = static_cast<float>(cx), .y = static_cast<float>(cy)};
+                CHECK(touchesPlayer(p, {.fromX = s.x, .fromY = s.y}, s, arc, 80));
+            }
+        }
+    }
 }
 
 TEST_CASE("touchesPlayer matches dense independent oracle across randomized rotating/radial hazards (seed >= 100)",
@@ -457,17 +561,39 @@ TEST_CASE("touchesPlayer matches dense independent oracle across randomized rota
     CHECK(trueCases < totalCases);
 }
 
-TEST_CASE("touchesPlayer fails conservatively to true when extreme angular velocity exhausts fixed budget", "[gameplay]") {
+TEST_CASE("touchesPlayer fails conservatively to true when budget exhausts on a non-touching rotating arc, and includes player speed in L",
+          "[gameplay]") {
     const auto& p = kPlayerProfileV1;
-    // Bar rotating 80 rad/tick with halfLength 150 u: huge Lipschitz constant (~12,000 u/tick).
-    // Player sits at radius 100 u -> crosses the bar many times, budget exhausts -> must return true (never silent miss).
-    const auto extremeBar = makeHazard(
+
+    // 1. DIF-M32a-03 row 9: L must include player velocity vp!
+    // Thin arc at r = 100.5, halfThickness = 0.5 -> [100, 101]. Player dashes radially from x=104.5 to x=88.5.
+    // At s=0 (d=3.5), s=0.5 (x=96.5, d=3.5) and s=1 (d=11.5) the player is outside rP=3,
+    // yet at s=0.25 (x=100.5) the player crosses straight through the arc!
+    const auto thinArc = makeHazard(
+        98, 0, 80, 120,
+        {.shape = core::HazardShape::Arc, .radius = 100.5f, .halfThickness = 0.5f, .halfSpan = 1.0f},
+        {.x = 0.0f, .y = 0.0f, .angle = 0.0f, .angularVelocity = 0.001f});
+    const PlayerStep dashAcross{.fromX = 104.5f, .fromY = 0.0f, .invulnerable = true};
+    const PlayerState afterAcross{.x = 88.5f, .y = 0.0f};
+    CHECK(touchesPlayer(p, dashAcross, afterAcross, thinArc, 80));
+
+    // 2. DIF-M32a-03 row 1: rotating arc + player tracking just outside its radial end cap (~0.03 u clearance across [0, 1]).
+    // Because d(s) stays nearly flat around +0.03 u while L ~= 16.5 u/tick, every sub-interval has lb < 0 until
+    // hw < 0.03/16.5, so the 128-evaluation budget MUST exhaust and conservatively return true (never silent false).
+    const auto fastArc = makeHazard(
         99, 0, 80, 120,
-        {.shape = core::HazardShape::Bar, .halfLength = 150.0f, .halfThickness = 4.0f},
-        {.x = 0.0f, .y = 0.0f, .angle = 0.0f, .angularVelocity = 80.0f});
-    const PlayerStep step{.fromX = 0.0f, .fromY = 100.0f};
-    const PlayerState after{.x = 0.0f, .y = 100.0f};
-    CHECK(touchesPlayer(p, step, after, extremeBar, 80));
+        {.shape = core::HazardShape::Arc, .radius = 200.0f, .halfThickness = 12.0f, .halfSpan = 0.5f},
+        {.x = 0.0f, .y = 0.0f, .angle = 0.0f, .angularVelocity = 0.04f});
+    // End cap rotates from angle 0.50 to 0.54; offset radially by +3.035 u (just outside hitRadius=3.0) along mid-angle 0.52.
+    const double nAng = 0.52 + kPi * 0.5;
+    const double offX = 3.035 * std::cos(nAng);
+    const double offY = 3.035 * std::sin(nAng);
+    const PlayerStep trackNear{.fromX = static_cast<float>(200.0 * std::cos(0.50) + offX),
+                               .fromY = static_cast<float>(200.0 * std::sin(0.50) + offY)};
+    const PlayerState trackAfter{.x = static_cast<float>(200.0 * std::cos(0.54) + offX),
+                                 .y = static_cast<float>(200.0 * std::sin(0.54) + offY)};
+    REQUIRE(denseMinDistance(p, trackNear, trackAfter, fastArc, 80) > 0.015);
+    CHECK(touchesPlayer(p, trackNear, trackAfter, fastArc, 80));
 }
 
 TEST_CASE("stepPlayer and touchesPlayer perform zero heap allocations", "[gameplay]") {
@@ -576,4 +702,33 @@ TEST_CASE("Full-pool collision + player step benchmark stays well below 1 ms per
 
     CHECK(hitCount < kMeasuredTicks * hazards.size());
     CHECK(p95Ms < 1.0);
+
+    // Obs 3: adversarial near-contact benchmark — 128 rotating arcs all inside the radial band with angular end cap
+    // 0.01 u away from contact at s=1 of tick 80 (forces the full angular branch-and-bound on every call).
+    std::vector<core::PlannedHazard> nearArcs;
+    nearArcs.reserve(core::kExtendedPoolCapacity);
+    for (std::size_t i = 0; i < core::kExtendedPoolCapacity; ++i) {
+        nearArcs.push_back(makeHazard(
+            static_cast<std::uint64_t>(2000 + i), 0, 80, 500,
+            {.shape = core::HazardShape::Arc, .radius = 100.0f, .halfThickness = 8.0f, .halfSpan = 0.4f},
+            {.x = 0.0f, .y = 0.0f, .angle = -0.4f - 0.015f - 0.0301f, .angularVelocity = 0.015f}));
+    }
+    const PlayerStep nearStep{.fromX = 100.0f, .fromY = 0.0f};
+    const PlayerState nearAfter{.x = 100.0f, .y = 0.0f};
+    std::vector<double> nearMs;
+    nearMs.reserve(100);
+    std::size_t nearHits = 0;
+    for (int iter = 0; iter < 100; ++iter) {
+        const auto t0 = std::chrono::steady_clock::now();
+        for (const auto& h : nearArcs) {
+            if (touchesPlayer(p, nearStep, nearAfter, h, 80)) ++nearHits;
+        }
+        const auto t1 = std::chrono::steady_clock::now();
+        nearMs.push_back(std::chrono::duration<double, std::milli>(t1 - t0).count());
+    }
+    std::sort(nearMs.begin(), nearMs.end());
+    const double nearP95 = nearMs[95];
+    std::printf("[perf] adversarial 128 near-contact rotating arcs: median=%.4f ms, p95=%.4f ms, max=%.4f ms (hits=%zu)\n",
+                nearMs[50], nearP95, nearMs.back(), nearHits);
+    CHECK(nearP95 < 1.0);
 }

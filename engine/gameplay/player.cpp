@@ -15,6 +15,8 @@ namespace {
 constexpr double kPi = std::numbers::pi_v<double>;
 constexpr double kTau = 2.0 * kPi;
 constexpr double kContactEps = 1e-6;
+constexpr double kGrazingEps = 1e-4;
+constexpr double kTangencyCos = 1e-4;
 constexpr double kDirEps = 1e-12;
 constexpr int kMaxSlideIterations = 4;
 
@@ -43,7 +45,8 @@ void considerCandidate(SweepHit& best, double t, double nx, double ny, double cl
     }
 }
 
-void sweepBorderPlane(SweepHit& best, double pos, double vel, double limit, double sign, bool xAxis) noexcept {
+void sweepBorderPlane(SweepHit& best, double pos, double vel, double totalSpeed, double limit, double sign,
+                      bool xAxis) noexcept {
     // Half-space constraint: sign * pos >= -limit  <=>  clearance = sign * pos + limit >= 0
     // Normal points inwards: (sign, 0) for xAxis, (0, sign) for yAxis.
     const double clearance = sign * pos + limit;
@@ -52,7 +55,7 @@ void sweepBorderPlane(SweepHit& best, double pos, double vel, double limit, doub
     const double ny = xAxis ? 0.0 : sign;
 
     if (clearance <= kContactEps) {
-        if (vn < -kDirEps) {
+        if (vn < -kTangencyCos * totalSpeed || (clearance < -kGrazingEps && vn < -kDirEps)) {
             considerCandidate(best, 0.0, nx, ny, clearance);
         }
         return;
@@ -67,16 +70,16 @@ void sweepBorderPlane(SweepHit& best, double pos, double vel, double limit, doub
     }
 }
 
-void sweepSegment(SweepHit& best, double px, double py, double dx, double dy, double lineCoord, double minOrtho,
-                  double maxOrtho, double nx, double ny, bool vertical) noexcept {
+void sweepSegment(SweepHit& best, double px, double py, double dx, double dy, double totalSpeed, double lineCoord,
+                  double minOrtho, double maxOrtho, double nx, double ny, bool vertical) noexcept {
     const double posAlongNormal = vertical ? px : py;
     const double velAlongNormal = vertical ? dx : dy;
     const double posOrtho = vertical ? py : px;
     const double velOrtho = vertical ? dy : dx;
 
-    // Approach from the outside along normal (vel · normal < 0)
+    // Approach from the outside along normal (vel · normal < 0); ignore near-tangent grazing motion.
     const double vn = velAlongNormal * (vertical ? nx : ny);
-    if (vn >= -kDirEps) return;
+    if (vn >= -kTangencyCos * totalSpeed) return;
 
     const double distToPlane = (posAlongNormal - lineCoord) * (vertical ? nx : ny);
     if (distToPlane < -kContactEps) return;
@@ -90,9 +93,9 @@ void sweepSegment(SweepHit& best, double px, double py, double dx, double dy, do
     }
 }
 
-void sweepCornerCircle(SweepHit& best, double px, double py, double dx, double dy, double cx, double cy,
-                       double radius) noexcept {
-    if (radius <= 0.0) return;
+void sweepCornerCircle(SweepHit& best, double px, double py, double dx, double dy, double totalSpeed, double cx,
+                       double cy, double radius) noexcept {
+    if (radius <= 0.0 || totalSpeed <= kDirEps) return;
     const double ox = px - cx;
     const double oy = py - cy;
     const double a = dx * dx + dy * dy;
@@ -101,6 +104,10 @@ void sweepCornerCircle(SweepHit& best, double px, double py, double dx, double d
     if (b >= 0.0) return; // moving away or tangent
     const double c = ox * ox + oy * oy - radius * radius;
     if (c <= 0.0) return; // already handled in initial-contact check
+
+    // Ignore segments that merely graze the corner circle within kGrazingEps (DIF-M32a-02).
+    const double cross = ox * dy - oy * dx;
+    if (std::abs(cross) / totalSpeed >= radius - kGrazingEps) return;
 
     const double disc = b * b - a * c;
     if (disc < 0.0) return;
@@ -112,10 +119,14 @@ void sweepCornerCircle(SweepHit& best, double px, double py, double dx, double d
     const double hy = oy + t * dy;
     const double len = std::hypot(hx, hy);
     if (len <= kDirEps) return;
-    considerCandidate(best, t, hx / len, hy / len, 0.0);
+    const double nx = hx / len;
+    const double ny = hy / len;
+    if (dx * nx + dy * ny >= -kTangencyCos * totalSpeed) return;
+    considerCandidate(best, t, nx, ny, 0.0);
 }
 
-void sweepWall(SweepHit& best, double px, double py, double dx, double dy, double radius, const Wall& wall) noexcept {
+void sweepWall(SweepHit& best, double px, double py, double dx, double dy, double totalSpeed, double radius,
+               const Wall& wall) noexcept {
     const double cx = static_cast<double>(wall.centreX);
     const double cy = static_cast<double>(wall.centreY);
     const double hw = std::max(0.0, static_cast<double>(wall.halfWidth));
@@ -167,35 +178,37 @@ void sweepWall(SweepHit& best, double px, double py, double dx, double dy, doubl
     }
 
     // Because a rounded rectangle is convex, when starting in contact (clearance <= eps) and moving
-    // parallel or outwards (v · n >= 0), the segment cannot re-enter this wall.
+    // parallel or outwards (v · n >= -kTangencyCos * speed), the segment cannot re-enter this wall.
     if (clearance <= kContactEps) {
-        if (dx * nx + dy * ny < -kDirEps) {
+        const double vn = dx * nx + dy * ny;
+        if (vn < -kTangencyCos * totalSpeed || (clearance < -kGrazingEps && vn < -kDirEps)) {
             considerCandidate(best, 0.0, nx, ny, clearance);
         }
         return;
     }
 
     // Strictly outside: sweep against the 4 offset faces and 4 corner circles of radius R.
-    sweepSegment(best, px, py, dx, dy, minX - radius, minY, maxY, -1.0, 0.0, true);
-    sweepSegment(best, px, py, dx, dy, maxX + radius, minY, maxY, 1.0, 0.0, true);
-    sweepSegment(best, px, py, dx, dy, minY - radius, minX, maxX, 0.0, -1.0, false);
-    sweepSegment(best, px, py, dx, dy, maxY + radius, minX, maxX, 0.0, 1.0, false);
+    sweepSegment(best, px, py, dx, dy, totalSpeed, minX - radius, minY, maxY, -1.0, 0.0, true);
+    sweepSegment(best, px, py, dx, dy, totalSpeed, maxX + radius, minY, maxY, 1.0, 0.0, true);
+    sweepSegment(best, px, py, dx, dy, totalSpeed, minY - radius, minX, maxX, 0.0, -1.0, false);
+    sweepSegment(best, px, py, dx, dy, totalSpeed, maxY + radius, minX, maxX, 0.0, 1.0, false);
 
-    sweepCornerCircle(best, px, py, dx, dy, minX, minY, radius);
-    sweepCornerCircle(best, px, py, dx, dy, maxX, minY, radius);
-    sweepCornerCircle(best, px, py, dx, dy, minX, maxY, radius);
-    sweepCornerCircle(best, px, py, dx, dy, maxX, maxY, radius);
+    sweepCornerCircle(best, px, py, dx, dy, totalSpeed, minX, minY, radius);
+    sweepCornerCircle(best, px, py, dx, dy, totalSpeed, maxX, minY, radius);
+    sweepCornerCircle(best, px, py, dx, dy, totalSpeed, minX, maxY, radius);
+    sweepCornerCircle(best, px, py, dx, dy, totalSpeed, maxX, maxY, radius);
 }
 
 SweepHit sweepCircle(double px, double py, double dx, double dy, double radius, double centreLimit,
                      std::span<const Wall> walls) noexcept {
     SweepHit best;
-    sweepBorderPlane(best, px, dx, centreLimit, 1.0, true);   // x >= -L
-    sweepBorderPlane(best, px, dx, centreLimit, -1.0, true);  // x <= +L
-    sweepBorderPlane(best, py, dy, centreLimit, 1.0, false);  // y >= -L
-    sweepBorderPlane(best, py, dy, centreLimit, -1.0, false); // y <= +L
+    const double totalSpeed = std::hypot(dx, dy);
+    sweepBorderPlane(best, px, dx, totalSpeed, centreLimit, 1.0, true);   // x >= -L
+    sweepBorderPlane(best, px, dx, totalSpeed, centreLimit, -1.0, true);  // x <= +L
+    sweepBorderPlane(best, py, dy, totalSpeed, centreLimit, 1.0, false);  // y >= -L
+    sweepBorderPlane(best, py, dy, totalSpeed, centreLimit, -1.0, false); // y <= +L
     for (const Wall& w : walls) {
-        sweepWall(best, px, py, dx, dy, radius, w);
+        sweepWall(best, px, py, dx, dy, totalSpeed, radius, w);
     }
     return best;
 }
@@ -365,6 +378,23 @@ double distancePointToShape(double px, double py, const core::HazardBody& body, 
     return std::hypot(lx - proj * ux, ay - proj * uy);
 }
 
+// Angular-invariant bounding distance: closed annulus [r_in, r_out] for Ring/Arc, circumscribed disc for Bar.
+double distancePointToAngularBound(double px, double py, const core::HazardBody& body, double hx, double hy,
+                                   double hRadius) noexcept {
+    const double rho = std::hypot(px - hx, py - hy);
+    if (body.shape == core::HazardShape::Bar) {
+        const double rMax = std::hypot(static_cast<double>(body.halfLength), static_cast<double>(body.halfThickness));
+        return (std::max)(0.0, rho - rMax);
+    }
+    const double halfThick = static_cast<double>(body.halfThickness);
+    const double outer = hRadius + halfThick;
+    if (outer <= 0.0) return (std::numeric_limits<double>::infinity)();
+    const double rIn = (std::max)(0.0, hRadius - halfThick);
+    if (rho < rIn) return rIn - rho;
+    if (rho > outer) return rho - outer;
+    return 0.0;
+}
+
 struct SweepInterval {
     double a{0.0};
     double b{1.0};
@@ -521,6 +551,7 @@ bool touchesPlayer(const PlayerProfile& profile, const PlayerStep& step, const P
     }
 
     // Validate shape parameters and restrict to [sLo, sHi] where outer radius > 0 for Ring/Arc.
+    bool isClosedRound = false;
     if (hazard.body.shape == core::HazardShape::Bar) {
         if (hazard.body.halfLength < 0.0f || hazard.body.halfThickness < 0.0f) return false;
     } else {
@@ -529,6 +560,7 @@ bool touchesPlayer(const PlayerProfile& profile, const PlayerStep& step, const P
         const double halfSpan = static_cast<double>(hazard.body.halfSpan);
         const double halfAngle = isRing ? (halfSpan > 0.0 ? kPi - halfSpan : kTau) : halfSpan;
         if (halfAngle <= 0.0) return false;
+        isClosedRound = (halfAngle >= kPi);
     }
 
     double sLo = 0.0;
@@ -568,16 +600,28 @@ bool touchesPlayer(const PlayerProfile& profile, const PlayerStep& step, const P
         return distancePointToShape(px, py, hazard.body, hx, hy, ang, rad) - rP;
     };
 
-    // Exact Lipschitz constant L for f(s) = dist(P(s), S(s)) - rP on [sLo, sHi].
+    const auto evalBoundSignedDist = [&](double s) noexcept -> double {
+        const double px = fx + (tx - fx) * s;
+        const double py = fy + (ty - fy) * s;
+        const double hx = ax + (bx - ax) * s;
+        const double hy = ay + (by - ay) * s;
+        const double rad = aRadius + (bRadius - aRadius) * s;
+        return distancePointToAngularBound(px, py, hazard.body, hx, hy, rad) - rP;
+    };
+
+    // Exact Lipschitz constants on [sLo, sHi]:
+    // - L_bound ignores angularVelocity (radial annulus for Ring/Arc, circumscribed disc for Bar);
+    // - L includes angular sweep (0 for closed rings, whose geometry is rotationally invariant).
     const double vp = std::hypot(tx - fx, ty - fy);
     const double vh = std::hypot(bx - ax, by - ay);
     const double vr = hazard.body.shape == core::HazardShape::Bar ? 0.0 : std::abs(bRadius - aRadius);
-    const double dTheta = std::abs(bAngle - aAngle);
+    const double dTheta = isClosedRound ? 0.0 : std::abs(bAngle - aAngle);
     const double rMax = hazard.body.shape == core::HazardShape::Bar
                             ? std::hypot(static_cast<double>(hazard.body.halfLength),
                                          static_cast<double>(hazard.body.halfThickness))
                             : (std::max)(0.0, (std::max)(aRadius, bRadius) + static_cast<double>(hazard.body.halfThickness));
-    const double L = vp + vh + vr + dTheta * rMax + 1e-9;
+    const double LBound = vp + vh + vr + 1e-9;
+    const double L = LBound + dTheta * rMax;
 
     if (L <= 1e-8) {
         return evalSignedDist(0.5 * (sLo + sHi)) <= 0.0;
@@ -585,10 +629,13 @@ bool touchesPlayer(const PlayerProfile& profile, const PlayerStep& step, const P
 
     const double mid0 = 0.5 * (sLo + sHi);
     const double hw0 = 0.5 * (sHi - sLo);
+    if (evalBoundSignedDist(mid0) - LBound * hw0 > 0.0) {
+        return false; // Rotation-independent fast-path reject in 1 evaluation.
+    }
     const double d0 = evalSignedDist(mid0);
     if (d0 <= 0.0) return true;
     const double lb0 = d0 - L * hw0;
-    if (lb0 > 0.0) return false; // Fast-path reject in 1 evaluation.
+    if (lb0 > 0.0) return false; // Fast-path reject.
 
     if (evalSignedDist(sLo) <= 0.0 || evalSignedDist(sHi) <= 0.0) return true;
     if (L * hw0 <= kSweepToleranceU) return true; // Conservative unresolved leaf.
@@ -623,6 +670,10 @@ bool touchesPlayer(const PlayerProfile& profile, const PlayerStep& step, const P
         for (const auto& [ca, cb] : children) {
             if (evals >= kMaxSweepEvaluations) return true;
             const double cmid = 0.5 * (ca + cb);
+            if (evalBoundSignedDist(cmid) - LBound * childHw > 0.0) {
+                ++evals;
+                continue; // Impossible to intersect on [ca, cb] regardless of angular velocity.
+            }
             const double cd = evalSignedDist(cmid);
             ++evals;
             if (cd <= 0.0) return true;

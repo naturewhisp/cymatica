@@ -180,10 +180,27 @@ TEST_CASE("NT-03: Held direction resumes after Pause, while Dash requires a fres
     CHECK(resumed.moveX == 127);
     CHECK_FALSE(resumed.dashPressed);
 
+    // DIF-M32a-03 row 2: a subsequent normal frame (no Pause) with button still held must ALSO not fire dash!
+    (void)stream.beginPhysicalFrame({.moveRight = true, .gamepadDashDown = true});
+    CHECK_FALSE(stream.consumeTickCommand(2).dashPressed);
+
     // Release gamepad dash button, then press freshly -> dash fires!
     (void)stream.beginPhysicalFrame({.moveRight = true, .gamepadDashDown = false});
-    (void)stream.consumeTickCommand(2);
+    (void)stream.consumeTickCommand(3);
     (void)stream.beginPhysicalFrame({.moveRight = true, .gamepadDashDown = true});
+    CHECK(stream.consumeTickCommand(4).dashPressed);
+
+    // DIF-M32a-04: holding gamepad dash across resetForNewRun or source switch must NOT fire without release first.
+    stream.resetForNewRun(ActionSource::PhysicalInput);
+    (void)stream.beginPhysicalFrame({.gamepadDashDown = true});
+    CHECK_FALSE(stream.consumeTickCommand(0).dashPressed);
+    stream.setActiveSource(ActionSource::AgentRunner);
+    stream.setActiveSource(ActionSource::PhysicalInput);
+    (void)stream.beginPhysicalFrame({.gamepadDashDown = true});
+    CHECK_FALSE(stream.consumeTickCommand(1).dashPressed);
+    (void)stream.beginPhysicalFrame({.gamepadDashDown = false});
+    (void)stream.consumeTickCommand(2);
+    (void)stream.beginPhysicalFrame({.gamepadDashDown = true});
     CHECK(stream.consumeTickCommand(3).dashPressed);
 }
 
@@ -198,23 +215,58 @@ TEST_CASE("Session transitions bump inputSession independently of audio epoch an
     CHECK(stream.inputSession() == s0);
     CHECK(audioEpoch == 2);
 
-    // Focus loss, pause, stop, reset, and technical suspension each open a new input session.
+    // DIF-M32a-03 row 4: queueing a valid batch, then losing focus, must flush queued entries and release axes.
+    const std::array<NormalizedAction, 1> queuedMove{agentAct(0, InputAction::MoveX, ActionState::Pressed, 127)};
+    REQUIRE(stream.submitAgentBatch({.batchId = 1, .inputSession = s0, .entries = queuedMove}) ==
+            BatchRejection::None);
     stream.onFocusLost();
     const std::uint32_t s1 = stream.inputSession();
     CHECK(s1 > s0);
+    const PlayerCommand afterFocus = stream.consumeTickCommand(0);
+    CHECK(afterFocus.moveX == 0);
+    CHECK(afterFocus.moveY == 0);
+    CHECK_FALSE(afterFocus.dashPressed);
 
-    const std::array<NormalizedAction, 1> staleAct{agentAct(0, InputAction::Dash, ActionState::Pressed)};
-    CHECK(stream.submitAgentBatch({.batchId = 1, .inputSession = s0, .entries = staleAct}) ==
+    const std::array<NormalizedAction, 1> staleAct{agentAct(1, InputAction::Dash, ActionState::Pressed)};
+    CHECK(stream.submitAgentBatch({.batchId = 2, .inputSession = s0, .entries = staleAct}) ==
           BatchRejection::StaleSession);
 
+    // Pause + Resume also flushes queued agent commands.
+    const std::array<NormalizedAction, 1> queuedBeforePause{agentAct(2, InputAction::MoveY, ActionState::Pressed, -127)};
+    REQUIRE(stream.submitAgentBatch({.batchId = 3, .inputSession = s1, .entries = queuedBeforePause}) ==
+            BatchRejection::None);
     stream.onPause();
     CHECK(stream.inputSession() > s1);
     stream.onResume();
+    CHECK(stream.consumeTickCommand(2).moveY == 0);
+
     const std::uint32_t s2 = stream.inputSession();
     stream.onTechnicalSuspension(10);
     CHECK(stream.inputSession() > s2);
     stream.onStop(20);
     CHECK(stream.inputSession() > s2 + 1);
+
+    // DIF-M32a-01 & DIF-M32a-03 row 5: onReset closes trace; resetForNewRun keeps session monotonic and batchIds unique.
+    stream.resetForNewRun(ActionSource::AgentRunner);
+    const std::uint32_t run1Session = stream.inputSession();
+    const std::array<NormalizedAction, 1> id7Act{agentAct(0, InputAction::MoveX, ActionState::Pressed, 60)};
+    REQUIRE(stream.submitAgentBatch({.batchId = 7, .inputSession = run1Session, .entries = id7Act}) ==
+            BatchRejection::None);
+    stream.onReset(15);
+    CHECK(stream.trace().closed);
+    CHECK(stream.trace().closedAtTick == 15);
+    const std::size_t entriesAtClose = stream.trace().entries.size();
+    (void)stream.consumeTickCommand(16);
+    CHECK(stream.trace().entries.size() == entriesAtClose);
+    CHECK(stream.submitAgentBatch({.batchId = 8, .inputSession = run1Session, .entries = id7Act}) ==
+          BatchRejection::StaleSession);
+
+    stream.resetForNewRun(ActionSource::AgentRunner);
+    CHECK(stream.inputSession() > run1Session);
+    CHECK(stream.submitAgentBatch({.batchId = 7, .inputSession = run1Session, .entries = id7Act}) ==
+          BatchRejection::StaleSession);
+    CHECK(stream.submitAgentBatch({.batchId = 7, .inputSession = stream.inputSession(), .entries = id7Act}) ==
+          BatchRejection::DuplicateBatchId);
 }
 
 TEST_CASE("Agent batches enforce all-or-nothing validation for every BatchRejection reason and intra-tick order",
@@ -249,6 +301,15 @@ TEST_CASE("Agent batches enforce all-or-nothing validation for every BatchReject
           BatchRejection::InvalidEntry);
     const std::array<NormalizedAction, 1> badRelVal{agentAct(0, InputAction::MoveY, ActionState::Released, 10)};
     CHECK(stream.submitAgentBatch({.batchId = 14, .inputSession = agentSess, .entries = badRelVal}) ==
+          BatchRejection::InvalidEntry);
+    // DIF-M32a-03 row 10: wrong ActionSource
+    const std::array<NormalizedAction, 1> badSource{NormalizedAction{
+        .action = InputAction::MoveX, .state = ActionState::Pressed, .source = ActionSource::PhysicalInput, .targetTick = 0, .value = 10}};
+    CHECK(stream.submitAgentBatch({.batchId = 140, .inputSession = agentSess, .entries = badSource}) ==
+          BatchRejection::InvalidEntry);
+    // Obs 2: Dash with ActionState::Held is rejected
+    const std::array<NormalizedAction, 1> heldDash{agentAct(0, InputAction::Dash, ActionState::Held, 0)};
+    CHECK(stream.submitAgentBatch({.batchId = 141, .inputSession = agentSess, .entries = heldDash}) ==
           BatchRejection::InvalidEntry);
 
     // Advance clock to tick 5 -> targetTick 4 is LateEntry
@@ -393,6 +454,12 @@ TEST_CASE("NT-02: Replaying input_trace_v1 reproduces exact state through pause 
                                                                         : std::span<const PhysicalKeyEvent>{}});
         }
         const PlayerCommand cmd = stream.consumeTickCommand(tick);
+        // DIF-M32a-03 row 3: focus loss immediately releases axes
+        if (f == 14) {
+            CHECK(cmd.moveX == 0);
+            CHECK(cmd.moveY == 0);
+            CHECK_FALSE(cmd.dashPressed);
+        }
         (void)stepPlayer(profile, liveState, cmd, walls);
         recordedStates.push_back(liveState);
         simulatedTicks.push_back(tick);
@@ -406,6 +473,12 @@ TEST_CASE("NT-02: Replaying input_trace_v1 reproduces exact state through pause 
     CHECK(trace.reproducible());
     CHECK_FALSE(trace.technicalSuspensionOccurred);
 
+    // DIF-M32a-03 row 6: replay delivers dash on its exact tick only, never repeated on the next tick.
+    CHECK(replayTraceCommandAt(trace, 3).dashPressed);
+    CHECK_FALSE(replayTraceCommandAt(trace, 4).dashPressed);
+    CHECK(replayTraceCommandAt(trace, 17).dashPressed);
+    CHECK_FALSE(replayTraceCommandAt(trace, 18).dashPressed);
+
     // Replay purely from InputTrace: exact bit-for-bit match at every simulated tick!
     PlayerState replayState{};
     for (std::size_t i = 0; i < simulatedTicks.size(); ++i) {
@@ -413,6 +486,33 @@ TEST_CASE("NT-02: Replaying input_trace_v1 reproduces exact state through pause 
         (void)stepPlayer(profile, replayState, rcmd, walls);
         INFO("i=" << i << " tick=" << simulatedTicks[i]);
         CHECK(replayState == recordedStates[i]);
+    }
+
+    // DIF-M32a-05: steps consumed while paused emit (0,0,false) and are faithfully recorded & replayed.
+    stream.resetForNewRun();
+    PlayerState pauseLive{};
+    std::vector<PlayerState> pauseStates;
+    for (std::uint64_t t = 0; t < 4; ++t) {
+        (void)stream.beginPhysicalFrame({.moveRight = true});
+        (void)stepPlayer(profile, pauseLive, stream.consumeTickCommand(t), {});
+        pauseStates.push_back(pauseLive);
+    }
+    stream.onPause();
+    for (std::uint64_t t = 4; t < 6; ++t) {
+        (void)stepPlayer(profile, pauseLive, stream.consumeTickCommand(t), {});
+        pauseStates.push_back(pauseLive);
+    }
+    stream.onResume();
+    for (std::uint64_t t = 6; t < 8; ++t) {
+        (void)stream.beginPhysicalFrame({.moveRight = true});
+        (void)stepPlayer(profile, pauseLive, stream.consumeTickCommand(t), {});
+        pauseStates.push_back(pauseLive);
+    }
+    CHECK_THAT(pauseLive.x, WithinAbs(12.0f, 1e-4f));
+    PlayerState pauseReplay{};
+    for (std::uint64_t t = 0; t < 8; ++t) {
+        (void)stepPlayer(profile, pauseReplay, replayTraceCommandAt(stream.trace(), t), {});
+        CHECK(pauseReplay == pauseStates[t]);
     }
 
     // Technical suspension marks the trace as non-reproducible and records its tick.

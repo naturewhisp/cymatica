@@ -7,6 +7,8 @@ namespace cymatica::core {
 
 namespace {
 
+constexpr std::size_t kInitialTraceCapacity = 4096;
+
 [[nodiscard]] bool isValidPlayerAction(InputAction action) noexcept {
     return action == InputAction::MoveX || action == InputAction::MoveY || action == InputAction::Dash;
 }
@@ -19,7 +21,7 @@ namespace {
     if (e.source != ActionSource::AgentRunner) return false;
     if (!isValidPlayerAction(e.action) || !isValidActionState(e.state)) return false;
     if (e.action == InputAction::Dash) {
-        return e.value == 0;
+        return e.value == 0 && (e.state == ActionState::Pressed || e.state == ActionState::Released);
     }
     // MoveX / MoveY
     if (e.state == ActionState::Released) {
@@ -48,7 +50,9 @@ PlayerCommand replayTraceCommandAt(const InputTrace& trace, std::uint64_t tick, 
 }
 
 PlayerCommandStream::PlayerCommandStream(ActionSource initialSource)
-    : activeSource_(initialSource) {}
+    : activeSource_(initialSource) {
+    trace_.entries.reserve(kInitialTraceCapacity);
+}
 
 void PlayerCommandStream::invalidateSessionAndReleaseAll() {
     ++inputSession_;
@@ -64,7 +68,6 @@ void PlayerCommandStream::setActiveSource(ActionSource source) {
     if (activeSource_ != source) {
         activeSource_ = source;
         invalidateSessionAndReleaseAll();
-        sampler_.reset();
     }
 }
 
@@ -109,18 +112,17 @@ void PlayerCommandStream::onTechnicalSuspension(std::uint64_t currentTick) {
 
 void PlayerCommandStream::resetForNewRun(ActionSource source) {
     activeSource_ = source;
-    inputSession_ = 0;
+    ++inputSession_;
     paused_ = false;
     nextExpectedTick_ = 0;
     physicalMoveX_ = 0;
     physicalMoveY_ = 0;
     pendingDash_ = false;
-    sampler_.reset();
     agentMoveX_ = 0;
     agentMoveY_ = 0;
     agentQueue_.clear();
-    appliedBatchIds_.clear();
     trace_ = InputTrace{};
+    trace_.entries.reserve(kInitialTraceCapacity);
     lastRecordedMoveX_ = 0;
     lastRecordedMoveY_ = 0;
 }
@@ -209,58 +211,56 @@ PlayerCommand PlayerCommandStream::consumeTickCommand(std::uint64_t tick) {
         nextExpectedTick_ = tick + 1;
     }
 
-    if (paused_) {
-        return PlayerCommand{.tick = tick, .inputSession = inputSession_};
-    }
-
     PlayerCommand cmd{.tick = tick, .inputSession = inputSession_};
-    if (activeSource_ == ActionSource::PhysicalInput) {
-        cmd.moveX = physicalMoveX_;
-        cmd.moveY = physicalMoveY_;
-        cmd.dashPressed = pendingDash_;
-        pendingDash_ = false;
-    } else {
-        // Drop any stale queued items before `tick` defensively, then consume all items for `tick`.
-        std::size_t start = 0;
-        while (start < agentQueue_.size() && agentQueue_[start].targetTick < tick) {
-            ++start;
-        }
-        std::size_t end = start;
-        while (end < agentQueue_.size() && agentQueue_[end].targetTick == tick) {
-            ++end;
-        }
+    if (!paused_) {
+        if (activeSource_ == ActionSource::PhysicalInput) {
+            cmd.moveX = physicalMoveX_;
+            cmd.moveY = physicalMoveY_;
+            cmd.dashPressed = pendingDash_;
+            pendingDash_ = false;
+        } else {
+            // Drop any stale queued items before `tick` defensively, then consume all items for `tick`.
+            std::size_t start = 0;
+            while (start < agentQueue_.size() && agentQueue_[start].targetTick < tick) {
+                ++start;
+            }
+            std::size_t end = start;
+            while (end < agentQueue_.size() && agentQueue_[end].targetTick == tick) {
+                ++end;
+            }
 
-        // Canonical intra-tick order (M3_0_Decisions_Proposal §1.1): releases -> axes -> presses.
-        for (std::size_t i = start; i < end; ++i) {
-            const NormalizedAction& a = agentQueue_[i];
-            if (a.state == ActionState::Released) {
-                if (a.action == InputAction::MoveX) agentMoveX_ = 0;
-                else if (a.action == InputAction::MoveY) agentMoveY_ = 0;
+            // Canonical intra-tick order (M3_0_Decisions_Proposal §1.1): releases -> axes -> presses.
+            for (std::size_t i = start; i < end; ++i) {
+                const NormalizedAction& a = agentQueue_[i];
+                if (a.state == ActionState::Released) {
+                    if (a.action == InputAction::MoveX) agentMoveX_ = 0;
+                    else if (a.action == InputAction::MoveY) agentMoveY_ = 0;
+                }
             }
-        }
-        for (std::size_t i = start; i < end; ++i) {
-            const NormalizedAction& a = agentQueue_[i];
-            if (a.state != ActionState::Released &&
-                (a.action == InputAction::MoveX || a.action == InputAction::MoveY)) {
-                const auto v = static_cast<std::int8_t>(std::clamp<std::int16_t>(a.value, -kAxisMax, kAxisMax));
-                if (a.action == InputAction::MoveX) agentMoveX_ = v;
-                else agentMoveY_ = v;
+            for (std::size_t i = start; i < end; ++i) {
+                const NormalizedAction& a = agentQueue_[i];
+                if (a.state != ActionState::Released &&
+                    (a.action == InputAction::MoveX || a.action == InputAction::MoveY)) {
+                    const auto v = static_cast<std::int8_t>(std::clamp<std::int16_t>(a.value, -kAxisMax, kAxisMax));
+                    if (a.action == InputAction::MoveX) agentMoveX_ = v;
+                    else agentMoveY_ = v;
+                }
             }
-        }
-        bool dash = false;
-        for (std::size_t i = start; i < end; ++i) {
-            const NormalizedAction& a = agentQueue_[i];
-            if (a.action == InputAction::Dash && a.state == ActionState::Pressed) {
-                dash = true;
+            bool dash = false;
+            for (std::size_t i = start; i < end; ++i) {
+                const NormalizedAction& a = agentQueue_[i];
+                if (a.action == InputAction::Dash && a.state == ActionState::Pressed) {
+                    dash = true;
+                }
             }
-        }
-        if (end > 0) {
-            agentQueue_.erase(agentQueue_.begin(), agentQueue_.begin() + static_cast<std::ptrdiff_t>(end));
-        }
+            if (end > 0) {
+                agentQueue_.erase(agentQueue_.begin(), agentQueue_.begin() + static_cast<std::ptrdiff_t>(end));
+            }
 
-        cmd.moveX = agentMoveX_;
-        cmd.moveY = agentMoveY_;
-        cmd.dashPressed = dash;
+            cmd.moveX = agentMoveX_;
+            cmd.moveY = agentMoveY_;
+            cmd.dashPressed = dash;
+        }
     }
 
     if (!trace_.closed) {
