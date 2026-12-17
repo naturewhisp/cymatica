@@ -2,7 +2,7 @@
 
 - **Branch:** `m3/player`, base `11e6b7a` (`main`). **Autore:** Gemini.
 - **Fonti:** [player_contract_m1.md](../player_contract_m1.md) §2–§6; [M3_0_Decisions_Proposal.md](../M3_0_Decisions_Proposal.md) §1.1, §1.3; [ADR-0011](../adr/0011-m3-entry-decisions.md) §2 (`P-04..P-09`); [M3_Entry_Proposal.md](../M3_Entry_Proposal.md) §3.2 (`NT-02`, `NT-03`, `NT-22`, `NT-23`).
-- **Stato:** correzioni del Giro 1 applicate e verificate su Release e Debug (`473/473`); pronto per il **Giro 2** di revisione (`M3.2a_Review_Prompt.md`). Nessun valore qui è `validated`.
+- **Stato:** correzioni del Giro 2 applicate e verificate su Release e Debug (`473/473`); pronto per il **Giro 3** di revisione (`M3.2a_Review_Prompt.md`). Nessun valore qui è `validated`.
 
 ## 1. Perimetro e file toccati
 
@@ -41,7 +41,7 @@
     - all'interno della fascia radiale / disco circoscritto si usa la costante di Lipschitz completa per $f(s) = \text{dist}(P(s), S(s)) - R_{\text{hit}}$:
       $$L = L_{\text{bound}} + |\Delta\theta|\,R_{\max}$$
       con fast-path di esclusione in 1 sola valutazione quando $f(\text{mid}_0) - L \cdot hw_0 > 0$.
-  - **Errore massimo in `u` e direzione:** la tolleranza di arresto sui rami risolti è `kSweepToleranceU = 1e-3 u` ($0{,}001\text{ u}$). Tuttavia, il budget fisso è limitato a `kMaxSweepEvaluations = 128` valutazioni (coda statica `kMaxSweepQueue = 64`, zero allocazioni): quando una rotazione normale o alta esaurisce il budget in tratti vicini al taglio angolare (con circa `64` intervalli residui, $hw \approx 1/128$), il margine non risolto arriva all'ordine di **$L / 64$** (nel catalogo attuale fino a $\sim 0{,}094\text{ u}$, e fino a $\sim 0{,}14\text{ u}$ a $0{,}5\text{ giri/s}$). Ogni foglia sotto soglia e ogni intervallo non escluso all'esaurimento del budget restituisce **`true`**: l'errore va **sempre in senso conservativo verso il contatto** (zero falsi negativi), mai silenziosamente verso «non tocca» (`DIF-M32a-06`).
+  - **Errore massimo in `u` e direzione:** la tolleranza di arresto sui rami risolti è `kSweepToleranceU = 1e-3 u` ($0{,}001\text{ u}$). Tuttavia, il budget fisso è limitato a `kMaxSweepEvaluations = 128` valutazioni (coda statica `kMaxSweepQueue = 64`, zero allocazioni): quando una rotazione normale o alta esaurisce il budget in tratti vicini al taglio angolare (con circa `64` intervalli residui, $hw \approx 1/128$), il margine non risolto arriva all'ordine di **$L / 64$** (dopo l'aggiunta della potatura radiale e di `dTheta = 0` sugli anelli chiusi: fino a $\sim 0{,}042\text{ u}$ sugli archi del catalogo attuale — prima era $\sim 0{,}094\text{ u}$ — e fino a $\sim 0{,}14\text{ u}$ a $0{,}5\text{ giri/s}$ senza potatura radiale). Ogni foglia sotto soglia e ogni intervallo non escluso all'esaurimento del budget restituisce **`true`**: l'errore va **sempre in senso conservativo verso il contatto** (zero falsi negativi), mai silenziosamente verso «non tocca» (`DIF-M32a-06`).
 
 ## 4. Note tecniche (`M3_Entry_Proposal.md` §3.2)
 
@@ -64,12 +64,12 @@ Comandi lanciati dalla radice del worktree (`m3-music`), con `$env:CYMATICA_DEPS
 
 | Controllo | Esito |
 |---|---|
-| Release headless (`/W4 /WX`, 0 warning) | **473/473** passati (`48,83 s`) |
-| Debug headless (`/W4 /WX`, 0 warning) | **473/473** passati (`473,84 s`) |
-| Suite mirata `[gameplay]` (Release) | **25/25** test case passati (**2 771** asserzioni) |
-| Oracolo indipendente `touchesPlayer` (2 001 campioni, 480 casi random su seed `100..103`, incluso dash; più oracolo SDF dello shader su `NT-23`) | **0** falsi negativi; **0** falsi positivi oltre `0,01 u` |
+| Release headless (`/W4 /WX`, 0 warning) | **473/473** passati (`54,92 s`) |
+| Debug headless (`/W4 /WX`, 0 warning) | **473/473** passati (`448,81 s`) |
+| Suite mirata `[gameplay]` (Release) | **25/25** test case passati (**4 396** asserzioni) |
+| Oracolo indipendente `touchesPlayer` (2 001 campioni, 480 casi random su seed `100..103`, incluso dash; più oracolo bidirezionale SDF dello shader con `hitRadius = 0` su `NT-23`) | **0** falsi negativi; **0** falsi positivi oltre `0,01 u`; accordo bidirezionale sulla forma del disegno |
 | Zero allocazioni heap (`AllocationScope` su `stepPlayer` e `touchesPlayer`) | **0** allocazioni |
-| Benchmark `[gameplay][perf]` (Release): `stepPlayer` + `640` `touchesPlayer` (`512` dischi + `128` forme estese, `16` muri, seed `110`, `200` tick misurati dopo warmup) | **mediana `0,0106 ms`**, **p95 `0,0131 ms`**, **max `0,0627 ms`** (`hits=474`). Caso avversario (`128` archi rotanti a `0,01 u` dal taglio angolare): **mediana `0,0413 ms`**, **p95 `0,0485 ms`**, **max `0,1662 ms`**. Nota: il limite contrattuale di `1,0 ms` p95 vale per l'intero tick di simulazione, non solo per le collisioni |
+| Benchmark `[gameplay][perf]` (Release): `stepPlayer` + `640` `touchesPlayer` (`512` dischi + `128` forme estese, `16` muri, seed `110`, `200` tick misurati dopo warmup) | **mediana `0,0111 ms`**, **p95 `0,0133 ms`**, **max `0,0154 ms`** (`hits=474`). Caso `128` archi rotanti a `0,01 u` dal taglio angolare risolti prima dell'esaurimento del budget: **mediana `0,0425 ms`**, **p95 `0,0463 ms`**, **max `0,0620 ms`**. Nota: il limite contrattuale di `1,0 ms` p95 vale per l'intero tick di simulazione, non solo per le collisioni |
 
 ## 6. Cosa resta da collegare in M3.4
 
@@ -98,3 +98,17 @@ Verdetto di Claude su `a37ffed`: **NON OK**, 6 difetti e 5 osservazioni. Verific
 | `Obs 3` | **Accolta** | Misurato in `[gameplay][perf]` il caso avversario di `128` archi rotanti a `0,01 u` dal taglio angolare (`p95 = 0,0485 ms`) |
 | `Obs 4` | **Accolta** | Aggiunto in `test_player.cpp` controllo di `touchesPlayer` contro la formula SDF dello shader di `arena_renderer.cpp` su `NT-23` |
 | `Obs 5` | **Accolta** | Preallocata capacità iniziale `4096` su `InputTrace::entries` nel costruttore e in `resetForNewRun` |
+
+## 9. Registro revisione, Giro 2 (2026-12-17)
+
+Verdetto di Claude su `2f9736a`: **NON OK**, 3 difetti (`DIF-M32a-02` residuo LOW, `DIF-M32a-03` residuo LOW, `DIF-M32a-07` MED) e 4 osservazioni (`Obs 2..5`). Chiusi `DIF-M32a-01`, `-04`, `-05`, `-06`. Tutti confermati e corretti sul codice e sui test.
+
+| Voce | Esito | Cosa è cambiato |
+|---|---|---|
+| `DIF-M32a-02` (residuo LOW) | **Confermato** | In `sweepWall`, nel ramo `clearance <= kContactEps` su uno spigolo, applicato lo stesso controllo tangente `minDistToCorner >= radius - kGrazingEps` di `sweepCornerCircle`; aggiunto test esplicito sul caso giunzione `y = 28,3358f`, `x0 = 3,998f` (`96 u` esatti) |
+| `DIF-M32a-03` (residuo LOW) | **Confermato** | Aggiunti dash obliqui a 45° contro tutti e 4 i bordi (`±380 u`), verificando lo stop sul piano di bordo (`30 u`) anziché lo scivolamento nascosto dal `clamp` |
+| `DIF-M32a-07` (MED) | **Confermato** | Aggiunti in `test_player.cpp` i casi costruiti a mano che toccano solo in un istante intermedio (`s = 0,25`/`0,225`): barra che ruota, anello con varco nel varco (falso) e sulla fascia rotante (vero), arco che trasla veloce, più la barra velocissima del Giro 1 |
+| `Obs 2` (Giro 2) | **Accolta** | Corretto il commento del benchmark `128` archi chiarendo che misura archi risolti prima dell'esaurimento del budget |
+| `Obs 3` (Giro 2) | **Accolta** | Nel test SDF di `NT-23` usato `hitRadius = 0` per controllo bidirezionale (interno = tocca, esterno = manca) su arco e anello con varco |
+| `Obs 4` (Giro 2) | **Accolta** | Aggiornato §3 con il valore post-potatura `~0,042 u` sugli archi del catalogo |
+| `Obs 5` (Giro 2) | **Accolta** | Aggiunto in `test_player_commands.cpp` test esplicito di annullamento di `pendingDash` su `onFocusLost()` |

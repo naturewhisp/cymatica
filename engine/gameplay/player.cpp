@@ -179,7 +179,14 @@ void sweepWall(SweepHit& best, double px, double py, double dx, double dy, doubl
 
     // Because a rounded rectangle is convex, when starting in contact (clearance <= eps) and moving
     // parallel or outwards (v · n >= -kTangencyCos * speed), the segment cannot re-enter this wall.
+    // Also ignore near-tangent grazing across a corner vertex even when starting within kContactEps.
     if (clearance <= kContactEps) {
+        if (dist > kDirEps && std::abs(diffX) > kDirEps && std::abs(diffY) > kDirEps && totalSpeed > kDirEps) {
+            const double minDistToCorner = std::abs(diffX * dy - diffY * dx) / totalSpeed;
+            if (minDistToCorner >= radius - kGrazingEps) {
+                return;
+            }
+        }
         const double vn = dx * nx + dy * ny;
         if (vn < -kTangencyCos * totalSpeed || (clearance < -kGrazingEps && vn < -kDirEps)) {
             considerCandidate(best, 0.0, nx, ny, clearance);

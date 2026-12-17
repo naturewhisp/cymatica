@@ -326,22 +326,25 @@ TEST_CASE("Quantum dash kinematics, wall stop, cooldown, facing rules, and NT-22
     }
     CHECK_THAT(state.x, WithinAbs(17.0f, 1e-4f));
 
-    // 6. Dash into all 4 borders stops at +-380 u and stays invulnerable for 6 ticks.
+    // 6. Oblique 45-degree dash into all 4 borders stops at the border plane (no clamp-masked sliding).
+    // Starting 30 u from each border, a 45-degree dash covers 30 u on both axes (42.426 u total),
+    // NOT 96/sqrt(2) = 67.882 u along the border.
     for (const auto [sx, sy, fx, fy, ex, ey] : {
-             std::array<float, 6>{350.0f, 0.0f, 1.0f, 0.0f, 380.0f, 0.0f},
-             std::array<float, 6>{-350.0f, 0.0f, -1.0f, 0.0f, -380.0f, 0.0f},
-             std::array<float, 6>{0.0f, 350.0f, 0.0f, 1.0f, 0.0f, 380.0f},
-             std::array<float, 6>{0.0f, -350.0f, 0.0f, -1.0f, 0.0f, -380.0f}}) {
+             std::array<float, 6>{0.0f, 350.0f, 1.0f, 1.0f, 30.0f, 380.0f},
+             std::array<float, 6>{0.0f, -350.0f, -1.0f, -1.0f, -30.0f, -380.0f},
+             std::array<float, 6>{350.0f, 0.0f, 1.0f, 1.0f, 380.0f, 30.0f},
+             std::array<float, 6>{-350.0f, 0.0f, -1.0f, -1.0f, -380.0f, -30.0f}}) {
         state = PlayerState{.x = sx, .y = sy, .facingX = fx, .facingY = fy};
         for (std::uint64_t t = 0; t < 6; ++t) {
             const PlayerStep s = stepPlayer(p, state, {.tick = t, .dashPressed = (t == 0)}, {});
             CHECK(s.invulnerable);
         }
-        CHECK_THAT(state.x, WithinAbs(ex, 1e-4f));
-        CHECK_THAT(state.y, WithinAbs(ey, 1e-4f));
+        CHECK_THAT(state.x, WithinAbs(ex, 1e-3f));
+        CHECK_THAT(state.y, WithinAbs(ey, 1e-3f));
     }
 
-    // 7. DIF-M32a-02: parallel dash grazing a wall corner or running along adjacent walls travels full 96 u.
+    // 7. DIF-M32a-02: parallel dash grazing a wall corner or running along adjacent walls travels full 96 u,
+    //    even when a tick ends within 0.002 u of a wall-to-wall junction (y = 28.3358f, x0 = 3.998f).
     for (const float wallLeft : {10.0f, 32.0f, 64.0f, 80.0f}) {
         const std::array<Wall, 1> sideWall{
             {{.centreX = wallLeft + 15.0f, .centreY = 20.0f, .halfWidth = 15.0f, .halfHeight = 10.0f}}};
@@ -364,6 +367,19 @@ TEST_CASE("Quantum dash kinematics, wall stop, cooldown, facing rules, and NT-22
             stepPlayer(p, state, {.tick = t, .dashPressed = (t == 0)}, adjacentWalls);
         }
         CHECK_THAT(state.x - 15.0f, WithinAbs(96.0f, 1e-3f));
+    }
+
+    // Explicit junction grazing regression: wall face at y = 28.3358f, junction at x = 20.0f, starting near x = 3.998f.
+    const std::array<Wall, 2> junctionWalls{{
+        {.centreX = 15.0f, .centreY = 38.3358f, .halfWidth = 5.0f, .halfHeight = 10.0f},
+        {.centreX = 70.0f, .centreY = 38.3358f, .halfWidth = 50.0f, .halfHeight = 10.0f}
+    }};
+    for (const float x0 : {3.996f, 3.998f, 4.000f, 4.002f}) {
+        state = PlayerState{.x = x0, .y = 25.3358f, .facingX = 1.0f, .facingY = 0.0f};
+        for (std::uint64_t t = 0; t < 6; ++t) {
+            stepPlayer(p, state, {.tick = t, .dashPressed = (t == 0)}, junctionWalls);
+        }
+        CHECK_THAT(state.x - x0, WithinAbs(96.0f, 1e-3f));
     }
 }
 
@@ -461,8 +477,9 @@ TEST_CASE("NT-23: Arc and gapped ring collision matches radial end caps and clos
         {.x = 0.0f, .y = 0.0f, .radialVelocity = -1.0f});
     CHECK_FALSE(touchesPlayer(p, {.fromX = 0.0f, .fromY = 0.0f}, {.x = 0.0f, .y = 0.0f}, vanishedRing, 80));
 
-    // Obs 4: independent check against the exact SDF formula of arena_renderer.cpp:101-161
-    const auto shaderContains = [](double px, double py, const core::HazardBody& body, const core::HazardPose& pose) {
+    // Obs 4: bidirectional independent check against the exact SDF formula of arena_renderer.cpp:101-161
+    // using hitRadius = 0 so both interior (touch) and exterior (miss) must agree with the drawn shape.
+    const auto shaderSignedSdf = [](double px, double py, const core::HazardBody& body, const core::HazardPose& pose) {
         const bool isRing = body.shape == core::HazardShape::Ring;
         const double mid = isRing ? (pose.angle + kPi) : pose.angle;
         const double c = std::cos(mid);
@@ -480,18 +497,31 @@ TEST_CASE("NT-23: Arc and gapped ring collision matches radial end caps and clos
         const bool closed = z >= kPi;
         const double beyond = std::abs(theta) - z;
         const double ends = closed ? -1e6 : (beyond < -0.5 * kPi ? -rho : rho * std::sin((std::min)(beyond, 0.5 * kPi)));
-        return (std::max)(across, ends) <= 0.0;
+        return (std::max)(across, ends);
     };
-    // Verify along a grid covering the radial end cap of the arc
+    PlayerProfile zeroHit = p;
+    zeroHit.hitRadius = 0.0f;
     const core::HazardPose arcPose = arc.poseAt(80);
     for (int ix = -15; ix <= 15; ++ix) {
         for (int iy = -15; iy <= 15; ++iy) {
-            const double cx = 100.0 * u + static_cast<double>(ix) * 1.2;
-            const double cy = 100.0 * u + static_cast<double>(iy) * 1.2;
-            if (shaderContains(cx, cy, arc.body, arcPose)) {
-                // Any point inside the rendered shader SDF must register as a touch when the Seme is centred nearby.
-                const PlayerState s{.x = static_cast<float>(cx), .y = static_cast<float>(cy)};
-                CHECK(touchesPlayer(p, {.fromX = s.x, .fromY = s.y}, s, arc, 80));
+            const float cx = static_cast<float>(100.0 * u + static_cast<double>(ix) * 1.2);
+            const float cy = static_cast<float>(100.0 * u + static_cast<double>(iy) * 1.2);
+            const double sdf = shaderSignedSdf(cx, cy, arc.body, arcPose);
+            if (std::abs(sdf) > 1e-4) {
+                const PlayerState s{.x = cx, .y = cy};
+                CHECK(touchesPlayer(zeroHit, {.fromX = cx, .fromY = cy}, s, arc, 80) == (sdf <= 0.0));
+            }
+        }
+    }
+    const core::HazardPose ringPose = gappedRing.poseAt(80);
+    for (int ix = -15; ix <= 15; ++ix) {
+        for (int iy = -15; iy <= 15; ++iy) {
+            const float cx = static_cast<float>(100.0 * gx + static_cast<double>(ix) * 1.2);
+            const float cy = static_cast<float>(100.0 * gy + static_cast<double>(iy) * 1.2);
+            const double sdf = shaderSignedSdf(cx, cy, gappedRing.body, ringPose);
+            if (std::abs(sdf) > 1e-4) {
+                const PlayerState s{.x = cx, .y = cy};
+                CHECK(touchesPlayer(zeroHit, {.fromX = cx, .fromY = cy}, s, gappedRing, 80) == (sdf <= 0.0));
             }
         }
     }
@@ -594,6 +624,48 @@ TEST_CASE("touchesPlayer fails conservatively to true when budget exhausts on a 
                                  .y = static_cast<float>(200.0 * std::sin(0.54) + offY)};
     REQUIRE(denseMinDistance(p, trackNear, trackAfter, fastArc, 80) > 0.015);
     CHECK(touchesPlayer(p, trackNear, trackAfter, fastArc, 80));
+
+    // 3. DIF-M32a-07: targeted hand-crafted falsification cases for rotation, gapped ring, and threat velocity in L:
+    // 3a. Rotating bar that misses at s = 0, 0.5, 1 but sweeps straight across the player at s = 0.25.
+    const auto rotBar = makeHazard(
+        101, 0, 80, 120,
+        {.shape = core::HazardShape::Bar, .halfLength = 100.0f, .halfThickness = 1.0f},
+        {.x = 0.0f, .y = 0.0f, .angle = 0.0f, .angularVelocity = 0.8f});
+    const float rbx = static_cast<float>(80.0 * std::cos(0.20));
+    const float rby = static_cast<float>(80.0 * std::sin(0.20));
+    CHECK(touchesPlayer(p, {.fromX = rbx, .fromY = rby}, {.x = rbx, .y = rby}, rotBar, 80));
+
+    // 3b. Gapped ring rotating with the player sitting inside the gap for the whole step (must NOT treat as closed ring).
+    const auto gapStayRing = makeHazard(
+        102, 0, 80, 120,
+        {.shape = core::HazardShape::Ring, .radius = 100.0f, .halfThickness = 4.0f, .halfSpan = 0.30f},
+        {.x = 0.0f, .y = 0.0f, .angle = 0.0f, .angularVelocity = 0.20f});
+    const float gsx = static_cast<float>(100.0 * std::cos(0.10));
+    const float gsy = static_cast<float>(100.0 * std::sin(0.10));
+    CHECK_FALSE(touchesPlayer(p, {.fromX = gsx, .fromY = gsy}, {.x = gsx, .y = gsy}, gapStayRing, 80));
+
+    // 3c. Gapped ring with a wide gap whose solid band sweeps over the player only at s = 0.25 (fails if dTheta omitted).
+    const auto rotGapRing = makeHazard(
+        103, 0, 80, 120,
+        {.shape = core::HazardShape::Ring, .radius = 100.0f, .halfThickness = 4.0f, .halfSpan = 3.00f},
+        {.x = 0.0f, .y = 0.0f, .angle = 0.0f, .angularVelocity = 1.6f});
+    const float rgx = static_cast<float>(100.0 * std::cos(kPi + 0.40));
+    const float rgy = static_cast<float>(100.0 * std::sin(kPi + 0.40));
+    CHECK(touchesPlayer(p, {.fromX = rgx, .fromY = rgy}, {.x = rgx, .y = rgy}, rotGapRing, 80));
+
+    // 3d. Fast-translating arc that misses at s = 0, 0.5, 1 but sweeps past the origin at s = 0.225 (fails if vh omitted).
+    const auto fastTransArc = makeHazard(
+        104, 0, 80, 120,
+        {.shape = core::HazardShape::Arc, .radius = 20.0f, .halfThickness = 1.0f, .halfSpan = 1.0f},
+        {.x = -24.5f, .y = 0.0f, .angle = 0.0f, .velocityX = 20.0f, .angularVelocity = 0.001f});
+    CHECK(touchesPlayer(p, {.fromX = 0.0f, .fromY = 0.0f}, {.x = 0.0f, .y = 0.0f}, fastTransArc, 80));
+
+    // 3e. Extreme angular velocity bar from Giro 1 (80 rad/tick): budget exhausts -> conservative true.
+    const auto extremeBar = makeHazard(
+        105, 0, 80, 120,
+        {.shape = core::HazardShape::Bar, .halfLength = 150.0f, .halfThickness = 4.0f},
+        {.x = 0.0f, .y = 0.0f, .angle = 0.0f, .angularVelocity = 80.0f});
+    CHECK(touchesPlayer(p, {.fromX = 0.0f, .fromY = 100.0f}, {.x = 0.0f, .y = 100.0f}, extremeBar, 80));
 }
 
 TEST_CASE("stepPlayer and touchesPlayer perform zero heap allocations", "[gameplay]") {
@@ -703,8 +775,8 @@ TEST_CASE("Full-pool collision + player step benchmark stays well below 1 ms per
     CHECK(hitCount < kMeasuredTicks * hazards.size());
     CHECK(p95Ms < 1.0);
 
-    // Obs 3: adversarial near-contact benchmark — 128 rotating arcs all inside the radial band with angular end cap
-    // 0.01 u away from contact at s=1 of tick 80 (forces the full angular branch-and-bound on every call).
+    // Obs 3: 128 rotating arcs inside the radial band with angular end cap 0.01 u outside contact at s=1 of tick 80
+    // (resolved within the angular branch-and-bound without radial pruning, before budget exhaustion).
     std::vector<core::PlannedHazard> nearArcs;
     nearArcs.reserve(core::kExtendedPoolCapacity);
     for (std::size_t i = 0; i < core::kExtendedPoolCapacity; ++i) {

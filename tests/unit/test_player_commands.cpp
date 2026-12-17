@@ -157,6 +157,11 @@ TEST_CASE("NT-03: Pending dash from a zero-tick frame is cleared by Pause and do
     (void)stream.beginPhysicalFrame({.keyPressQueue = pauseOnly});
     CHECK_FALSE(stream.isPaused());
     CHECK_FALSE(stream.consumeTickCommand(0).dashPressed);
+
+    // Obs 5: pending dash from a zero-tick frame is also discarded by onFocusLost.
+    (void)stream.beginPhysicalFrame({.keyPressQueue = dashOnly});
+    stream.onFocusLost();
+    CHECK_FALSE(stream.consumeTickCommand(1).dashPressed);
 }
 
 TEST_CASE("NT-03: Held direction resumes after Pause, while Dash requires a fresh press", "[gameplay][input]") {
