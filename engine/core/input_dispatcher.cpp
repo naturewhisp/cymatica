@@ -28,6 +28,26 @@ bool InputDispatcher::isDiagnosticRunning() const noexcept {
     return diagnosticSession_;
 }
 
+ActionState* InputDispatcher::stateSlot(InputAction action) noexcept {
+    switch (action) {
+        case InputAction::ToneShift: return &toneShiftState_;
+        case InputAction::MoveX: return &moveXState_;
+        case InputAction::MoveY: return &moveYState_;
+        case InputAction::Dash: return &dashState_;
+    }
+    return nullptr;
+}
+
+const ActionState* InputDispatcher::stateSlot(InputAction action) const noexcept {
+    switch (action) {
+        case InputAction::ToneShift: return &toneShiftState_;
+        case InputAction::MoveX: return &moveXState_;
+        case InputAction::MoveY: return &moveYState_;
+        case InputAction::Dash: return &dashState_;
+    }
+    return nullptr;
+}
+
 NormalizedAction InputDispatcher::processPhysicalInput(InputAction action, bool isDown, std::uint64_t currentTick) {
     NormalizedAction result{
         .action = action,
@@ -41,19 +61,19 @@ NormalizedAction InputDispatcher::processPhysicalInput(InputAction action, bool 
         return result;
     }
 
-    if (action == InputAction::ToneShift) {
+    if (ActionState* slot = stateSlot(action)) {
         if (isDown) {
-            if (toneShiftState_ == ActionState::Released) {
-                toneShiftState_ = ActionState::Pressed;
+            if (*slot == ActionState::Released) {
+                *slot = ActionState::Pressed;
             } else {
-                toneShiftState_ = ActionState::Held;
+                *slot = ActionState::Held;
             }
-            result.state = toneShiftState_;
+            result.state = *slot;
             dispatch(result);
         } else {
-            if (toneShiftState_ != ActionState::Released) {
-                toneShiftState_ = ActionState::Released;
-                result.state = toneShiftState_;
+            if (*slot != ActionState::Released) {
+                *slot = ActionState::Released;
+                result.state = *slot;
                 dispatch(result);
             } else {
                 result.state = ActionState::Released;
@@ -69,8 +89,8 @@ bool InputDispatcher::injectAction(const NormalizedAction& action) {
         return false;
     }
 
-    if (action.action == InputAction::ToneShift) {
-        toneShiftState_ = action.state;
+    if (ActionState* slot = stateSlot(action.action)) {
+        *slot = action.state;
     }
 
     dispatch(action);
@@ -78,8 +98,8 @@ bool InputDispatcher::injectAction(const NormalizedAction& action) {
 }
 
 ActionState InputDispatcher::state(InputAction action) const noexcept {
-    if (action == InputAction::ToneShift) {
-        return toneShiftState_;
+    if (const ActionState* slot = stateSlot(action)) {
+        return *slot;
     }
     return ActionState::Released;
 }
@@ -91,6 +111,9 @@ bool InputDispatcher::isDown(InputAction action) const noexcept {
 
 void InputDispatcher::reset() noexcept {
     toneShiftState_ = ActionState::Released;
+    moveXState_ = ActionState::Released;
+    moveYState_ = ActionState::Released;
+    dashState_ = ActionState::Released;
 }
 
 void InputDispatcher::setActionHandler(ActionHandler handler) {

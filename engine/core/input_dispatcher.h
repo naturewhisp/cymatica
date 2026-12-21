@@ -40,10 +40,15 @@ public:
 
 private:
     void dispatch(const NormalizedAction& action);
+    [[nodiscard]] ActionState* stateSlot(InputAction action) noexcept;
+    [[nodiscard]] const ActionState* stateSlot(InputAction action) const noexcept;
 
     ActionSource activeSource_{ActionSource::PhysicalInput};
     bool diagnosticSession_{false};
     ActionState toneShiftState_{ActionState::Released};
+    ActionState moveXState_{ActionState::Released};
+    ActionState moveYState_{ActionState::Released};
+    ActionState dashState_{ActionState::Released};
     ActionHandler handler_{nullptr};
 };
 
