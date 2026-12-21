@@ -121,3 +121,13 @@ Verdetto di Claude su `400a2a1`: **OK**, zero difetti aperti (`DIF-M32a-02`, `DI
 |---|---|---|
 | `Obs 1` (Giro 3) | **Accolta** | `kGrazingEps` ridotto da `1e-4` a `5e-5` (`engine/gameplay/player.cpp:18`); aggiunto test in `tests/unit/test_player.cpp` su comando quasi parallelo `(127, 1)` (dash e camminata, in avvicinamento e da contatto vicino allo spigolo) con verifica `dist >= hitRadius - 1e-4f` a ogni tick |
 | `Obs 2` (Giro 3) | **Accolta** | Corretto il commento di `extremeBar` in `tests/unit/test_player.cpp` chiarendo che la barra colpisce davvero e il budget esaurito è provato da `fastArc` |
+
+## 11. Controllo prima dell'integrazione (2026-12-21, chat di coordinamento)
+
+- **Base:** il branch parte da `11e6b7a`, l'ultimo `main`: nessun riallineamento.
+- **Cambio dopo l'OK** (`400a2a1` → `0be9672`): riletto da Claude, che non ha scritto il codice. Solo `kGrazingEps` da `1e-4` a `5e-5` (`engine/gameplay/player.cpp:18`) e un test che controlla a ogni tick che il Seme non entri nello spigolo con il comando `(127, 1)`. Resta il test dei `96 u` esatti lungo i muri affiancati. Nessun difetto.
+
+| Controllo, build da zero su `0be9672`, avvisi come errori | Release | Debug |
+|---|---|---|
+| Senza scheda grafica | 473/473 | 473/473 |
+| Test `[gpu]`, che la CI non esegue | 17/17 | 17/17 |
