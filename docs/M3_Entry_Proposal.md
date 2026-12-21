@@ -128,8 +128,8 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | ID | Sotto-fase | Cosa verificare | Origine | Esito |
 |---|---|---|---|---|
 | NT-01 | M3.1 | Il sedicesimo è giusto nei metri con denominatore 2, 4, 8 e 16 | Gemini, giro 2 | **fatta** il 2026-12-10: due test «NT-01» in `tests/unit/test_m3_contracts.cpp` |
-| NT-02 | M3.2a | Rifare la partita dalla registrazione dà lo stesso stato, anche con una pausa in mezzo; una sospensione tecnica è segnalata | Gemini, giro 2 | aperta |
-| NT-03 | M3.2a, M3.4 | La coda dei tasti si legge in un solo punto per frame: pausa e dash premuti nello stesso frame arrivano entrambi | Gemini, giro 1 | aperta |
+| NT-02 | M3.2a | Rifare la partita dalla registrazione dà lo stesso stato, anche con una pausa in mezzo; una sospensione tecnica è segnalata | Gemini, giro 2 | **parte M3.2a fatta** il 2026-12-21 ([appunti](m3/player.md) §4): registrazione in memoria e replay identico; resta la scrittura su file, M3.4 (NT-30) |
+| NT-03 | M3.2a, M3.4 | La coda dei tasti si legge in un solo punto per frame: pausa e dash premuti nello stesso frame arrivano entrambi | Gemini, giro 1 | **parte M3.2a fatta** il 2026-12-21 ([appunti](m3/player.md) §4); resta la lettura dei tasti di raylib, M3.4 (NT-30) |
 | NT-04 | M3.2b | Pool pieno: una minaccia finisce e un'altra comincia nello stesso passo, con frame audio diversi. Nessun annuncio resta senza posto | Gemini, giro 2 | aperta |
 | NT-05 | M3.2b | Una minaccia che attraversa il Seme per più tick conta un colpo solo; il segno si azzera quando il posto si riusa | Gemini, giro 1 | aperta |
 | NT-06 | M3.2c | Nessuna minaccia nasce sotto la cornice, in tutte le famiglie e dopo le trasformazioni | Gemini, giro 2 | **fatta** il 2026-12-10: tutti i parametri e tutte le catene di trasformazioni dei dieci pattern, 0 nascite sotto la cornice ([appunti](m3/core.md)); integrata su `main` il 2026-12-14 |
@@ -148,14 +148,15 @@ Le osservazioni delle revisioni che si possono verificare solo sul codice. **Una
 | NT-19 | M3.2b | Un pattern in cui preavviso, attivazione e fine di una minaccia non cadono in tre tick crescenti è scartato | ADR-0011, P-10 | aperta |
 | NT-20 | M3.3 | Nessun muro nei livelli dei seed `100..199` | ADR-0011, A-01 | aperta |
 | NT-21 | M3.3 | `CandidateGenerator::rewindTo` torna indietro di almeno 24 slot (12 frasi in orizzonte nel caso limite), pause comprese | Gemini, M3.1 giro 1 | aperta |
-| NT-22 | M3.2a, M3.2d, M3.4 | Il segno del dash dura gli stessi 6 tick dell'invulnerabilità: `PlayerState::invulnerable()` letto prima del passo è falso nel primo tick del dash, letto dopo è falso nell'ultimo. Il segno legge `SimulationView::invulnerable`, che M3.4 riempie anche per `VisualProbe` | Gemini, M3.1 giro 2 | **parte M3.2d fatta** il 2026-12-16 ([appunti](m3/visual.md) §3); restano M3.2a e M3.4 |
-| NT-23 | M3.2a | Archi e anelli con varco: la collisione ha le estremità tagliate lungo il raggio, come il disegno di M3.2d | M3.2d | aperta |
+| NT-22 | M3.2a, M3.2d, M3.4 | Il segno del dash dura gli stessi 6 tick dell'invulnerabilità: `PlayerState::invulnerable()` letto prima del passo è falso nel primo tick del dash, letto dopo è falso nell'ultimo. Il segno legge `SimulationView::invulnerable`, che M3.4 riempie anche per `VisualProbe` | Gemini, M3.1 giro 2 | **parte M3.2d fatta** il 2026-12-16 ([appunti](m3/visual.md) §3); parte M3.2a fatta il 2026-12-21 ([appunti](m3/player.md) §4); resta M3.4 (NT-30) |
+| NT-23 | M3.2a | Archi e anelli con varco: la collisione ha le estremità tagliate lungo il raggio, come il disegno di M3.2d | M3.2d | **fatta** il 2026-12-21 ([appunti](m3/player.md) §4) |
 | NT-24 | M3.2b | Il pool vero sta in `engine/gameplay/hazard_pool.cpp`; quello finto di M3.2d (`tests/unit/hazard_pool_fake.cpp`) e le sue righe in `tests/CMakeLists.txt` sono tolti | M3.2d | aperta |
 | NT-25 | M3.4 | Da dove il gioco installato legge `data/patterns`: lo decide l'owner di `main.cpp` e del `CMakeLists.txt` della radice | M3.2c | aperta |
 | NT-26 | M3.3 | Due ondate a cavallo di un cambio di tempo possono annunciarsi nello stesso tick: il limite di 64 annunci per tick vale per il pattern da solo, quello complessivo lo controlla la coda | M3.2c | aperta |
 | NT-27 | M3.5 | Con la melodia del generatore l'ultima nota può cambiare di un'ottava (15 seed su 55 fra `100` e `199`, per esempio `102`): ascoltare se suona naturale. Nell'ascolto cieco una sessione dice «naturale», l'altra «non so» | M3.2e, secondo ascolto | aperta |
 | NT-28 | M3.4 | `LevelFormM3ProbeResult::schedulerBackpressureDrops` ripete `backpressureDrops`: tenerne uno solo | Claude, M3.2e giro 2 | aperta |
 | NT-29 | M3.4 | Chi legge il manifest di `VisualProbe` controlla sia `complete` sia `missingTicks` vuoto: se la simulazione si ferma prima, `complete` da solo non basta | Gemini, M3.2d giro 1 | aperta |
+| NT-30 | M3.4 | Collegare il giocatore al gioco: scrivere e rileggere `input_trace_v1` in JSON (`engine/replay/`); leggere la coda dei tasti di raylib in un solo punto per frame dentro `PlayerCommandStream`; tenere uguale la sorgente attiva di `InputDispatcher` e `PlayerCommandStream`; riempire `SimulationView::invulnerable` e `nextPlayerX/Y` dal passo | M3.2a ([appunti](m3/player.md) §6) | aperta |
 
 ## 4. Gantt, parallelismi e dipendenze
 

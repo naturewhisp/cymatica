@@ -205,7 +205,12 @@ Il revisore non modifica file. Nessuno approva da solo il proprio lavoro (§5.4)
 
   Nessuno dà per girata la CI senza il push.
 
-  Dopo ogni integrazione: build e test completi su `main`, poi registrazione in `progress.md`, prima della pista successiva.
+  Dopo ogni integrazione, su `main` e prima della pista successiva:
+  - build Release da zero con tutti i test, compresi quelli `[gpu]` che la CI non esegue;
+  - la build Debug locale si salta se la CI della PR ha provato lo stesso codice, cioè se l'albero del merge è uguale a quello provato dalla CI (titolare, 2026-12-21). Altrimenti si fa anche quella;
+  - poi la registrazione in `progress.md`.
+
+  A fine milestone valgono sempre tutte le configurazioni di §5.1.1.
 - **File condivisi** (per esempio `CMakeLists.txt` della radice e `apps/cymatica_game/main.cpp`): un solo owner per ciascuno, dichiarato nel piano. Le altre piste chiedono le modifiche all'owner.
 - **`docs/progress.md`** si aggiorna solo sul checkout principale, all'integrazione. Sui branch, le note di lavoro stanno in un file del lavoro o della pista (`docs/<milestone>/<nome>.md`), uno per autore.
 
