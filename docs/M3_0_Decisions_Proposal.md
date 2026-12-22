@@ -154,6 +154,7 @@ Già approvata dal titolare (proposta d'ingresso §8.1) e in AGENTS §6.3. In AD
 - domanda 3 «sì» in tutti e tre i livelli;
 - domanda 1 almeno «quasi sempre» (o nessun colpo) in almeno due livelli su tre;
 - un momento senza uscita confermato in un livello al massimo. **Si conferma sulla registrazione di quella stessa partita**, non rigiocando. Quelli confermati diventano casi di prova per M4.
+  **Chiarito dal titolare il 2026-12-22, prima di aprire la prova:** è «senza uscita» solo il momento da cui non si esce nemmeno col dash pronto. Vale per tutte le partite, anche per quelle giocate senza dash. Una chiusura che si supera col dash, o che è chiusa solo perché il dash si sta ricaricando, non conta per la soglia: si annota lo stesso e diventa un caso di prova per M4 (SEM-02). Motivo e misure: [game.md](m3/game.md) §3.5.
 
 Le soglie sono fissate prima della prova. Il titolare può fermarsi quando vuole.
 

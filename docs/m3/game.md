@@ -283,4 +283,4 @@ OBS non pesa nemmeno sul gioco: nella prova di M3.5 si può usare.
 
 **Non misurato:** ritardo fra schermo e altoparlanti; lampi rossi; la prova con i seed 1–3, che è di M3.5.
 
-**File fuori dal versionamento da conservare:** nessuno. Le partite in `artifacts/plays/` sono di collaudo; quelle della prova di M3.5, in `artifacts/playtest/D-M3-10/`, andranno conservate.
+**File fuori dal versionamento da conservare:** `artifacts/m3_4_vie_di_uscita/`, il programma usa e getta di §3.5: serve in M3.5 se un momento senza uscita è dubbio, e a M4 per confronto. Rifiuta i seed sotto 100: per la prova va adattato. Le partite in `artifacts/plays/` sono di collaudo; quelle della prova di M3.5, in `artifacts/playtest/D-M3-10/`, andranno conservate.

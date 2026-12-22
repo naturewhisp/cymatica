@@ -44,6 +44,8 @@ Comandi dalla radice del repository. Il riscaldamento dura 2 minuti: si può ril
 
 ## Un momento senza uscita si conferma sulla sua partita
 
+Conta per la soglia solo se non si esce nemmeno col dash pronto, anche nelle partite senza dash ([protocollo](../M3_0_Decisions_Proposal.md) §5). Alla domanda 2 si risponde comunque con quello che si è provato: gli altri momenti si annotano per M4. Se guardando non è chiaro, si rifà il calcolo di [game.md](game.md) §3.5 su quella partita.
+
 `<file>` è quello stampato a fine partita. La prima riga la fa rivedere, la seconda ne prepara 10 secondi di immagini, dal tick scelto (120 al secondo):
 
 ```powershell
