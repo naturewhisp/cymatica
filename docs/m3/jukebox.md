@@ -44,7 +44,27 @@ Dal vivo gli unici tasti sono P (pausa) ed Esc. `--jukebox-from-tick <tick>` spo
 
 ## 3. Prove
 
-@RESULTS@
+| Controllo | Esito | Dove |
+|---|---|---|
+| Il WAV del seed 100 è identico, campione per campione, a quello di M3.2e | SHA-256 `c2ad8c65…66f2`, uguale | test «images, WAV and manifest of one plan» e cattura |
+| Attivazioni e note sugli stessi tick | seed 100: 60 ondate, tutte spiegate; quelle su una nota hanno scarto di 0 tick (`max_lead_note_tick_offset`) | `jukebox_v1_manifest.json` |
+| NT-29: la cattura fallisce se manca un'immagine, anche con `complete` vero | sì | test «does not pass with a lost image» |
+| Stesso seed, stesse minacce, anche con passi diversi della finestra | sì | test «same seed, same threats» |
+| Seed 100–139: 20 slot su 20 pieni, ogni pattern due volte, nessuna minaccia senza posto, piastra a riposo alla fine | sì | test «on many seeds» |
+| Tre pause (sezione A, a ridosso di A→B, sezione B): stesse note, stessi frame, nessuna scartata | sì | test «pauses stop the time» |
+| `jukebox_v1` su altri 12 seed e altre finestre | tutti PASS | test «on several seeds and windows» |
+| Release e Debug headless, avvisi come errori | 507 su 507 in entrambe | `scripts/build.ps1`, `ctest` |
+| Test della scheda grafica | 18 su 18 | `ctest -L '^gpu$'` |
+
+**I test sanno fallire.** Quattro guasti messi apposta in `jukebox.cpp` e poi tolti: tempo di B in ritardo di un tick, ondate spostate di un sedicesimo, pausa che non aspetta la risposta, note inviate in ritardo. Ognuno fa fallire almeno un test.
+
+**Immagini guardate da me** (seed 100 e 101). Si vede: il preavviso tratteggiato che si riempie, il pieno chiaro nel tick dell'attivazione, i frammenti alla fine; nel cambio A→B (tick 2619) la vista `debug` segna 14 minacce attive e 5 preavvisi; con `nodal.lattice` i grani disegnano la figura e le barre stanno fra le sue linee. Nessun difetto visto. Il WAV non l'ho ascoltato: tocca al revisore.
+
+**Dal vivo**, commit `2e946b7`, comando di §4, brano intero su questo PC:
+
+`frames=4498 seconds=75.00 avg_fps=60.0 worst_frame_ms=17.1 suspensions=0 max_ticks_per_frame=2 audio_frames=3323344 ticks=8328 finished=yes dropped_notes=0 device_period_frames=480`
+
+Pausa, ripresa ed uscita provate mandando P ed Esc alla finestra. L'apertura della finestra costa un'immagine di 60–100 ms: per questo FPS e fotogramma peggiore si misurano dopo il primo secondo, mentre le sospensioni si contano dalla seconda immagine.
 
 ## 4. Confronto con e senza OBS (NT-32)
 
@@ -58,7 +78,7 @@ build\x64-release\apps\cymatica_game\cymatica_game.exe --jukebox 100 --smoke-sec
 2. Con OBS aperto: lanciare, premere F9 appena compare la finestra e di nuovo alla fine; copiare la riga.
 3. Confrontare `avg_fps`, `worst_frame_ms`, `suspensions`, `max_ticks_per_frame` e `dropped_notes`. Conviene ripetere ogni caso due o tre volte.
 
-`suspensions` conta le immagini in cui i tick da recuperare raggiungono la soglia del gioco (16). `avg_fps` esclude la prima immagine, che paga l'apertura di finestra e dispositivo.
+`suspensions` conta le immagini in cui i tick da recuperare raggiungono la soglia del gioco (16). Gli altri valori delle immagini si misurano dopo il primo secondo. La riga senza OBS in §3 fa già da primo riferimento.
 
 ## 5. Cosa resta aperto
 
@@ -68,5 +88,5 @@ build\x64-release\apps\cymatica_game\cymatica_game.exe --jukebox 100 --smoke-sec
 - **NT-25:** il jukebox legge `data/patterns` dalla cartella da cui parte. Manca ancora un percorso indipendente dalla cartella.
 - **NT-31:** la musica è pianificata tutta all'inizio, non a tratti. Manca la pianificazione in corsa.
 - **Brano:** `LevelFormM3_v1` finora è stato sentito solo dall'ascoltatore agente.
-- **Prova completa sul dispositivo:** si fa nel checkout principale dopo l'unione (AGENTS §6.3).
-- **File fuori dal versionamento:** `artifacts/cacp/jukebox_v1_seed_100/`. Si rigenera con il comando di §1; non serve conservarlo.
+- **Prova sul dispositivo:** il brano intero è girato qui; quella che fa fede si ripete nel checkout principale dopo l'unione (AGENTS §6.3).
+- **File fuori dal versionamento:** `artifacts/cacp/jukebox_v1_seed_100/` e `_101/`. Si rigenerano con il comando di §1; non serve conservarli.
