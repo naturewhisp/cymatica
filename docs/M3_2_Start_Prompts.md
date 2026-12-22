@@ -9,8 +9,8 @@ Una chat nuova per lavoro, aperta **dentro la cartella di chi lo scrive** (D-M3-
 | Nucleo, M3.2c | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/core` | Claude | Gemini | su `main` |
 | Nucleo, M3.2b | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/core` | Claude | Gemini | su `main` |
 | Nucleo, M3.2a | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/player` | Gemini | Claude | su `main` |
-| **Generatore, M3.3** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/generator` | Gemini | Claude | da avviare |
-| **Jukebox, primo tempo** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/jukebox` | Claude | Gemini | da avviare |
+| **Generatore, M3.3** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/generator` | Gemini | Claude | in revisione |
+| **Jukebox, primo tempo** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/jukebox` | Claude | Gemini | su `main` |
 
 M3.3 e il jukebox vanno insieme; M3.3 è sul percorso critico, il jukebox no. I nomi delle cartelle ricordano le piste di prima: `m3-core` è la cartella di Claude, `m3-music` quella di Gemini, `m3-visual` quella in più, libera. Si rinominano all'ingresso di M4.
 

@@ -48,7 +48,7 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); CI ordinaria verde su `60070a1` |
 | 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le cartelle delle piste sono pronte ([messaggi d'avvio](M3_2_Start_Prompts.md)). Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 | 8 | M3.2, cinque lavori | Claude e Gemini, ciascuno rivede l'altro | **su `main`:** M3.2c (PR 2), M3.2e (PR 3), M3.2d (PR 4), M3.2a (PR 5), M3.2b (PR 6). **Tutti integrati** il 2026-12-22 |
-| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | il jukebox e M3.3 possono partire, insieme; M3.4 aspetta M3.3 |
+| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | **jukebox, primo tempo, su `main`** (PR 7) il 2026-12-22; M3.3 in revisione sul suo branch; M3.4 aspetta M3.3 |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4933,3 +4933,13 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Prossimo:** M3.3 (generatore dei livelli) e il jukebox, primo tempo (ADR-0011, P-03).
 
 **Divisione dei prossimi lavori (titolare, 2026-12-22).** M3.3, generatore dei livelli: Gemini, `m3/generator`, rivede Claude. Jukebox, primo tempo: Claude, `m3/jukebox`, rivede Gemini. Vanno insieme; in comune hanno solo `tests/CMakeLists.txt` ([messaggi d'avvio](M3_2_Start_Prompts.md)).
+
+**Jukebox, primo tempo, su `main` (2026-12-22).** Brano `LevelFormM3_v1` e minacce di prova, visti e sentiti insieme, dal vivo (`--jukebox <seed>`) e in cattura (`jukebox_v1`) ([appunti](m3/jukebox.md)). È uno strumento, non un criterio di accettazione (D-M3-11).
+- **Brano cambiato (titolare, 2026-12-22):** quello dei livelli di M3 al posto di quello di M2.5 (ADR-0011, P-03).
+- **Revisione di Gemini:** **OK al giro 2**; `DIF-M3JB-01..03` chiusi ([prompt](m3/jukebox_Review_Prompt.md)). Dopo l'OK sono cambiati solo gli appunti.
+- **Integrazione:** il branch partiva già da `e00fef8`. PR [naturewhisp/cymatica#7](https://github.com/naturewhisp/cymatica/pull/7) su `dcf158d`: [Windows CI 51079534719](https://github.com/naturewhisp/cymatica/actions/runs/51079534719), `success` in Release e Debug. Unita su via libera del titolare: merge `764dd84`.
+- **Dopo l'unione, su `main`:** albero `3613412`, uguale a quello provato dalla CI, quindi niente Debug locale (AGENTS §6.3). Release da zero con `-WarningsAsErrors`: 500/500, zero warning; `[gpu]` 18/18. `jukebox_v1`, seed 100: `PASS`, 60 ondate, 537 note, WAV identico a quello del branch (SHA-256 `c2ad8c65…66f2`).
+- **Brano intero dal vivo, su `main`, seed 100, due prove con il PC occupato da altro** (carico della CPU fra 29 e 94 % nella seconda; nella prima non misurato, lo riferisce il titolare): 58,4 e 57,0 immagini al secondo, immagine peggiore 24,9 e 28,6 ms; nessuna sospensione, nessuna nota persa, brano finito. Sul branch, con lo stesso codice, le prove registrate davano 60,0. La fluidità su `main` a PC libero **resta da riprovare**.
+- **Note tecniche:** NT-32 (OBS) misurata sul jukebox dal revisore, due prove per caso: 60,0 immagini al secondo e nessuna sospensione, con e senza ([appunti](m3/jukebox.md) §4). Resta aperta per le partite, M3.4 e M3.5. NT-11, NT-25, NT-30 e NT-31 non toccate.
+- **Non misurato:** il ritardo fra schermo e cuffie. **Semplificazione:** le minacce di prova stanno al posto del generatore fino a M3.4 (già in P-03).
+- **Prossimo:** M3.3, poi M3.4.
