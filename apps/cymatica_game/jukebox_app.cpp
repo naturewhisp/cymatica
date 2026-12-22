@@ -28,6 +28,10 @@ namespace {
 
 using namespace cymatica;
 
+// Opening the window costs an image of 60 to 100 ms: the measures of the images start after it. The first threat shows
+// later still, and the suspensions are counted from the start.
+constexpr double kWarmUpSeconds = 1.0;
+
 struct Options {
     bool live{false};
     bool scenario{false};
@@ -120,14 +124,16 @@ int runLive(const Options& options) {
     const std::uint64_t restTick = core::frameToTick(run->endFrame()) + graphics::kDissolveTicks;
     const std::uint32_t suspensionTicks = core::FixedStepConfig{}.overloadThresholdTicks;
     cacp::PresentationFollower follower;
-    double restSeconds = 0.0;
+    std::uint64_t shown = 0; // the frame drawn last
     double worstFrame = 0.0;
+    double worstFrameAt = 0.0; // seconds from the opening of the window
     std::uint64_t frames = 0;
     std::uint64_t mostTicks = 0;
     std::uint32_t suspensions = 0;
     const double start = GetTime();
     double previous = start;
-    double playedSeconds = 0.0; // of the images counted below
+    double measuredSeconds = 0.0;
+    std::uint64_t measured = 0;
     while (audioOk && !WindowShouldClose()) {
         const double now = GetTime();
         const double delta = now - previous;
@@ -139,20 +145,24 @@ int runLive(const Options& options) {
         (void)engine.updateTelemetry();
 
         std::uint64_t frame = follower.advance(engine.telemetry(), delta);
-        if (run->stopped() && frame + core::kFramesPerTick >= run->endFrame()) {
-            restSeconds += delta;
-            frame = std::min(run->endFrame() + static_cast<std::uint64_t>(restSeconds * 48'000.0), restTick * core::kFramesPerTick);
+        if (run->stopped()) { // the time of the audio stands still: the window alone goes on to the rest
+            frame = std::min(shown + static_cast<std::uint64_t>(delta * 48'000.0), restTick * core::kFramesPerTick);
         }
+        shown = frame;
         const std::uint64_t before = run->nextTick();
         const std::uint64_t tick = std::max(frame / core::kFramesPerTick, before == 0 ? 0 : before - 1);
         run->stepTo(tick);
-        if (frames > 0) { // the first image pays for the opening of window and device
-            const std::uint64_t ticks = run->nextTick() - before;
+        const std::uint64_t ticks = run->nextTick() - before;
+        // No tick is thrown away: a jump that reaches the limit of the game is a technical suspension of the picture.
+        if (frames > 0 && ticks >= suspensionTicks) ++suspensions;
+        if (now - start - delta >= kWarmUpSeconds) {
+            ++measured;
+            measuredSeconds += delta;
             mostTicks = std::max(mostTicks, ticks);
-            // No tick is thrown away: a jump that reaches the limit of the game is a technical suspension of the picture.
-            if (ticks >= suspensionTicks) ++suspensions;
-            worstFrame = std::max(worstFrame, delta);
-            playedSeconds += delta;
+            if (delta > worstFrame) {
+                worstFrame = delta;
+                worstFrameAt = now - start;
+            }
         }
         BeginDrawing();
         renderer->draw(run->view(static_cast<std::uint32_t>(frame % core::kFramesPerTick)), graphics::ViewMode::Player,
@@ -170,11 +180,11 @@ int runLive(const Options& options) {
     renderer.reset();
     CloseWindow();
 
-    std::printf("[jukebox] seed=%llu build=%s frames=%llu seconds=%.2f avg_fps=%.1f worst_frame_ms=%.1f suspensions=%u "
+    std::printf("[jukebox] seed=%llu build=%s frames=%llu seconds=%.2f avg_fps=%.1f worst_frame_ms=%.1f worst_frame_at_s=%.2f suspensions=%u "
                 "max_ticks_per_frame=%llu audio_frames=%llu ticks=%llu finished=%s dropped_notes=%llu threats_without_place=%u "
                 "device_period_frames=%u screen_to_speaker_delay=not_measured audio=%s\n",
                 static_cast<unsigned long long>(options.run.seed), CYMATICA_BUILD_ID, static_cast<unsigned long long>(frames),
-                total, playedSeconds > 0.0 ? static_cast<double>(frames - 1) / playedSeconds : 0.0, worstFrame * 1000.0, suspensions,
+                total, measuredSeconds > 0.0 ? static_cast<double>(measured) / measuredSeconds : 0.0, worstFrame * 1000.0, worstFrameAt, suspensions,
                 static_cast<unsigned long long>(mostTicks), static_cast<unsigned long long>(audioFrames),
                 static_cast<unsigned long long>(run->nextTick()), run->stopped() ? "yes" : "no",
                 static_cast<unsigned long long>(dropped), run->threatsWithoutPlace(),
