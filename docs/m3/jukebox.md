@@ -2,7 +2,7 @@
 
 - **Branch:** `m3/jukebox`, base `e00fef8`. **Autore:** Claude. **Revisore:** Gemini, sessione nuova.
 - **Decisioni:** D-M3-11 e P-03 (ADR-0011). Nessun valore qui è `validated`.
-- **Stato:** giro 1 NON OK, difetti corretti (§6); in attesa del giro 2.
+- **Stato:** revisione chiusa con **OK** al giro 2 (commit `09c2828`), zero difetti aperti. Mancano PR, CI e unione su `main`: si preparano nella chat di coordinamento.
 
 ## 1. Cosa fa
 
@@ -114,3 +114,11 @@ Ogni voce è stata verificata sul codice prima di accettarla.
 | Osservazione 3: `PASS` a schermo con un foglio non scritto | **Accolta** | La riga del verdetto dice `FAIL` e che il manifest parla solo della cattura |
 | Osservazione 4: ordine di `feedAudio` e P, `delta`, `--smoke-seconds` | **Accolta** | Prima le risposte del motore, poi P; `delta` mai negativo; un numero non valido ferma il programma |
 | Osservazione 5: interpolazione sempre sotto 1 | **Accolta** | Limite dentro `JukeboxRun::view` |
+
+## 7. Revisione, giro 2 (OK)
+
+Revisore Gemini, stessa chat, sul commit `09c2828`. **DIF-M3JB-01, 02 e 03 chiusi, nessun difetto nuovo.** Rifatti dal revisore: Release headless 500 su 500 con avvisi come errori, scheda grafica 18 su 18, `jukebox_v1` seed 100 `PASS` con lo stesso WAV. Dopo quel commit cambiano solo questi appunti.
+
+| Voce | Esito |
+|---|---|
+| Osservazione 1: limite `k < 32` in `plannedOnset`, per metri oltre i 32 sedicesimi per battuta | **Scartata.** Quei metri sono già rifiutati prima di arrivare qui (`kMaxStepsPerBar` = 32 in `music_planner.h:187`, controllato in `music_pattern_bridge.cpp:30` e `planning_horizon.cpp:81`), quindi `k` non supera 31. Se un giorno il limite cresce, va allargata la maschera a 32 bit, non solo questo ciclo |
