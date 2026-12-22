@@ -843,17 +843,6 @@ TEST_CASE("NT-14 (M3.3): mapping modes diverge on same audio, stream isolation, 
         CHECK(runMode(MappingMode::Structural).pause == PauseReason::NoCandidate);
     }
 
-    // Stream isolation: pulling from Vfx, Cosmetic, AudioHumanization does not affect generator output
-    volatile std::uint64_t sink = 0ULL;
-    for (std::uint32_t i = 0U; i < 64U; ++i) {
-        for (const core::StreamId sid :
-             {core::StreamId::Vfx, core::StreamId::Cosmetic, core::StreamId::AudioHumanization}) {
-            const core::RandomKey key{seed, static_cast<std::uint32_t>(sid), i + 1ULL, i};
-            sink ^= core::randomU64(key, core::GAMEPLAY_POLICY_VERSION_ID.toU32());
-        }
-    }
-    (void)sink;
-
     // Bit-exact determinism
     const GeneratedLevelRun runStructAgain = runLevel(seed, catalog, MappingMode::Structural, &planB);
     CHECK(runStructAgain.decisions == runStruct.decisions);
@@ -1244,12 +1233,11 @@ TEST_CASE("DIF-M33-02: falsifiable checks for all 9 musical rules", "[generator]
         CHECK_FALSE(dRecall.recallSkipped);
     }
 
-    SECTION("Distinct transform on recall: (a) no transforms -> skipped, (b) rotate_90/mirror -> transformed hazards") {
-        // (a) No transforms allowed
+    SECTION("Distinct transform on recall: (a) no transforms -> skipped, (b) mirror guarantee on 40 seeds") {
+        // (a) No transforms allowed, with an intermediate CartesianCrossfire slot so anti-repeat does not mask recall.
         {
-            const CatalogLoadResult noXf = parsePatternCatalog({PatternSource{
-                "rad_noxf.json",
-                R"({"schema_version": 1, "id": "rad_noxf",
+            const CatalogLoadResult noXf = parsePatternCatalog({
+                PatternSource{"rad_noxf.json", R"({"schema_version": 1, "id": "rad_noxf",
   "generator": "radial_pulse",
   "roles": ["pressure"],
   "archetypes": ["synthetic"],
@@ -1268,7 +1256,9 @@ TEST_CASE("DIF-M33-02: falsifiable checks for all 9 musical rules", "[generator]
   "transforms": [],
   "hard_limits": { "max_simultaneous_hazards": 4, "requires_dash": false },
   "descriptors": { "curvature": 0.3, "density": 0.4, "rhythm_complexity": 0.2, "symmetry": 0.9 }
-})"}});
+})"},
+                PatternSource{"cross.json", makeCrossfireJson("cross")},
+            });
             REQUIRE(noXf.ok());
             const GeneratorConfig cfg{
                 .runSeed = 100ULL,
@@ -1282,22 +1272,30 @@ TEST_CASE("DIF-M33-02: falsifiable checks for all 9 musical rules", "[generator]
 
             auto openA = makeSyntheticContext(0U, 0U, 0U, 0U, false);
             setRoleOnsets(openA, 0U, 4U, 0U, 0U, 0U);
-            REQUIRE(gen.generateSlot(openA, 0U, {}, buf).pause == PauseReason::None);
+            const SlotDecision dOpen = gen.generateSlot(openA, 0U, {}, buf);
+            REQUIRE(dOpen.pause == PauseReason::None);
+            REQUIRE(dOpen.family == PatternFamily::RadialPulse);
+
+            auto midCtx = makeSyntheticContext(1U, 0U, 3U, 12U, true);
+            setRoleOnsets(midCtx, 0U, 0U, 0U, 6U, 0U);
+            const SlotDecision dMid = gen.generateSlot(midCtx, 0U, {}, buf);
+            REQUIRE(dMid.pause == PauseReason::None);
+            REQUIRE(dMid.family == PatternFamily::CartesianCrossfire);
 
             auto recallCtx = makeSyntheticContext(2U, 0U, 7U, 28U, true);
             recallCtx.motifOrigin = core::PhraseMotifOrigin::RecallSectionOpening;
             recallCtx.recallSectionIndex = 0U;
             setRoleOnsets(recallCtx, 0U, 4U, 0U, 0U, 0U);
             const SlotDecision dRecall = gen.generateSlot(recallCtx, 0U, {}, buf);
+            REQUIRE(dRecall.pause == PauseReason::None);
             CHECK_FALSE(dRecall.themeRecalled);
             CHECK(dRecall.recallSkipped);
         }
 
-        // (b) Fixed parameters with rotate_90/mirror -> hazards differ geometrically from opening
+        // (b) Guarantee in candidate_generator.cpp:530-548 (mirror-only asymmetric RadialPulse) across 40 seeds.
         {
-            const CatalogLoadResult withXf = parsePatternCatalog({PatternSource{
-                "rad_xf.json",
-                R"({"schema_version": 1, "id": "rad_xf",
+            const CatalogLoadResult mirCat = parsePatternCatalog({
+                PatternSource{"rad_mir.json", R"({"schema_version": 1, "id": "rad_mir",
   "generator": "radial_pulse",
   "roles": ["pressure"],
   "archetypes": ["synthetic"],
@@ -1305,7 +1303,7 @@ TEST_CASE("DIF-M33-02: falsifiable checks for all 9 musical rules", "[generator]
   "telegraph": 7,
   "parameters": {
     "arms": { "min": 3, "max": 3, "steps": 0 },
-    "cx": { "min": 0.3, "max": 0.3, "steps": 0 },
+    "cx": { "min": 0.25, "max": 0.25, "steps": 0 },
     "cy": { "min": 0.35, "max": 0.35, "steps": 0 },
     "radius": { "min": 0.0125, "max": 0.0125, "steps": 0 },
     "speed": { "min": 0.12, "max": 0.12, "steps": 0 },
@@ -1314,46 +1312,102 @@ TEST_CASE("DIF-M33-02: falsifiable checks for all 9 musical rules", "[generator]
   },
   "safe_baseline": { "arms": 0, "cx": 0, "cy": 0, "radius": 0, "speed": 0, "turn": 0, "waves": 0 },
   "transforms": [
-    { "kind": "rotate_90", "descriptors": {} },
     { "kind": "mirror", "descriptors": {} }
   ],
   "hard_limits": { "max_simultaneous_hazards": 3, "requires_dash": false },
   "descriptors": { "curvature": 0.3, "density": 0.4, "rhythm_complexity": 0.2, "symmetry": 0.9 }
-})"}});
-            REQUIRE(withXf.ok());
-            const GeneratorConfig cfg{
-                .runSeed = 100ULL,
-                .policy = core::GAMEPLAY_POLICY_VERSION_ID,
-                .mapping = MappingMode::Structural,
-                .endOfFormFrame = 48'000ULL * 60ULL,
-                .totalSlots = 20U,
-            };
-            CandidateGenerator gen(withXf.catalog, cfg);
-            PatternBuffer bufOpen;
-            PatternBuffer bufRecall;
+})"},
+                PatternSource{"cross.json", makeCrossfireJson("cross")},
+            });
+            REQUIRE(mirCat.ok());
 
-            auto openA = makeSyntheticContext(0U, 0U, 0U, 0U, false);
-            setRoleOnsets(openA, 0U, 4U, 0U, 0U, 0U);
-            REQUIRE(gen.generateSlot(openA, 0U, {}, bufOpen).pause == PauseReason::None);
+            const std::uint32_t policyU32 = core::GAMEPLAY_POLICY_VERSION_ID.toU32();
+            const std::uint32_t mirrorSampleIdx = 7U + 1U; // pBase (7 RadialPulse params) + 1
+            bool sawRawCollision = false;
 
-            auto recallCtx = makeSyntheticContext(2U, 0U, 7U, 28U, true);
-            recallCtx.motifOrigin = core::PhraseMotifOrigin::RecallSectionOpening;
-            recallCtx.recallSectionIndex = 0U;
-            setRoleOnsets(recallCtx, 0U, 4U, 0U, 0U, 0U);
-            const SlotDecision dRecall = gen.generateSlot(recallCtx, 0U, {}, bufRecall);
-            REQUIRE(dRecall.pause == PauseReason::None);
-            CHECK(dRecall.themeRecalled);
-            CHECK_FALSE(dRecall.recallSkipped);
-            REQUIRE(bufOpen.hazards().size() == bufRecall.hazards().size());
-            bool geometryDiffers = false;
-            for (std::size_t i = 0U; i < bufOpen.hazards().size(); ++i) {
-                if (!(bufOpen.hazards()[i].body == bufRecall.hazards()[i].body) ||
-                    !(bufOpen.hazards()[i].motion == bufRecall.hazards()[i].motion)) {
-                    geometryDiffers = true;
-                    break;
+            for (std::uint64_t seed = 100ULL; seed <= 139ULL; ++seed) {
+                CAPTURE(seed);
+                const GeneratorConfig cfg{
+                    .runSeed = seed,
+                    .policy = core::GAMEPLAY_POLICY_VERSION_ID,
+                    .mapping = MappingMode::Structural,
+                    .endOfFormFrame = 48'000ULL * 60ULL,
+                    .totalSlots = 20U,
+                };
+                CandidateGenerator gen(mirCat.catalog, cfg);
+                PatternBuffer bufOpen;
+                PatternBuffer bufMid;
+                PatternBuffer bufRecall;
+
+                auto openA = makeSyntheticContext(0U, 0U, 0U, 0U, false);
+                setRoleOnsets(openA, 0U, 4U, 0U, 0U, 0U);
+                const SlotDecision dOpen = gen.generateSlot(openA, 0U, {}, bufOpen);
+                REQUIRE(dOpen.pause == PauseReason::None);
+                REQUIRE(dOpen.family == PatternFamily::RadialPulse);
+
+                const std::uint64_t openCandDecId = core::deriveDecisionId(
+                    openA.sectionIndex, openA.phraseIndex, openA.startBar,
+                    candidateDecisionSlot(0U, dOpen.candidateIndex), policyU32);
+                const std::int32_t openMirrorRaw = core::randomRangeI32(
+                    core::RandomKey{seed, static_cast<std::uint32_t>(core::StreamId::Pattern), openCandDecId,
+                                    mirrorSampleIdx},
+                    0, 3, policyU32);
+
+                auto midCtx = makeSyntheticContext(1U, 0U, 3U, 12U, true);
+                setRoleOnsets(midCtx, 0U, 0U, 0U, 6U, 0U);
+                const SlotDecision dMid = gen.generateSlot(midCtx, 0U, {}, bufMid);
+                REQUIRE(dMid.pause == PauseReason::None);
+                REQUIRE(dMid.family == PatternFamily::CartesianCrossfire);
+
+                auto recallCtx = makeSyntheticContext(2U, 0U, 7U, 28U, true);
+                recallCtx.motifOrigin = core::PhraseMotifOrigin::RecallSectionOpening;
+                recallCtx.recallSectionIndex = 0U;
+                setRoleOnsets(recallCtx, 0U, 4U, 0U, 0U, 0U);
+                const SlotDecision dRecall = gen.generateSlot(recallCtx, 0U, {}, bufRecall);
+                REQUIRE(dRecall.pause == PauseReason::None);
+                CHECK(dRecall.themeRecalled);
+                CHECK_FALSE(dRecall.recallSkipped);
+
+                // Oracle for expected winning candidateIndex across the 16 tied rad_mir candidates.
+                const std::uint64_t slotDecId = core::deriveDecisionId(
+                    recallCtx.sectionIndex, recallCtx.phraseIndex, recallCtx.startBar, tieBreakDecisionSlot(0U),
+                    policyU32);
+                std::uint32_t expectedCandIdx = 0U;
+                std::uint64_t bestTie = 0ULL;
+                for (std::uint32_t c = 0U; c < static_cast<std::uint32_t>(kMaxPatternCandidatesPerSlot); ++c) {
+                    const std::uint64_t tie = core::randomU64(
+                        core::RandomKey{seed, static_cast<std::uint32_t>(core::StreamId::Director), slotDecId, c},
+                        policyU32);
+                    if (c == 0U || tie > bestTie) {
+                        bestTie = tie;
+                        expectedCandIdx = c;
+                    }
                 }
+                CHECK(dRecall.candidateIndex == expectedCandIdx);
+
+                const std::uint64_t recallCandDecId = core::deriveDecisionId(
+                    recallCtx.sectionIndex, recallCtx.phraseIndex, recallCtx.startBar,
+                    candidateDecisionSlot(0U, expectedCandIdx), policyU32);
+                const std::int32_t recallMirrorRaw = core::randomRangeI32(
+                    core::RandomKey{seed, static_cast<std::uint32_t>(core::StreamId::Pattern), recallCandDecId,
+                                    mirrorSampleIdx},
+                    0, 3, policyU32);
+                if (recallMirrorRaw == openMirrorRaw) {
+                    sawRawCollision = true;
+                }
+
+                REQUIRE(bufOpen.hazards().size() == bufRecall.hazards().size());
+                bool geometryDiffers = false;
+                for (std::size_t i = 0U; i < bufOpen.hazards().size(); ++i) {
+                    if (!(bufOpen.hazards()[i].body == bufRecall.hazards()[i].body) ||
+                        !(bufOpen.hazards()[i].motion == bufRecall.hazards()[i].motion)) {
+                        geometryDiffers = true;
+                        break;
+                    }
+                }
+                CHECK(geometryDiffers);
             }
-            CHECK(geometryDiffers);
+            REQUIRE(sawRawCollision);
         }
     }
 
@@ -1927,5 +1981,232 @@ TEST_CASE("DIF-M33-06: CandidateGenerator enforces 256 disc and 64 extended simu
             CHECK(d.pause == PauseReason::NoCandidate);
             CHECK(d.candidatesValid == 0U);
         }
+    }
+}
+
+TEST_CASE("DIF-M33-07: round % M_f rotates through multiple definitions in the same family", "[generator]") {
+    const CatalogLoadResult loaded = parsePatternCatalog({
+        PatternSource{"a.rad.json", R"({"schema_version": 1, "id": "a.rad",
+  "generator": "radial_pulse",
+  "roles": ["pressure"],
+  "archetypes": ["synthetic"],
+  "duration": 12,
+  "telegraph": 7,
+  "parameters": {
+    "arms": { "min": 4, "max": 4, "steps": 0 },
+    "cx": { "min": 0.4, "max": 0.4, "steps": 0 },
+    "cy": { "min": 0.5, "max": 0.5, "steps": 0 },
+    "radius": { "min": 0.0125, "max": 0.0125, "steps": 0 },
+    "speed": { "min": 0.12, "max": 0.12, "steps": 0 },
+    "turn": { "min": 0, "max": 0, "steps": 0 },
+    "waves": { "min": 1, "max": 1, "steps": 0 }
+  },
+  "safe_baseline": { "arms": 0, "cx": 0, "cy": 0, "radius": 0, "speed": 0, "turn": 0, "waves": 0 },
+  "transforms": [],
+  "hard_limits": { "max_simultaneous_hazards": 4, "requires_dash": false },
+  "descriptors": { "curvature": 0.3, "density": 0.4, "rhythm_complexity": 0.2, "symmetry": 0.9 }
+})"},
+        PatternSource{"b.rad.json", R"({"schema_version": 1, "id": "b.rad",
+  "generator": "radial_pulse",
+  "roles": ["pressure"],
+  "archetypes": ["synthetic"],
+  "duration": 12,
+  "telegraph": 7,
+  "parameters": {
+    "arms": { "min": 6, "max": 6, "steps": 0 },
+    "cx": { "min": 0.6, "max": 0.6, "steps": 0 },
+    "cy": { "min": 0.5, "max": 0.5, "steps": 0 },
+    "radius": { "min": 0.0125, "max": 0.0125, "steps": 0 },
+    "speed": { "min": 0.12, "max": 0.12, "steps": 0 },
+    "turn": { "min": 0, "max": 0, "steps": 0 },
+    "waves": { "min": 1, "max": 1, "steps": 0 }
+  },
+  "safe_baseline": { "arms": 0, "cx": 0, "cy": 0, "radius": 0, "speed": 0, "turn": 0, "waves": 0 },
+  "transforms": [],
+  "hard_limits": { "max_simultaneous_hazards": 6, "requires_dash": false },
+  "descriptors": { "curvature": 0.3, "density": 0.4, "rhythm_complexity": 0.2, "symmetry": 0.9 }
+})"},
+    });
+    REQUIRE(loaded.ok());
+
+    auto ctx = makeSyntheticContext(0U, 1U, 1U, 4U, true);
+    setRoleOnsets(ctx, 0U, 4U, 0U, 0U, 0U);
+
+    bool sawA = false;
+    bool sawB = false;
+    for (std::uint64_t seed = 100ULL; seed <= 119ULL; ++seed) {
+        CAPTURE(seed);
+        const GeneratorConfig cfg{
+            .runSeed = seed,
+            .policy = core::GAMEPLAY_POLICY_VERSION_ID,
+            .mapping = MappingMode::Structural,
+            .endOfFormFrame = ctx.endFrame + 48'000ULL * 4ULL,
+            .totalSlots = 20U,
+        };
+        CandidateGenerator gen(loaded.catalog, cfg);
+        PatternBuffer buf;
+        const SlotDecision d = gen.generateSlot(ctx, 0U, {}, buf);
+        REQUIRE(d.pause == PauseReason::None);
+        CHECK(d.candidatesBuilt == kMaxPatternCandidatesPerSlot);
+        const std::string_view expectedId = ((d.candidateIndex % 2U) == 0U) ? "a.rad" : "b.rad";
+        CHECK(d.patternId == expectedId);
+        if (d.patternId == "a.rad") sawA = true;
+        if (d.patternId == "b.rad") sawB = true;
+    }
+    CHECK(sawA);
+    CHECK(sawB);
+}
+
+TEST_CASE("Giro 2 Obs 1: Spostato bonus, silent-role recallSkipped, relaxed-anti-repeat recallSkipped, and A' pause cap",
+          "[generator]") {
+    SECTION("RadialPulse Spostato bonus (+120): 490 anchored vs 610 shifted") {
+        const CatalogLoadResult loaded = parsePatternCatalog({PatternSource{"rad.json", makeRadialJson("rad")}});
+        REQUIRE(loaded.ok());
+        const GeneratorConfig cfg{
+            .runSeed = 100ULL,
+            .policy = core::GAMEPLAY_POLICY_VERSION_ID,
+            .mapping = MappingMode::Structural,
+            .endOfFormFrame = 48'000ULL * 60ULL,
+            .totalSlots = 20U,
+        };
+
+        auto ctxAnchored = makeSyntheticContext(0U, 1U, 1U, 4U, true);
+        setRoleOnsets(ctxAnchored, 0U, 4U, 0U, 0U, 0U);
+        ctxAnchored.metricState = core::PhraseMetricState::Ancorato;
+
+        auto ctxShifted = ctxAnchored;
+        ctxShifted.metricState = core::PhraseMetricState::Spostato;
+
+        CandidateGenerator genA(loaded.catalog, cfg);
+        CandidateGenerator genS(loaded.catalog, cfg);
+        PatternBuffer buf;
+        const SlotDecision dAnchored = genA.generateSlot(ctxAnchored, 0U, {}, buf);
+        const SlotDecision dShifted = genS.generateSlot(ctxShifted, 0U, {}, buf);
+        REQUIRE(dAnchored.pause == PauseReason::None);
+        REQUIRE(dShifted.pause == PauseReason::None);
+        CHECK(dAnchored.score == 490);
+        CHECK(dShifted.score == 610);
+    }
+
+    SECTION("recallSkipped is true when all roles are silent on a recall slot") {
+        const PatternCatalog realCatalog = loadRealCatalog();
+        const GeneratorConfig cfg{
+            .runSeed = 100ULL,
+            .policy = core::GAMEPLAY_POLICY_VERSION_ID,
+            .mapping = MappingMode::Structural,
+            .endOfFormFrame = 48'000ULL * 60ULL,
+            .totalSlots = 20U,
+        };
+        CandidateGenerator gen(realCatalog, cfg);
+        PatternBuffer buf;
+
+        auto recallCtx = makeSyntheticContext(2U, 0U, 7U, 28U, true);
+        recallCtx.motifOrigin = core::PhraseMotifOrigin::RecallSectionOpening;
+        recallCtx.recallSectionIndex = 0U;
+        recallCtx.slotRoleOnsetCount[0] = {0U, 0U, 0U, 0U};
+        recallCtx.slotTotalOnsets[0] = 0U;
+        const SlotDecision d = gen.generateSlot(recallCtx, 0U, {}, buf);
+        CHECK(d.pause == PauseReason::NoCandidate);
+        CHECK_FALSE(d.themeRecalled);
+        CHECK(d.recallSkipped);
+    }
+
+    SECTION("recallSkipped is true when anti-repeat is relaxed on a recall slot") {
+        const CatalogLoadResult loaded = parsePatternCatalog({PatternSource{
+            "rad_rm.json", R"({"schema_version": 1, "id": "rad_rm",
+  "generator": "radial_pulse",
+  "roles": ["pressure"],
+  "archetypes": ["synthetic"],
+  "duration": 12,
+  "telegraph": 7,
+  "parameters": {
+    "arms": { "min": 4, "max": 4, "steps": 0 },
+    "cx": { "min": 0.3, "max": 0.3, "steps": 0 },
+    "cy": { "min": 0.35, "max": 0.35, "steps": 0 },
+    "radius": { "min": 0.0125, "max": 0.0125, "steps": 0 },
+    "speed": { "min": 0.12, "max": 0.12, "steps": 0 },
+    "turn": { "min": 0, "max": 0, "steps": 0 },
+    "waves": { "min": 1, "max": 1, "steps": 0 }
+  },
+  "safe_baseline": { "arms": 0, "cx": 0, "cy": 0, "radius": 0, "speed": 0, "turn": 0, "waves": 0 },
+  "transforms": [
+    { "kind": "rotate_90", "descriptors": {} },
+    { "kind": "mirror", "descriptors": {} }
+  ],
+  "hard_limits": { "max_simultaneous_hazards": 4, "requires_dash": false },
+  "descriptors": { "curvature": 0.3, "density": 0.4, "rhythm_complexity": 0.2, "symmetry": 0.9 }
+})"}});
+        REQUIRE(loaded.ok());
+
+        const GeneratorConfig cfg{
+            .runSeed = 100ULL,
+            .policy = core::GAMEPLAY_POLICY_VERSION_ID,
+            .mapping = MappingMode::Structural,
+            .endOfFormFrame = 48'000ULL * 60ULL,
+            .totalSlots = 20U,
+        };
+        CandidateGenerator gen(loaded.catalog, cfg);
+        PatternBuffer buf;
+
+        auto openA = makeSyntheticContext(0U, 0U, 0U, 0U, false);
+        setRoleOnsets(openA, 0U, 4U, 0U, 0U, 0U);
+        setRoleOnsets(openA, 1U, 4U, 0U, 0U, 0U);
+        REQUIRE(gen.generateSlot(openA, 0U, {}, buf).pause == PauseReason::None);
+        REQUIRE(gen.generateSlot(openA, 1U, {}, buf).pause == PauseReason::None);
+
+        auto recallCtx = makeSyntheticContext(2U, 0U, 7U, 28U, true);
+        recallCtx.motifOrigin = core::PhraseMotifOrigin::RecallSectionOpening;
+        recallCtx.recallSectionIndex = 0U;
+        setRoleOnsets(recallCtx, 0U, 4U, 0U, 0U, 0U);
+        const SlotDecision d = gen.generateSlot(recallCtx, 0U, {}, buf);
+        REQUIRE(d.pause == PauseReason::None);
+        CHECK(d.antiRepeatRelaxed);
+        CHECK_FALSE(d.themeRecalled);
+        CHECK(d.recallSkipped);
+    }
+
+    SECTION("Section A' allows at most 1 pre-final pause even after 7 consecutive active slots") {
+        const PatternCatalog realCatalog = loadRealCatalog();
+        const GeneratorConfig cfg{
+            .runSeed = 100ULL,
+            .policy = core::GAMEPLAY_POLICY_VERSION_ID,
+            .mapping = MappingMode::Structural,
+            .endOfFormFrame = 48'000ULL * 120ULL,
+            .totalSlots = 40U,
+        };
+        CandidateGenerator gen(realCatalog, cfg);
+        PatternBuffer buf;
+
+        // Phrase 7 in section 2 (A'): slot 0 active, slot 1 MusicalRest (aPrimePreFinalPauses == 1).
+        auto p7 = makeSyntheticContext(2U, 0U, 7U, 28U, true);
+        setRoleOnsets(p7, 0U, 6U, 4U, 6U, 4U);
+        setRoleOnsets(p7, 1U, 6U, 4U, 6U, 4U);
+        p7.isPulsoMasked = true;
+        p7.nextPhraseHasMusicalRest = false;
+        p7.cadenceGoal = core::PhraseCadenceGoal::Sustain;
+        REQUIRE(gen.generateSlot(p7, 0U, {}, buf).pause == PauseReason::None);
+        REQUIRE(gen.generateSlot(p7, 1U, {}, buf).pause == PauseReason::MusicalRest);
+
+        // Phrases 8, 9, 10: 6 consecutive active slots.
+        for (std::uint32_t p = 8U; p <= 10U; ++p) {
+            auto ctx = makeSyntheticContext(2U, p - 7U, p, p * 4U, true);
+            setRoleOnsets(ctx, 0U, 6U, 4U, 6U, 4U);
+            setRoleOnsets(ctx, 1U, 6U, 4U, 6U, 4U);
+            ctx.nextPhraseHasMusicalRest = false;
+            ctx.cadenceGoal = core::PhraseCadenceGoal::Sustain;
+            REQUIRE(gen.generateSlot(ctx, 0U, {}, buf).pause == PauseReason::None);
+            REQUIRE(gen.generateSlot(ctx, 1U, {}, buf).pause == PauseReason::None);
+        }
+
+        // Phrase 11: slot 0 is 7th consecutive active slot, slot 1 is end of phrase with consecutiveActiveSlots == 7 >= 6.
+        // Because A' already had 1 pre-final pause, PressureLimit must NOT fire.
+        auto p11 = makeSyntheticContext(2U, 4U, 11U, 44U, true);
+        setRoleOnsets(p11, 0U, 6U, 4U, 6U, 4U);
+        setRoleOnsets(p11, 1U, 6U, 4U, 6U, 4U);
+        p11.nextPhraseHasMusicalRest = false;
+        p11.cadenceGoal = core::PhraseCadenceGoal::Sustain;
+        REQUIRE(gen.generateSlot(p11, 0U, {}, buf).pause == PauseReason::None);
+        const SlotDecision dEnd = gen.generateSlot(p11, 1U, {}, buf);
+        CHECK(dEnd.pause == PauseReason::None);
     }
 }

@@ -1,6 +1,6 @@
 # M3.3 — Generatore di candidati e validatore di livello (`m3/generator`)
 
-Stato: implementazione, test unitari `[generator]`, correzioni di Giro 2 e verifica interna Release/Debug completati su branch `m3/generator` (base `40940e2`), pronto per il Giro 2 di revisione incrociata.  
+Stato: implementazione, test unitari `[generator]`, correzioni di Giro 3 e verifica interna Release/Debug completati su branch `m3/generator` (base `40940e2`), pronto per il Giro 3 di revisione incrociata.  
 Riferimenti normativi: `ADR-0011` (`D-M3-04`, `D-M3-06`, `D-M3-10`, `P-01`), `docs/M3_0_Music_Decisions_Proposal.md` (§1.3, §1.5, §1.6), `docs/M3_0_Decisions_Proposal.md` (§3, §5).  
 Tutti i test e i dati sotto usano **solo seed `>= 100`** (mai `1, 2, 3`).
 
@@ -42,12 +42,12 @@ $env:CYMATICA_DUMP_NT15 = '1'
 $env:CYMATICA_NT15_CSV = 'build\nt15_seeds.csv'
 .\build\x64-release\tests\cymatica_tests.exe "[generator]"
 ```
-Esito (Giro 2): **11 / 11 test case passati, 43 315 asserzioni passate** (exit code `0`). Il file temporaneo `build\nt15_seeds_r2.csv` è stato confrontato riga per riga contro la tabella §6 (**0 discrepanze su 100 righe**) e poi rimosso.
+Esito (Giro 3): **13 / 13 test case passati, 43 805 asserzioni passate** (exit code `0`). Codice `engine/` invariato rispetto al Giro 2; la tabella §6 sui 100 seed `100..199` è confermata (**0 discrepanze su 100 righe** dal controllo del Giro 2).
 
-Suite complete headless con `-WarningsAsErrors` (verifica finale `verifier`, Giro 2):
-- **Release:** `.\scripts\build.ps1 -Config Release -Test -Headless -WarningsAsErrors` — **`501/501` test passati (100%), 0 warning**, `62.13 s` (`[generator]`: 11 test case, `43 315` asserzioni, `2.44 sec*proc`).
-- **Debug:** `.\scripts\build.ps1 -Config Debug -Test -Headless -WarningsAsErrors` — **`501/501` test passati (100%), 0 warning**, `432.18 s` (`[generator]`: 11 test case, `5.64 sec*proc`).
-- Verifica incrociata Python indipendente sulla tabella di tutti i 100 seed (`100..199`) in §6 contro il CSV rigenerato dal binario Release: **0 discrepanze su 100 righe × 13 colonne**.
+Suite complete headless con `-WarningsAsErrors` (verifica finale `verifier`, Giro 3):
+- **Release:** `.\scripts\build.ps1 -Config Release -Test -Headless -WarningsAsErrors` — **`503/503` test passati (100%), 0 warning**, `54.96 s` (`[generator]`: 13 test case, `43 805` asserzioni, `2.18 sec*proc`).
+- **Debug:** `.\scripts\build.ps1 -Config Debug -Test -Headless -WarningsAsErrors` — **`503/503` test passati (100%), 0 warning**, `524.12 s` (`[generator]`: 13 test case, `6.61 sec*proc`).
+- Verifica incrociata Python indipendente sulla tabella di tutti i 100 seed (`100..199`) in §6 contro il CSV rigenerato dal binario Release (Giro 2, codice `engine/` invariato nel Giro 3): **0 discrepanze su 100 righe × 13 colonne**.
 
 ## 4. Stato delle note tecniche
 
@@ -57,7 +57,7 @@ Suite complete headless con `-WarningsAsErrors` (verifica finale `verifier`, Gir
 | **NT-20** | Sui 100 seed `100..199`, ogni `PlannedHazard` emesso usa esclusivamente una delle 4 forme ammesse (`Disc`, `Bar`, `Ring`, `Arc`), nessun muro generato; test negativo `validateGeneratedLevel(..., 1U)` restituisce `valid == false`, `WallsNotAllowedInM3`, prefisso `"InvalidGeneratedLevel: "`. Il conteggio reale dei muri nel livello assemblato (parametro `wallCount` ora obbligatorio in `level_validator.h`) spetta a M3.4. | **Passata (parte M3.3)** |
 | **NT-21** | Sequenza sintetica di 28 slot (14 frasi × 2 slot, 3 sezioni, pause `MusicalRest` e `PressureLimit`, ancora di sezione e recall): `rewindTo` indietro di 25 slot (fino a frase 1 slot 1), `rewindTo` diretto sulla pausa `MusicalRest` (frase 4 slot 1) e `rewindTo` su coordinata inesistente (`false`, stato integro). Rigenerazione bit-esatta su tutte le `SlotDecision` e tutti i `PlannedHazard`. | **Passata** |
 | **NT-26** | Confine cambio tempo A → B (`planLevelFormM3(100)`, frase 3 slot 0, telegraphs nella sezione A) con `RadialPulse` fisso (`arms = 8`, `waves = 1`, `spawnsOnTarget == 8` indipendente dal seed): frontiera esatta `64` annunci/tick accettata e `65` rifiutata (`NoCandidate` / `candidatesValid == 0` in `CandidateGenerator`, `StageResult::OverSpawnLimit` in `PlanScheduler::stagePattern`). | **Passata** |
-| **NT-14 (parte M3.3)** | Seed `100` sullo stesso piano audio (`contentFingerprint` e `intentsPerPhrase` identici): `BeatOnly`, `RoleIntent` e `Structural` producono 3 piani di minacce distinti fra loro; `RoleIntent` ha `themeRecalled == 0` e `recallSkipped == 0`; `BeatOnly` emette famiglie con ruolo guida muto (test mirato su solo `CartesianCrossfire` con `Trama` muta); isolamento stream rispetto a estrazioni da `Vfx`, `Cosmetic`, `AudioHumanization`; determinismo bit-esatto su ripetizione; oracolo diretto su `StreamId::Director` e `StreamId::Pattern` con 16 chiavi distinte (`DIF-M33-01` / `DIF-M33-03`). | **Passata** |
+| **NT-14 (parte M3.3)** | Seed `100` sullo stesso piano audio (`contentFingerprint` e `intentsPerPhrase` identici): `BeatOnly`, `RoleIntent` e `Structural` producono 3 piani di minacce distinti fra loro; `RoleIntent` ha `themeRecalled == 0` e `recallSkipped == 0`; `BeatOnly` emette famiglie con ruolo guida muto (test mirato su solo `CartesianCrossfire` con `Trama` muta); determinismo bit-esatto su ripetizione; oracolo diretto su `StreamId::Director` e `StreamId::Pattern` con 16 chiavi distinte (`DIF-M33-01` / `DIF-M33-03`). | **Passata** |
 
 Test negativi aggiuntivi inclusi in `[generator]`:
 - **D-M3-10 (`validateGeneratedLevel`):** `< 3` famiglie (`TooFewFamilies`), `< 60%` copertura (`CoverageBelowThreshold`) più frontiera esatta `599/1000` vs `600/1000`, `wallCount > 0` (`WallsNotAllowedInM3`), `totalTicks == 0` (`EmptyLevel`). Tutti con `summary` che inizia con `"InvalidGeneratedLevel: "`.
@@ -203,7 +203,7 @@ Tutti i 6 difetti segnalati al Giro 1 sono stati **confermati e corretti** nel G
 | ID | Esito | Correzione e verifica |
 | --- | --- | --- |
 | **DIF-M33-01** | Confermato e corretto | Intro verificata sull'intervallo esatto `[bar1Start, bar2Start)` (`[16, 32)`) in `NT-15`; aggiunto test dedicato con 16 chiavi distinte sui candidati (`candidateDecisionSlot`) e oracolo su `StreamId::Director` / `StreamId::Pattern`. |
-| **DIF-M33-02** | Confermato e corretto | Verificato ritorno del tema sullo slot `14` (frase `7`, slot `0`) per tutti e 100 i seed `100..199` (`totalThemeRecalled == 100`, `totalRecallSkipped == 0`); aggiunto `TEST_CASE` falsificabile per tutte le 9 regole musicali (recall batte punteggio, trasformazione distinta a/b, `(n, m)` `NodalCorridor` preservati su 20 seed `100..119`, tensione `followsTension`, shift `Pulso` in `Structural`, specchio contorno su `RotatingArc`, maschera azzerata in `BeatOnly`, punteggi esatti `+250 / -450 / -200 / reset sezione`). |
+| **DIF-M33-02** | Confermato (parziale al Giro 2, chiuso al Giro 3) | Verificato ritorno del tema sullo slot `14` (frase `7`, slot `0`) per tutti e 100 i seed `100..199` (`totalThemeRecalled == 100`, `totalRecallSkipped == 0`); aggiunto `TEST_CASE` falsificabile per tutte le 9 regole musicali. Al Giro 2 la sezione sulla trasformazione distinta è risultata parziale (assenza di uno slot intermedio di altra famiglia e mancata verifica della collisione grezza di `mirror`); completata al Giro 3 (vedi §9). |
 | **DIF-M33-03** | Confermato e corretto | Coperto insieme a `DIF-M33-01` con verifica esatta di `candidateIndex` (`Director`) e `motion.x` (`Pattern`) su seed `100..109` (incluso caso con `expectedCandIdx != 0` e step diverso da candidato `0`). |
 | **DIF-M33-04** | Confermato e corretto | Rimosso il default `= 0` da `wallCount` in `engine/generation/level_validator.h` (parametro obbligatorio); in `NT-15` verificato esplicitamente che ogni `PlannedHazard` usi solo forme ammesse (`Disc`, `Bar`, `Ring`, `Arc`). Il conteggio reale dei muri del livello assemblato spetta a M3.4. |
 | **DIF-M33-05** | Confermato e corretto | Separato `isRecallRequested` da `recallAnchor` in `candidate_generator.cpp`; `recallSkipped = isRecallRequested` propagato su tutte e 5 le uscite `NoCandidate` dopo Regola 1/2 e nel Passo 3 quando `recallAnchor == nullptr || antiRepeatRelaxed`. Aggiunti test per ancora mancante (frase `0` in fallback), esaurimento Passo 1 (`occupied` saturo) ed esaurimento Passo 2b (`exactRepeat`). |
@@ -214,3 +214,17 @@ Osservazioni non bloccanti del Giro 1:
 - **Obs 2 (`NT-26` dipendente dal seed):** accolta in `test_candidate_generator.cpp` usando `RadialPulse` fisso (`arms = 8`, `waves = 1`, `spawnsOnTarget == 8` indipendente dal seed).
 - **Obs 3 (overflow teorico su `maxStep + 1U`):** accolta in `candidate_generator.cpp` con commento di riferimento a `kMaxSteps = 1000` (`pattern_catalog.cpp:35, 323`) e clamp difensivo `safeMaxStep = min(maxStep, 1'000'000U)`.
 - **Obs 4 (riapertura semplificazioni):** da registrare in `docs/deferred_decisions.md` al momento dell'integrazione su `main` (file fuori perimetro del branch M3.3).
+
+## 9. Registro revisione Giro 2
+
+Al Giro 2 sono emersi 2 difetti LOW solo nei test (codice `engine/` invariato) e 3 osservazioni non bloccanti, gestiti nel Giro 3:
+
+| ID | Esito | Correzione e verifica |
+| --- | --- | --- |
+| **DIF-M33-02 (residuo)** | Confermato e corretto | Inserito uno slot intermedio di `CartesianCrossfire` (sezione `1`, solo `Trama` attiva) fra apertura A e slot di ritorno in entrambi i casi (a) e (b) così l'anti-ripetizione non maschera il recall. Caso (a) (`rad_noxf`, `transforms: []`): ritorno attivo con `themeRecalled == false` e `recallSkipped == true`. Caso (b) (`rad_mir` asimmetrico `cx = 0.25, cy = 0.35, arms = 3`, solo `mirror`) su 40 seed (`100..139`): oracolo `expectedCandIdx` su `StreamId::Director`, geometria distinta fra apertura e ritorno, e `REQUIRE(sawRawCollision)` sul draw grezzo di `mirror` che esercita la garanzia `candidate_generator.cpp:530-548`. |
+| **DIF-M33-07** | Confermato e corretto | Aggiunto `TEST_CASE` dedicato alla rotazione `round % M_f` (`candidate_generator.cpp:401`) con 2 definizioni `RadialPulse` (`"a.rad"`, `"b.rad"`, parametri fissi, `transforms: []`) su 20 seed (`100..119`): `candidatesBuilt == 16`, `patternId` corrispondente alla parità di `candidateIndex`, verificati sia `sawA` sia `sawB`. |
+
+Osservazioni non bloccanti del Giro 2:
+- **Obs 1 (4 mutazioni sopravvissute nei test):** accolta con un `TEST_CASE` dedicato che verifica: (1) bonus `Spostato` di `RadialPulse` (`+120`: punteggio `490` ancorato vs `610` spostato); (2) `recallSkipped == true` su slot di recall con tutti i ruoli muti (`{0, 0, 0, 0}`, `NoCandidate`); (3) `recallSkipped == true` e `themeRecalled == false` quando l'anti-ripetizione è rilassata su uno slot di recall (catalogo a 1 `RadialPulse` con `rotate_90`/`mirror`, due slot consecutivi prima del recall); (4) limite di 1 pausa pre-finale in sezione A′ (dopo 1 `MusicalRest` pre-finale e 7 slot attivi consecutivi con `totalSlots = 40`, `PressureLimit` non scatta a fine frase `11`).
+- **Obs 2 (collisioni visive su trasformazione registrata diversa):** registrata per il jukebox M3.4: 7 casi su 1 500 livelli esaminati (seed `377, 475, 501, 851, 942, 1123, 1408`; `0` casi su `100..199`) presentano posizioni, angoli e varchi uguali a vista pur con trasformazione registrata distinta. Nessuna modifica a `engine/` in M3.3.
+- **Obs 3 (blocco tautologico `volatile sink` in NT-14):** accolta rimuovendo il blocco `volatile std::uint64_t sink` in `tests/unit/test_candidate_generator.cpp` e aggiornando la riga `NT-14 (parte M3.3)` in §4 per citare solo il test di determinismo bit-esatto e l'oracolo diretto su `StreamId::Director` / `StreamId::Pattern`.
