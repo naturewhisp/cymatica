@@ -3,6 +3,7 @@
 #include "audio_probe.h"
 #include "fixed_step.h"
 #include "input_dispatcher.h"
+#include "jukebox_app.h"
 #include "loopback_capture.h"
 #include "acao02_calibration.h"
 #include "ensemble_tools.h"
@@ -75,6 +76,7 @@ constexpr float kAmplitude = 0.08f;
 } // namespace
 
 int main(int argc, char** argv) {
+    if (const auto exitCode = runJukeboxCommand(argc, argv)) return *exitCode; // --jukebox, --cacp-run jukebox_v1
     double smokeSeconds = 0.0; // 0 = run until the window is closed
     // Options of the evaluation pack and of its checker (ADR-0006 D-M2-15), read before any scenario runs.
     // The sealed part defaults outside artifacts/cacp so that it never sits next to the public files.
@@ -472,7 +474,7 @@ int main(int argc, char** argv) {
                 return (res.completed && res.inputValid) ? 0 : 1;
             } else {
                 std::fprintf(stderr, "[cacp] ERROR: unknown scenario '%s' (known: tone_test, voice_test, "
-                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, corpo_release_export, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, evaluation_pack_v4, adapter_evidence, acao02_threshold_check, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite "
+                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, corpo_release_export, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, evaluation_pack_v4, adapter_evidence, acao02_threshold_check, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite, jukebox "
                                      "and their *_v* aliases)\n",
                              scenario);
                 return 2;

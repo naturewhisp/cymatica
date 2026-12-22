@@ -57,6 +57,7 @@ add_executable(cymatica_tests
     unit/test_player_commands.cpp
     unit/test_hazard_pool.cpp
     unit/test_plan_scheduler.cpp
+    unit/test_jukebox.cpp
 )
 
 target_link_libraries(cymatica_tests

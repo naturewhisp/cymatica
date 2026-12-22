@@ -24,6 +24,9 @@ add_library(cymatica_cacp STATIC
     evaluation_pack.h
     fft.cpp
     fft.h
+    jukebox.cpp
+    jukebox.h
+    jukebox_scenario.cpp
     kick_level_ab.cpp
     kick_level_ab.h
     level_form_m3_probe.cpp
@@ -104,6 +107,8 @@ add_library(cymatica_cacp STATIC
 
 target_include_directories(cymatica_cacp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(cymatica_cacp PUBLIC cymatica_audio cymatica_core)
+# The jukebox plays the plan with the pool, the queue and the patterns of the game (D-M3-11)
+target_link_libraries(cymatica_cacp PUBLIC cymatica_gameplay cymatica_generation)
 # nlohmann/json (pinned, ADR-0002) reads and writes the evaluation pack truth and results (D-M2-15, Inc-5 5d)
 target_link_libraries(cymatica_cacp PRIVATE cymatica_compile_options nlohmann_json::nlohmann_json)
 target_compile_features(cymatica_cacp PUBLIC cxx_std_20)
