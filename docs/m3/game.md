@@ -2,7 +2,7 @@
 
 - **Branch:** `m3/game`, base `5fd76a0`. **Autore:** Claude. **Revisore:** da indicare, a M3.4 finita.
 - **Decisioni:** D-M3-02, 05, 07, 10, 11; ADR-0011 P-03, P-04, P-10. Nessun valore qui è `validated`.
-- **Stato:** fatti i passi 1 (coordinatore) e 2 (jukebox col generatore vero), visti e ascoltati dal titolare: risultato buono (S-M3-01). Fatti il passo 3 (gioco), provato dal titolare con tastiera e pad, e il passo 4 (catture e prova di giocabilità, chiusa fino a M3.5). Pronto per la revisione.
+- **Stato:** fatti i passi 1 (coordinatore) e 2 (jukebox col generatore vero), visti e ascoltati dal titolare: risultato buono (S-M3-01). Fatti il passo 3 (gioco), provato dal titolare con tastiera e pad, e il passo 4 (catture e prova di giocabilità, chiusa fino a M3.5). Revisione incrociata chiusa al giro 2 con OK (§3.4).
 
 ## 1. Cosa è cambiato
 
@@ -166,6 +166,12 @@ Gemini su `bd5519d`: **NON OK**, quattro difetti. Ognuno verificato nel codice.
 Osservazioni: 1 (frase superata), 2 (`dash_ready` nel primo tick del dash), 3 (limite dei lampi in 16:9), 5 (opzioni sconosciute o in più) e 8 (testo della skill) **accolte**. 4: **accolta**; dopo la fine di una partita interrotta il Seme sta fermo e le immagini mostrano la partita. 6: **accolta**, 0 allocazioni nei tick di slot, preteso in Release (in Debug se ne contano 13, soglia 16), e anello intero al tick giusto; la soglia sulle frasi resta 64, da stringere con SEM-49. 7: **rinviata** a M4, SEM-55.
 
 **Suite dopo le correzioni** (nessun avviso): Release headless 534 su 534; Debug headless 533 su 534, l'unico caduto era la soglia nuova sulle allocazioni, troppo stretta per Debug: corretta e ripetuto quel test, passa in Release e Debug; scheda grafica 20 su 20; `device` e `perf` 11 su 11. Le partite scritte prima delle correzioni si rileggono identiche (10 su 10).
+
+### 3.4 Revisione, giro 2
+
+Gemini su `caf7a0a` (codice di `81b81c8`), 2026-12-22: **OK**, zero difetti aperti, tutti i 13 punti PASS. Ha rifatto Release headless 534 su 534 e scheda grafica 20 su 20, e confermato che la frase citata nel giro 1 per DIF-M34-03 non è nella proposta. Non ha rifatto Debug, `device` e `perf`, e non ha provato a togliere le correzioni una per volta.
+
+Una osservazione non bloccante: la rilettura ignora i campi sconosciuti e non controlla `difficulty_policy`. Verificata: oggi quel campo è solo un'etichetta e non cambia la partita. **Rinviata** a M4, dentro SEM-55.
 
 ## 4. Sincronia fra immagini e musica
 
