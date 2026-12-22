@@ -141,3 +141,52 @@ Osservazioni non bloccanti del Giro 1:
 ### Formato della risposta
 
 Stesso formato del Giro 1: verdetto (`OK` o `NON OK`), eventuali difetti residui o nuovi (`DIF-M33-NN`, gravità, `file:riga`, prova, correzione proposta), eventuali osservazioni non bloccanti, e riferimento **`file:riga`** dopo rilettura per ogni affermazione anche positiva. Dichiara esplicitamente cosa hai eseguito (build, test, mutazioni o sola lettura).
+
+---
+
+## Giro 3
+
+Continui la revisione incrociata indipendente (sola lettura: **non modificare alcun file**) di **M3.3 (`m3/generator`)** dopo il verdetto **NON OK** del Giro 2.
+
+### Coordinate Git
+
+- **Worktree da leggere:** `c:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music`
+- **Branch:** `m3/generator`
+- **Diff del solo Giro 3:** `git diff 1d9acb8...cf1a3a4` (oppure `git diff 747d31b...cf1a3a4` per i soli test e appunti, `git diff 1d9acb8...m3/generator` includendo questo prompt)
+- **Diff completo rispetto alla base `main`:** `git diff 40940e2...m3/generator`
+- **Commit delle correzioni del Giro 3:** `cf1a3a4` (`M3.3 Giro 3: close DIF-M33-02 residual, DIF-M33-07, and review obs 1/3 (Release/Debug 503/503, 0 warnings)`)
+- **File modificati nel Giro 3:** **solo** `tests/unit/test_candidate_generator.cpp` e `docs/m3/generator.md`. **Nessuna modifica a `engine/`** rispetto a `1d9acb8`.
+
+### Esito di ogni difetto e osservazione del Giro 2
+
+| ID | Gravità | Esito autore | Cosa abbiamo cambiato e cosa ricontrollare |
+|---|---|---|---|
+| **DIF-M33-02 (residuo)** | LOW | **confermato e corretto** | Inserito uno slot intermedio `CartesianCrossfire` (sezione `1`, solo `Trama` attiva) fra apertura A e ritorno in entrambi i casi (a) e (b): (a) `rad_noxf` (`transforms: []`) + `cross` -> ritorno `PauseReason::None`, `!themeRecalled`, `recallSkipped` (uccide rimozione di `candidate_generator.cpp:653`); (b) `rad_mir` asimmetrico (`cx=0.25, cy=0.35, arms=3`, solo `mirror`) + `cross` su `40` seed (`100..139`) -> verifica `dRecall.candidateIndex == expectedCandIdx`, geometria distinta e `REQUIRE(sawRawCollision)` sul draw grezzo di `mirror` (uccide rimozione di `candidate_generator.cpp:530-548`). |
+| **DIF-M33-07** | LOW | **confermato e corretto** | Aggiunto test dedicato con 2 definizioni distinguibili della stessa famiglia (`"a.rad"` e `"b.rad"`, parametri fissi, `transforms: []`) su `20` seed (`100..119`): verifica `candidatesBuilt == 16`, `patternId == ((candidateIndex % 2 == 0) ? "a.rad" : "b.rad")`, `sawA` e `sawB` (uccide sostituzione `list[round % list.size()]` -> `list[0]` a `candidate_generator.cpp:401`). |
+
+Osservazioni non bloccanti del Giro 2:
+- **Obs 1 (4 mutazioni sopravvissute):** aggiunti test mirati per tutte e 4: (1) bonus `Spostato` su `RadialPulse` (`490` vs `610`); (2) `recallSkipped` quando tutti i ruoli tacciono (`{0,0,0,0}`, `NoCandidate`); (3) `recallSkipped` quando l'anti-ripetizione è rilassata su slot di recall; (4) limite di `1` pausa pre-finale in A′ (dopo `MusicalRest` a frase `7` slot `1` e `7` slot attivi consecutivi con `totalSlots = 40`, frase `11` slot `1` resta `PauseReason::None`).
+- **Obs 2 (7 seed su 1 500 con ritorno identico a vista: `377, 475, 501, 851, 942, 1123, 1408`, 0 su `100..199`):** registrata in `docs/m3/generator.md` §9 per osservarla nel jukebox di M3.4.
+- **Obs 3 (blocco tautologico `volatile sink`):** rimosso da `tests/unit/test_candidate_generator.cpp` e aggiornata la riga `NT-14` in `docs/m3/generator.md` §4 (restano il determinismo bit-esatto e l'oracolo diretto `Director`/`Pattern`).
+
+### Evidenze prodotte dopo il Giro 3
+
+- **Release headless (`-WarningsAsErrors`):** `503/503` test passati (100 %), **0 warning**, `54.96 s` (`[generator]`: **13** test case, **`43 805`** asserzioni, `2.18 sec*proc`).
+- **Debug headless (`-WarningsAsErrors`):** `503/503` test passati (100 %), **0 warning**, `524.12 s` (`[generator]`: **13** test case, `6.61 sec*proc`).
+- **Tabella `100..199` in `docs/m3/generator.md`:** codice `engine/` invariato rispetto a `1d9acb8` (`0` discrepanze su `100` righe × `13` colonne).
+
+### Cosa NON aprire e cosa NON fare
+
+- **Non aprire mai** `CHIAVE_*`, `NON_APRIRE`, `artifacts/sealed`.
+- **Non usare i seed `1`, `2`, `3`** (solo seed da `100` in su).
+- **Non modificare file del repository** e non eseguire commit/push.
+
+### Cosa ricontrollare nel Giro 3
+
+1. Rilanciare le mutazioni sopravvissute al Giro 2 (`candidate_generator.cpp:530-548`, `:653`, `:401`, `:145`, `:391`, `:646`, `:340-342`) e verificare che siano tutte fermate.
+2. Confermare che `engine/` non ha modifiche rispetto a `1d9acb8` e che nessun file vietato è stato toccato (`git diff --stat 40940e2...m3/generator`).
+3. Confermare la coerenza di `docs/m3/generator.md` (§3, §4, §8, §9).
+
+### Formato della risposta
+
+Stesso formato dei giri precedenti: verdetto (`OK` o `NON OK`), eventuali difetti residui o nuovi (`DIF-M33-NN`, gravità, `file:riga`, prova, correzione proposta), eventuali osservazioni non bloccanti, e riferimento **`file:riga`** dopo rilettura per ogni affermazione anche positiva. Dichiara esplicitamente cosa hai eseguito (build, test, mutazioni o sola lettura).
