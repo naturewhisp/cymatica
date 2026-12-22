@@ -173,6 +173,26 @@ Gemini su `caf7a0a` (codice di `81b81c8`), 2026-12-22: **OK**, zero difetti aper
 
 Una osservazione non bloccante: la rilettura ignora i campi sconosciuti e non controlla `difficulty_policy`. Verificata: oggi quel campo è solo un'etichetta e non cambia la partita. **Rinviata** a M4, dentro SEM-55.
 
+### 3.5 Analisi dei video (Gemini Carbon) e verifiche
+
+Due partite sul seed 100 riprese con OBS, §7. Carbon non sapeva quale fosse simulata. Il titolare concorda con l'analisi. Audio: nessun click, buco o distorsione. Nessun difetto di M3.4; ogni punto ha una destinazione.
+
+| Cosa vede Carbon | Verifica di Claude | Destinazione |
+|---|---|---|
+| Colpo poco evidente, Seme che si perde sopra le forme piene | Il Seme è disegnato sopra, non sotto: è un problema di contrasto e durata. M3 chiede solo l'anello spezzato (D-M3-10), che c'è | SEM-56, SEM-54 |
+| Chiusura senza varco, terzo anello di `ring.pulse` | **Vera senza dash, falsa col dash**: sotto | SEM-02 |
+| Fotogrammi doppi, fino a 113 in un video | **Non vengono dal gioco**: rifatta la ripresa annotando ogni immagine, il gioco ne ha disegnate 4080 tutte diverse, a passo regolare; nel video ci sono ripetizioni, in punti che cambiano da una ripresa all'altra | nessuna: limite della ripresa |
+| Arena vuota nel finale e in due pause; barre ferme | Scelte note | SEM-51, SEM-37, SEM-50 |
+
+**Si può sempre uscire?** Programma usa e getta, fuori dal repository: griglia di 2 u, tutte le minacce del livello, collisioni del gioco, ricerca all'indietro dalla fine. Le velocità in diagonale sono arrotondate per difetto, quindi «chiuso» può arrivare un po' presto.
+
+- **Senza dash:** nei seed 100–109 esiste ogni volta un percorso intero con zero colpi, ricontrollato mossa per mossa. Il dash non è mai obbligatorio, se ci si muove in tempo.
+- **La chiusura del seed 100:** quattro anelli da un centro spostato, uno ogni 0,8 s, che si allargano veloci quanto il Seme (2 u per tick), col varco che gira di un quarto. A 34,8 s chi va a piedi è già perso nel 91 % dei posti liberi. Il titolare era chiuso, a piedi, da 33,7 a 38,0 s: da prima che comparisse il primo preavviso (34,02 s).
+- **Col dash pronto:** nel seed 100 nessun posto libero è mai perso, in nessun istante. Col dash appena usato lo è al massimo il 14 %. Nella partita del titolare è successo per l'1,7 % del tempo: è il caso che S-M3-06 chiede di escludere.
+- **Per M4:** seed 100, tick 4040–4580, è un caso di prova già pronto.
+
+**Limiti:** il dash è stato provato solo sul seed 100; esistere non vuol dire essere trovabile da una persona. I seed 1–3 non sono stati toccati.
+
 ## 4. Sincronia fra immagini e musica
 
 Il titolare trova che all'inizio le ondate coincidono con parti riconoscibili della musica, e che nel finale questo un po' si perde. Misura sul piano, seed 100–199, `structural` (programma usa e getta; un'ondata «cade» su una nota se sono nello stesso tick):
@@ -239,7 +259,7 @@ OBS non pesa sul jukebox.
 
 OBS non pesa nemmeno sul gioco: nella prova di M3.5 si può usare.
 
-**Video per Gemini** (2026-12-22), in `C:\Users\dendo\Videos\CYMATICA\per_gemini_m3_4\`, fuori dal repository: una partita simulata e una del titolare riletta con `--replay`, più le domande. Quale sia quale non è scritto nella cartella. Serve a trovare indizi prima di M3.5, non a giudicare la giocabilità. OBS aggancia l'audio con circa 1–2 s di ritardo: per non perdere l'inizio serve un'altra ripresa.
+**Video per Gemini** (2026-12-22), in `C:\Users\dendo\Videos\CYMATICA\per_gemini_m3_4\`, fuori dal repository: una partita simulata e una del titolare riletta con `--replay`, più le domande. Quale sia quale non è scritto nella cartella. Serve a trovare indizi prima di M3.5, non a giudicare la giocabilità. Esito in §3.5. OBS ripete anche qualche fotogramma, che il gioco non ha ripetuto. OBS aggancia l'audio con circa 1–2 s di ritardo: per non perdere l'inizio serve un'altra ripresa.
 
 ## 8. Note tecniche
 

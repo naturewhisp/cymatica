@@ -14,7 +14,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | ID | Oggi, in M3 | Da riaprire | Origine | Esito |
 |---|---|---|---|---|
 | SEM-01 | I muri non si attraversano mai col dash | Muri attraversabili («cambiare fase», DESIGN §6.2)? Con quale segno? | D-M3-05 | aperta |
-| SEM-02 | Il dash non è mai obbligatorio | Da quale difficoltà lo diventa? (open question 7) | D-M3-05 | aperta |
+| SEM-02 | Il dash non è mai obbligatorio | Da quale difficoltà lo diventa? (open question 7). Indicazione del titolare (S-M3-06): una chiusura che si supera solo col dash non è vietata, può entrare alle difficoltà più alte; il validatore deve garantire che si possa sempre superare e che la successiva non arrivi prima che il dash sia di nuovo pronto | D-M3-05 | aperta |
 | SEM-03 | Il dash da fermo va nell'ultima direzione | Serve un segno della direzione sul Seme? | D-M3-05 | aperta |
 | SEM-04 | La pressione durante la ricarica si perde | Una memoria breve? Di quanti millisecondi? | D-M3-05 | aperta |
 | SEM-05 | Solo pressione breve, distanza fissa | Anteprima e distanza variabile, anche col mouse: in M4 o in M5? | D-M3-05 | aperta |
@@ -32,7 +32,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-30 | Ricarica contata dalla partenza del dash; contro un muro il Seme resta invulnerabile per tutti i 6 tick | Vanno bene per il validatore e per chi gioca? | D-M3-02 | aperta |
 | SEM-33 | Un solo pattern attivo per slot di 2 battute, senza sovrapporre due famiglie | Due pattern di ruoli diversi insieme (DESIGN §14.4), certificati dal validatore | D-M3-04 | aperta |
 | SEM-34 | Tempi di gioco limitati a 40–300 BPM e margine operativo fisso di 200 ms sul thread coordinatore | Ricalibrare margine e anticipo col costo reale del validatore (open question 5) | D-M3-07 | aperta |
-| SEM-40 | I livelli non hanno muri: esistono solo nei test | Muri nei livelli: chi li mette, dove, e se le minacce li attraversano | D-M3-04, D-M3-05 | aperta |
+| SEM-40 | I livelli non hanno muri: esistono solo nei test | Muri nei livelli: chi li mette, dove, e se le minacce li attraversano. I muri tolgono spazio di fuga: le chiusure di SEM-02 si ricontrollano con i muri. Il titolare si chiede anche se la loro assenza renda i colpi meno evidenti: da guardare insieme a SEM-56 | D-M3-04, D-M3-05 | aperta |
 | SEM-43 | `min_safe_area` (specifica §11.1) non è nello schema dei pattern | Rimetterlo, quando il validatore lo può misurare | M3.2c | aperta |
 | SEM-44 | In `NodalCorridor` il centro della piastra è sempre libero | Un giocatore fermo lì non rischia mai con questa famiglia: va bene? | M3.2c | aperta |
 | SEM-45 | Molte barre di `NodalCorridor` stanno lungo il bordo | Quanto contano davvero per chi gioca | M3.2c | aperta |
@@ -58,6 +58,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-52 | Dopo una sospensione tecnica (almeno 16 tick persi in un'immagine) il gioco rilascia i comandi, esegue subito tutti i tick e continua; la partita è segnata come disturbata e nella prova si ripete. Le minacce possono colpire nei tick recuperati, che nessuno ha visto | Fermare il gioco e riprendere con un preavviso, come chiede la specifica §20.3 | M3.4 | aperta |
 | SEM-53 | Se la finestra perde il focus i comandi si rilasciano ma il livello va avanti | Pausa automatica alla perdita del focus | M3.4 | aperta |
 | SEM-54 | Il gioco non ha effetti sonori: dash, colpo e dash non pronto si vedono soltanto (anello del Seme). Si sente solo la musica | Suono immediato del dash, poi eventuale risoluzione a tempo (DESIGN §16.3); suono del colpo, distinguibile dalla musica ma intonato (§16.5); segnale per il dash premuto durante la ricarica; volume separato (§19) | M3.4, domanda del titolare 2026-12-22 | aperta |
+| SEM-56 | Il colpo si vede solo dall'anello del Seme spezzato per 0,25 s. L'anello ha una luminosità vicina a quella delle forme piene (L* 70–74 contro 66–70 del bordo e 84 del nucleo) e lo stacco scuro attorno al Seme copre solo lo sfondo: sopra un anello o una barra pieni, Seme e colpo si notano poco. Durante la ricarica l'anello è scuro | Rendere evidente il colpo e staccare il Seme anche dalle forme piene, senza nascondere l'istante dopo (DESIGN §13.6, §14.5); ricarica leggibile senza guardare il Seme. Insieme ai suoni di SEM-54 | S-M3-05, M3.4 | aperta |
 
 ## M6 — quando il gioco si adatta
 
