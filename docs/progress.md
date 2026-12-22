@@ -11,7 +11,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 
 | Campo | Valore |
 |---|---|
-| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, sotto-fase **M3.2** dal 2026-12-10; M3.0 e M3.1 chiuse (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md); poi M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
+| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, M3.0–M3.4 integrate su `main` (M3.4 il 2026-12-22); resta **M3.5**, il gate (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md); poi M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
@@ -20,7 +20,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
 | Target prodotti | `cymatica_audio` (static lib), `cymatica_audio_diag` (static lib, solo diagnostica: cattura loopback di `device_probe_v1`), `cymatica_core` (static lib), `cymatica_replay` (static lib), `cymatica_cacp` (static lib), `cymatica_game` (app), `cymatica_tests` (test runner) |
-| Ultimo aggiornamento | 2026-12-22: M3.2b (pool e coda) integrata su `main` con la PR 6: i cinque lavori di M3.2 sono tutti su `main`. 2026-12-21: M3.2a (giocatore) integrata su `main` con la PR 5. 2026-12-16: M3.2d (grafica) e M3.2e (musica) integrate su `main` con le PR 4 e 3. 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
+| Ultimo aggiornamento | 2026-12-22: M3.4 (livello giocabile) integrata su `main` con la PR 9, dopo jukebox (PR 7) e M3.3 (PR 8). 2026-12-22: M3.2b (pool e coda) integrata su `main` con la PR 6: i cinque lavori di M3.2 sono tutti su `main`. 2026-12-21: M3.2a (giocatore) integrata su `main` con la PR 5. 2026-12-16: M3.2d (grafica) e M3.2e (musica) integrate su `main` con le PR 4 e 3. 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
 
 ## Punto di ripartenza (2026-12-09)
 
@@ -48,7 +48,7 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); CI ordinaria verde su `60070a1` |
 | 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le cartelle delle piste sono pronte ([messaggi d'avvio](M3_2_Start_Prompts.md)). Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 | 8 | M3.2, cinque lavori | Claude e Gemini, ciascuno rivede l'altro | **su `main`:** M3.2c (PR 2), M3.2e (PR 3), M3.2d (PR 4), M3.2a (PR 5), M3.2b (PR 6). **Tutti integrati** il 2026-12-22 |
-| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | **jukebox, primo tempo, su `main`** (PR 7) il 2026-12-22; **M3.3 su `main`** (PR 8) il 2026-12-22; **M3.4 può partire** |
+| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | **jukebox, primo tempo, su `main`** (PR 7) il 2026-12-22; **M3.3 su `main`** (PR 8) il 2026-12-22; **M3.4 su `main`** (PR 9) il 2026-12-22; **resta M3.5, il gate** |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4954,3 +4954,15 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Prossimo:** M3.4, il livello giocabile in `cymatica_game`.
 
 **M3.4, un lavoro solo (titolare, 2026-12-22).** Claude scrive (`m3/game`), Gemini rivede, una revisione alla fine. Scartata la divisione in due lavori con il salvataggio della partita a Gemini. Resta una pausa a metà, dopo il jukebox con il generatore vero, perché il titolare lo guardi prima che arrivi il giocatore ([messaggio d'avvio](M3_2_Start_Prompts.md)).
+
+**M3.4 su `main` (2026-12-22).** Il livello giocabile, scritto da Claude: coordinatore unico per gioco, jukebox, catture e test; jukebox col generatore vero; gioco con Seme, dash, colpi e pausa; partita salvata e riletta identica; catture `play_v1`; procedura della prova D-M3-10 ([appunti](m3/game.md)).
+- **Revisione di Gemini:** **OK al giro 2**; `DIF-M34-01..04` chiusi ([prompt](m3/M3.4_Review_Prompt.md)). Dopo il commit rivisto (`caf7a0a`) sono cambiati solo documenti.
+- **Titolare:** jukebox visto e ascoltato, risultato buono (S-M3-01). Tre partite intere, tastiera, pausa e pad funzionano; la velocità con la levetta è piaciuta (S-M3-03). Suggerimenti S-M3-01..07 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
+- **Integrazione:** nessun riallineamento, il branch partiva da `5fd76a0`. PR [naturewhisp/cymatica#9](https://github.com/naturewhisp/cymatica/pull/9) su `1e62687`: [Windows CI 51189795205](https://github.com/naturewhisp/cymatica/actions/runs/51189795205), `success`: Release 534/534, Debug rapida 515/515. Unita su via libera del titolare: merge `f2781bf`.
+- **Dopo l'unione, su `main`:** albero `ffba07b`, uguale a quello provato dalla CI, quindi niente Debug locale (AGENTS §6.3). Release da zero con `-WarningsAsErrors`: 534/534, zero warning; `[gpu]` 20/20; `device` e `perf` 18/18 (filtro `device|perf`).
+- **Regola chiarita dal titolare, prima di aprire la prova:** è «senza uscita» solo il momento da cui non si esce nemmeno col dash pronto ([protocollo](M3_0_Decisions_Proposal.md) §5). La revisione finale di M3.5 la rilegge (NT-37).
+- **Note tecniche:** chiuse NT-02, 03, 10, 16, 17, 18, 20, 22, 25, 28..35; NT-11 misurata, giudizio a M7. Nuove per M3.5: NT-36 e NT-37. Restano aperte anche NT-12 e NT-27.
+- **Da conservare, non versionato:** `artifacts/m3_4_vie_di_uscita/`, il programma che calcola le vie d'uscita, copiato nel checkout principale (NT-36).
+- **Semplificazioni:** nuove `SEM-49..56`.
+- **Non misurato:** ritardo fra schermo e altoparlanti (M5, SEM-20), lampi rossi. I seed `1`, `2` e `3` non sono stati generati; la prova è chiusa.
+- **Prossimo:** M3.5, il gate.

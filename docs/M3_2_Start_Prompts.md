@@ -11,7 +11,7 @@ Una chat nuova per lavoro, aperta **dentro la cartella di chi lo scrive** (D-M3-
 | Nucleo, M3.2a | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/player` | Gemini | Claude | su `main` |
 | **Generatore, M3.3** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/generator` | Gemini | Claude | su `main` |
 | **Jukebox, primo tempo** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/jukebox` | Claude | Gemini | su `main` |
-| **Livello giocabile, M3.4** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/game` | Claude | Gemini | da avviare |
+| **Livello giocabile, M3.4** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/game` | Claude | Gemini | su `main` |
 
 M3.4 è un lavoro solo (titolare, 2026-12-22) e, finché è aperto, è l'unico. I nomi delle cartelle ricordano le piste di prima: `m3-core` è la cartella di Claude, `m3-music` quella di Gemini, `m3-visual` quella in più, libera. Si rinominano all'ingresso di M4.
 
