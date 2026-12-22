@@ -45,7 +45,6 @@ struct HistoryEntry {
 struct SectionAnchor {
     bool valid{false};
     PatternFamily family{PatternFamily::RadialPulse};
-    std::string patternId;
     TransformSignature transformSig{};
     core::ChladniFigure figure{};
 };
@@ -347,6 +346,13 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
         return self.makePause(slotDecisionId, music.globalPhraseIndex, slot, PauseReason::PressureLimit, out);
     }
 
+    const bool isRecallRequested = (self.config.mapping == MappingMode::Structural &&
+                                    music.motifOrigin == core::PhraseMotifOrigin::RecallSectionOpening && slot == 0U);
+    const bool hasRecallAnchor = isRecallRequested && music.recallSectionIndex < self.state.sectionAnchors.size() &&
+                                 self.state.sectionAnchors[music.recallSectionIndex].valid;
+    const SectionAnchor* recallAnchor =
+        hasRecallAnchor ? &self.state.sectionAnchors[music.recallSectionIndex] : nullptr;
+
     // Compute slot sixteenth boundaries.
     const std::uint32_t firstBar = slot * music.barsPerSlot;
     const std::uint32_t endBar = std::min<std::uint32_t>(firstBar + music.barsPerSlot,
@@ -363,7 +369,10 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
     const std::uint32_t anchorSixteenth =
         isIntroSlot ? (slotStartSixteenth + music.sixteenthsPerBar[0]) : slotStartSixteenth;
     if (anchorSixteenth > slotEndSixteenth) {
-        return self.makePause(slotDecisionId, music.globalPhraseIndex, slot, PauseReason::NoCandidate, out);
+        SlotDecision pause =
+            self.makePause(slotDecisionId, music.globalPhraseIndex, slot, PauseReason::NoCandidate, out);
+        pause.recallSkipped = isRecallRequested;
+        return pause;
     }
     const std::uint64_t lastEndFrame = (self.config.endOfFormFrame > 0U) ? self.config.endOfFormFrame : music.endFrame;
 
@@ -377,7 +386,10 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
         }
     }
     if (eligibleCount == 0U) {
-        return self.makePause(slotDecisionId, music.globalPhraseIndex, slot, PauseReason::NoCandidate, out);
+        SlotDecision pause =
+            self.makePause(slotDecisionId, music.globalPhraseIndex, slot, PauseReason::NoCandidate, out);
+        pause.recallSkipped = isRecallRequested;
+        return pause;
     }
 
     // Round-robin candidate selection up to kMaxPatternCandidatesPerSlot.
@@ -389,13 +401,6 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
             candDefs[candCount++] = list[round % list.size()];
         }
     }
-
-    const bool hasRecallAnchor = self.config.mapping == MappingMode::Structural &&
-                                 music.motifOrigin == core::PhraseMotifOrigin::RecallSectionOpening && slot == 0U &&
-                                 music.recallSectionIndex < self.state.sectionAnchors.size() &&
-                                 self.state.sectionAnchors[music.recallSectionIndex].valid;
-    const SectionAnchor* recallAnchor =
-        hasRecallAnchor ? &self.state.sectionAnchors[music.recallSectionIndex] : nullptr;
 
     const core::PhraseMusicContext* emitterMusic = &music;
     if (self.config.mapping == MappingMode::BeatOnly) {
@@ -427,10 +432,13 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
                     (static_cast<std::uint64_t>(tension) * static_cast<std::uint64_t>(maxStep) + 500ULL) / 1000ULL;
                 steps[p] = static_cast<std::uint32_t>(std::min<std::uint64_t>(scaled, maxStep));
             } else {
-                steps[p] = (maxStep == 0U) ? 0U
-                                           : static_cast<std::uint32_t>(self.drawPatternRange(
-                                                 candDecisionId, static_cast<std::uint32_t>(p), 0,
-                                                 static_cast<std::int32_t>(maxStep + 1U)));
+                // Catalog enforces kMaxSteps = 1000 (pattern_catalog.cpp:35, 323); clamp defensively for
+                // manually constructed PatternDefinition objects so safeMaxStep + 1U never overflows int32_t.
+                const std::uint32_t safeMaxStep = std::min<std::uint32_t>(maxStep, 1'000'000U);
+                steps[p] = (safeMaxStep == 0U) ? 0U
+                                               : static_cast<std::uint32_t>(self.drawPatternRange(
+                                                     candDecisionId, static_cast<std::uint32_t>(p), 0,
+                                                     static_cast<std::int32_t>(safeMaxStep + 1U)));
             }
         }
 
@@ -585,6 +593,7 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
             self.makePause(slotDecisionId, music.globalPhraseIndex, slot, PauseReason::NoCandidate, out);
         pause.candidatesBuilt = static_cast<std::uint32_t>(candCount);
         pause.candidatesValid = 0U;
+        pause.recallSkipped = isRecallRequested;
         return pause;
     }
 
@@ -625,6 +634,7 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
             pause.candidatesBuilt = static_cast<std::uint32_t>(candCount);
             pause.candidatesValid = static_cast<std::uint32_t>(validCount);
             pause.antiRepeatRelaxed = true;
+            pause.recallSkipped = isRecallRequested;
             return pause;
         }
     }
@@ -632,8 +642,8 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
     // Step 3: Theme recall (Structural only, recall slot only).
     bool themeRecalled = false;
     bool recallSkipped = false;
-    if (recallAnchor != nullptr) {
-        if (antiRepeatRelaxed) {
+    if (isRecallRequested) {
+        if (recallAnchor == nullptr || antiRepeatRelaxed) {
             recallSkipped = true;
         } else {
             std::array<std::size_t, kMaxPatternCandidatesPerSlot> recalled{};
@@ -710,7 +720,7 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
         pause.candidatesBuilt = static_cast<std::uint32_t>(candCount);
         pause.candidatesValid = static_cast<std::uint32_t>(validCount);
         pause.antiRepeatRelaxed = antiRepeatRelaxed;
-        pause.recallSkipped = recallSkipped;
+        pause.recallSkipped = isRecallRequested;
         return pause;
     }
 
@@ -722,7 +732,6 @@ SlotDecision CandidateGenerator::generateSlot(const core::PhraseMusicContext& mu
         self.state.sectionAnchors[music.sectionIndex] = SectionAnchor{
             .valid = true,
             .family = winner.def->family,
-            .patternId = winner.def->id,
             .transformSig = winner.transformSig,
             .figure = out.figure,
         };

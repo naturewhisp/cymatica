@@ -41,6 +41,6 @@ struct LevelValidityReport {
 
 [[nodiscard]] LevelValidityReport validateGeneratedLevel(std::span<const SlotDecision> decisions,
                                                          std::span<const core::OccupancyInterval> intervals,
-                                                         std::uint64_t totalTicks, std::uint32_t wallCount = 0);
+                                                         std::uint64_t totalTicks, std::uint32_t wallCount);
 
 } // namespace cymatica::generation
