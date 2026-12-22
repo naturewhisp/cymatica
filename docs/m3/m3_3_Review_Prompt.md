@@ -82,3 +82,62 @@ Stai facendo la revisione incrociata indipendente (sola lettura: **non modificar
 - **Osservazioni non bloccanti** (se presenti), numerate, con `file:riga`.
 - **Verifica per voce della checklist:** cita **sempre `file:riga`** dopo aver riletto il file, anche per ogni affermazione positiva.
 - Dichiara esplicitamente se hai compilato/eseguito i test o se hai svolto sola lettura statica.
+
+---
+
+## Giro 2
+
+Continui la revisione incrociata indipendente (sola lettura: **non modificare alcun file**) di **M3.3 (`m3/generator`)** dopo il verdetto **NON OK** del Giro 1.
+
+### Coordinate Git
+
+- **Worktree da leggere:** `c:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music`
+- **Branch:** `m3/generator`
+- **Diff del solo Giro 2:** `git diff 21f4819...1d9acb8` (oppure `git diff 21f4819...m3/generator` per includere anche questo aggiornamento del prompt)
+- **Diff completo rispetto alla base `main`:** `git diff 40940e2...m3/generator`
+- **Commit delle correzioni del Giro 2:** `1d9acb8` (`M3.3 Giro 2: close DIF-M33-01..06 and review observations 1-3 (Release/Debug 501/501, 0 warnings)`)
+- **File modificati nel Giro 2:**
+  - `engine/generation/candidate_generator.cpp`
+  - `engine/generation/level_validator.h`
+  - `tests/unit/test_candidate_generator.cpp`
+  - `docs/m3/generator.md`
+
+### Esito di ogni difetto e osservazione del Giro 1
+
+| ID | Gravità | Esito autore | Cosa abbiamo cambiato e cosa ricontrollare |
+|---|---|---|---|
+| **DIF-M33-01** | MED | **confermato e corretto** | In `NT-15` controllato esplicitamente `activationFrame` in `[bar1Start, bar2Start)` (`gridSixteenthFrames[32]`..`[48]`). Aggiunto test dedicato sulle 16 chiavi distinte (`candidateDecisionSlot`) con verifica contro l'oracolo indipendente `StreamId::Pattern` e `StreamId::Director` (`sawDiffFromCand0` richiesto). |
+| **DIF-M33-02** | MED | **confermato e corretto** | In `NT-15` asserzioni dirette su slot `14` (frase `7`, slot `0`): attivo, `themeRecalled == true`, `recallSkipped == false`, stessa famiglia di apertura A (`totalThemeRecalled == 100`, `totalRecallSkipped == 0`). Aggiunto `TEST_CASE` falsificabile per tutte e 9 le regole musicali (recall batte punteggio, trasformazione distinta a/b, `(n, m)` `NodalCorridor` preservati su seed `100..119`, tensione `followsTension`, shift del `Pulso` in `Structural`, specchio del contorno su `RotatingArc`, maschera azzerata in `BeatOnly`, punteggi esatti `+250 / -450 / -200 / reset sezione`). |
+| **DIF-M33-03** | MED | **confermato e corretto** | Coperto insieme a `DIF-M33-01` con oracolo diretto su `StreamId::Director` (`candidateIndex`) e `StreamId::Pattern` (`motion.x`, tolleranza `1e-2f`) su seed `100..109`. |
+| **DIF-M33-04** | LOW | **confermato e corretto** | Rimosso il default `= 0` da `wallCount` in `engine/generation/level_validator.h` (parametro obbligatorio). In `NT-15` verificato che ogni `PlannedHazard` usi solo `Disc`, `Bar`, `Ring` o `Arc`. Esito `NT-20` in `docs/m3/generator.md` aggiornato a `Passata (parte M3.3)` con nota che il conteggio reale dei muri del livello assemblato spetta a M3.4. |
+| **DIF-M33-05** | LOW | **confermato e corretto** | In `engine/generation/candidate_generator.cpp` separato `isRecallRequested` da `recallAnchor`; propagato `pause.recallSkipped = isRecallRequested` su tutte e 5 le uscite `PauseReason::NoCandidate` dopo Regola 1/2 e gestito `recallAnchor == nullptr || antiRepeatRelaxed` nel Passo 3. Aggiunti test per tutti e 3 i casi (frase `0` in fallback, esaurimento Passo 1 con `occupied` saturo, esaurimento Passo 2b con `exactRepeat`). |
+| **DIF-M33-06** | LOW | **confermato e corretto** | Aggiunto test sui limiti simultanei in `CandidateGenerator` isolati dallo spawn limit: dischi `252 + 4 = 256` accettato / `253 + 4 = 257` rifiutato; forme estese `62 + 2 = 64` accettato / `63 + 2 = 65` rifiutato. |
+
+Osservazioni non bloccanti del Giro 1:
+- **Obs 1 (`SectionAnchor::patternId` mai letto):** rimosso il campo morto in `candidate_generator.cpp`; resta la nota per il jukebox di M3.4.
+- **Obs 2 (`NT-26` dipendente dal seed):** accolta in `tests/unit/test_candidate_generator.cpp` usando `RadialPulse` fisso (`arms = 8`, `waves = 1`, `spawnsOnTarget == 8` indipendente dal seed).
+- **Obs 3 (`maxStep + 1U`):** aggiunto commento che richiama `kMaxSteps = 1000` (`pattern_catalog.cpp:35, 323`) e clamp difensivo `safeMaxStep = std::min<std::uint32_t>(maxStep, 1'000'000U)`.
+- **Obs 4 (`deferred_decisions.md`):** da portare all'integrazione su `main` (file fuori perimetro di questo branch).
+
+### Evidenze prodotte dopo il Giro 2
+
+- **Release headless (`-WarningsAsErrors`):** `501/501` test passati (100 %), **0 warning**, `62.13 s` (`[generator]`: 11 test case, `43 315` asserzioni, `2.44 sec*proc`).
+- **Debug headless (`-WarningsAsErrors`):** `501/501` test passati (100 %), **0 warning**, `432.18 s` (`[generator]`: 11 test case, `5.64 sec*proc`).
+- **Tabella `100..199` in `docs/m3/generator.md`:** `0` discrepanze su `100` righe × `13` colonne rispetto al CSV rigenerato in Release.
+
+### Cosa NON aprire e cosa NON fare
+
+- **Non aprire mai** `CHIAVE_*`, `NON_APRIRE`, `artifacts/sealed`.
+- **Non usare i seed `1`, `2`, `3`** (solo seed da `100` in su).
+- **Non modificare file del repository** e non eseguire commit/push.
+
+### Cosa ricontrollare nel Giro 2
+
+1. Che ciascuno dei 6 difetti `DIF-M33-01..06` sia realmente chiuso (incluse le stesse mutazioni del Giro 1 e la verifica che nessuna mutazione sopravviva più).
+2. Che `Obs 1..3` siano applicate correttamente senza regressioni.
+3. Che gli esiti in `docs/m3/generator.md` (§3, §4, §6, §8) coincidano con codice, test e numeri di build.
+4. Che nessun file vietato sia stato toccato (`git diff --stat 40940e2...m3/generator`).
+
+### Formato della risposta
+
+Stesso formato del Giro 1: verdetto (`OK` o `NON OK`), eventuali difetti residui o nuovi (`DIF-M33-NN`, gravità, `file:riga`, prova, correzione proposta), eventuali osservazioni non bloccanti, e riferimento **`file:riga`** dopo rilettura per ogni affermazione anche positiva. Dichiara esplicitamente cosa hai eseguito (build, test, mutazioni o sola lettura).
