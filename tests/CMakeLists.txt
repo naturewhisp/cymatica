@@ -58,6 +58,7 @@ add_executable(cymatica_tests
     unit/test_hazard_pool.cpp
     unit/test_plan_scheduler.cpp
     unit/test_jukebox.cpp
+    unit/test_level_session.cpp
     unit/test_candidate_generator.cpp
 )
 
@@ -71,6 +72,7 @@ target_link_libraries(cymatica_tests
         cymatica_generation
         cymatica_graphics
         cymatica_replay
+        cymatica_session
         nlohmann_json::nlohmann_json
         cymatica_compile_options
 )

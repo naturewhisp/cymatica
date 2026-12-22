@@ -7,7 +7,7 @@ namespace cymatica::core {
 
 namespace {
 
-constexpr std::size_t kInitialTraceCapacity = 4096;
+constexpr std::size_t kInitialTraceCapacity = 16'384; // more than the ticks of a level: a stick may change at every tick
 
 [[nodiscard]] bool isValidPlayerAction(InputAction action) noexcept {
     return action == InputAction::MoveX || action == InputAction::MoveY || action == InputAction::Dash;

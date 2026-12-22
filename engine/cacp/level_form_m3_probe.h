@@ -29,7 +29,6 @@ struct LevelFormM3ProbeResult {
     std::uint64_t droppedScheduledEvents{0};
     std::uint64_t deferredScheduledEvents{0};
     std::uint64_t backpressureDrops{0};
-    std::uint64_t schedulerBackpressureDrops{0};
     std::uint32_t clippedSamples{0};
     float peakAmplitude{0.0f};
     float peakDbfs{-120.0f};

@@ -2,9 +2,12 @@
 
 #include "arena_renderer.h"
 #include "audio_engine.h"
+#include "data_path.h"
 #include "fixed_step.h"
 #include "frame_capture.h"
 #include "jukebox.h"
+#include "level_rehearsal.h"
+#include "presentation_follower.h"
 #include "scene.h"
 #include "version_ids.h"
 #include "visual_invariants.h"
@@ -45,20 +48,34 @@ bool parseNumber(const char* text, Number& out) {
     return error == std::errc{} && stop == end && stop != text;
 }
 
+const char* mappingName(generation::MappingMode mapping) {
+    return generation::kMappingModeNames[static_cast<std::size_t>(mapping)].data();
+}
+
+bool parseMapping(const char* text, generation::MappingMode& out) {
+    for (std::size_t i = 0; i < generation::kMappingModeNames.size(); ++i) {
+        if (generation::kMappingModeNames[i] != text) continue;
+        out = static_cast<generation::MappingMode>(i);
+        return true;
+    }
+    return false;
+}
+
 // The versions are those of the manifest.
-std::string windowTitle(std::uint64_t seed, const generation::PatternCatalog& catalog) {
+std::string windowTitle(const Options& options, const generation::PatternCatalog& catalog) {
     char text[256];
     std::snprintf(text, sizeof text,
-                  "CYMATICA jukebox | MINACCE DI PROVA | seed %llu | LevelFormM3_v1 | planner %08x | catalogo %016llx | "
+                  "CYMATICA jukebox | seed %llu | mapping %s | LevelFormM3_v1 | planner %08x | regole %08x | catalogo %016llx | "
                   "segni v%u | build %s",
-                  static_cast<unsigned long long>(seed), audio::kPlannerPolicyVersion.toU32(),
+                  static_cast<unsigned long long>(options.run.seed), mappingName(options.run.mapping), audio::kPlannerPolicyVersion.toU32(),
+                  core::GAMEPLAY_POLICY_VERSION_ID.toU32(),
                   static_cast<unsigned long long>(catalog.fingerprint), graphics::kVisualInvariantsVersion, CYMATICA_BUILD_ID);
     return text;
 }
 
 int runScenario(const Options& options) {
-    std::printf("[cacp] Running scenario 'jukebox_v1' (D-M3-11: LevelFormM3_v1 and test threats, seed %llu)...\n",
-                static_cast<unsigned long long>(options.run.seed));
+    std::printf("[cacp] Running scenario 'jukebox_v1' (D-M3-11: LevelFormM3_v1 and its threats, seed %llu, mapping %s)...\n",
+                static_cast<unsigned long long>(options.run.seed), mappingName(options.run.mapping));
     graphics::HiddenWindow window;
     if (!window.ready()) {
         std::fprintf(stderr, "[cacp] ERROR: jukebox_v1 needs a graphics card\n");
@@ -83,8 +100,8 @@ int runScenario(const Options& options) {
     }
     std::printf("[cacp] Verdict: %s %s%s\n", r.passed && sheetsOk ? "PASS" : "FAIL", r.failureReason.c_str(),
                 sheetsOk ? "" : " (summary sheet not written; the manifest speaks of the capture only)");
-    std::printf("[cacp] images %zu, sheets %zu, waves %zu, notes %llu, peak %.2f dBFS, WAV %s\n[cacp] Manifest: %s\n",
-                r.visual.frames.size(), done.size(), r.waves.size(), static_cast<unsigned long long>(r.appliedNotes),
+    std::printf("[cacp] level: %s; rehearsal %.1f ms\n[cacp] images %zu, sheets %zu, waves %zu, notes %llu, peak %.2f dBFS, WAV %s\n[cacp] Manifest: %s\n",
+                r.validity.summary.c_str(), r.rehearsalMilliseconds, r.visual.frames.size(), done.size(), r.waves.size(), static_cast<unsigned long long>(r.appliedNotes),
                 static_cast<double>(r.peakDbfs), r.wavSha256.c_str(), r.manifestPath.string().c_str());
     return r.passed && sheetsOk ? 0 : 1;
 }
@@ -92,18 +109,23 @@ int runScenario(const Options& options) {
 int runLive(const Options& options) {
     const auto loaded = generation::loadPatternCatalog(options.run.catalogDirectory);
     if (!loaded.ok() || loaded.catalog.patterns.empty()) {
-        std::fprintf(stderr, "[jukebox] ERROR: patterns not loaded from %s: run from the root of the repository\n",
+        std::fprintf(stderr, "[jukebox] ERROR: patterns not loaded from %s\n",
                      options.run.catalogDirectory.string().c_str());
         return 1;
     }
-    const auto run = std::make_unique<cacp::JukeboxRun>(options.run.seed, loaded.catalog);
-    if (!run->valid()) {
-        std::fprintf(stderr, "[jukebox] ERROR: the piece was not planned\n");
+    // The whole check of the level ends before the window and the audio exist (D-M3-10).
+    const session::LevelConfig level{.seed = options.run.seed, .mapping = options.run.mapping, .walls = {}};
+    const session::LevelRehearsal rehearsal = session::rehearseLevel(level, loaded.catalog);
+    if (!rehearsal.valid()) {
+        std::fprintf(stderr, "[jukebox] ERROR: the level of seed %llu is not valid: %s\n",
+                     static_cast<unsigned long long>(options.run.seed), rehearsal.problem.c_str());
         return 1;
     }
+    std::printf("[jukebox] level valid (%s), rehearsal_ms=%.1f\n", rehearsal.validity.summary.c_str(), rehearsal.milliseconds);
+    const auto run = std::make_unique<session::LevelCoordinator>(level, loaded.catalog);
 
     SetConfigFlags(FLAG_VSYNC_HINT);
-    InitWindow(1280, 720, windowTitle(options.run.seed, loaded.catalog).c_str());
+    InitWindow(1280, 720, windowTitle(options, loaded.catalog).c_str());
     if (!IsWindowReady()) {
         std::fprintf(stderr, "[jukebox] ERROR: window not opened\n");
         return 1;
@@ -123,7 +145,7 @@ int runLive(const Options& options) {
     // Past the last note the plate comes to rest, then nothing moves until Esc.
     const std::uint64_t restTick = core::frameToTick(run->endFrame()) + graphics::kDissolveTicks;
     const std::uint32_t suspensionTicks = core::FixedStepConfig{}.overloadThresholdTicks;
-    cacp::PresentationFollower follower;
+    session::PresentationFollower follower;
     std::uint64_t shown = 0; // the frame drawn last
     double worstFrame = 0.0;
     double worstFrameAt = 0.0; // seconds from the opening of the window
@@ -134,7 +156,7 @@ int runLive(const Options& options) {
     double previous = start;
     double measuredSeconds = 0.0;
     std::uint64_t measured = 0;
-    while (audioOk && !WindowShouldClose()) {
+    while (audioOk && run->problem().empty() && !WindowShouldClose()) {
         const double now = GetTime();
         const double delta = now - previous;
         previous = now;
@@ -180,16 +202,19 @@ int runLive(const Options& options) {
     renderer.reset();
     CloseWindow();
 
-    std::printf("[jukebox] seed=%llu build=%s frames=%llu seconds=%.2f avg_fps=%.1f worst_frame_ms=%.1f worst_frame_at_s=%.2f suspensions=%u "
-                "max_ticks_per_frame=%llu audio_frames=%llu ticks=%llu finished=%s dropped_notes=%llu threats_without_place=%u "
-                "device_period_frames=%u screen_to_speaker_delay=not_measured audio=%s\n",
-                static_cast<unsigned long long>(options.run.seed), CYMATICA_BUILD_ID, static_cast<unsigned long long>(frames),
+    // A level closed before its end was not played whole: there is nothing to compare.
+    std::string problem = run->problem();
+    if (problem.empty() && run->stopped()) problem = session::checkPlayedLevel(*run, rehearsal);
+    std::printf("[jukebox] seed=%llu mapping=%s build=%s frames=%llu seconds=%.2f avg_fps=%.1f worst_frame_ms=%.1f worst_frame_at_s=%.2f suspensions=%u "
+                "max_ticks_per_frame=%llu audio_frames=%llu ticks=%llu finished=%s dropped_notes=%llu threats_without_place=%u late_plans=%zu "
+                "device_period_frames=%u screen_to_speaker_delay=not_measured audio=%s level=%s\n",
+                static_cast<unsigned long long>(options.run.seed), mappingName(options.run.mapping), CYMATICA_BUILD_ID, static_cast<unsigned long long>(frames),
                 total, measuredSeconds > 0.0 ? static_cast<double>(measured) / measuredSeconds : 0.0, worstFrame * 1000.0, worstFrameAt, suspensions,
                 static_cast<unsigned long long>(mostTicks), static_cast<unsigned long long>(audioFrames),
                 static_cast<unsigned long long>(run->nextTick()), run->stopped() ? "yes" : "no",
-                static_cast<unsigned long long>(dropped), run->threatsWithoutPlace(),
-                deviceKnown ? device.internalPeriodFrames : 0U, audioOk ? "OK" : "FAIL");
-    return audioOk ? 0 : 1;
+                static_cast<unsigned long long>(dropped), run->threatsWithoutPlace(), run->record().runtimeInterventions.size(),
+                deviceKnown ? device.internalPeriodFrames : 0U, audioOk ? "OK" : "FAIL", problem.empty() ? "OK" : problem.c_str());
+    return audioOk && problem.empty() ? 0 : 1;
 }
 
 } // namespace
@@ -209,6 +234,8 @@ std::optional<int> runJukeboxCommand(int argc, char** argv) {
             options.scenario = true;
         } else if (is("--jukebox-seed")) {
             good = parseNumber(value, options.run.seed) && good;
+        } else if (is("--mapping")) {
+            good = parseMapping(value, options.run.mapping) && good;
         } else if (is("--jukebox-from-tick")) {
             good = parseNumber(value, number) && good;
             options.run.fromTick = number;
@@ -217,11 +244,18 @@ std::optional<int> runJukeboxCommand(int argc, char** argv) {
         }
     }
     if (!options.live && !options.scenario) return std::nullopt;
-    if (!good || options.run.seed < cacp::kJukeboxFirstSeed || (options.live && options.scenario)) {
-        std::fprintf(stderr, "usage: cymatica_game --jukebox <seed> [--smoke-seconds <seconds>]\n"
-                             "       cymatica_game --cacp-run jukebox_v1 [--jukebox-seed <seed>] [--jukebox-from-tick <tick>]\n"
+    if (!good || options.run.seed < session::kFirstToolSeed || (options.live && options.scenario)) {
+        std::fprintf(stderr, "usage: cymatica_game --jukebox <seed> [--mapping <mode>] [--smoke-seconds <seconds>]\n"
+                             "       cymatica_game --cacp-run jukebox_v1 [--jukebox-seed <seed>] [--mapping <mode>] [--jukebox-from-tick <tick>]\n"
+                             "The mode is beat, roles or structural; structural when absent.\n"
                              "The seed is a whole number from 100 up: 1, 2 and 3 are kept for the playtest (ADR-0011 P-04).\n");
         return 2;
     }
+    const auto patterns = findPatternsDirectory();
+    if (!patterns) {
+        std::fprintf(stderr, "ERROR: no folder data/patterns beside the program or above it\n");
+        return 1;
+    }
+    options.run.catalogDirectory = *patterns;
     return options.live ? runLive(options) : runScenario(options);
 }

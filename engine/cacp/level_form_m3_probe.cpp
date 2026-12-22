@@ -261,7 +261,6 @@ LevelFormM3ProbeResult runLevelFormM3Offline(
     result.droppedScheduledEvents = engine.droppedScheduledEvents();
     result.deferredScheduledEvents = engine.deferredScheduledEvents();
     result.backpressureDrops = scheduler.backpressureDrops();
-    result.schedulerBackpressureDrops = result.backpressureDrops;
 
     engine.detachAudioProbe();
     engine.shutdown();

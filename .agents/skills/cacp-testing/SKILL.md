@@ -225,27 +225,29 @@ build/x64-release/apps/cymatica_game/cymatica_game.exe --cacp-run ensemble_tools
 - Controlli F7–F9 in `docs/research/experiments/m25_ensemble_tools/` e `controls/`; si misurano solo se l'hash della loro aggiunta alla pre-registrazione coincide. Conversione con `convert_control.py`.
 - F7 (controllo positivo) richiede un file scritto da una persona in `docs/research/experiments/m25_ensemble_tools/positive_control.json`; senza, resta `NOT_RUN`.
 
-## 2d. Jukebox (jukebox_v1 — M3, primo tempo)
+## 2d. Jukebox (jukebox_v1 — M3)
 
-Il brano `LevelFormM3_v1` e delle minacce di prova, visti e sentiti insieme: senza giocatore e senza collisioni. Si lancia dalla radice del repository, perché legge `data/patterns`. I seed vanno da 100 in su.
+Un livello generato (il brano `LevelFormM3_v1` e le sue minacce), visto e sentito: senza giocatore e senza collisioni. È lo stesso `session::LevelCoordinator` del gioco (M3.4). Trova `data/patterns` da solo, da qualunque cartella; gli artefatti finiscono in quella corrente. I seed vanno da 100 in su.
 
 ```powershell
-build/x64-release/apps/cymatica_game/cymatica_game.exe --cacp-run jukebox_v1 --jukebox-seed 100
+build/x64-release/apps/cymatica_game/cymatica_game.exe --cacp-run jukebox_v1 --jukebox-seed 100 --mapping structural
 ```
 
-- Serve la scheda grafica; dura circa mezzo minuto. Tutto finisce in `artifacts/cacp/jukebox_v1_seed_<seed>/`: `jukebox_v1.wav` (il brano intero), le immagini `player_*` e `debug_*`, i fogli `sheet_<pattern>.png`, `visual_probe_v1.json` (le immagini) e `jukebox_v1_manifest.json` (musica, minacce e verdetto).
+`--mapping` vale `beat`, `roles` o `structural` (quello del gioco, e il valore se manca). La musica è la stessa nelle tre; cambiano le minacce.
+
+- Serve la scheda grafica; dura circa mezzo minuto. Tutto finisce in `artifacts/cacp/jukebox_v1_seed_<seed>_<mapping>/`: `jukebox_v1.wav` (il brano intero), le immagini `player_*` e `debug_*`, i fogli `sheet_<pattern>.png`, `visual_probe_v1.json` (le immagini) e `jukebox_v1_manifest.json` (musica, minacce e verdetto).
 - Le immagini coprono 10 s, a cavallo del passaggio da A a B. Per un'altra finestra: `--jukebox-from-tick <tick>` (120 tick al secondo). Una cattura nuova con lo stesso seed riscrive i file con lo stesso nome e lascia gli altri: fanno fede quelli elencati in `visual_probe_v1.json`.
-- **Cosa controllare:** `verdict` = `PASS`; in `visual_probe_v1.json` sia `complete` = `true` sia `missing_ticks` vuoto; `dropped_events` e `deferred_events` = 0; ogni ondata con `explained` = `true`. `starts_with` dice se l'ondata parte su una nota del ruolo guida (`lead_note`) o all'inizio della sua finestra perché quel ruolo tace (`window`).
+- **Cosa controllare:** `verdict` = `PASS`; in `visual_probe_v1.json` sia `complete` = `true` sia `missing_ticks` vuoto; `dropped_events` e `deferred_events` = 0; `late_plans`, dal vivo, 0; `level_check.valid` = `true`; ogni ondata con `explained` = `true`. `starts_with` dice se l'ondata parte su una nota del ruolo guida (`lead_note`) o all'inizio della sua finestra perché quel ruolo tace (`window`). `displacement_sixteenths` è lo spostamento del pattern nelle frasi in cui la cassa è spostata.
 - Il campione `k` del WAV è il frame `k` del piano: il tick `t` comincia al campione `400 × t`.
-- `threat_source` = `test_cycle`: i pattern girano in ordine fisso e **non** sono scelti dalla musica. Non giudicare da qui la varietà o il mapping: arrivano in M3.4.
+- `slots` elenca i 20 slot con pattern o pausa, e `theme_recalled` dove torna l'apertura di A. Un livello non valido si ferma con il motivo: nessun altro seed viene provato.
 
 Dal vivo, con P per la pausa ed Esc per uscire:
 
 ```powershell
-build/x64-release/apps/cymatica_game/cymatica_game.exe --jukebox 100
+build/x64-release/apps/cymatica_game/cymatica_game.exe --jukebox 100 --mapping structural
 ```
 
-All'uscita stampa FPS medi, fotogramma più lento, sospensioni tecniche, note scartate. Il ritardo fra schermo e cuffie **non è misurato**.
+All'uscita stampa FPS medi, fotogramma più lento, sospensioni tecniche, note scartate, piani in ritardo e l'esito del controllo del livello (`level=OK`). Il ritardo fra schermo e cuffie **non è misurato**.
 
 ## 3. Evoluzione del CACP nelle Milestone e Sottofasi
 

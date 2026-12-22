@@ -5,6 +5,8 @@
 #include "frame_capture.h"
 #include "jukebox.h"
 #include "level_form_m3_probe.h"
+#include "level_rehearsal.h"
+#include "presentation_follower.h"
 #include "sha256.h"
 #include "visual_invariants.h"
 #include "visual_probe.h"
@@ -22,9 +24,9 @@
 #include <string>
 #include <vector>
 
-// Jukebox, first part (D-M3-11, ADR-0011 P-03): the piece of the level and test threats on one plan.
+// Jukebox (D-M3-11, ADR-0011 P-03): images, audio and manifests of a level played by the coordinator of the game.
 using namespace cymatica;
-using cacp::JukeboxRun;
+using session::LevelCoordinator;
 
 namespace {
 
@@ -51,7 +53,7 @@ struct Player {
     std::vector<float> block;
     std::uint64_t frame() const { return engine.framesRendered(); }
     Player() { REQUIRE(engine.initOffline({48'000, 2, 220.0f})); }
-    void render(JukeboxRun& run, std::uint32_t frames) {
+    void render(LevelCoordinator& run, std::uint32_t frames) {
         run.feedAudio(frame(), engine);
         block.resize(static_cast<std::size_t>(frames) * 2);
         engine.processBlock(block.data(), frames);
@@ -59,82 +61,16 @@ struct Player {
     }
 };
 
-std::size_t threatsOf(const JukeboxRun& run) {
-    std::size_t n = 0;
-    for (const auto& p : run.patterns()) n += p.hazards.size();
-    return n;
-}
-
 } // namespace
-
-TEST_CASE("Jukebox: same seed, same threats, whatever the pace of the window", "[jukebox]") {
-    JukeboxRun a(100, catalog()), b(100, catalog());
-    REQUIRE(a.valid());
-    const std::uint64_t last = core::frameToTick(a.endFrame()) + 1;
-    a.stepTo(last);
-    for (std::uint64_t tick = 0; tick < last; tick += 7) b.stepTo(tick);
-    b.stepTo(last);
-    CHECK(a.patterns() == b.patterns());
-    CHECK(threatsOf(a) > 100);
-}
-
-TEST_CASE("Jukebox: on many seeds every slot has its test threats, twice each pattern, and all of them end", "[jukebox]") {
-    for (std::uint64_t seed = 100; seed < 140; ++seed) {
-        CAPTURE(seed);
-        JukeboxRun run(seed, catalog());
-        REQUIRE(run.valid());
-        const std::uint64_t last = core::frameToTick(run.endFrame());
-        std::uint64_t pictured = 0;
-        for (std::uint64_t tick = 0; tick <= last; ++tick) {
-            run.stepTo(tick);
-            const auto view = run.view();
-            if (view.tick != tick || view.showPlayer || !view.walls.empty()) FAIL("wrong view at tick " << tick);
-            pictured += view.figure.valid();
-        }
-        REQUIRE(run.patterns().size() == 20);
-        std::map<std::string, int> uses;
-        std::set<std::uint64_t> ids;
-        for (const auto& p : run.patterns()) {
-            CAPTURE(p.slotIndex, p.patternId);
-            CHECK(p.status == "Staged");
-            ++uses[p.patternId];
-            for (const auto& h : p.hazards) {
-                CHECK(ids.insert(h.eventId).second);
-                CHECK(h.timing.endFrame() <= run.endFrame());
-            }
-        }
-        CHECK(uses.size() == 10);
-        CHECK(std::all_of(uses.begin(), uses.end(), [](const auto& u) { return u.second == 2; }));
-        CHECK(run.threatsWithoutPlace() == 0);
-        CHECK(pictured > 0);
-        // The plate at rest: nothing alive, no figure.
-        CHECK(run.liveTelegraphs() + run.liveActive() == 0);
-        CHECK_FALSE(run.view().figure.valid());
-        CHECK(run.view().beatPhase == 0.0f);
-    }
-}
 
 TEST_CASE("Jukebox: the seeds of the playtest and the others below 100 are refused", "[jukebox]") {
     for (const std::uint64_t seed : {0ULL, 1ULL, 2ULL, 3ULL, 99ULL}) {
-        CHECK_FALSE(JukeboxRun(seed, catalog()).valid());
+        CHECK_FALSE(session::rehearseLevel({.seed = seed}, catalog()).valid());
+        CHECK_FALSE(LevelCoordinator({.seed = seed}, catalog()).problem().empty());
         const auto r = cacp::runJukeboxV1({.seed = seed, .catalogDirectory = kPatterns}, {});
         CHECK_FALSE(r.passed);
         CHECK_FALSE(r.failureReason.empty());
     }
-}
-
-TEST_CASE("Jukebox: a slot whose threats are refused stays empty and the rest goes on", "[jukebox]") {
-    generation::PatternCatalog longOnly;
-    for (const auto& p : catalog().patterns) {
-        if (p.durationSixteenths > 16) longOnly.patterns.push_back(p);
-    }
-    JukeboxRun run(100, longOnly);
-    REQUIRE(run.valid());
-    run.stepTo(core::frameToTick(run.endFrame()));
-    REQUIRE(run.patterns().size() == 20);
-    CHECK(run.patterns()[0].status != "Staged"); // the first slot has half the room
-    CHECK(run.patterns()[0].hazards.empty());
-    CHECK(run.patterns()[1].status == "Staged");
 }
 
 TEST_CASE("Jukebox: pauses stop the time of the piece and lose no note", "[jukebox]") {
@@ -145,14 +81,15 @@ TEST_CASE("Jukebox: pauses stop the time of the piece and lose no note", "[jukeb
     };
     const auto play = [&](std::uint32_t block, std::vector<std::uint64_t> pauseAt) {
         audio::AppliedEventLog log{audio::kEventChainLogCapacity};
-        JukeboxRun run(100, catalog());
-        REQUIRE(run.valid());
+        LevelCoordinator run({.seed = 100}, catalog());
+        REQUIRE(run.problem().empty());
         Player player;
         REQUIRE(player.engine.setAppliedEventLog(&log));
         run.startAudio(player.engine);
         for (int guard = 0; !run.stopped() && guard < 20'000; ++guard) {
             player.render(run, block);
             run.feedAudio(player.frame(), player.engine); // the answers of this block
+            run.stepTo(player.frame() / kTickFrames);
             if (!pauseAt.empty() && player.frame() >= pauseAt.front()) {
                 pauseAt.erase(pauseAt.begin());
                 CHECK(run.togglePause(player.engine));
@@ -175,13 +112,13 @@ TEST_CASE("Jukebox: pauses stop the time of the piece and lose no note", "[jukeb
         CHECK(run.rejectedCommands() == 0);
         CHECK(run.tempoAcks().size() == 3);
         CHECK(log.overflow() == 0);
-        CHECK(cacp::notesOffPlan(run.music(), log.records()) == 0);
+        CHECK(cacp::notesOffPlan(run.music().intentsPerPhrase, log.records()) == 0);
         return Heard{{log.records().begin(), log.records().end()}, player.engine.droppedScheduledEvents(), run.stopAck().sampleFrame};
     };
     const Heard straight = play(480, {});
     CHECK(straight.dropped == 0);
-    const JukeboxRun plan(100, catalog());
-    const auto boundary = plan.music().sectionBoundariesFrames.boundaryB;
+    const LevelCoordinator plan({.seed = 100}, catalog());
+    const auto boundary = plan.music().sections.boundaryB;
     const std::uint32_t block = GENERATE(480U, 2'048U, 4'096U);
     CAPTURE(block);
     const Heard paused = play(block, {200'000, boundary - block - 1'000, boundary + 300'000, plan.endFrame() - 2 * block - 100});
@@ -196,7 +133,7 @@ TEST_CASE("Jukebox: pauses stop the time of the piece and lose no note", "[jukeb
 }
 
 TEST_CASE("Jukebox: the drawn frame follows the audio, smoothly, without going back or ahead", "[jukebox]") {
-    cacp::PresentationFollower follower;
+    session::PresentationFollower follower;
     audio::AudioTelemetryFrame t;
     t.transportState = audio::TransportState::Running;
     std::uint64_t previous = 0;
@@ -227,27 +164,29 @@ TEST_CASE("Jukebox: the drawn frame follows the audio, smoothly, without going b
 
 TEST_CASE("Jukebox: a lost note is not a silent role (DIF-M3JB-01)", "[jukebox]") {
     audio::AppliedEventLog log{audio::kEventChainLogCapacity};
-    JukeboxRun run(100, catalog());
-    REQUIRE(run.valid());
+    LevelCoordinator run({.seed = 100}, catalog());
+    REQUIRE(run.problem().empty());
     Player player;
     REQUIRE(player.engine.setAppliedEventLog(&log));
     run.startAudio(player.engine);
     while (!run.stopped() && player.frame() < 2 * run.endFrame()) {
         player.render(run, 480);
         run.feedAudio(player.frame(), player.engine);
+        run.stepTo(player.frame() / kTickFrames);
     }
     run.stepTo(core::frameToTick(run.endFrame()));
     const std::vector<audio::AppliedEventRecord> records(log.records().begin(), log.records().end());
-    REQUIRE(cacp::notesOffPlan(run.music(), records) == 0);
+    REQUIRE(cacp::notesOffPlan(run.music().intentsPerPhrase, records) == 0);
     int tried = 0;
-    for (const auto& p : run.patterns()) {
-        const auto* definition = catalog().find(p.patternId);
+    for (const auto& p : run.slots()) {
+        if (p.hazards.empty()) continue;
+        const auto* definition = catalog().find(p.decision.patternId);
         REQUIRE(definition != nullptr);
         const auto& music = run.music().contexts[p.phrase];
-        const auto waves = cacp::explainWaves(p, *definition, music, records);
+        const auto waves = cacp::explainWaves(p, *definition, music, run.config().mapping, records);
         for (std::size_t i = 0; i < waves.size(); ++i) {
             const auto& w = waves[i];
-            CAPTURE(p.patternId, w.activationFrame);
+            CAPTURE(p.decision.patternId, w.activationFrame);
             CHECK(w.explained);
             if (!w.onLeadNote) continue;
             ++tried;
@@ -261,8 +200,8 @@ TEST_CASE("Jukebox: a lost note is not a silent role (DIF-M3JB-01)", "[jukebox]"
                 r.disposition = audio::EventDisposition::Ignored;
                 ++refused;
             }
-            CHECK_FALSE(cacp::explainWaves(p, *definition, music, lost)[i].explained);
-            CHECK(cacp::notesOffPlan(run.music(), lost) == refused);
+            CHECK_FALSE(cacp::explainWaves(p, *definition, music, run.config().mapping, lost)[i].explained);
+            CHECK(cacp::notesOffPlan(run.music().intentsPerPhrase, lost) == refused);
         }
     }
     CHECK(tried > 20);
@@ -270,7 +209,7 @@ TEST_CASE("Jukebox: a lost note is not a silent role (DIF-M3JB-01)", "[jukebox]"
     const auto note = std::find_if(late.begin(), late.end(), [](const auto& r) { return r.id.type == audio::AudioEventType::NoteOn; });
     REQUIRE(note != late.end());
     ++note->consumedFrame;
-    CHECK(cacp::notesOffPlan(run.music(), late) == 2); // missing at its frame, extra at the other
+    CHECK(cacp::notesOffPlan(run.music().intentsPerPhrase, late) == 2); // missing at its frame, extra at the other
 }
 
 TEST_CASE("jukebox_v1: images, WAV and manifest of one plan, and the WAV of M3.2e", "[jukebox]") {
@@ -298,16 +237,18 @@ TEST_CASE("jukebox_v1: images, WAV and manifest of one plan, and the WAV of M3.2
     std::ifstream in(r.manifestPath);
     const auto j = nlohmann::json::parse(in);
     CHECK(j.at("verdict") == "PASS");
-    CHECK(j.at("test_threats") == true);
-    CHECK(j.at("threat_source") == "test_cycle");
+    CHECK(j.at("threat_source") == "candidate_generator");
+    CHECK(j.at("mapping_mode") == "structural");
+    CHECK(j.at("level_check").at("valid") == true);
+    CHECK(j.at("level_check").at("walls") == 0);
     CHECK(j.at("screen_to_speaker_delay") == "not_measured");
     CHECK(j.at("notes_off_plan") == 0);
     CHECK(j.at("max_lead_note_tick_offset") == 0);
-    CHECK(j.at("patterns").size() == 20);
+    CHECK(j.at("slots").size() == 20);
     CHECK(j.at("wav_sha256") == r.wavSha256);
     std::ifstream visualIn(folder.path / "a" / "visual_probe_v1.json");
     const auto v = nlohmann::json::parse(visualIn);
-    CHECK(v.at("mapping_mode") == "test_cycle");
+    CHECK(v.at("mapping_mode") == "structural");
     CHECK(v.at("complete") == true);
     CHECK(v.at("missing_ticks").empty());
     // The window stands across the change of tempo: both epochs are there, changing on the boundary.
@@ -339,7 +280,7 @@ TEST_CASE("jukebox_v1 does not pass with a lost image (NT-29) or without the cat
     CHECK_FALSE(lost.passed);
 }
 
-TEST_CASE("jukebox_v1 passes on several seeds and windows", "[jukebox][slow]") {
+TEST_CASE("jukebox_v1 passes on several seeds, windows and mappings", "[jukebox][slow]") {
     Folder folder;
     const auto capture = [](const gameplay::SimulationView&, const std::string&, const std::filesystem::path& png) {
         std::ofstream(png) << "x";
@@ -347,7 +288,7 @@ TEST_CASE("jukebox_v1 passes on several seeds and windows", "[jukebox][slow]") {
     };
     for (std::uint64_t seed = 101; seed < 113; ++seed) {
         CAPTURE(seed);
-        const auto r = cacp::runJukeboxV1({.seed = seed, .fromTick = (seed - 101) * 600, .catalogDirectory = kPatterns, .outputDirectory = folder.path}, capture);
+        const auto r = cacp::runJukeboxV1({.seed = seed, .mapping = static_cast<generation::MappingMode>(seed % 3), .fromTick = (seed - 101) * 600, .catalogDirectory = kPatterns, .outputDirectory = folder.path}, capture);
         INFO(r.failureReason);
         CHECK(r.passed);
     }

@@ -88,6 +88,7 @@ add_subdirectory(engine/replay)
 add_subdirectory(engine/cacp)
 add_subdirectory(engine/gameplay)
 add_subdirectory(engine/generation)
+add_subdirectory(engine/session)
 add_subdirectory(engine/graphics)
 
 if(CYMATICA_BUILD_GAME)

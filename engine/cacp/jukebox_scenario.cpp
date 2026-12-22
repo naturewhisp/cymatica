@@ -2,6 +2,7 @@
 
 #include "audio_probe.h"
 #include "event_chain_log.h"
+#include "level_rehearsal.h"
 #include "pattern_definition.h"
 #include "player_profile.h"
 #include "sha256.h"
@@ -15,6 +16,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <map>
 #include <memory>
@@ -39,6 +41,8 @@ std::string hex(std::uint64_t value) {
     return text;
 }
 
+std::string mappingName(generation::MappingMode m) { return std::string(generation::kMappingModeNames[static_cast<std::size_t>(m)]); }
+
 std::string statusName(audio::AudioCommandStatus s) {
     return s == audio::AudioCommandStatus::Applied ? "Applied" : s == audio::AudioCommandStatus::Rejected ? "Rejected" : "Pending";
 }
@@ -58,7 +62,7 @@ struct OfflineAudio {
                engine.attachAudioProbe(&probe) && engine.setAppliedEventLog(&applied);
     }
     // Renders up to the frames of `tick`, included.
-    void renderTo(std::uint64_t tick, JukeboxRun& run) {
+    void renderTo(std::uint64_t tick, session::LevelCoordinator& run) {
         for (; nextTick <= tick; ++nextTick) {
             run.feedAudio(nextTick * core::kFramesPerTick, engine);
             engine.processBlock(block.data(), kTickFrames);
@@ -99,45 +103,48 @@ std::optional<std::uint64_t> firstNoteIn(const std::vector<std::uint64_t>& notes
     return it != notes.end() && *it < to ? std::optional(*it) : std::nullopt;
 }
 
-nlohmann::ordered_json manifestJson(const JukeboxResult& r, const JukeboxRun& run, std::uint64_t catalogFingerprint) {
+nlohmann::ordered_json manifestJson(const JukeboxResult& r, const session::LevelCoordinator& run, std::uint64_t catalogFingerprint) {
     using Json = nlohmann::ordered_json;
     const auto ack = [](const audio::AudioCommandAck& a) {
         return Json{{"status", statusName(a.status)}, {"sample_frame", a.sampleFrame}, {"transport_epoch", a.transportEpoch}};
     };
     Json acks = Json::array();
     for (const auto& a : run.tempoAcks()) acks.push_back(ack(a));
-    Json patterns = Json::array();
-    for (const auto& p : r.patterns) {
+    Json slots = Json::array();
+    for (const auto& p : r.slots) {
         Json waves = Json::array();
         for (const auto& w : r.waves) {
             if (w.slotIndex != p.slotIndex) continue;
             waves.push_back({{"activation_frame", w.activationFrame}, {"activation_tick", w.activationTick},
                              {"threats", w.threats}, {"lead_role", kRoleNames[w.leadRole]},
                              {"starts_with", w.onLeadNote ? "lead_note" : "window"},
-                             {"note_tick", w.onLeadNote ? Json(core::frameToTick(static_cast<std::uint64_t>(
-                                               static_cast<std::int64_t>(w.activationFrame) + w.noteOffsetFrames))) : Json()},
+                             {"displacement_sixteenths", w.displacementSixteenths},
                              {"note_offset_frames", w.onLeadNote ? Json(w.noteOffsetFrames) : Json()},
                              {"explained", w.explained}});
         }
-        patterns.push_back({{"slot_index", p.slotIndex}, {"phrase", p.phrase}, {"slot", p.slot},
-                            {"pattern_id", p.patternId}, {"status", p.status}, {"threats", p.hazards.size()},
-                            {"figure", {p.figure.n, p.figure.m}}, {"first_tick", p.firstTick}, {"end_tick", p.endTick},
-                            {"waves", std::move(waves)}});
+        const auto& d = p.decision;
+        slots.push_back({{"slot_index", p.slotIndex}, {"phrase", p.phrase}, {"slot", p.slot},
+                         {"status", session::slotStatus(p)}, {"pattern_id", d.patternId}, {"score", d.score},
+                         {"candidates_valid", d.candidatesValid}, {"theme_recalled", d.themeRecalled},
+                         {"recall_skipped", d.recallSkipped}, {"threats", p.hazards.size()},
+                         {"figure", {p.figure.n, p.figure.m}}, {"first_tick", p.firstTick}, {"end_tick", p.endTick},
+                         {"waves", std::move(waves)}});
     }
     std::uint64_t maxNoteTicks = 0;
     for (const auto& w : r.waves) {
         if (!w.onLeadNote) continue;
-        const auto note = static_cast<std::uint64_t>(static_cast<std::int64_t>(w.activationFrame) + w.noteOffsetFrames);
-        const std::uint64_t tick = core::frameToTick(note);
-        maxNoteTicks = std::max(maxNoteTicks, tick > w.activationTick ? tick - w.activationTick : w.activationTick - tick);
+        maxNoteTicks = std::max(maxNoteTicks, core::frameToTick(static_cast<std::uint64_t>(std::abs(w.noteOffsetFrames))));
     }
-    const auto& at = run.music().sectionBoundariesFrames;
+    const auto& at = run.music().sections;
     return {{"schema", "jukebox_v1"},
-            {"schema_version", 1},
+            {"schema_version", 2},
             {"build_id", CYMATICA_BUILD_ID},
             {"run_seed", r.seed},
-            {"test_threats", true},
-            {"threat_source", kJukeboxMappingMode},
+            {"threat_source", "candidate_generator"},
+            {"mapping_mode", mappingName(run.config().mapping)},
+            {"gameplay_policy_version", core::GAMEPLAY_POLICY_VERSION_ID.toU32()},
+            {"level_check", {{"valid", r.validity.valid}, {"summary", r.validity.summary}, {"families", r.validity.distinctFamilies},
+                             {"covered_ticks", r.validity.coveredTicks}, {"total_ticks", r.validity.totalTicks}, {"walls", r.validity.wallCount}}},
             {"piece", "LevelFormM3_v1"},
             {"piece_profile_index", audio::levelFormM3ProfileIndex(run.music().profile)},
             {"planner_policy_version", audio::kPlannerPolicyVersion.toU32()},
@@ -161,18 +168,18 @@ nlohmann::ordered_json manifestJson(const JukeboxResult& r, const JukeboxRun& ru
             {"visual_manifest", "visual_probe_v1.json"},
             {"max_lead_note_tick_offset", maxNoteTicks}, // measured on the applied notes, waves that start with a note
             {"screen_to_speaker_delay", "not_measured"},
-            {"patterns", std::move(patterns)},
+            {"slots", std::move(slots)},
             {"verdict", r.passed ? "PASS" : "FAIL"},
             {"failure_reason", r.failureReason}};
 }
 
 } // namespace
 
-std::uint64_t notesOffPlan(const audio::LevelFormM3PlanResult& music, std::span<const audio::AppliedEventRecord> records) {
+std::uint64_t notesOffPlan(std::span<const std::vector<audio::MusicIntentEvent>> intents, std::span<const audio::AppliedEventRecord> records) {
     // Role, event, epoch and frame of every note, in order.
     using Note = std::tuple<std::uint8_t, std::uint64_t, std::uint64_t, std::uint64_t>;
     std::vector<Note> planned, played, different;
-    for (const auto& phrase : music.intentsPerPhrase) {
+    for (const auto& phrase : intents) {
         for (const auto& i : phrase) planned.emplace_back(static_cast<std::uint8_t>(i.role), i.eventId, i.transportEpoch, i.sampleFrame);
     }
     for (const auto& r : records) {
@@ -185,8 +192,8 @@ std::uint64_t notesOffPlan(const audio::LevelFormM3PlanResult& music, std::span<
     return different.size();
 }
 
-std::vector<JukeboxWave> explainWaves(const JukeboxPattern& p, const generation::PatternDefinition& definition,
-                                      const core::PhraseMusicContext& music,
+std::vector<JukeboxWave> explainWaves(const session::LevelSlot& p, const generation::PatternDefinition& definition,
+                                      const core::PhraseMusicContext& music, generation::MappingMode mapping,
                                       std::span<const audio::AppliedEventRecord> records) {
     const NoteFrames notes = playedNotes(records);
     std::vector<JukeboxWave> out;
@@ -198,27 +205,39 @@ std::vector<JukeboxWave> explainWaves(const JukeboxPattern& p, const generation:
     if (p.slotIndex == 0) anchor += music.sixteenthsPerBar[0];
     const auto count = static_cast<std::uint32_t>(waves.size());
     const std::size_t role = generation::kLeadRole[static_cast<std::size_t>(definition.family)];
+    // The one displacement the generator gives (CandidateGenerator, structural): the pattern of the kick moves with it.
+    const bool displaced = mapping == generation::MappingMode::Structural && definition.family == generation::PatternFamily::RadialPulse &&
+                           music.metricState == core::PhraseMetricState::Spostato &&
+                           std::any_of(definition.transforms.begin(), definition.transforms.end(), [](const auto& t) { return t.kind == generation::TransformKind::ShiftSixteenths; });
+    const std::int32_t shift = displaced ? music.displacementSixteenths : 0;
     std::uint32_t index = 0;
     for (const auto& [frame, threats] : waves) {
         JukeboxWave w{.slotIndex = p.slotIndex, .activationFrame = frame, .activationTick = core::frameToTick(frame),
-                      .threats = threats, .leadRole = static_cast<std::uint32_t>(role)};
+                      .threats = threats, .leadRole = static_cast<std::uint32_t>(role),
+                      .displacementSixteenths = shift};
         const std::uint32_t first = anchor + definition.durationSixteenths * index / count;
         const std::uint32_t next = anchor + definition.durationSixteenths * (index + 1) / count;
         const std::uint32_t half = first + (next - first + 1) / 2;
         ++index;
         const auto at = [&](std::uint32_t sixteenth) { return grid[core::kLeadSixteenths + sixteenth]; };
+        const auto moved = [&](std::uint32_t sixteenth) { return at(static_cast<std::uint32_t>(static_cast<std::int32_t>(sixteenth) + shift)); };
+        if (mapping == generation::MappingMode::BeatOnly) {
+            w.explained = frame == at(first);
+            out.push_back(w);
+            continue;
+        }
         const auto note = firstNoteIn(notes[role], at(first), at(half));
         if (!note) {
             // Silence must be in the plan too: a lost note is not a silent role.
-            w.explained = frame == at(first) && !plannedOnset(music, role, first, half);
+            w.explained = frame == moved(first) && !plannedOnset(music, role, first, half);
         } else {
             w.onLeadNote = true;
-            w.noteOffsetFrames = static_cast<std::int64_t>(*note) - static_cast<std::int64_t>(frame);
             // On the grid the two fall in the same tick; a note may also sit later inside the sixteenth of the wave.
             const auto sixteenth = static_cast<std::uint32_t>(
                 std::upper_bound(grid.begin() + core::kLeadSixteenths + first, grid.begin() + core::kLeadSixteenths + half, *note) -
                 grid.begin() - 1 - static_cast<std::ptrdiff_t>(core::kLeadSixteenths));
-            w.explained = frame == at(sixteenth);
+            w.noteOffsetFrames = static_cast<std::int64_t>(*note) - static_cast<std::int64_t>(at(sixteenth));
+            w.explained = frame == moved(sixteenth);
         }
         out.push_back(w);
     }
@@ -229,26 +248,28 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     JukeboxResult r;
     r.seed = options.seed;
     r.directory = options.outputDirectory.empty()
-                      ? std::filesystem::path("artifacts/cacp") / ("jukebox_v1_seed_" + std::to_string(options.seed))
+                      ? std::filesystem::path("artifacts/cacp") / ("jukebox_v1_seed_" + std::to_string(options.seed) + "_" + mappingName(options.mapping))
                       : options.outputDirectory;
     const auto fail = [&](const std::string& why) { r.failureReason += (r.failureReason.empty() ? "" : "; ") + why; };
 
-    if (options.seed < kJukeboxFirstSeed) return fail("seeds below 100 are not for tools (ADR-0011 P-04)"), r;
+    if (options.seed < session::kFirstToolSeed) return fail("seeds below 100 are not for tools (ADR-0011 P-04)"), r;
     const auto loaded = generation::loadPatternCatalog(options.catalogDirectory);
     if (!loaded.ok() || loaded.catalog.patterns.empty()) {
-        fail("pattern catalog not loaded from " + options.catalogDirectory.string() + ": run from the root of the repository");
+        fail("pattern catalog not loaded from " + options.catalogDirectory.string());
         return r;
     }
 
-    // The threats alone, first: the manifest of VisualProbe wants them before the capture. The pass with the audio must
-    // then plan the same ones.
-    JukeboxRun rehearsal(options.seed, loaded.catalog);
-    if (!rehearsal.valid()) return fail("the piece was not planned"), r;
-    const std::uint64_t lastTick = core::frameToTick(rehearsal.endFrame() + kPostStopFrames) - 1;
-    rehearsal.stepTo(lastTick);
-    r.patterns = rehearsal.patterns();
+    // The level alone, first: is it valid, and which threats does it have? The manifest of VisualProbe wants them
+    // before the capture. The pass with the audio must then plan the same ones.
+    const session::LevelConfig level{.seed = options.seed, .mapping = options.mapping, .walls = {}};
+    const session::LevelRehearsal rehearsal = session::rehearseLevel(level, loaded.catalog);
+    r.rehearsalMilliseconds = rehearsal.milliseconds;
+    r.validity = rehearsal.validity;
+    if (!rehearsal.valid()) return fail(rehearsal.problem), r;
+    const std::uint64_t lastTick = core::frameToTick(rehearsal.level->endFrame() + kPostStopFrames) - 1;
+    r.slots.assign(rehearsal.level->slots().begin(), rehearsal.level->slots().end());
 
-    const std::uint64_t boundaryTick = core::frameToTick(rehearsal.music().sectionBoundariesFrames.boundaryB);
+    const std::uint64_t boundaryTick = core::frameToTick(rehearsal.level->music().sections.boundaryB);
     constexpr std::uint64_t kHalfWindow = kVisualProbeMaxTicks / 2;
     VisualProbeManifest& m = r.visual;
     m.buildId = CYMATICA_BUILD_ID;
@@ -258,20 +279,20 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     m.playerProfileVersion = gameplay::kPlayerProfileV1.version;
     m.visualInvariantsVersion = options.visualInvariantsVersion;
     m.catalogFingerprint = loaded.catalog.fingerprint;
-    m.mappingMode = kJukeboxMappingMode;
+    m.mappingMode = mappingName(options.mapping);
     m.wavFile = kWavName;
     m.firstTick = options.fromTick.value_or(boundaryTick > kHalfWindow ? boundaryTick - kHalfWindow : 0);
     if (m.firstTick >= lastTick) return fail("the window of images starts after the end of the piece"), r;
     m.lastTick = std::min(m.firstTick + kVisualProbeMaxTicks, lastTick);
-    for (const auto& p : r.patterns) {
-        for (const auto& h : p.hazards) m.hazards.push_back(describeHazard(h, p.patternId));
+    for (const auto& p : r.slots) {
+        for (const auto& h : p.hazards) m.hazards.push_back(describeHazard(h, p.decision.patternId));
     }
 
     std::error_code error;
     std::filesystem::create_directories(r.directory, error);
     if (error) return fail("output folder not created"), r;
 
-    JukeboxRun run(options.seed, loaded.catalog);
+    session::LevelCoordinator run(level, loaded.catalog);
     auto sound = std::make_unique<OfflineAudio>();
     if (!sound->open()) return fail("offline audio engine not opened"), r;
     run.startAudio(sound->engine);
@@ -283,7 +304,8 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
         scene.transportEpoch = run.tempoEpochAt(tick * core::kFramesPerTick);
         scene.telegraphs = run.liveTelegraphs();
         scene.activeHazards = run.liveActive();
-        return true;
+        scene.walls = static_cast<std::uint32_t>(level.walls.size());
+        return run.problem().empty();
     };
     hooks.capture = [&](const std::string& view, const std::filesystem::path& png) { return capture(run.view(), view, png); };
     if (!runVisualProbe(m, r.directory, hooks)) fail("VisualProbe manifest not written");
@@ -295,11 +317,10 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     if (!m.complete) fail("images over the byte budget");
     if (!m.missingTicks.empty()) fail(std::to_string(m.missingTicks.size()) + " ticks without images");
     if (m.frames.size() != 2 * visualProbeTicks(m.firstTick, m.lastTick, m.hazards).size()) fail("images missing from the manifest");
-    if (run.patterns() != r.patterns) fail("the two passes planned different threats");
-    if (std::none_of(r.patterns.begin(), r.patterns.end(), [](const auto& p) { return !p.hazards.empty(); })) fail("no threats");
-    if (run.threatsWithoutPlace() != 0) fail("threats without a place in the pool");
+    if (const std::string problem = session::checkPlayedLevel(run, rehearsal); !problem.empty()) fail(problem);
+    if (!run.record().runtimeInterventions.empty()) fail("a level played offline was late");
 
-    const auto& at = run.music().sectionBoundariesFrames;
+    const auto& at = run.music().sections;
     const std::array<std::uint64_t, 3> tempoFrames{0, at.boundaryB, at.boundaryAPrime};
     const auto tempo = run.tempoAcks();
     bool tempoOk = tempo.size() == tempoFrames.size() && run.rejectedCommands() == 0;
@@ -328,12 +349,12 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     if (sound->applied.overflow() != 0) fail("log of the applied notes too short");
     const auto records = sound->applied.records();
     for (const auto& n : playedNotes(records)) r.appliedNotes += n.size();
-    r.notesOffPlan = notesOffPlan(run.music(), records);
+    r.notesOffPlan = notesOffPlan(run.music().intentsPerPhrase, records);
     if (r.notesOffPlan != 0) fail(std::to_string(r.notesOffPlan) + " notes differ between the plan and the engine");
-    for (const auto& p : r.patterns) {
-        const auto* definition = loaded.catalog.find(p.patternId);
+    for (const auto& p : r.slots) {
+        const auto* definition = loaded.catalog.find(p.decision.patternId);
         if (definition == nullptr || p.hazards.empty()) continue;
-        const auto waves = explainWaves(p, *definition, run.music().contexts[p.phrase], records);
+        const auto waves = explainWaves(p, *definition, run.music().contexts[p.phrase], options.mapping, records);
         r.waves.insert(r.waves.end(), waves.begin(), waves.end());
     }
     if (r.waves.empty()) fail("no waves to check");

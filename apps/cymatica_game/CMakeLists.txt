@@ -1,5 +1,7 @@
 add_executable(cymatica_game
     main.cpp
+    data_path.cpp
+    data_path.h
     jukebox_app.cpp
     jukebox_app.h
 )
@@ -13,5 +15,6 @@ target_link_libraries(cymatica_game
         cymatica_cacp
         cymatica_graphics
         cymatica_replay
+        cymatica_session
         cymatica_compile_options
 )
