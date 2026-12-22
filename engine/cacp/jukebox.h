@@ -2,6 +2,7 @@
 
 #include "audio_engine.h"
 #include "audio_scheduler.h"
+#include "event_chain_log.h"
 #include "hazard_pool.h"
 #include "level_form_m3.h"
 #include "pattern_buffer.h"
@@ -184,11 +185,22 @@ struct JukeboxResult {
     std::uint64_t droppedEvents{0};
     std::uint64_t deferredEvents{0};
     std::uint64_t appliedNotes{0};
+    std::uint64_t notesOffPlan{0};
     float peakDbfs{-120.0f};
     std::vector<JukeboxPattern> patterns;
     std::vector<JukeboxWave> waves;
     VisualProbeManifest visual;
 };
+
+// Notes of the plan the engine did not play once, at their frame, plus notes it played without a plan.
+[[nodiscard]] std::uint64_t notesOffPlan(const audio::LevelFormM3PlanResult& music,
+                                         std::span<const audio::AppliedEventRecord> records);
+
+// Explains each wave of a pattern with the notes really played: either the lead role plays in its sixteenth, or that
+// role is silent in the first half of the window, in the plan as in the engine, and the wave starts with the window.
+[[nodiscard]] std::vector<JukeboxWave> explainWaves(const JukeboxPattern& pattern, const generation::PatternDefinition& definition,
+                                                    const core::PhraseMusicContext& music,
+                                                    std::span<const audio::AppliedEventRecord> records);
 
 [[nodiscard]] JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& capture);
 

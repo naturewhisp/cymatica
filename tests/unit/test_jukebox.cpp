@@ -1,4 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include "arena_renderer.h"
 #include "frame_capture.h"
@@ -137,12 +138,12 @@ TEST_CASE("Jukebox: a slot whose threats are refused stays empty and the rest go
 }
 
 TEST_CASE("Jukebox: pauses stop the time of the piece and lose no note", "[jukebox]") {
-    // Blocks of 480 frames, as a device; pauses inside section A, across the change to B, and in B.
+    // Pauses inside section A, across the change to B, in B and right before the end; small and large blocks.
     struct Heard {
         std::vector<audio::AppliedEventRecord> events;
         std::uint64_t dropped, end;
     };
-    const auto play = [&](std::vector<std::uint64_t> pauseAt) {
+    const auto play = [&](std::uint32_t block, std::vector<std::uint64_t> pauseAt) {
         audio::AppliedEventLog log{audio::kEventChainLogCapacity};
         JukeboxRun run(100, catalog());
         REQUIRE(run.valid());
@@ -150,35 +151,40 @@ TEST_CASE("Jukebox: pauses stop the time of the piece and lose no note", "[jukeb
         REQUIRE(player.engine.setAppliedEventLog(&log));
         run.startAudio(player.engine);
         for (int guard = 0; !run.stopped() && guard < 20'000; ++guard) {
-            player.render(run, 480);
+            player.render(run, block);
             run.feedAudio(player.frame(), player.engine); // the answers of this block
             if (!pauseAt.empty() && player.frame() >= pauseAt.front()) {
                 pauseAt.erase(pauseAt.begin());
                 CHECK(run.togglePause(player.engine));
                 CHECK_FALSE(run.togglePause(player.engine)); // not answered yet
-                player.render(run, 480);
+                player.render(run, block);
                 run.feedAudio(player.frame(), player.engine);
                 CHECK(run.paused());
                 const std::uint64_t frozen = player.frame();
-                for (int k = 0; k < 50; ++k) player.render(run, 480);
+                for (int k = 0; k < 50; ++k) player.render(run, block);
                 CHECK(player.frame() == frozen);
                 CHECK(run.togglePause(player.engine));
-                player.render(run, 480);
+                player.render(run, block);
                 run.feedAudio(player.frame(), player.engine);
                 CHECK_FALSE(run.paused());
             }
         }
         CHECK(run.stopped());
+        CHECK(pauseAt.empty());
         CHECK_FALSE(run.togglePause(player.engine)); // after the end
         CHECK(run.rejectedCommands() == 0);
         CHECK(run.tempoAcks().size() == 3);
         CHECK(log.overflow() == 0);
+        CHECK(cacp::notesOffPlan(run.music(), log.records()) == 0);
         return Heard{{log.records().begin(), log.records().end()}, player.engine.droppedScheduledEvents(), run.stopAck().sampleFrame};
     };
-    const Heard straight = play({});
-    const auto boundary = JukeboxRun(100, catalog()).music().sectionBoundariesFrames.boundaryB;
-    const Heard paused = play({200'000, boundary - 4'000, boundary + 300'000});
+    const Heard straight = play(480, {});
     CHECK(straight.dropped == 0);
+    const JukeboxRun plan(100, catalog());
+    const auto boundary = plan.music().sectionBoundariesFrames.boundaryB;
+    const std::uint32_t block = GENERATE(480U, 2'048U, 4'096U);
+    CAPTURE(block);
+    const Heard paused = play(block, {200'000, boundary - block - 1'000, boundary + 300'000, plan.endFrame() - 2 * block - 100});
     CHECK(paused.dropped == 0);
     CHECK(paused.end == straight.end);
     REQUIRE(paused.events.size() == straight.events.size());
@@ -219,6 +225,54 @@ TEST_CASE("Jukebox: the drawn frame follows the audio, smoothly, without going b
     CHECK(follower.advance(t, 0.01) == t.presentationCursor);
 }
 
+TEST_CASE("Jukebox: a lost note is not a silent role (DIF-M3JB-01)", "[jukebox]") {
+    audio::AppliedEventLog log{audio::kEventChainLogCapacity};
+    JukeboxRun run(100, catalog());
+    REQUIRE(run.valid());
+    Player player;
+    REQUIRE(player.engine.setAppliedEventLog(&log));
+    run.startAudio(player.engine);
+    while (!run.stopped() && player.frame() < 2 * run.endFrame()) {
+        player.render(run, 480);
+        run.feedAudio(player.frame(), player.engine);
+    }
+    run.stepTo(core::frameToTick(run.endFrame()));
+    const std::vector<audio::AppliedEventRecord> records(log.records().begin(), log.records().end());
+    REQUIRE(cacp::notesOffPlan(run.music(), records) == 0);
+    int tried = 0;
+    for (const auto& p : run.patterns()) {
+        const auto* definition = catalog().find(p.patternId);
+        REQUIRE(definition != nullptr);
+        const auto& music = run.music().contexts[p.phrase];
+        const auto waves = cacp::explainWaves(p, *definition, music, records);
+        for (std::size_t i = 0; i < waves.size(); ++i) {
+            const auto& w = waves[i];
+            CAPTURE(p.patternId, w.activationFrame);
+            CHECK(w.explained);
+            if (!w.onLeadNote) continue;
+            ++tried;
+            // The voices refuse every note of the lead role from this one to the next wave: no drop is counted.
+            const std::uint64_t to = i + 1 < waves.size() ? waves[i + 1].activationFrame : UINT64_MAX;
+            auto lost = records;
+            std::uint64_t refused = 0;
+            for (auto& r : lost) {
+                if (r.id.type != audio::AudioEventType::NoteOn || static_cast<std::uint32_t>(r.id.role) != w.leadRole ||
+                    r.consumedFrame < w.activationFrame || r.consumedFrame >= to) continue;
+                r.disposition = audio::EventDisposition::Ignored;
+                ++refused;
+            }
+            CHECK_FALSE(cacp::explainWaves(p, *definition, music, lost)[i].explained);
+            CHECK(cacp::notesOffPlan(run.music(), lost) == refused);
+        }
+    }
+    CHECK(tried > 20);
+    auto late = records;
+    const auto note = std::find_if(late.begin(), late.end(), [](const auto& r) { return r.id.type == audio::AudioEventType::NoteOn; });
+    REQUIRE(note != late.end());
+    ++note->consumedFrame;
+    CHECK(cacp::notesOffPlan(run.music(), late) == 2); // missing at its frame, extra at the other
+}
+
 TEST_CASE("jukebox_v1: images, WAV and manifest of one plan, and the WAV of M3.2e", "[jukebox]") {
     Folder folder;
     std::uint64_t lastTick = 0;
@@ -247,6 +301,7 @@ TEST_CASE("jukebox_v1: images, WAV and manifest of one plan, and the WAV of M3.2
     CHECK(j.at("test_threats") == true);
     CHECK(j.at("threat_source") == "test_cycle");
     CHECK(j.at("screen_to_speaker_delay") == "not_measured");
+    CHECK(j.at("notes_off_plan") == 0);
     CHECK(j.at("max_lead_note_tick_offset") == 0);
     CHECK(j.at("patterns").size() == 20);
     CHECK(j.at("wav_sha256") == r.wavSha256);

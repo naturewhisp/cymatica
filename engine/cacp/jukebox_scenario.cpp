@@ -18,8 +18,10 @@
 #include <fstream>
 #include <map>
 #include <memory>
+#include <iterator>
 #include <span>
 #include <system_error>
+#include <tuple>
 
 // jukebox_v1: one pass over the plan, audio and threats together, tick by tick.
 namespace cymatica::cacp {
@@ -70,9 +72,9 @@ struct OfflineAudio {
 // Frames of the notes the engine played, per role, in order.
 using NoteFrames = std::array<std::vector<std::uint64_t>, core::kMusicRoleCount>;
 
-NoteFrames playedNotes(const audio::AppliedEventLog& log) {
+NoteFrames playedNotes(std::span<const audio::AppliedEventRecord> records) {
     NoteFrames notes;
-    for (const auto& r : log.records()) {
+    for (const auto& r : records) {
         if (r.id.type != audio::AudioEventType::NoteOn || r.disposition != audio::EventDisposition::Applied) continue;
         notes[static_cast<std::size_t>(r.id.role)].push_back(r.consumedFrame);
     }
@@ -80,46 +82,21 @@ NoteFrames playedNotes(const audio::AppliedEventLog& log) {
     return notes;
 }
 
+// Does the plan give the role a note in the sixteenths [from, to) of the phrase?
+bool plannedOnset(const core::PhraseMusicContext& music, std::size_t role, std::uint32_t from, std::uint32_t to) {
+    std::uint32_t begin = 0; // of the bar
+    for (std::size_t bar = 0; bar < core::kPhraseBars; begin += music.sixteenthsPerBar[bar++]) {
+        for (std::uint32_t k = 0; k < music.sixteenthsPerBar[bar]; ++k) {
+            const bool onset = ((music.sixteenthOnsetMask[role][bar] >> k) & 1U) != 0;
+            if (onset && begin + k >= from && begin + k < to) return true;
+        }
+    }
+    return false;
+}
+
 std::optional<std::uint64_t> firstNoteIn(const std::vector<std::uint64_t>& notes, std::uint64_t from, std::uint64_t to) {
     const auto it = std::lower_bound(notes.begin(), notes.end(), from);
     return it != notes.end() && *it < to ? std::optional(*it) : std::nullopt;
-}
-
-// Explains each wave with the notes really played, not with the plan: either the lead role plays in its sixteenth, or
-// that role is silent in the first half of the window and the wave starts with it.
-void explainWaves(const JukeboxPattern& p, const generation::PatternDefinition& definition,
-                  const core::PhraseMusicContext& music, const NoteFrames& notes, std::vector<JukeboxWave>& out) {
-    std::map<std::uint64_t, std::uint32_t> waves; // activation frame, threats
-    for (const auto& h : p.hazards) ++waves[h.timing.activationFrame()];
-    const auto& grid = music.gridSixteenthFrames;
-    std::uint32_t anchor = 0;
-    for (std::uint32_t bar = 0; bar < p.slot * music.barsPerSlot; ++bar) anchor += music.sixteenthsPerBar[bar];
-    if (p.slotIndex == 0) anchor += music.sixteenthsPerBar[0];
-    const auto count = static_cast<std::uint32_t>(waves.size());
-    const std::size_t role = generation::kLeadRole[static_cast<std::size_t>(definition.family)];
-    std::uint32_t index = 0;
-    for (const auto& [frame, threats] : waves) {
-        JukeboxWave w{.slotIndex = p.slotIndex, .activationFrame = frame, .activationTick = core::frameToTick(frame),
-                      .threats = threats, .leadRole = static_cast<std::uint32_t>(role)};
-        const std::uint32_t first = anchor + definition.durationSixteenths * index / count;
-        const std::uint32_t next = anchor + definition.durationSixteenths * (index + 1) / count;
-        const std::uint32_t half = first + (next - first + 1) / 2;
-        ++index;
-        const auto at = [&](std::uint32_t sixteenth) { return grid[core::kLeadSixteenths + sixteenth]; };
-        const auto note = firstNoteIn(notes[role], at(first), at(half));
-        if (!note) {
-            w.explained = frame == at(first);
-        } else {
-            w.onLeadNote = true;
-            w.noteOffsetFrames = static_cast<std::int64_t>(*note) - static_cast<std::int64_t>(frame);
-            // On the grid the two fall in the same tick; a note may also sit later inside the sixteenth of the wave.
-            const auto sixteenth = static_cast<std::uint32_t>(
-                std::upper_bound(grid.begin() + core::kLeadSixteenths + first, grid.begin() + core::kLeadSixteenths + half, *note) -
-                grid.begin() - 1 - static_cast<std::ptrdiff_t>(core::kLeadSixteenths));
-            w.explained = frame == at(sixteenth);
-        }
-        out.push_back(w);
-    }
 }
 
 nlohmann::ordered_json manifestJson(const JukeboxResult& r, const JukeboxRun& run, std::uint64_t catalogFingerprint) {
@@ -151,7 +128,8 @@ nlohmann::ordered_json manifestJson(const JukeboxResult& r, const JukeboxRun& ru
     for (const auto& w : r.waves) {
         if (!w.onLeadNote) continue;
         const auto note = static_cast<std::uint64_t>(static_cast<std::int64_t>(w.activationFrame) + w.noteOffsetFrames);
-        maxNoteTicks = std::max(maxNoteTicks, core::frameToTick(note) - w.activationTick);
+        const std::uint64_t tick = core::frameToTick(note);
+        maxNoteTicks = std::max(maxNoteTicks, tick > w.activationTick ? tick - w.activationTick : w.activationTick - tick);
     }
     const auto& at = run.music().sectionBoundariesFrames;
     return {{"schema", "jukebox_v1"},
@@ -176,6 +154,7 @@ nlohmann::ordered_json manifestJson(const JukeboxResult& r, const JukeboxRun& ru
             {"captured_frames", r.capturedFrames},
             {"peak_dbfs", r.peakDbfs},
             {"applied_notes", r.appliedNotes},
+            {"notes_off_plan", r.notesOffPlan},
             {"dropped_events", r.droppedEvents},
             {"deferred_events", r.deferredEvents},
             {"threats_without_place", run.threatsWithoutPlace()},
@@ -188,6 +167,63 @@ nlohmann::ordered_json manifestJson(const JukeboxResult& r, const JukeboxRun& ru
 }
 
 } // namespace
+
+std::uint64_t notesOffPlan(const audio::LevelFormM3PlanResult& music, std::span<const audio::AppliedEventRecord> records) {
+    // Role, event, epoch and frame of every note, in order.
+    using Note = std::tuple<std::uint8_t, std::uint64_t, std::uint64_t, std::uint64_t>;
+    std::vector<Note> planned, played, different;
+    for (const auto& phrase : music.intentsPerPhrase) {
+        for (const auto& i : phrase) planned.emplace_back(static_cast<std::uint8_t>(i.role), i.eventId, i.transportEpoch, i.sampleFrame);
+    }
+    for (const auto& r : records) {
+        if (r.id.type != audio::AudioEventType::NoteOn || r.disposition != audio::EventDisposition::Applied) continue;
+        played.emplace_back(static_cast<std::uint8_t>(r.id.role), r.id.eventId, r.id.transportEpoch, r.consumedFrame);
+    }
+    std::sort(planned.begin(), planned.end());
+    std::sort(played.begin(), played.end());
+    std::set_symmetric_difference(planned.begin(), planned.end(), played.begin(), played.end(), std::back_inserter(different));
+    return different.size();
+}
+
+std::vector<JukeboxWave> explainWaves(const JukeboxPattern& p, const generation::PatternDefinition& definition,
+                                      const core::PhraseMusicContext& music,
+                                      std::span<const audio::AppliedEventRecord> records) {
+    const NoteFrames notes = playedNotes(records);
+    std::vector<JukeboxWave> out;
+    std::map<std::uint64_t, std::uint32_t> waves; // activation frame, threats
+    for (const auto& h : p.hazards) ++waves[h.timing.activationFrame()];
+    const auto& grid = music.gridSixteenthFrames;
+    std::uint32_t anchor = 0;
+    for (std::uint32_t bar = 0; bar < p.slot * music.barsPerSlot; ++bar) anchor += music.sixteenthsPerBar[bar];
+    if (p.slotIndex == 0) anchor += music.sixteenthsPerBar[0];
+    const auto count = static_cast<std::uint32_t>(waves.size());
+    const std::size_t role = generation::kLeadRole[static_cast<std::size_t>(definition.family)];
+    std::uint32_t index = 0;
+    for (const auto& [frame, threats] : waves) {
+        JukeboxWave w{.slotIndex = p.slotIndex, .activationFrame = frame, .activationTick = core::frameToTick(frame),
+                      .threats = threats, .leadRole = static_cast<std::uint32_t>(role)};
+        const std::uint32_t first = anchor + definition.durationSixteenths * index / count;
+        const std::uint32_t next = anchor + definition.durationSixteenths * (index + 1) / count;
+        const std::uint32_t half = first + (next - first + 1) / 2;
+        ++index;
+        const auto at = [&](std::uint32_t sixteenth) { return grid[core::kLeadSixteenths + sixteenth]; };
+        const auto note = firstNoteIn(notes[role], at(first), at(half));
+        if (!note) {
+            // Silence must be in the plan too: a lost note is not a silent role.
+            w.explained = frame == at(first) && !plannedOnset(music, role, first, half);
+        } else {
+            w.onLeadNote = true;
+            w.noteOffsetFrames = static_cast<std::int64_t>(*note) - static_cast<std::int64_t>(frame);
+            // On the grid the two fall in the same tick; a note may also sit later inside the sixteenth of the wave.
+            const auto sixteenth = static_cast<std::uint32_t>(
+                std::upper_bound(grid.begin() + core::kLeadSixteenths + first, grid.begin() + core::kLeadSixteenths + half, *note) -
+                grid.begin() - 1 - static_cast<std::ptrdiff_t>(core::kLeadSixteenths));
+            w.explained = frame == at(sixteenth);
+        }
+        out.push_back(w);
+    }
+    return out;
+}
 
 JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& capture) {
     JukeboxResult r;
@@ -290,12 +326,17 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     if (peak <= 0.0f) fail("silent audio");
 
     if (sound->applied.overflow() != 0) fail("log of the applied notes too short");
-    const NoteFrames notes = playedNotes(sound->applied);
-    for (const auto& n : notes) r.appliedNotes += n.size();
+    const auto records = sound->applied.records();
+    for (const auto& n : playedNotes(records)) r.appliedNotes += n.size();
+    r.notesOffPlan = notesOffPlan(run.music(), records);
+    if (r.notesOffPlan != 0) fail(std::to_string(r.notesOffPlan) + " notes differ between the plan and the engine");
     for (const auto& p : r.patterns) {
         const auto* definition = loaded.catalog.find(p.patternId);
-        if (definition != nullptr && !p.hazards.empty()) explainWaves(p, *definition, run.music().contexts[p.phrase], notes, r.waves);
+        if (definition == nullptr || p.hazards.empty()) continue;
+        const auto waves = explainWaves(p, *definition, run.music().contexts[p.phrase], records);
+        r.waves.insert(r.waves.end(), waves.begin(), waves.end());
     }
+    if (r.waves.empty()) fail("no waves to check");
     if (std::any_of(r.waves.begin(), r.waves.end(), [](const auto& w) { return !w.explained; })) fail("waves that no played note explains");
 
     const auto wav = r.directory / kWavName;

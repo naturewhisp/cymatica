@@ -17,7 +17,6 @@
 #include <charconv>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <set>
@@ -39,7 +38,8 @@ struct Options {
     cacp::JukeboxOptions run{};
 };
 
-bool parseNumber(const char* text, std::uint64_t& out) {
+template <typename Number>
+bool parseNumber(const char* text, Number& out) {
     const char* end = text + std::strlen(text);
     const auto [stop, error] = std::from_chars(text, end, out);
     return error == std::errc{} && stop == end && stop != text;
@@ -81,8 +81,8 @@ int runScenario(const Options& options) {
         sheetsOk = graphics::writeSheet(cells, r.directory / ("sheet_" + h.patternId + ".png")).has_value() && sheetsOk;
         done.insert(h.patternId);
     }
-    std::printf("[cacp] Verdict: %s %s\n", r.passed ? "PASS" : "FAIL", r.failureReason.c_str());
-    if (!sheetsOk) std::fprintf(stderr, "[cacp] ERROR: summary sheet not written\n");
+    std::printf("[cacp] Verdict: %s %s%s\n", r.passed && sheetsOk ? "PASS" : "FAIL", r.failureReason.c_str(),
+                sheetsOk ? "" : " (summary sheet not written; the manifest speaks of the capture only)");
     std::printf("[cacp] images %zu, sheets %zu, waves %zu, notes %llu, peak %.2f dBFS, WAV %s\n[cacp] Manifest: %s\n",
                 r.visual.frames.size(), done.size(), r.waves.size(), static_cast<unsigned long long>(r.appliedNotes),
                 static_cast<double>(r.peakDbfs), r.wavSha256.c_str(), r.manifestPath.string().c_str());
@@ -140,13 +140,13 @@ int runLive(const Options& options) {
         previous = now;
         if (options.smokeSeconds > 0.0 && now - start >= options.smokeSeconds) break;
 
+        run->feedAudio(engine.framesRendered(), engine); // first: its answers say whether the piece has ended
         if (IsKeyPressed(KEY_P)) (void)run->togglePause(engine);
-        run->feedAudio(engine.framesRendered(), engine);
         (void)engine.updateTelemetry();
 
         std::uint64_t frame = follower.advance(engine.telemetry(), delta);
         if (run->stopped()) { // the time of the audio stands still: the window alone goes on to the rest
-            frame = std::min(shown + static_cast<std::uint64_t>(delta * 48'000.0), restTick * core::kFramesPerTick);
+            frame = std::min(shown + static_cast<std::uint64_t>(std::max(delta, 0.0) * 48'000.0), restTick * core::kFramesPerTick);
         }
         shown = frame;
         const std::uint64_t before = run->nextTick();
@@ -213,12 +213,12 @@ std::optional<int> runJukeboxCommand(int argc, char** argv) {
             good = parseNumber(value, number) && good;
             options.run.fromTick = number;
         } else if (is("--smoke-seconds")) {
-            options.smokeSeconds = std::atof(value);
+            good = parseNumber(value, options.smokeSeconds) && options.smokeSeconds >= 0.0 && good;
         }
     }
     if (!options.live && !options.scenario) return std::nullopt;
     if (!good || options.run.seed < cacp::kJukeboxFirstSeed || (options.live && options.scenario)) {
-        std::fprintf(stderr, "usage: cymatica_game --jukebox <seed>\n"
+        std::fprintf(stderr, "usage: cymatica_game --jukebox <seed> [--smoke-seconds <seconds>]\n"
                              "       cymatica_game --cacp-run jukebox_v1 [--jukebox-seed <seed>] [--jukebox-from-tick <tick>]\n"
                              "The seed is a whole number from 100 up: 1, 2 and 3 are kept for the playtest (ADR-0011 P-04).\n");
         return 2;

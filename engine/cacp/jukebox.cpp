@@ -230,12 +230,13 @@ std::uint32_t JukeboxRun::liveTelegraphs() const noexcept {
 }
 
 gameplay::SimulationView JukeboxRun::view(std::uint32_t framesPast) const noexcept {
+    const std::uint64_t past = std::min<std::uint64_t>(framesPast, core::kFramesPerTick - 1);
     gameplay::SimulationView v;
     v.tick = nextTick_ == 0 ? 0 : nextTick_ - 1;
     v.hazards = &pool_;
     v.showPlayer = false;
-    v.interpolation = static_cast<float>(framesPast) / static_cast<float>(core::kFramesPerTick);
-    const std::uint64_t frame = v.tick * core::kFramesPerTick + framesPast;
+    v.interpolation = static_cast<float>(past) / static_cast<float>(core::kFramesPerTick);
+    const std::uint64_t frame = v.tick * core::kFramesPerTick + past;
     // After the last note the plate is at rest: phase 0 leaves its border still.
     if (frame < endFrame()) v.beatPhase = clock_->positionAtFrame(frame, 0).beatPhase;
     // The plate shows the figure of the pattern exposed last among those with one, while its threats last.
