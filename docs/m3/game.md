@@ -222,7 +222,18 @@ build\x64-release\apps\cymatica_game\cymatica_game.exe --play 100 --mapping stru
 | Senza OBS | 60,0 e 60,0 | 17,0 e 17,7 | 0 | 0 | 0 |
 | Con OBS | 60,0 e 60,0 | 17,2 e 17,3 | 0 | 0 | 0 |
 
-OBS non pesa sul jukebox. Col giocatore si ripete prima della prova di M3.5.
+OBS non pesa sul jukebox.
+
+**Gioco, misura di Claude** su `3e6c0a3`, seed 100, `structural`, una corsa per caso, livello intero con tasti mandati da programma:
+
+| | `avg_fps` | `worst_frame_ms` | `suspensions` | `dropped_notes` | `late_plans` |
+|---|---|---|---|---|---|
+| Senza OBS | 60,0 | 17,5 | 0 | 0 | 0 |
+| Con OBS | 60,0 | 17,1 | 0 | 0 | 0 |
+
+OBS non pesa nemmeno sul gioco: nella prova di M3.5 si può usare.
+
+**Video per Gemini** (2026-12-22), in `C:\Users\dendo\Videos\CYMATICA\per_gemini_m3_4\`, fuori dal repository: una partita simulata e una del titolare riletta con `--replay`, più le domande. Quale sia quale non è scritto nella cartella. Serve a trovare indizi prima di M3.5, non a giudicare la giocabilità. OBS aggancia l'audio con circa 1–2 s di ritardo: per non perdere l'inizio serve un'altra ripresa.
 
 ## 8. Note tecniche
 
@@ -242,8 +253,8 @@ OBS non pesa sul jukebox. Col giocatore si ripete prima della prova di M3.5.
 | NT-30 | **fatta** |
 | NT-11 | **misurata**, §3.2; il giudizio finale resta a M7 |
 | NT-29 | **fatta** per `jukebox_v1` e `play_v1` |
-| NT-32 | **fatta** per il jukebox, §7; da ripetere col gioco |
+| NT-32 | **fatta**, jukebox e gioco, §7 |
 
-**Non misurato:** ritardo fra schermo e altoparlanti; confronto con OBS durante una partita; lampi rossi; la prova con i seed 1–3, che è di M3.5.
+**Non misurato:** ritardo fra schermo e altoparlanti; lampi rossi; la prova con i seed 1–3, che è di M3.5.
 
 **File fuori dal versionamento da conservare:** nessuno. Le partite in `artifacts/plays/` sono di collaudo; quelle della prova di M3.5, in `artifacts/playtest/D-M3-10/`, andranno conservate.
