@@ -99,4 +99,9 @@ Per questo documento:
 ## 6. Registro dei suggerimenti degli esperti
 
 - Nessuna voce di ADR-0007 §8.1 e §8.2 con destinazione M3 è aperta: le quattro sono state chiuse in M3.0a.
-- **Da M3 i suggerimenti nuovi entrano qui** (AGENTS §5.3). Per ora nessuno. Le voci di ADR-0007 con altra destinazione restano là.
+- **Da M3 i suggerimenti nuovi entrano qui** (AGENTS §5.3). Le voci di ADR-0007 con altra destinazione restano là.
+
+| Voce | Da chi | Suggerimento | Destinazione | Esito |
+|---|---|---|---|---|
+| S-M3-01 | Titolare, jukebox di M3.4 (`72a8210`) | Animazioni e musica si devono sentire come una cosa sola: a ogni evento grafico un evento caratteristico della musica (batteria, nota della melodia, cambio di tempo o di tema). All'inizio riesce, nel finale un po' meno | Domanda nella prova di M3.5; SEM-50 (M5) per le reazioni della piastra | aperto; misure in [`docs/m3/game.md`](../m3/game.md) §4 |
+| S-M3-02 | Gemini, stesso jukebox | Evitare 3–4 s di arena vuota mentre suona la coda (slot 18 e 19) | Domanda nella prova di M3.5; SEM-51 (M5) | aperto; non si cambia il generatore in M3 |

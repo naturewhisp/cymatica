@@ -45,13 +45,15 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-17 | Spazio per il dash, tasti fissi | Tasti a scelta (DESIGN §19.6) | D-M3-02 | aperta |
 | SEM-18 | Zona morta della levetta 0,20, valore iniziale | Valore e curva, provati con mani diverse | D-M3-02 | aperta |
 | SEM-19 | Sul gamepad una pressione più breve di un frame può perdersi | Lettura più fitta, se nelle prove succede | D-M3-02 | aperta |
-| SEM-20 | Nessuna misura dei ritardi reali e nessuna cattura dal vivo | Ritardo di comandi, schermo e audio; cattura durante il gioco (D-AO-05) | D-M3-02 | aperta |
+| SEM-20 | Nessuna misura dei ritardi reali e nessuna cattura dal vivo. Primo indizio (M3.4): nei video OBS l'immagine precede l'audio di 70–80 ms, costanti; la cattura stessa può contribuire | Ritardo di comandi, schermo e audio; cattura durante il gioco (D-AO-05) | D-M3-02 | aperta |
 | SEM-21 | Opportunità tenue | Si nota abbastanza, quando varrà punti col Graze? Gemini, alla cieca, la trova da cercare | D-M3-01 | aperta |
 | SEM-31 | Le opportunità non compaiono nei livelli | Generarle, insieme a Graze e Risonanza (DESIGN §24 Q15) | D-M3-03 | aperta |
 | SEM-35 | Nessun suono dedicato all'accensione del preavviso | Eventuali suoni di preavviso (DESIGN §16.2), che anticipano il blocco di `L_audio` prima di `F_tel` | D-M3-07 | aperta |
 | SEM-41 | Il Seme non lascia traccia, nemmeno nel dash | La Traccia (DESIGN §13.0, §15.5): serve la storia delle posizioni, che `SimulationView` non porta | D-M3-01 | aperta |
 | SEM-48 | I punteggi di scelta portano spesso alle stesse aperture: sui seed `100`–`199`, `ExpandingRing` apre 75 livelli su 100 e `NodalCorridor` apre la sezione B in 59 | Tarare i pesi, se giocando i livelli sembrano cominciare tutti uguali. Prima occhiata in M3.5 | M3.3 | aperta |
 | SEM-49 | Durante la partita `MusicPlanner::planPhrase` prende memoria nei tick in cui pianifica una frase (al massimo 19 allocazioni per frase, 8 frasi per partita, seed `100`–`119`), sul thread del coordinatore. Tick ordinari, slot delle minacce e callback audio: zero | Preallocare nel pianificatore, oppure pianificare su un thread dedicato; decidere con i tempi misurati quando la forma sarà aperta. Da rivedere in M5 e, se la pianificazione si allunga, in M6 | NT-31, M3.4 | aperta |
+| SEM-50 | Della musica si vedono solo le ondate delle minacce, circa 0,4–0,8 al secondo. Cadono quasi sempre su una nota (91–98 %), ma circa quattro colpi di cassa su cinque e tre note di melodia su quattro non hanno un segno visivo. Il bordo segue il battito, non le note | Far reagire piastra e bordo agli eventi che non portano minacce: cassa, note importanti della melodia, cambi di sezione. Senza confonderli con un pericolo (DESIGN §4.1, §4.3; specifica §16.5). Serve un campo nuovo in `SimulationView`. Materiali ed effetti restano in M7 | S-M3-01, M3.4 | aperta |
+| SEM-51 | L'ultimo slot è sempre una pausa: l'ultima ondata parte circa 6 s prima della fine, e in 57 livelli su 100 l'arena è vuota per più di 2 s mentre suona la coda (al massimo 4,8 s) | Un finale che si veda oltre che sentirsi: un pattern più lungo nello slot 18, oppure una chiusura della piastra senza minacce insieme a SEM-50 | S-M3-02, M3.4 | aperta |
 
 ## M6 — quando il gioco si adatta
 

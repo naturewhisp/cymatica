@@ -2,7 +2,7 @@
 
 - **Branch:** `m3/game`, base `5fd76a0`. **Autore:** Claude. **Revisore:** da indicare, a M3.4 finita.
 - **Decisioni:** D-M3-02, 05, 07, 10, 11; ADR-0011 P-03, P-04, P-10. Nessun valore qui è `validated`.
-- **Stato:** fatti i passi 1 (coordinatore) e 2 (jukebox col generatore vero). Fermo per l'ascolto del titolare. Mancano i passi 3 (gioco) e 4 (catture del gioco e prova di giocabilità).
+- **Stato:** fatti i passi 1 (coordinatore) e 2 (jukebox col generatore vero), visti e ascoltati dal titolare: risultato buono (S-M3-01). Mancano i passi 3 (gioco) e 4 (catture del gioco e prova di giocabilità).
 
 ## 1. Cosa è cambiato
 
@@ -64,23 +64,43 @@ Test in `tests/unit/test_level_session.cpp` e `test_jukebox.cpp`, Release, macch
 
 **Dal vivo** (seed 100, `structural`, livello intero, 80 s, finestra e cuffie vere): 60,0 immagini al secondo, immagine più lenta 17,0 ms, 0 sospensioni, al massimo 2 tick per immagine, 0 note perse, 0 piani in ritardo, `level=OK`. Durante la prova il computer compilava altro: è un caso sfavorevole, non uno pulito.
 
-## 4. Ritorni del tema (NT-34)
+## 4. Sincronia fra immagini e musica
+
+Il titolare trova che all'inizio le ondate coincidono con parti riconoscibili della musica, e che nel finale questo un po' si perde. Misura sul piano, seed 100–199, `structural` (programma usa e getta; un'ondata «cade» su una nota se sono nello stesso tick):
+
+| | A | B | A′, prima degli ultimi 12 s | ultimi 12 s |
+|---|---|---|---|---|
+| Ondate al secondo | 0,75 | 0,83 | 0,64 | 0,41 |
+| Ondate su una nota qualsiasi | 94 % | 91 % | 98 % | 94 % |
+| Ondate su una nota del ruolo guida | 85 % | 66 % | 95 % | 81 % |
+| Colpi di cassa con un'ondata | 20 % | 16 % | 21 % | 16 % |
+| Note della melodia con un'ondata | 26 % | 22 % | 25 % | 17 % |
+| Tempo senza minacce attive | 12 % | 15 % | 19 % | 27 % |
+
+- **La precisione non cala nel finale: calano gli eventi.** Le ondate si dimezzano e l'arena resta vuota più a lungo.
+- **Causa:** l'ultimo slot è sempre una pausa, e in A′ ce n'è spesso un'altra. L'ultima ondata parte circa 6,2 s prima della fine (mediana). La coda vuota dura 2,3 s di mediana e 4,8 s al massimo.
+- **Con `beat`** le ondate sul ruolo guida sono circa un terzo: conferma che il mapping serve.
+- **Cosa resta fuori:** quasi ogni ondata ha la sua nota, ma la maggior parte delle note non ha un segno visivo. Sono SEM-50 e SEM-51, per M5; in M3.5 se ne fa una domanda della prova.
+
+**Riscontri di Gemini** sui video OBS (misure sue, non rifatte): nessuna deriva fra immagini e audio da A ad A′ (circa 3 ms) e immagine in anticipo di 70–80 ms, costanti. Da qui non si distingue quanto venga dal dispositivo e quanto dalla cattura: SEM-20. Riscontrato sul piano: nel seed 100 l'ultima ondata è a 6,37 s dalla fine, non a 5,66; gli altri istanti finali dei seed 100 e 146 `structural` tornano entro mezzo secondo circa.
+
+## 5. Ritorni del tema (NT-34)
 
 Ho guardato affiancate l'apertura di A e il suo ritorno in A′ per nove seed.
 
 - **Si riconosce:** nei seed 100 e 107 torna la stessa famiglia, ad anelli. Nel 100 la figura è girata di mezzo giro; nel 107 cambia il pattern e il centro si sposta, e il richiamo è più debole.
 - **Sembra una copia:** nei sette seed segnalati (`377, 475, 501, 851, 942, 1123, 1408`) varchi e angoli sono uguali a vista. Cambiano solo la velocità, con il tempo, e nel 501 la grandezza.
-- **Quanto pesa:** 7 livelli su 1 500 e nessuno fra 100 e 199, secondo il conteggio di M3.3. Non ho cambiato il generatore. Se una ripresa uguale dia fastidio lo dice chi gioca.
+- **Quanto pesa:** 7 livelli su 1 500 e nessuno fra 100 e 199, secondo il conteggio di M3.3. Non ho cambiato il generatore. Gemini ha rivisto i seed 100 e 377 in movimento: nel 377 le figure divergono dopo circa 2,5 s e il ritorno funziona come citazione. Il titolare non ha segnalato fastidio. **Nessuna modifica.**
 
-## 5. Le tre modalità
+## 6. Le tre modalità
 
 La musica è la stessa, cambiano le minacce. Su 100 seed `roles` e `structural` scelgono pattern diversi in media in 2,5 slot su 20, e **in 42 seed scelgono gli stessi**, seed 100 compreso: lì cambiano solo parametri e rotazioni. Per vedere la differenza conviene il **seed 146** (10 slot diversi).
 
-## 6. Confronto con e senza OBS (NT-32, facoltativo)
+## 7. Confronto con e senza OBS (NT-32, facoltativo)
 
 OBS registra la finestra da fuori: nel progetto non c'è codice, opzione o dipendenza per OBS. L'eseguibile resta `cymatica_game.exe`, la finestra 1280x720, F9 libero.
 
-Il confronto si fa prima della prova di M3.5. Stesso livello due volte, prima con OBS chiuso e poi mentre registra la finestra, dalla radice del repository:
+Stesso livello due volte, prima con OBS chiuso e poi mentre registra la finestra, dalla radice del repository:
 
 ```powershell
 build\x64-release\apps\cymatica_game\cymatica_game.exe --jukebox 100 --mapping structural --smoke-seconds 75
@@ -88,7 +108,16 @@ build\x64-release\apps\cymatica_game\cymatica_game.exe --jukebox 100 --mapping s
 
 Si confrontano nella riga finale `avg_fps`, `worst_frame_ms`, `suspensions` e `dropped_notes`. Con il passo 3 qui andrà il comando del gioco, che stamperà la stessa riga.
 
-## 7. Note tecniche
+**Jukebox, misura di Gemini** su `72a8210`, seed 100, `structural`, due corse per caso:
+
+| | `avg_fps` | `worst_frame_ms` | `suspensions` | `dropped_notes` | `late_plans` |
+|---|---|---|---|---|---|
+| Senza OBS | 60,0 e 60,0 | 17,0 e 17,7 | 0 | 0 | 0 |
+| Con OBS | 60,0 e 60,0 | 17,2 e 17,3 | 0 | 0 | 0 |
+
+OBS non pesa sul jukebox. Col giocatore si ripete prima della prova di M3.5.
+
+## 8. Note tecniche
 
 | Nota | Esito |
 |---|---|
@@ -97,11 +126,11 @@ Si confrontano nella riga finale `avg_fps`, `worst_frame_ms`, `suspensions` e `d
 | NT-28 | **fatta**: tolto il campo doppio |
 | NT-31 | coordinatore **fatto**; il tick completo si rimisura con giocatore e collisioni al passo 3 |
 | NT-33 | **fatta** |
-| NT-34 | **guardata**, §4; giudizio al titolare |
+| NT-34 | **fatta**, §5: nessuna modifica |
 | NT-35 | **fatta**: titolo corretto e test del giro del ritorno. Con la regola spenta il test fallisce |
 | NT-02, 03, 10, 11, 22, 29, 30 | aperte: passi 3 e 4. NT-29 vale già per `jukebox_v1` |
-| NT-32 | comando pronto, §6; confronto non misurato |
+| NT-32 | **fatta** per il jukebox, §7; da ripetere col gioco |
 
-**Non misurato:** ritardo fra schermo e altoparlanti; tick completo con giocatore e collisioni; confronto con OBS.
+**Non misurato:** ritardo fra schermo e altoparlanti; tick completo con giocatore e collisioni; confronto con OBS durante una partita; pausa con la tastiera vera (il tasto P simulato da Gemini non ha agito: da provare a mano al passo 3).
 
 **File fuori dal versionamento da conservare:** nessuno.
