@@ -1,5 +1,82 @@
 # Pista nucleo: appunti
 
+## M3.2b — Pool delle minacce e coda del piano
+
+- **Data:** 2026-12-21. **Branch:** `m3/core`, dalla base `27024ee` (uguale a `main`). **Stato:** revisione chiusa con OK al giro 1 (2026-12-22), su `4c26f1d`; dopo l'OK, le osservazioni qui sotto.
+- **Fonti:** [SD §1.1 e §3](../M3_0_Decisions_Proposal.md), [MU §2](../M3_0_Music_Decisions_Proposal.md), [ADR-0011](../adr/0011-m3-entry-decisions.md) §2 (D-M3-06, D-M3-07) e P-10. Nessun valore è `validated`.
+- **Contratti:** `hazard_pool.h` e `plan_scheduler.h` invariati; solo membri privati dietro `Impl`.
+
+### Cosa c'è
+
+| Parte | File |
+|---|---|
+| Pool: 512 dischi, 128 altri, tutto allocato all'avvio; handle con indice e generazione; segno del colpo | `engine/gameplay/hazard_pool.cpp` |
+| Coda del piano: fino a 1024 minacce, pattern accolti o rifiutati interi, eventi per tick, revoca dal taglio | `engine/gameplay/plan_scheduler.cpp` |
+| Prove del pool | `tests/unit/test_hazard_pool.cpp` |
+| Prove della coda | `tests/unit/test_plan_scheduler.cpp` |
+| Pool finto di M3.2d tolto (NT-24): rinominato, non più compilato | `tests/unit/scartato_hazard_pool_fake.cpp`, righe tolte da `tests/CMakeLists.txt` |
+
+### Come funziona
+
+- **Pool.** Ogni posto ha la minaccia (vuota se libero), la generazione (mai 0) e il segno del colpo. I posti liberi stanno in una pila: dopo l'avvio o `clear()` esce prima l'indice più basso, poi l'ultimo liberato. L'ordine dipende solo dalle chiamate, quindi una ripetizione trova gli stessi posti. `release` e `clear` cambiano la generazione: un handle vecchio non trova più nulla.
+- **Coda, accoglienza.** `stagePattern` controlla tutto prima di toccare la coda, nell'ordine: pattern vuoto, troppe minacce (`QueueFull`), id di evento ripetuti nel pattern o già in coda, pattern già in coda, primo preavviso in un tick già consegnato (`AlreadyExposed`), poi i limiti. Per i limiti uso una linea che scorre i tick: ogni minaccia apre al suo tick di preavviso e chiude al tick di fine (`[preavviso, fine)`, come `occupiesAt`); nello stesso tick le chiusure vengono prima. Se un tick supera i 64 preavvisi la risposta è `OverSpawnLimit`, che vince su `OverPlanLimit` (256 dischi o 64 altri insieme).
+- **Coda, eventi.** `eventsForTick(t)` dà gli eventi del tick `t` nell'ordine di P-10 (`PlanEvent::before`: fine, attivazione, preavviso, poi frame, poi id). Se il chiamante salta dei tick, riceve anche i loro eventi, tick per tick in ordine: nessuno si perde. Un tick già consegnato dà una lista vuota. Le minacce finite escono dalla coda alla chiamata non-const successiva: i puntatori degli eventi restano validi fino ad allora, come dice il contratto.
+- **Coda, revoca.** `revokeFromExposeFrame(f)` toglie interi i pattern con primo preavviso `>= f`; mai uno già mostrato, qualunque `f`. Restituisce quanti pattern ha tolto. Gli id tolti tornano liberi.
+- **Memoria.** Tutto in array fissi nell'`Impl`, creato una volta. Niente `std::stable_partition` (può chiedere memoria): la compattazione è scritta a mano.
+
+### Prove
+
+| Nota | Esito | Prova |
+|---|---|---|
+| NT-04 | **fatta** | Pool vero, 512 e 128 pieni: un posto liberato è subito ripreso nello stesso passo, e un altro è rifiutato. Sulla coda: 40 ondate da 64 dischi e 16 anelli, quattro vive insieme (256 e 64, i limiti), ognuna finisce nel passo in cui ne viene annunciata un'altra, a frame diversi. Per oltre 3 000 tick pieni, zero preavvisi senza posto, e il pool conta sempre quanto dice `occupied`. |
+| NT-05 | **fatta** | Con `touchesPlayer` vero di M3.2a (già su `main`, nessun valore di prova): un disco tocca il Seme per più di 10 tick e conta un colpo; al riuso del posto il segno riparte da zero. |
+| NT-19 | **fatta** | `HazardTiming::create` rifiuta i tre momenti non in tre tick crescenti (fine nel tick dell'attivazione, fine prima, preavviso corto o dopo). Dal generatore: in tutti i pattern del catalogo, tagliare la fine del livello subito dopo la prima attivazione dà `InvalidTiming` e il pattern intero è scartato, quindi alla coda non arriva. |
+| NT-24 | **fatta** | Pool finto rinominato `scartato_*` (AGENTS §6.4) e non compilato; i test grafici passano col pool vero (490/490). |
+| NT-16, parte mia | **fatta** | La coda tiene il passo dell'orizzonte di pianificazione: simulo il coordinatore con `shouldPlanPhrase`, un pattern per slot col preavviso più anticipato (16 sedicesimi) e l'ultima attivazione a fine slot, su 9 casi: 40, 120, 300 BPM in 4/4; 120 in 3/4; 240 in 3/8; 300 in 1/16; 112 → 150 e 60 → 121 in 4/4; 60 → 121 in 3/8. Ogni pattern arriva revocabile e la coda lo accoglie; finché restano frasi, la fine dell'ultima frase pianificata supera di `>= 48 000` frame la fine dello slot di ogni pattern fissato; zero preavvisi senza posto. La formula di $H_{\text{commit, act}}$ la prova M3.2e. |
+| NT-17, parte mia | **fatta** | Al taglio esatto: preavviso a `cut - 1` resta, a `cut` è revocato. Dopo la revoca e un nuovo pattern, i fissati escono a frame identici a prima. Un pattern già mostrato non si revoca mai. `committedBeforeTempoChange` è del coordinatore, M3.4. |
+| NT-18, parte mia | **fatta** | Uno slot senza piano non ferma i tick; un pattern arrivato tardi è rifiutato (`AlreadyExposed`) senza toccare la coda, e i suoi id restano usabili. `RecoveryWindow`, fallback, `planner_deadline_miss` e `pureSeedEligible` restano a M3.4. |
+| D-M3-06, memoria | **fatta** | Allocation tracker a zero dopo la costruzione: pool (tre giri di riempimento, colpi, rilasci, `clear`) e coda (30 ondate, 3 500 tick, revoca, `occupancy`, `clear`). |
+| D-M3-06, tempo | **fatta per la mia parte** | `[gameplay][perf]`, Release, questa macchina: coda + pool + passo del giocatore + collisioni, 320 minacce vive e ondate da 80 che entrano ed escono: mediana 0,0070 ms, p95 0,0086 ms, massimo 0,26 ms (limite 1 ms p95). Il tick completo del gioco si misura in M3.4. |
+
+Anche: ordine P-10 con fine, attivazioni e preavvisi nello stesso passo; tick saltati; ogni motivo di rifiuto con la coda invariata; capienza 1024 e pattern da 17 rifiutato intero con 16 posti; handle stantii, doppio rilascio, generazione, `clear`; stesse chiamate, stessi posti.
+
+**Mutazioni** (Release, `[gameplay]` senza `[perf]`): tre su quattro prese. Chiusure dopo le aperture nello stesso tick: 2 test falliscono. Eventi ordinati senza il tick: 1. Revoca anche dei pattern già mostrati: 1. Non azzerare il segno in `claim`: sopravvive, perché lo azzera già `release`; l'azzeramento in `claim` è una seconda difesa.
+
+**Build** (cartella `m3-core`): Release `-Test -Headless -WarningsAsErrors` 490/490; Debug `-WarningsAsErrors` e `ctest --preset x64-debug-headless -j 8` 490/490.
+
+### Scelte
+
+- **Tick saltati:** consegno i loro eventi invece di perderli. Il contratto non lo dice; perderli lascerebbe posti occupati per sempre.
+- **`AlreadyExposed`** guarda il primo tick di preavviso contro il prossimo tick da consegnare, non il taglio dei 9 600 frame: la coda impedisce solo l'impossibile; rispettare il taglio è compito del coordinatore (lo prova il test NT-16).
+- **Ricontrollo dei tre tick crescenti nella coda:** non c'è, perché un `HazardTiming` sbagliato non si può costruire (NT-19). Lo dico nel codice.
+
+### Per le altre sotto-fasi
+
+- **M3.4:** su un `SetTempoMap`, chiamare `revokeFromExposeFrame(patternCutFrame(now))` e ripianificare i pattern revocati; su `AlreadyExposed` aprire la `RecoveryWindow`. Le risposte `OverPlanLimit` e `OverSpawnLimit` vogliono dire «scarta il candidato».
+- **M3.3:** il limite complessivo di 64 preavvisi per tick lo controlla la coda (nota di M3.2c).
+
+### Semplificazioni
+
+Nessuna.
+
+### Limiti
+
+- `stagePattern` riordina fino a 2 048 aperture e chiusure a ogni chiamata. Con la coda a 1024, accogliere e revocare un pattern da 16: mediana 0,023 ms, p95 0,040 ms, massimo 0,064 ms (Release). Nel tick vero lo misura M3.4.
+- I tempi sono di questa macchina, in Release.
+
+### Revisione, giro 1 (2026-12-22): OK
+
+Zero difetti. Ha provato Release headless 490/490 e i test `[gameplay]`; le mutazioni le ha controllate leggendo, senza rilanciarle.
+
+| Osservazione | Esito |
+|---|---|
+| 1, NT-16 misurata con l'attivazione a inizio slot | accolta: ogni pattern ha anche una minaccia che si attiva a fine slot, e la misura parte da lì. Rileggendo ho trovato un'altra larghezza: nei metri cortissimi la fine pianificata contava minacce oltre la frase; ora conta la fine della frase. I 9 casi passano |
+| 2, `occupied()` conta le minacce già finite | accolta: una riga in `plan_scheduler.cpp`, con un test. Cambia solo la risposta sui tick passati, che nessuno chiede oggi |
+| 3, tempo di `stagePattern` a coda piena | accolta in parte: misurato da solo (vedi «Limiti»); nel tick vero resta a M3.4 |
+| 4, il prompt cita `4c26f1d` e non `HEAD` | nessuna modifica: un commit non può citare sé stesso, e il successivo aggiunge solo il prompt |
+
+La riga dell'osservazione 2 è l'unica modifica al codice del gioco dopo l'OK e non è stata riletta dal revisore. Riprovato tutto dopo le modifiche: Release e Debug headless 490/490 con `-WarningsAsErrors`; i test `[perf]`, che headless non esegue, passati a parte in Release.
+
 ## M3.2c — Pattern
 
 - **Data:** 2026-12-10. **Branch:** `m3/core`, dalla base `d62fa84`. **Stato:** revisione chiusa con OK al giro 2 (2026-12-14), su `f5f4baa`.
@@ -95,3 +172,9 @@ Portate il 2026-12-14, all'integrazione: `SEM-43`, `-44`, `-45` (M4) e `-46` (M7
 
 - Seno e coseno sono quelli di sistema: fra processori diversi può cambiare l'ultima cifra. «Stessi eventi» è provato su questa macchina.
 - Nessuno garantisce ancora che un pattern sia schivabile: è M4.
+
+### Controllo prima dell'integrazione (2026-12-22, chat di coordinamento)
+
+- **Base:** il branch parte da `27024ee`, l'ultimo `main`: nessun riallineamento.
+- **Cambio dopo l'OK** (`f7d6d80` → `a305b87`): riletto da una sessione di Claude diversa da quella che l'ha scritto; Gemini non l'ha riletto. `occupied()` ora esclude le minacce finite come `occupancy()` e `queuedHazards()`, e risponde uguale prima e dopo la pulizia della coda. Le prove cambiate sono più severe di prima. Nessun difetto.
+- **Prove su `a305b87`**, Release da zero con avvisi come errori: 490/490 senza scheda grafica; `[gpu]` 17/17, la prima volta con il pool vero al posto di quello finto; `[gameplay]` con i tempi 44/44.
