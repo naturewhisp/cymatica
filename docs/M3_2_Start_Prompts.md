@@ -1,4 +1,4 @@
-# M3.2, M3.3 e jukebox: messaggi d'avvio
+# M3.2, M3.3, jukebox e M3.4: messaggi d'avvio
 
 Una chat nuova per lavoro, aperta **dentro la cartella di chi lo scrive** (D-M3-08, AGENTS §6.3). Si incolla il blocco comune e, sotto, quello del lavoro. Se l'app propone di creare un worktree, va lasciato disattivato.
 
@@ -11,8 +11,9 @@ Una chat nuova per lavoro, aperta **dentro la cartella di chi lo scrive** (D-M3-
 | Nucleo, M3.2a | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/player` | Gemini | Claude | su `main` |
 | **Generatore, M3.3** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/generator` | Gemini | Claude | su `main` |
 | **Jukebox, primo tempo** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/jukebox` | Claude | Gemini | su `main` |
+| **Livello giocabile, M3.4** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/game` | Claude | Gemini | da avviare |
 
-M3.3 e il jukebox vanno insieme; M3.3 è sul percorso critico, il jukebox no. I nomi delle cartelle ricordano le piste di prima: `m3-core` è la cartella di Claude, `m3-music` quella di Gemini, `m3-visual` quella in più, libera. Si rinominano all'ingresso di M4.
+M3.4 è un lavoro solo (titolare, 2026-12-22) e, finché è aperto, è l'unico. I nomi delle cartelle ricordano le piste di prima: `m3-core` è la cartella di Claude, `m3-music` quella di Gemini, `m3-visual` quella in più, libera. Si rinominano all'ingresso di M4.
 
 ## Torre di controllo
 
@@ -167,4 +168,36 @@ Confini:
 Da proporre nel piano, decido io: P-03 dice «brano di M2.5», ma ora su main c'è anche LevelFormM3_v1. Quale usare e perché.
 Verifica: la prova dal vivo dice quanto tempo passa fra ciò che si vede e ciò che si sente solo se lo misura davvero; altrimenti scrivi «non misurato». Guarda le immagini e controlla nel manifest che attivazioni e audio cadano sugli stessi tick. L'ascolto del WAV lo fa Gemini in revisione.
 Note: rispetta NT-29 quando leggi il manifest di VisualProbe. NT-11, NT-25, NT-30 e NT-31 restano a M3.4: se ne tocchi una, segnala cosa manca.
+```
+
+## Livello giocabile (M3.4, Claude)
+
+```text
+M3.4, livello giocabile. Cartella m3-core, branch m3/game, appunti in docs/m3/game.md.
+Obiettivo: un livello di 60–90 secondi che si gioca dall'inizio alla fine in cymatica_game, con musica, minacce generate, giocatore e grafica nuova. È un lavoro solo, con una revisione sola alla fine.
+
+Fai, in quest'ordine:
+1. Il coordinatore: tiene insieme brano, generatore, coda delle minacce e controllo di validità del livello, durante la partita e non tutto all'inizio (NT-31, NT-18, NT-33).
+2. Il jukebox con il generatore vero al posto delle minacce di prova, e --mapping beat, roles, structural.
+3. Il gioco: comandi e giocatore, collisioni, conteggio dei colpi, piastra nuova al posto di quella vecchia (NT-30, NT-22, NT-10), registrazione della partita su file e sua rilettura (NT-02, NT-03).
+4. Le catture con immagini, audio e manifest dello stesso livello (AC-AO-03), e la prova di giocabilità di D-M3-10 pronta da usare: ciò che va registrato per ogni partita.
+Finito il punto 2, committa e fermati un momento: voglio guardare e ascoltare i livelli prima che tu aggiunga il giocatore. Non è una revisione.
+
+Fonti: specifica §32, Milestone 3; docs/M3_0_Decisions_Proposal.md §1, §3 e §5; docs/M3_0_Music_Decisions_Proposal.md §1.6 e §2; ADR-0011, tabelle e §2; docs/M3_D-M3-01_Proposal.md per i segni; gli appunti in docs/m3/: jukebox.md, core.md, player.md §6, music.md, visual.md, generator.md.
+Eccezione ai confini comuni: apps/cymatica_game/ è tuo, main.cpp compreso, e puoi toccare il CMakeLists.txt della radice per NT-25. In questo periodo nessun altro lavora sul codice.
+File tuoi: apps/cymatica_game/, engine/replay/, engine/cacp/ per jukebox e catture, file nuovi per il coordinatore, i test relativi, la skill .agents/skills/cacp-testing. Proponi nel piano dove sta il coordinatore, con quali dipendenze e perché.
+Confini:
+- Gioco, jukebox e catture usano lo stesso coordinatore: nessuna seconda strada.
+- Usa così come sono pool, coda, giocatore, generatore e disegno. Se uno di loro ha un difetto o non basta, dimmelo prima di cambiarlo.
+- Un livello non valido si ferma e dice perché: non prova un altro seed di nascosto.
+- Il gioco rifiuta di mostrare o provare i seed 1, 2 e 3 finché non è il momento di D-M3-10: proponi nel piano come farlo senza bloccare quella prova.
+- Fuori da M3: vita, sconfitta, punteggio, effetti (M5, M7) e la garanzia che ogni pattern sia schivabile (M4). I colpi si contano soltanto.
+- Le modalità diagnostiche e gli scenari --cacp-run di prima continuano a funzionare.
+
+Verifica:
+- Stessa sequenza di comandi da tastiera simulata e da agente, stesso stato a ogni tick; partita riletta da file identica a quella giocata.
+- Più seed da 100 in su, tutto il livello, anche con pausa, perdita del focus e cambi di tempo.
+- Tick completo sotto 1 ms (p95, Release), nessuna allocazione durante il gioco, nessuna attesa nel callback audio.
+- Guarda le immagini; il WAV lo ascolta Gemini in revisione. Dal vivo registra immagini al secondo, sospensioni e note perse; ciò che non misuri scrivilo «non misurato».
+Note: NT-02, NT-03, NT-10, NT-11, NT-18, NT-22, NT-25, NT-28, NT-29, NT-30, NT-31, NT-33, NT-34, NT-35. M3.4 non si chiude senza l'esito di ciascuna. NT-32 (OBS) è facoltativa.
 ```

@@ -4952,3 +4952,5 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Note tecniche:** NT-14, NT-15, NT-21 e NT-26 **fatte**; NT-20 fatta per la parte di M3.3. Nuove, tutte per M3.4: NT-33 (muri del livello assemblato), NT-34 (ritorni del tema da guardare nel jukebox), NT-35 (ritocchi ai test).
 - **Semplificazioni:** nuova `SEM-48` (M5, aperture spesso uguali). L'assenza di muri è già in `SEM-40`; che un pattern si possa schivare lo dirà M4, come dichiara D-M3-10.
 - **Prossimo:** M3.4, il livello giocabile in `cymatica_game`.
+
+**M3.4, un lavoro solo (titolare, 2026-12-22).** Claude scrive (`m3/game`), Gemini rivede, una revisione alla fine. Scartata la divisione in due lavori con il salvataggio della partita a Gemini. Resta una pausa a metà, dopo il jukebox con il generatore vero, perché il titolare lo guardi prima che arrivi il giocatore ([messaggio d'avvio](M3_2_Start_Prompts.md)).
