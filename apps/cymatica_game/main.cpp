@@ -1,8 +1,7 @@
-// CYMATICA M2 application: window, input dispatcher, test shader, realtime exchange, AudioProbe.
+// CYMATICA: the game (game_app.cpp), the jukebox (jukebox_app.cpp) and the M2 diagnostic scenarios (--cacp-run).
 #include "audio_engine.h"
 #include "audio_probe.h"
-#include "fixed_step.h"
-#include "input_dispatcher.h"
+#include "game_app.h"
 #include "jukebox_app.h"
 #include "loopback_capture.h"
 #include "acao02_calibration.h"
@@ -37,8 +36,6 @@
 #include "release_ab.h"
 #include "trama_diagnosis.h"
 #include "m2_suite.h"
-#include "raylib.h"
-#include "run_record.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -47,37 +44,8 @@
 #include <memory>
 #include <string>
 
-namespace {
-
-// Chladni-inspired nodal pattern (spec section 17.3), m != n.
-constexpr const char* kChladniFragmentShader = R"(#version 330
-in vec2 fragTexCoord;
-out vec4 finalColor;
-uniform float uTime;
-void main() {
-    vec2 p = fragTexCoord;              // normalized [0,1]^2
-    const float n = 3.0;
-    const float m = 5.0;
-    const float kPi = 3.141592653589793;
-    float phase = uTime * 0.4;
-    float f = cos(n * kPi * p.x + phase) * cos(m * kPi * p.y)
-            - cos(m * kPi * p.x) * cos(n * kPi * p.y + phase);
-    float nodal = 1.0 - smoothstep(0.0, 0.07, abs(f));
-    vec3 plate = vec3(0.015, 0.025, 0.045);
-    vec3 line = vec3(0.0, 0.85, 0.95);
-    finalColor = vec4(mix(plate, line, nodal), 1.0);
-}
-)";
-
-constexpr float kBaseFreqHz = 220.0f;
-constexpr float kAltFreqHz = 440.0f;
-constexpr float kAmplitude = 0.08f;
-
-} // namespace
-
 int main(int argc, char** argv) {
-    if (const auto exitCode = runJukeboxCommand(argc, argv)) return *exitCode; // --jukebox, --cacp-run jukebox_v1
-    double smokeSeconds = 0.0; // 0 = run until the window is closed
+    if (const auto exitCode = runJukeboxCommand(argc, argv)) return *exitCode; // --jukebox, --cacp-run jukebox_v1 or play_v1
     // Options of the evaluation pack and of its checker (ADR-0006 D-M2-15), read before any scenario runs.
     // The sealed part defaults outside artifacts/cacp so that it never sits next to the public files.
     std::uint64_t packSeed = cymatica::cacp::kDefaultPackSeed;
@@ -154,9 +122,7 @@ int main(int argc, char** argv) {
             std::printf("[cacp] Report: %s\n", reportPath.c_str());
             return rep.checked ? 0 : 1;
         }
-        if (std::strcmp(argv[i], "--smoke-seconds") == 0 && i + 1 < argc) {
-            smokeSeconds = std::atof(argv[++i]);
-        } else if (std::strcmp(argv[i], "--cacp-run") == 0 && i + 1 < argc) {
+        if (std::strcmp(argv[i], "--cacp-run") == 0 && i + 1 < argc) {
             const char* scenario = argv[++i];
             if (std::strcmp(scenario, "tone_test") == 0 || std::strcmp(scenario, "tone_probe_v0") == 0) {
                 std::printf("[cacp] Running scenario '%s' (AC-AO-01A tone_probe_v0)...\n", scenario);
@@ -474,7 +440,7 @@ int main(int argc, char** argv) {
                 return (res.completed && res.inputValid) ? 0 : 1;
             } else {
                 std::fprintf(stderr, "[cacp] ERROR: unknown scenario '%s' (known: tone_test, voice_test, "
-                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, corpo_release_export, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, evaluation_pack_v4, adapter_evidence, acao02_threshold_check, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite, jukebox "
+                                     "synth_test, timbre_test, planner_test, fixture_test, profile_test, device_probe, onset_parity, acao02, evaluation_pack, procedural, release_ab, kick_level_ab, trama_stereo, discontinuity, fade_events, release_null, corpo_release_export, binaural, stem_export, stem_export_v2, stem_export_v3, kick_decay_ab, meter_change, development_measures, plan_export, lineage_measures, chiptune_ab, harmony_alternatives, cumulative_listening, kick_presence_ab, bass_prototype, slot_occupancy, release_variants, cp3_check_piece, cp3_control_piece, threshold_verification, evaluation_pack_v4, adapter_evidence, acao02_threshold_check, form_investigation, warped_plan_render, timbre_descriptors, trama_miss_diagnosis, full_m2_suite, jukebox_v1, play_v1 "
                                      "and their *_v* aliases)\n",
                              scenario);
                 return 2;
@@ -485,147 +451,5 @@ int main(int argc, char** argv) {
         }
     }
 
-    SetConfigFlags(FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT);
-    InitWindow(1280, 720, "CYMATICA - Milestone 2: CACP Tone Dispatcher & AudioProbe");
-    if (!IsWindowReady()) {
-        std::fprintf(stderr, "[cymatica_game] window: FAIL\n");
-        return 1;
-    }
-    SetTargetFPS(60); // frame limiter in addition to the VSync hint
-
-    Shader shader = LoadShaderFromMemory(nullptr, kChladniFragmentShader);
-    const bool shaderOk = IsShaderValid(shader);
-    const int timeLoc = GetShaderLocation(shader, "uTime");
-
-    cymatica::audio::AudioEngine audio;
-    const bool audioOk = audio.init({48000, 2, kBaseFreqHz}) && audio.startTone(kBaseFreqHz, kAmplitude);
-
-    cymatica::core::FixedStepAccumulator accumulator({48000, 120, 4, 16});
-
-    cymatica::replay::RunRecord runRecord;
-    runRecord.timingProfile = {
-        .sampleRate = 48000,
-        .simulationHz = 120,
-        .framesPerTick = 400
-    };
-    runRecord.pureSeedEligible = true;
-
-    cymatica::core::InputDispatcher inputDispatcher;
-
-    std::uint64_t frames = 0;
-    const double start = GetTime();
-    double previousTime = start;
-    float freq = kBaseFreqHz;
-    std::uint32_t technicalSuspensionCount = 0;
-
-    while (!WindowShouldClose()) {
-        const double currentTime = GetTime();
-        const double deltaSeconds = currentTime - previousTime;
-        previousTime = currentTime;
-
-        const double elapsed = currentTime - start;
-        if (smokeSeconds > 0.0 && elapsed >= smokeSeconds) break;
-
-        // Fixed-step simulation accumulator
-        const auto stepRes = accumulator.advanceSeconds(deltaSeconds);
-        if (stepRes.overloadSuspensionRequired) {
-            ++technicalSuspensionCount;
-            const std::uint64_t currentTick = accumulator.currentTick();
-            const std::uint64_t sampleFrame = accumulator.tickToSampleFrame(currentTick);
-            // Record technical suspension in RunRecord and invalidate Pure Seed (Spec §15, §20.3, DIF-M1-21)
-            runRecord.recordIntervention(sampleFrame, "technical_suspension", currentTick);
-            std::fprintf(stderr,
-                         "[cymatica_game] Technical suspension recorded in RunRecord at tick %llu (sampleFrame %llu): overload detected. Reconciling transport and invalidating Pure Seed.\n",
-                         static_cast<unsigned long long>(currentTick),
-                         static_cast<unsigned long long>(sampleFrame));
-            audio.updateTelemetry();
-            const auto& currentTelem = audio.telemetry();
-            accumulator.reconcileToTick(accumulator.sampleFrameToTick(currentTelem.renderCursor));
-        }
-
-        // If running in automated smoke test mode, simulate prolonged SPACE hold between 1.0s and 2.5s
-        // so that anyone listening hears the 220 Hz -> 440 Hz -> 220 Hz pitch transition live.
-        bool isSpaceDown = IsKeyDown(KEY_SPACE);
-        if (smokeSeconds > 0.0 && elapsed >= 1.0 && elapsed < 2.5) {
-            isSpaceDown = true;
-        }
-
-        // Process input through unified InputDispatcher (ADR-0003 D-AO-01, Spec §31.5)
-        const auto action = inputDispatcher.processPhysicalInput(
-            cymatica::core::InputAction::ToneShift,
-            isSpaceDown,
-            accumulator.currentTick()
-        );
-
-        const float wanted = inputDispatcher.isDown(cymatica::core::InputAction::ToneShift) ? kAltFreqHz : kBaseFreqHz;
-        if (wanted != freq) {
-            freq = wanted;
-            auto& ctrl = audio.controlWriter();
-            ctrl.toneFrequencyHz = freq;
-            ctrl.toneVolume = kAmplitude;
-            audio.publishControl();
-        }
-
-        // Poll latest telemetry from audio callback via TripleBuffer
-        audio.updateTelemetry();
-        const auto& telem = audio.telemetry();
-
-        const float t = static_cast<float>(elapsed);
-        if (timeLoc >= 0) SetShaderValue(shader, timeLoc, &t, SHADER_UNIFORM_FLOAT);
-
-        const char* stateStr = "PAUSED";
-        if (telem.transportState == cymatica::audio::TransportState::Running) stateStr = "RUNNING";
-        else if (telem.transportState == cymatica::audio::TransportState::Pausing) stateStr = "PAUSING";
-        else if (telem.transportState == cymatica::audio::TransportState::Resuming) stateStr = "RESUMING";
-        else if (telem.transportState == cymatica::audio::TransportState::Stopped) stateStr = "STOPPED";
-
-        BeginDrawing();
-        ClearBackground(BLACK);
-        if (shaderOk) {
-            BeginShaderMode(shader);
-            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), WHITE);
-            EndShaderMode();
-        }
-        DrawText("CYMATICA - Milestone 2: CACP Tone Dispatcher & AudioProbe", 24, 24, 22, RAYWHITE);
-        DrawText(TextFormat("Shader: %s | Audio: %s | Tone: %.0f Hz | Device rate: %u Hz | FPS: %d",
-                            shaderOk ? "OK" : "FAIL", audioOk ? "OK" : "FAIL", freq, audio.sampleRate(),
-                            GetFPS()),
-                 24, 56, 18, (shaderOk && audioOk) ? GREEN : RED);
-        DrawText(TextFormat("Input: Action=ToneShift State=%s Source=Physical | Epoch=%llu State=%s",
-                            action.state == cymatica::core::ActionState::Pressed ? "PRESSED" :
-                            (action.state == cymatica::core::ActionState::Held ? "HELD" : "RELEASED"),
-                            static_cast<unsigned long long>(telem.transportEpoch),
-                            stateStr),
-                 24, 82, 18, SKYBLUE);
-        DrawText(TextFormat("Simulation: tick=%llu alpha=%.2f | Pure Seed: %s | Suspensions: %u",
-                            static_cast<unsigned long long>(accumulator.currentTick()),
-                            stepRes.interpolationAlpha,
-                            runRecord.pureSeedEligible ? "ELIGIBLE" : "INVALIDATED",
-                            technicalSuspensionCount),
-                 24, 108, 18, runRecord.pureSeedEligible ? ORANGE : RED);
-        DrawText("Hold SPACE: 440 Hz (via InputDispatcher) | ESC: exit", 24, GetScreenHeight() - 36, 18, YELLOW);
-        EndDrawing();
-        ++frames;
-    }
-
-    const double total = GetTime() - start;
-    const std::uint64_t audioFrames = audio.framesRendered();
-    audio.shutdown();
-    if (shaderOk) UnloadShader(shader);
-    CloseWindow();
-
-    runRecord.finalMetrics["total_frames"] = static_cast<double>(frames);
-    runRecord.finalMetrics["total_seconds"] = total;
-    runRecord.finalMetrics["audio_frames"] = static_cast<double>(audioFrames);
-    runRecord.finalMetrics["sim_ticks"] = static_cast<double>(accumulator.currentTick());
-    runRecord.finalMetrics["suspensions"] = static_cast<double>(technicalSuspensionCount);
-
-    std::printf("[cymatica_game] frames=%llu seconds=%.2f avg_fps=%.1f audio_frames=%llu ticks=%llu pure_seed=%s suspensions=%u shader=%s audio=%s\n",
-                static_cast<unsigned long long>(frames), total, total > 0.0 ? frames / total : 0.0,
-                static_cast<unsigned long long>(audioFrames),
-                static_cast<unsigned long long>(accumulator.currentTick()),
-                runRecord.pureSeedEligible ? "ELIGIBLE" : "INVALIDATED",
-                technicalSuspensionCount,
-                shaderOk ? "OK" : "FAIL", audioOk ? "OK" : "FAIL");
-    return (shaderOk && audioOk) ? 0 : 1;
+    return runGameCommand(argc, argv);
 }

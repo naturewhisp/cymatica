@@ -1,4 +1,6 @@
 add_library(cymatica_replay STATIC
+    play_record.cpp
+    play_record.h
     run_record.cpp
     run_record.h
     seed_bank.cpp

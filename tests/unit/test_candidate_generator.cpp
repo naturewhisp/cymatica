@@ -791,7 +791,7 @@ TEST_CASE("Pauses do not enter PatternHistoryWindow (3-in-a-row rule persists ac
     }
 }
 
-TEST_CASE("NT-14 (M3.3): mapping modes diverge on same audio, stream isolation, and bit-exact determinism",
+TEST_CASE("NT-14 (M3.3): mapping modes diverge on same audio, bit-exact determinism",
           "[generator]") {
     const PatternCatalog catalog = loadRealCatalog();
     const std::uint64_t seed = 100ULL;
@@ -1858,6 +1858,71 @@ TEST_CASE("DIF-M33-05: recallSkipped is set when anchor is missing, Step 1 fails
         CHECK_FALSE(dRecall.themeRecalled);
         CHECK(dRecall.recallSkipped);
     }
+}
+
+TEST_CASE("NT-35: a recalled opening of the same family is turned, so that it never repeats nor gets lost", "[generator]") {
+    // A ring with nothing to draw but its quarter turns: the angle of the gap is the turn. The other two families keep
+    // the anti-repeat rule satisfied.
+    const CatalogLoadResult ring = parsePatternCatalog({PatternSource{"cross.json", makeCrossfireJson("cross")},
+                                                        PatternSource{"rad.json", makeRadialJson("rad")},
+                                                        PatternSource{"ring_turn.json", R"({"schema_version": 1, "id": "ring_turn",
+  "generator": "expanding_ring",
+  "roles": ["pressure"],
+  "archetypes": ["synthetic"],
+  "duration": 12,
+  "telegraph": 6,
+  "parameters": {
+    "cx": { "min": 0.5, "max": 0.5, "steps": 0 },
+    "cy": { "min": 0.5, "max": 0.5, "steps": 0 },
+    "gap": { "min": 0.2, "max": 0.2, "steps": 0 },
+    "gap_angle": { "min": 0.1, "max": 0.1, "steps": 0 },
+    "speed": { "min": 0.3, "max": 0.3, "steps": 0 },
+    "thickness": { "min": 0.025, "max": 0.025, "steps": 0 },
+    "turn": { "min": 0, "max": 0, "steps": 0 },
+    "waves": { "min": 1, "max": 1, "steps": 0 }
+  },
+  "safe_baseline": { "cx": 0, "cy": 0, "gap": 0, "gap_angle": 0, "speed": 0, "thickness": 0, "turn": 0, "waves": 0 },
+  "transforms": [ { "kind": "rotate_90", "descriptors": {} } ],
+  "hard_limits": { "max_simultaneous_hazards": 4, "requires_dash": false },
+  "descriptors": { "curvature": 1, "density": 0.3, "rhythm_complexity": 0.4, "symmetry": 0.6 }
+})"}});
+    for (const auto& e : ring.errors) UNSCOPED_INFO(e.file << " " << e.field << " " << e.reason);
+    REQUIRE(ring.ok());
+    int recalled = 0;
+    for (std::uint64_t seed = 100ULL; seed < 2'100ULL; ++seed) {
+        CAPTURE(seed);
+        CandidateGenerator gen(ring.catalog, {.runSeed = seed,
+                                              .policy = core::GAMEPLAY_POLICY_VERSION_ID,
+                                              .mapping = MappingMode::Structural,
+                                              .endOfFormFrame = 48'000ULL * 90ULL,
+                                              .totalSlots = 20U});
+        PatternBuffer buf;
+        auto open = makeSyntheticContext(0U, 0U, 0U, 0U, false);
+        setRoleOnsets(open, 0U, 4U, 4U, 4U, 4U);
+        const SlotDecision opening = gen.generateSlot(open, 0U, {}, buf);
+        if (opening.pause != PauseReason::None || opening.family != PatternFamily::ExpandingRing) continue;
+        const float angle = buf.hazards()[0].motion.angle;
+        // Other slots in between: the opening is no longer the figure just seen, so only the recall can turn it.
+        for (std::uint32_t p = 1U; p <= 2U; ++p) {
+            auto between = makeSyntheticContext(1U, p - 1U, p, 4U * p, true);
+            setRoleOnsets(between, 0U, 4U, 4U, 4U, 4U);
+            setRoleOnsets(between, 1U, 0U, 0U, 4U, 0U);
+            (void)gen.generateSlot(between, 0U, {}, buf);
+            // Only the texture plays: a crossfire, so that the ring of the recall never follows a ring.
+            REQUIRE(gen.generateSlot(between, 1U, {}, buf).family == PatternFamily::CartesianCrossfire);
+        }
+        auto recall = makeSyntheticContext(2U, 0U, 7U, 28U, true);
+        recall.motifOrigin = core::PhraseMotifOrigin::RecallSectionOpening;
+        recall.recallSectionIndex = 0U;
+        setRoleOnsets(recall, 0U, 4U, 4U, 4U, 4U);
+        // Every candidate ring can draw the turn of the opening: without its own rule the recall would then be lost.
+        const SlotDecision decision = gen.generateSlot(recall, 0U, {}, buf);
+        CHECK(decision.themeRecalled);
+        REQUIRE(decision.pause == PauseReason::None);
+        ++recalled;
+        CHECK(buf.hazards()[0].motion.angle != angle);
+    }
+    CHECK(recalled > 300);
 }
 
 TEST_CASE("DIF-M33-06: CandidateGenerator enforces 256 disc and 64 extended simultaneous pool limits", "[generator]") {

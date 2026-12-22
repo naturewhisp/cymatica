@@ -57,7 +57,7 @@ La pipeline GitHub Actions (`.github/workflows/windows-ci.yml`) esegue questo ru
 ### Passo 2c: Verifica Quantitativa di Headroom e Assenza di Clipping
 Prima di considerare valido qualsiasi artefatto audio generato:
 - Verificare che il numero di campioni saturati a fondo scala ($\pm 32767$ in 16-bit PCM o $|x| \ge 1.0\text{f}$ in float) sia **esattamente pari a 0**.
-- Verificare che il picco massimo dell'ampiezza non superi **$-6\text{ dBFS}$** ($\approx 0.50\text{f}$), confermando il rispetto del gain staging nominale di progetto (ADR-0003 D-M2-06).
+- Verificare che il picco massimo dell'ampiezza non superi **$-6\text{ dBFS}$** ($\approx 0.50\text{f}$), confermando il rispetto del gain staging nominale di progetto (ADR-0003 D-M2-06). Vale per gli scenari di M2; `jukebox_v1` e `play_v1` controllano solo che il segnale non saturi.
 - **Gestione Lock File Windows:** prima di sovrascrivere file WAV in rigenerazioni locali, verificare che non siano bloccati in lettura esclusiva da player esterni o app di messaggistica (`[Errno 13] Permission denied`).
 
 ### Passo 3: Ascolto Multimodale Diretto (AC-AO-01B)
@@ -187,15 +187,21 @@ Per verificare l'applicazione completa end-to-end (inclusi finestra grafica rayl
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -Run -SmokeSeconds 4
 ```
 
-In modalità smoke automatica (`smokeSeconds > 0`):
-- Il gioco avvia la finestra a 60 FPS;
-- Simula attivamente la pressione prolungata di SPAZIO tra 1.0s e 2.5s;
-- Chiunque assista alla prova sente chiaramente il cambio di tono dal vivo (220 Hz $\to$ 440 Hz $\to$ 220 Hz);
-- Verifica a fine corsa: exit code 0, zero sospensioni tecniche, `pure_seed=ELIGIBLE`.
+Da M3.4 parte il gioco: seed 100, `structural`. Con `-SmokeSeconds` si chiude da solo; nessuno muove il Seme.
 
-In modalità interattiva manuale (`cymatica_game.exe` senza flag smoke):
-- La finestra resta aperta indefinitamente;
-- L'utente o un tester possono premere e rilasciare fisicamente la barra spaziatrice per verificare la reattività a schermo e in cuffia.
+- Riga finale da controllare: `level=OK`, `audio=OK`, `suspensions=0`, `dropped_notes=0`, `late_plans=0`, `avg_fps` vicino a 60; exit code 0.
+- Il tono di prova 220/440 Hz non è più nella finestra: resta in `--cacp-run tone_test` (M3_0_Decisions_Proposal, «Tasto del dash»).
+
+Opzioni del gioco:
+
+```powershell
+build\x64-release\apps\cymatica_game\cymatica_game.exe --play 100 --mapping structural
+```
+
+- **Comandi:** WASD, frecce o levetta; Spazio o pulsante in basso per il dash; P pausa; Esc esce.
+- **Registrazione:** ogni partita, anche interrotta, va in `artifacts/plays/play_seed_<seed>_<mapping>_<data UTC>.json` (`play_record_v1`: comandi, colpi con tick e minaccia, dash, sospensioni, immagini al secondo).
+- `--replay <file>` la fa rivedere nella finestra; `--check-replay <file>` la rifà senza finestra né audio e dice `IDENTICAL`, oppure il motivo.
+- Una partita con una sospensione tecnica o un piano in ritardo è segnata `reproducible=no` e non si confronta.
 
 ---
 
@@ -225,27 +231,41 @@ build/x64-release/apps/cymatica_game/cymatica_game.exe --cacp-run ensemble_tools
 - Controlli F7–F9 in `docs/research/experiments/m25_ensemble_tools/` e `controls/`; si misurano solo se l'hash della loro aggiunta alla pre-registrazione coincide. Conversione con `convert_control.py`.
 - F7 (controllo positivo) richiede un file scritto da una persona in `docs/research/experiments/m25_ensemble_tools/positive_control.json`; senza, resta `NOT_RUN`.
 
-## 2d. Jukebox (jukebox_v1 — M3, primo tempo)
+## 2d. Jukebox (jukebox_v1 — M3)
 
-Il brano `LevelFormM3_v1` e delle minacce di prova, visti e sentiti insieme: senza giocatore e senza collisioni. Si lancia dalla radice del repository, perché legge `data/patterns`. I seed vanno da 100 in su.
+Un livello generato (il brano `LevelFormM3_v1` e le sue minacce), visto e sentito: senza giocatore e senza collisioni. È lo stesso `session::LevelCoordinator` del gioco (M3.4). Trova `data/patterns` da solo, da qualunque cartella; gli artefatti finiscono in quella corrente. I seed vanno da 100 in su.
 
 ```powershell
-build/x64-release/apps/cymatica_game/cymatica_game.exe --cacp-run jukebox_v1 --jukebox-seed 100
+build/x64-release/apps/cymatica_game/cymatica_game.exe --cacp-run jukebox_v1 --jukebox-seed 100 --mapping structural
 ```
 
-- Serve la scheda grafica; dura circa mezzo minuto. Tutto finisce in `artifacts/cacp/jukebox_v1_seed_<seed>/`: `jukebox_v1.wav` (il brano intero), le immagini `player_*` e `debug_*`, i fogli `sheet_<pattern>.png`, `visual_probe_v1.json` (le immagini) e `jukebox_v1_manifest.json` (musica, minacce e verdetto).
+`--mapping` vale `beat`, `roles` o `structural` (quello del gioco, e il valore se manca). La musica è la stessa nelle tre; cambiano le minacce.
+
+- Serve la scheda grafica; dura circa mezzo minuto. Tutto finisce in `artifacts/cacp/jukebox_v1_seed_<seed>_<mapping>/`: `jukebox_v1.wav` (il brano intero), le immagini `player_*` e `debug_*`, i fogli `sheet_<pattern>.png`, `visual_probe_v1.json` (le immagini) e `jukebox_v1_manifest.json` (musica, minacce e verdetto).
 - Le immagini coprono 10 s, a cavallo del passaggio da A a B. Per un'altra finestra: `--jukebox-from-tick <tick>` (120 tick al secondo). Una cattura nuova con lo stesso seed riscrive i file con lo stesso nome e lascia gli altri: fanno fede quelli elencati in `visual_probe_v1.json`.
-- **Cosa controllare:** `verdict` = `PASS`; in `visual_probe_v1.json` sia `complete` = `true` sia `missing_ticks` vuoto; `dropped_events` e `deferred_events` = 0; ogni ondata con `explained` = `true`. `starts_with` dice se l'ondata parte su una nota del ruolo guida (`lead_note`) o all'inizio della sua finestra perché quel ruolo tace (`window`).
+- **Cosa controllare:** `verdict` = `PASS`; in `visual_probe_v1.json` sia `complete` = `true` sia `missing_ticks` vuoto; `dropped_events` e `deferred_events` = 0; `late_plans`, dal vivo, 0; `level_check.valid` = `true`; ogni ondata con `explained` = `true`. `starts_with` dice se l'ondata parte su una nota del ruolo guida (`lead_note`) o all'inizio della sua finestra perché quel ruolo tace (`window`). `displacement_sixteenths` è lo spostamento del pattern nelle frasi in cui la cassa è spostata.
 - Il campione `k` del WAV è il frame `k` del piano: il tick `t` comincia al campione `400 × t`.
-- `threat_source` = `test_cycle`: i pattern girano in ordine fisso e **non** sono scelti dalla musica. Non giudicare da qui la varietà o il mapping: arrivano in M3.4.
+- `slots` elenca i 20 slot con pattern o pausa, e `theme_recalled` dove torna l'apertura di A. Un livello non valido si ferma con il motivo: nessun altro seed viene provato.
 
 Dal vivo, con P per la pausa ed Esc per uscire:
 
 ```powershell
-build/x64-release/apps/cymatica_game/cymatica_game.exe --jukebox 100
+build/x64-release/apps/cymatica_game/cymatica_game.exe --jukebox 100 --mapping structural
 ```
 
-All'uscita stampa FPS medi, fotogramma più lento, sospensioni tecniche, note scartate. Il ritardo fra schermo e cuffie **non è misurato**.
+All'uscita stampa FPS medi, fotogramma più lento, sospensioni tecniche, note scartate, piani in ritardo e l'esito del controllo del livello (`level=OK`). Il ritardo fra schermo e cuffie **non è misurato**.
+
+## 2e. Una partita vista e sentita (play_v1 — M3, AC-AO-03)
+
+Come `jukebox_v1`, con dentro una partita registrata dal gioco (`artifacts/plays/*.json`). Senza `--recording` mostra una partita dimostrativa sul seed 100.
+
+```powershell
+build/x64-release/apps/cymatica_game/cymatica_game.exe --cacp-run play_v1 --recording <file> --from-tick <tick>
+```
+
+- Tutto finisce in `artifacts/cacp/play_v1_<nome della partita>/`. Senza `--from-tick` i 10 s stanno a cavallo del primo colpo.
+- **Cosa controllare**, oltre a §2d: `game.same_as_recorded` = `true`. In `game.player_at_images` c'è lo stato del Seme a ogni immagine: `invulnerable` nei 6 tick del dash, `ticks_since_hit` da 0 a 29 con l'anello spezzato, `dash_ready`.
+- I seed 1–3 sono della prova D-M3-10 e si aprono solo dal file `data/playtest/d_m3_10.json`: non modificarlo.
 
 ## 3. Evoluzione del CACP nelle Milestone e Sottofasi
 
@@ -258,6 +278,6 @@ Il CACP si sviluppa in parallelo continuo e proporzionato con il codice: ogni in
   - **Inc-3:** `planner_probe_v1` (`--cacp-run planner_test` / `planner_probe_v1`) — generazione simbolica, invarianti motivici, trace diagnostico.
   - **Inc-4 (implementato):** `fixture_probe_v1` (alias `fixture_test`) per contenuto e segnale della fixture A-B-A' di 96 battute (manifest `artifacts/cacp/fixture_probe_v1_manifest.json`, WAV ~35 MB), e `profile_probe_v1` (alias `profile_test`) per il profiling D-M2-10 (W e F × CACP OFF/ON × 3 ripetizioni; W include il tono diagnostico a 0,8 e richiede riduzione di guadagno del limiter > 0 dB; i tempi sono vincolanti solo in Release); verdetti separati ([ADR-0005](../../../docs/adr/0005-m2-4-inc4-entry-decisions.md) D-M2-11). Il manifest della fixture riporta `perceptual_judgement: not_run`: un eventuale giudizio dell'agente va registrato a parte. Da Inc-5 fase 5a il manifest (versione 1.2) riporta anche `jit_plan_hash` con `jit_golden_status`, il `content_fingerprint` del contenuto musicale e il blocco `event_chain` (riconciliazione O3 per identità, [ADR-0006](../../../docs/adr/0006-m2-4-inc5-entry-decisions.md) D-M2-12): verificare `event_chain.passed` e `mismatches == 0`. Da Inc-5 fase 5e.1 lo scenario `procedural_v1` (alias `procedural`) rende la stessa fixture con l'intera catena in un manifest (`artifacts/cacp/procedural_v1_manifest.json`). Il verdetto PASS/FAIL copre solo i controlli vincolanti; true peak, LUFS, onset per ruolo e presenza per frase sono `MEASURED`, mai gate. Da M2.5.1c `measures.loudness_per_stem` riporta la loudness BS.1770 di ogni stem e del bus mix, sul brano e per sezione, con il livello relativo al bus in LU; i valori sono `null` se il loro stato non è `MEASURED`, e lo stato del blocco non entra in `measures.status`. Produce una vista a pentagramma per frase in `artifacts/cacp/procedural_v1/staff_pNN.png`, con la legenda nel manifest e, da M2.5.1c, anche nell'immagine (nomi di strumento per corsia, numeri di battuta, griglia di battute, quarti e sedicesimi): va ispezionata in modo multimodale insieme al WAV. Da 5c (DIF-5c-01) il manifest riporta il `run_seed` effettivo e `golden_applicable`: con un seed diverso dal 1337 i golden fissi sono `NOT_APPLICABLE`, mentre `jit_offline_plan_match`, determinismo e catena O3 restano vincolanti.
   - **Inc-5:** Suite diagnostica consolidata, artefatti WAV definitivi e dossier CACP per il gate M2.5.
-- **Milestone 3:** `VisualProbe` (cattura sequenziale di frame grafici, verifica telegraph, maschere di collisione e hazard visuali); `jukebox_v1` unisce immagini, WAV e manifest dello stesso piano (§2d).
+- **Milestone 3:** `VisualProbe` (cattura sequenziale di frame grafici, verifica telegraph, maschere di collisione e hazard visuali); `jukebox_v1` unisce immagini, WAV e manifest dello stesso piano (§2d); `play_v1` aggiunge una partita registrata (§2e).
 - **Milestone 4:** Scenari deterministici `.cymtest`, clip pre/post evento, replay comparativo e structured evaluation results.
 - **Milestone 5:** Valutazione live della latenza end-to-end e osservazione non invasiva del gameplay in tempo reale.

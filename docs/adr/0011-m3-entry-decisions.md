@@ -99,4 +99,14 @@ Per questo documento:
 ## 6. Registro dei suggerimenti degli esperti
 
 - Nessuna voce di ADR-0007 §8.1 e §8.2 con destinazione M3 è aperta: le quattro sono state chiuse in M3.0a.
-- **Da M3 i suggerimenti nuovi entrano qui** (AGENTS §5.3). Per ora nessuno. Le voci di ADR-0007 con altra destinazione restano là.
+- **Da M3 i suggerimenti nuovi entrano qui** (AGENTS §5.3). Le voci di ADR-0007 con altra destinazione restano là.
+
+| Voce | Da chi | Suggerimento | Destinazione | Esito |
+|---|---|---|---|---|
+| S-M3-01 | Titolare, jukebox di M3.4 (`72a8210`) | Animazioni e musica si devono sentire come una cosa sola: a ogni evento grafico un evento caratteristico della musica (batteria, nota della melodia, cambio di tempo o di tema). All'inizio riesce, nel finale un po' meno | Domanda 6 della prova di M3.5; SEM-50 (M5) per le reazioni della piastra | destinazioni approvate dal titolare il 2026-12-22; misure in [`docs/m3/game.md`](../m3/game.md) §4 |
+| S-M3-02 | Gemini, stesso jukebox | Evitare 3–4 s di arena vuota mentre suona la coda (slot 18 e 19) | Domanda 7 della prova di M3.5; SEM-51 (M5) | destinazioni approvate dal titolare il 2026-12-22; non si cambia il generatore in M3 |
+| S-M3-03 | Titolare, gioco di M3.4 (`42fc82c`) | Col pad il gioco è molto appagante, soprattutto per la velocità modulata con la levetta | SEM-18 (M5): partire da qui per curva e zona morta | aperto |
+| S-M3-04 | Titolare, stessa prova | Premendo il dash più volte di seguito non succede nulla e non si capisce se è voluto: la ricarica di 0,5 s non si nota. Chiede anche dei suoni per dash e colpi | SEM-54 (M5) | aperto; in M3 resta com'è: suoni ed effetti sono fuori |
+| S-M3-05 | Gemini Carbon, video di M3.4 (`3e6c0a3`); il titolare concorda | Quando si viene colpiti non si capisce abbastanza; il Seme si perde sopra le forme piene; la ricarica del dash è difficile da leggere | SEM-56 e SEM-54 (M5) | aperto; in M3 è previsto solo l'anello spezzato, che c'è |
+| S-M3-06 | Titolare, 2026-12-22, sulla chiusura vista da Carbon | Una chiusura che si supera solo col dash è difficile ma non va vietata: può stare alle difficoltà più alte. Non devono mai esistere situazioni impossibili, né due chiusure prima che il dash torni pronto | SEM-02 (M4), con SEM-40 per i muri | aperto; misure in [`docs/m3/game.md`](../m3/game.md) §3.5 |
+| S-M3-07 | Gemini Carbon, stessi video | Arena vuota mentre la musica va avanti: circa 4 s nel finale, 2,3–2,5 s in due pause a metà. Le barre accese restano ferme per più di 2 s su una musica fitta. I preavvisi piccoli sul bordo si perdono sotto gli anelli | SEM-51 per il finale, SEM-37 (M6) per le pause, SEM-50 (M5) per le barre, SEM-25 (M7) per i segni piccoli | aperto; finale e pause sono scelte note di M3 |

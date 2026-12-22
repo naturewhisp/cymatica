@@ -1,3 +1,4 @@
+// Not compiled. The first part of the jukebox (M3.2, test threats): replaced in M3.4 by engine/session.
 #include "jukebox.h"
 
 #include "fixed_step.h"
