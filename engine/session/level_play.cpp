@@ -142,7 +142,8 @@ replay::PlayRecord LevelPlay::record() const {
     return r;
 }
 
-std::optional<LevelConfig> levelOf(const replay::PlayRecord& record, const generation::PatternCatalog& catalog, std::string& why) {
+std::optional<LevelConfig> levelOf(const replay::PlayRecord& record, const generation::PatternCatalog& catalog, std::string& why,
+                                   const std::optional<PlaytestKey>& key) {
     const auto& versions = record.run.gameplay;
     if (!versions) why = "the recording does not say which rules made its threats";
     else if (versions->policyVersion != core::GAMEPLAY_POLICY_VERSION_ID.toU32()) why = "the rules of the threats have changed since the recording";
@@ -153,16 +154,17 @@ std::optional<LevelConfig> levelOf(const replay::PlayRecord& record, const gener
         if (name != generation::kMappingModeNames.end()) {
             return LevelConfig{.seed = record.run.runSeed,
                                .mapping = static_cast<generation::MappingMode>(name - generation::kMappingModeNames.begin()),
-                               .walls = {}};
+                               .walls = {},
+                               .playtest = key};
         }
         why = "unknown mapping mode";
     }
     return std::nullopt;
 }
 
-std::string checkRecording(const replay::PlayRecord& record, const generation::PatternCatalog& catalog) {
+std::string checkRecording(const replay::PlayRecord& record, const generation::PatternCatalog& catalog, const std::optional<PlaytestKey>& key) {
     std::string why;
-    const auto config = levelOf(record, catalog, why);
+    const auto config = levelOf(record, catalog, why, key);
     if (!config) return why;
     if (!record.input.closed) return "the recording was never closed";
     if (!record.reproducible()) {

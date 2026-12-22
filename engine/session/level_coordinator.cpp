@@ -55,9 +55,13 @@ std::string_view slotStatus(const LevelSlot& slot) noexcept {
     return "Unknown";
 }
 
+bool seedAllowed(const LevelConfig& config) noexcept {
+    return config.seed >= kFirstToolSeed || (config.playtest && config.playtest->opens(config.seed));
+}
+
 LevelCoordinator::LevelCoordinator(const LevelConfig& config, const generation::PatternCatalog& catalog)
     : config_(config), catalog_(catalog), planner_(plannerConfig(config.seed)), notes_({.sampleRate = kSampleRate}) {
-    if (config.seed < kFirstToolSeed) {
+    if (!seedAllowed(config)) {
         fail("seeds below 100 are kept for the playtest (ADR-0011 P-04)");
         return;
     }

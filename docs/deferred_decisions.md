@@ -56,6 +56,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-51 | L'ultimo slot è sempre una pausa: l'ultima ondata parte circa 6 s prima della fine, e in 57 livelli su 100 l'arena è vuota per più di 2 s mentre suona la coda (al massimo 4,8 s) | Un finale che si veda oltre che sentirsi: un pattern più lungo nello slot 18, oppure una chiusura della piastra senza minacce insieme a SEM-50 | S-M3-02, M3.4 | aperta |
 | SEM-52 | Dopo una sospensione tecnica (almeno 16 tick persi in un'immagine) il gioco rilascia i comandi, esegue subito tutti i tick e continua; la partita è segnata come disturbata e nella prova si ripete. Le minacce possono colpire nei tick recuperati, che nessuno ha visto | Fermare il gioco e riprendere con un preavviso, come chiede la specifica §20.3 | M3.4 | aperta |
 | SEM-53 | Se la finestra perde il focus i comandi si rilasciano ma il livello va avanti | Pausa automatica alla perdita del focus | M3.4 | aperta |
+| SEM-54 | Il gioco non ha effetti sonori: dash, colpo e dash non pronto si vedono soltanto (anello del Seme). Si sente solo la musica | Suono immediato del dash, poi eventuale risoluzione a tempo (DESIGN §16.3); suono del colpo, distinguibile dalla musica ma intonato (§16.5); segnale per il dash premuto durante la ricarica; volume separato (§19) | M3.4, domanda del titolare 2026-12-22 | aperta |
 
 ## M6 — quando il gioco si adatta
 

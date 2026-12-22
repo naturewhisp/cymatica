@@ -25,14 +25,13 @@
 #include <system_error>
 #include <tuple>
 
-// jukebox_v1: one pass over the plan, audio and threats together, tick by tick.
+// jukebox_v1 and play_v1: one pass over the plan, audio, threats and player together, tick by tick.
 namespace cymatica::cacp {
 
 namespace {
 
 constexpr std::uint32_t kTickFrames = static_cast<std::uint32_t>(core::kFramesPerTick);
 constexpr std::uint64_t kPostStopFrames = 9'600; // as runLevelFormM3Offline: de-click and last answer
-constexpr const char* kWavName = "jukebox_v1.wav";
 constexpr const char* kRoleNames[]{"Pulso", "Corpo", "Trama", "Vettore"};
 
 std::string hex(std::uint64_t value) {
@@ -103,7 +102,7 @@ std::optional<std::uint64_t> firstNoteIn(const std::vector<std::uint64_t>& notes
     return it != notes.end() && *it < to ? std::optional(*it) : std::nullopt;
 }
 
-nlohmann::ordered_json manifestJson(const JukeboxResult& r, const session::LevelCoordinator& run, std::uint64_t catalogFingerprint) {
+nlohmann::ordered_json manifestJson(const JukeboxResult& r, const session::LevelCoordinator& run, std::uint64_t catalogFingerprint, const std::string& scenario) {
     using Json = nlohmann::ordered_json;
     const auto ack = [](const audio::AudioCommandAck& a) {
         return Json{{"status", statusName(a.status)}, {"sample_frame", a.sampleFrame}, {"transport_epoch", a.transportEpoch}};
@@ -136,8 +135,8 @@ nlohmann::ordered_json manifestJson(const JukeboxResult& r, const session::Level
         maxNoteTicks = std::max(maxNoteTicks, core::frameToTick(static_cast<std::uint64_t>(std::abs(w.noteOffsetFrames))));
     }
     const auto& at = run.music().sections;
-    return {{"schema", "jukebox_v1"},
-            {"schema_version", 2},
+    return {{"schema", scenario},
+            {"schema_version", scenario == "play_v1" ? 1 : 2},
             {"build_id", CYMATICA_BUILD_ID},
             {"run_seed", r.seed},
             {"threat_source", "candidate_generator"},
@@ -155,7 +154,7 @@ nlohmann::ordered_json manifestJson(const JukeboxResult& r, const session::Level
             {"end_frame", at.endOfFormFrame},
             {"tempo_acks", std::move(acks)},
             {"stop_ack", ack(run.stopAck())},
-            {"wav_file", kWavName},
+            {"wav_file", scenario + ".wav"},
             {"wav_sha256", r.wavSha256},
             {"wav_first_frame", 0}, // sample k of the WAV is frame k of the plan
             {"captured_frames", r.capturedFrames},
@@ -173,7 +172,36 @@ nlohmann::ordered_json manifestJson(const JukeboxResult& r, const session::Level
             {"failure_reason", r.failureReason}};
 }
 
+// The player at one captured tick, as drawn: the manifest of VisualProbe knows the threats only.
+nlohmann::ordered_json playerJson(const gameplay::SimulationView& v) {
+    return {{"tick", v.tick}, {"x", v.player.x}, {"y", v.player.y}, {"invulnerable", v.invulnerable},
+            {"dash_ready", v.tick >= v.player.nextDashTick}, {"ticks_since_hit", v.ticksSinceHit == UINT32_MAX ? nlohmann::ordered_json() : nlohmann::ordered_json(v.ticksSinceHit)}};
+}
+
 } // namespace
+
+replay::PlayRecord demonstrationGame(const generation::PatternCatalog& catalog) {
+    const auto play = std::make_unique<session::LevelPlay>(session::LevelConfig{}, catalog, core::ActionSource::AgentRunner);
+    const std::uint64_t lastTick = core::frameToTick(play->level().endFrame());
+    std::vector<core::NormalizedAction> batch;
+    const auto axis = [&](core::InputAction action, std::uint64_t tick, int value) {
+        batch.push_back({action, value == 0 ? core::ActionState::Released : core::ActionState::Pressed, core::ActionSource::AgentRunner, tick,
+                         static_cast<std::int16_t>(value)});
+    };
+    constexpr std::array<std::array<int, 2>, 8> kTurns{{{127, 0}, {0, 127}, {-127, 0}, {-127, 0}, {0, -127}, {0, -127}, {127, 0}, {0, 127}}};
+    std::uint64_t id = 1;
+    for (std::uint64_t turn = 0; turn * 60 < lastTick; ++turn) {
+        batch.clear();
+        axis(core::InputAction::MoveX, turn * 60, kTurns[turn % 8][0]);
+        axis(core::InputAction::MoveY, turn * 60, kTurns[turn % 8][1]);
+        if (turn % 5 == 4) batch.push_back({core::InputAction::Dash, core::ActionState::Pressed, core::ActionSource::AgentRunner, turn * 60 + 20, 0});
+        // A refused batch leaves the player still: the test of this function would see it.
+        (void)play->commands().submitAgentBatch({.batchId = id++, .inputSession = play->commands().inputSession(), .entries = batch});
+    }
+    play->stepTo(lastTick);
+    play->finish();
+    return play->record();
+}
 
 std::uint64_t notesOffPlan(std::span<const std::vector<audio::MusicIntentEvent>> intents, std::span<const audio::AppliedEventRecord> records) {
     // Role, event, epoch and frame of every note, in order.
@@ -246,13 +274,9 @@ std::vector<JukeboxWave> explainWaves(const session::LevelSlot& p, const generat
 
 JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& capture) {
     JukeboxResult r;
-    r.seed = options.seed;
-    r.directory = options.outputDirectory.empty()
-                      ? std::filesystem::path("artifacts/cacp") / ("jukebox_v1_seed_" + std::to_string(options.seed) + "_" + mappingName(options.mapping))
-                      : options.outputDirectory;
+    const std::string scenario = options.game ? "play_v1" : "jukebox_v1";
     const auto fail = [&](const std::string& why) { r.failureReason += (r.failureReason.empty() ? "" : "; ") + why; };
 
-    if (options.seed < session::kFirstToolSeed) return fail("seeds below 100 are not for tools (ADR-0011 P-04)"), r;
     const auto loaded = generation::loadPatternCatalog(options.catalogDirectory);
     if (!loaded.ok() || loaded.catalog.patterns.empty()) {
         fail("pattern catalog not loaded from " + options.catalogDirectory.string());
@@ -261,7 +285,16 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
 
     // The level alone, first: is it valid, and which threats does it have? The manifest of VisualProbe wants them
     // before the capture. The pass with the audio must then plan the same ones.
-    const session::LevelConfig level{.seed = options.seed, .mapping = options.mapping, .walls = {}};
+    session::LevelConfig level{.seed = options.seed, .mapping = options.mapping, .walls = {}};
+    if (options.game) {
+        if (const std::string why = session::checkRecording(*options.game, loaded.catalog, options.playtest); !why.empty()) return fail(why), r;
+        std::string why;
+        level = session::levelOf(*options.game, loaded.catalog, why, options.playtest).value();
+    }
+    r.seed = level.seed;
+    r.directory = options.outputDirectory.empty()
+                      ? std::filesystem::path("artifacts/cacp") / (scenario + "_seed_" + std::to_string(level.seed) + "_" + mappingName(level.mapping))
+                      : options.outputDirectory;
     const session::LevelRehearsal rehearsal = session::rehearseLevel(level, loaded.catalog);
     r.rehearsalMilliseconds = rehearsal.milliseconds;
     r.validity = rehearsal.validity;
@@ -269,19 +302,20 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     const std::uint64_t lastTick = core::frameToTick(rehearsal.level->endFrame() + kPostStopFrames) - 1;
     r.slots.assign(rehearsal.level->slots().begin(), rehearsal.level->slots().end());
 
-    const std::uint64_t boundaryTick = core::frameToTick(rehearsal.level->music().sections.boundaryB);
+    const std::uint64_t centreTick = options.game && !options.game->hits.empty() ? options.game->hits.front().tick
+                                                                                : core::frameToTick(rehearsal.level->music().sections.boundaryB);
     constexpr std::uint64_t kHalfWindow = kVisualProbeMaxTicks / 2;
     VisualProbeManifest& m = r.visual;
     m.buildId = CYMATICA_BUILD_ID;
-    m.runSeed = options.seed;
+    m.runSeed = level.seed;
     m.gameplayPolicyVersion = core::GAMEPLAY_POLICY_VERSION_ID.toU32();
     m.plannerPolicyVersion = audio::kPlannerPolicyVersion.toU32();
     m.playerProfileVersion = gameplay::kPlayerProfileV1.version;
     m.visualInvariantsVersion = options.visualInvariantsVersion;
     m.catalogFingerprint = loaded.catalog.fingerprint;
-    m.mappingMode = mappingName(options.mapping);
-    m.wavFile = kWavName;
-    m.firstTick = options.fromTick.value_or(boundaryTick > kHalfWindow ? boundaryTick - kHalfWindow : 0);
+    m.mappingMode = mappingName(level.mapping);
+    m.wavFile = scenario + ".wav";
+    m.firstTick = options.fromTick.value_or(centreTick > kHalfWindow ? centreTick - kHalfWindow : 0);
     if (m.firstTick >= lastTick) return fail("the window of images starts after the end of the piece"), r;
     m.lastTick = std::min(m.firstTick + kVisualProbeMaxTicks, lastTick);
     for (const auto& p : r.slots) {
@@ -292,14 +326,26 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     std::filesystem::create_directories(r.directory, error);
     if (error) return fail("output folder not created"), r;
 
-    session::LevelCoordinator run(level, loaded.catalog);
+    // Without a game nobody is at the controls and nobody is drawn.
+    const auto play = options.game ? std::make_unique<session::LevelPlay>(level, loaded.catalog, options.game->input)
+                                   : std::make_unique<session::LevelPlay>(level, loaded.catalog);
+    session::LevelCoordinator& run = play->level();
+    std::uint64_t digestAtEnd = 0; // where the recording was closed
+    const auto stepTo = [&](std::uint64_t tick) {
+        while (run.nextTick() <= tick) {
+            play->step();
+            if (options.game && run.nextTick() == options.game->input.closedAtTick) digestAtEnd = play->stateDigest();
+        }
+    };
+    nlohmann::ordered_json players = nlohmann::ordered_json::array();
     auto sound = std::make_unique<OfflineAudio>();
     if (!sound->open()) return fail("offline audio engine not opened"), r;
     run.startAudio(sound->engine);
 
     VisualProbeHooks hooks;
     hooks.advanceTo = [&](std::uint64_t tick, VisualProbeScene& scene) {
-        run.stepTo(tick);
+        stepTo(tick);
+        if (options.game) players.push_back(playerJson(play->view()));
         sound->renderTo(tick, run); // the block of the tick too: a tempo change on the boundary already counts
         scene.transportEpoch = run.tempoEpochAt(tick * core::kFramesPerTick);
         scene.telegraphs = run.liveTelegraphs();
@@ -307,12 +353,14 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
         scene.walls = static_cast<std::uint32_t>(level.walls.size());
         return run.problem().empty();
     };
-    hooks.capture = [&](const std::string& view, const std::filesystem::path& png) { return capture(run.view(), view, png); };
+    hooks.capture = [&](const std::string& view, const std::filesystem::path& png) { return capture(options.game ? play->view() : run.view(), view, png); };
     if (!runVisualProbe(m, r.directory, hooks)) fail("VisualProbe manifest not written");
-    run.stepTo(lastTick);
+    stepTo(lastTick);
     sound->renderTo(lastTick, run);
+    if (options.game && options.game->input.closedAtTick > 0) stepTo(options.game->input.closedAtTick - 1); // its rest after the last note
 
     // --- Checks ---
+    if (options.game && digestAtEnd != options.game->stateDigest) fail("the game shown is not the one recorded");
     // NT-29: `complete` alone does not see a simulation that stopped early.
     if (!m.complete) fail("images over the byte budget");
     if (!m.missingTicks.empty()) fail(std::to_string(m.missingTicks.size()) + " ticks without images");
@@ -354,13 +402,13 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     for (const auto& p : r.slots) {
         const auto* definition = loaded.catalog.find(p.decision.patternId);
         if (definition == nullptr || p.hazards.empty()) continue;
-        const auto waves = explainWaves(p, *definition, run.music().contexts[p.phrase], options.mapping, records);
+        const auto waves = explainWaves(p, *definition, run.music().contexts[p.phrase], level.mapping, records);
         r.waves.insert(r.waves.end(), waves.begin(), waves.end());
     }
     if (r.waves.empty()) fail("no waves to check");
     if (std::any_of(r.waves.begin(), r.waves.end(), [](const auto& w) { return !w.explained; })) fail("waves that no played note explains");
 
-    const auto wav = r.directory / kWavName;
+    const auto wav = r.directory / (scenario + ".wav");
     if (!audio::analysis::writeWavStereo16(wav.string(), sound->pcm.data(), r.capturedFrames, static_cast<std::uint32_t>(core::kSampleRate))) {
         fail("WAV not written");
     } else if (const auto sha = sha256FileHex(wav.string())) {
@@ -370,9 +418,22 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     }
 
     r.passed = r.failureReason.empty();
-    r.manifestPath = r.directory / "jukebox_v1_manifest.json";
+    r.manifestPath = r.directory / (scenario + "_manifest.json");
     std::ofstream out(r.manifestPath, std::ios::binary | std::ios::trunc);
-    out << manifestJson(r, run, loaded.catalog.fingerprint).dump(1, ' ', false, nlohmann::ordered_json::error_handler_t::replace) << '\n';
+    auto manifest = manifestJson(r, run, loaded.catalog.fingerprint, scenario);
+    if (options.game) {
+        const replay::PlayRecord& g = *options.game;
+        nlohmann::ordered_json hits = nlohmann::ordered_json::array();
+        for (const auto& h : g.hits) hits.push_back({{"tick", h.tick}, {"event_id", h.eventId}, {"pattern_id", h.patternTag}});
+        manifest["game"] = {{"recorded_by_build", g.run.buildId}, {"player_profile_version", g.playerProfileVersion}, {"finished", g.finished},
+                            {"closed_at_tick", g.input.closedAtTick}, {"state_digest", hex(g.stateDigest)}, {"same_as_recorded", digestAtEnd == g.stateDigest},
+                            {"dash_ticks", g.dashTicks}, {"hits", std::move(hits)}, {"player_at_images", std::move(players)}};
+        std::ofstream copy(r.directory / "play_v1_recording.json", std::ios::binary | std::ios::trunc);
+        copy << g.toJson() << '\n';
+        copy.close();
+        if (!copy) fail("copy of the recording not written");
+    }
+    out << manifest.dump(1, ' ', false, nlohmann::ordered_json::error_handler_t::replace) << '\n';
     out.close();
     if (!out) {
         r.passed = false;

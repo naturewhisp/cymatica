@@ -2,6 +2,7 @@
 
 #include "arena_renderer.h"
 #include "data_path.h"
+#include "game_app.h"
 #include "frame_capture.h"
 #include "jukebox.h"
 #include "level_play.h"
@@ -29,6 +30,8 @@ using namespace cymatica;
 struct Options {
     bool live{false};
     bool scenario{false};
+    bool withGame{false};  // play_v1
+    std::string recording; // empty: the demonstration
     double smokeSeconds{0.0};
     cacp::JukeboxOptions run{};
 };
@@ -53,11 +56,12 @@ std::string windowTitle(const Options& options, const generation::PatternCatalog
 }
 
 int runScenario(const Options& options) {
-    std::printf("[cacp] Running scenario 'jukebox_v1' (D-M3-11: LevelFormM3_v1 and its threats, seed %llu, mapping %s)...\n",
-                static_cast<unsigned long long>(options.run.seed), mappingName(options.run.mapping));
+    const char* scenario = options.run.game ? "play_v1" : "jukebox_v1";
+    std::printf("[cacp] Running scenario '%s' (LevelFormM3_v1 and its threats%s, seed %llu)...\n", scenario, options.run.game ? ", with a recorded game" : "",
+                static_cast<unsigned long long>(options.run.game ? options.run.game->run.runSeed : options.run.seed));
     graphics::HiddenWindow window;
     if (!window.ready()) {
-        std::fprintf(stderr, "[cacp] ERROR: jukebox_v1 needs a graphics card\n");
+        std::fprintf(stderr, "[cacp] ERROR: %s needs a graphics card\n", scenario);
         return 1;
     }
     graphics::ArenaRenderer renderer;
@@ -128,11 +132,16 @@ std::optional<int> runJukeboxCommand(int argc, char** argv) {
             good = parseNumber(value, options.run.seed) && good;
         } else if (is("--cacp-run") && (std::strcmp(value, "jukebox_v1") == 0 || std::strcmp(value, "jukebox") == 0)) {
             options.scenario = true;
+        } else if (is("--cacp-run") && std::strcmp(value, "play_v1") == 0) {
+            options.scenario = options.withGame = true;
+        } else if (is("--recording")) {
+            options.recording = value;
+            good = good && *value != '\0';
         } else if (is("--jukebox-seed")) {
             good = parseNumber(value, options.run.seed) && good;
         } else if (is("--mapping")) {
             good = parseMapping(value, options.run.mapping) && good;
-        } else if (is("--jukebox-from-tick")) {
+        } else if (is("--jukebox-from-tick") || is("--from-tick")) {
             good = parseNumber(value, number) && good;
             options.run.fromTick = number;
         } else if (is("--smoke-seconds")) {
@@ -140,9 +149,11 @@ std::optional<int> runJukeboxCommand(int argc, char** argv) {
         }
     }
     if (!options.live && !options.scenario) return std::nullopt;
-    if (!good || options.run.seed < session::kFirstToolSeed || (options.live && options.scenario)) {
+    if (!good || options.run.seed < session::kFirstToolSeed || (options.live && options.scenario) ||
+        (!options.recording.empty() && !options.withGame)) {
         std::fprintf(stderr, "usage: cymatica_game --jukebox <seed> [--mapping <mode>] [--smoke-seconds <seconds>]\n"
                              "       cymatica_game --cacp-run jukebox_v1 [--jukebox-seed <seed>] [--mapping <mode>] [--jukebox-from-tick <tick>]\n"
+                             "       cymatica_game --cacp-run play_v1 [--recording <file>] [--from-tick <tick>]\n"
                              "The mode is beat, roles or structural; structural when absent.\n"
                              "The seed is a whole number from 100 up: 1, 2 and 3 are kept for the playtest (ADR-0011 P-04).\n");
         return 2;
@@ -153,5 +164,20 @@ std::optional<int> runJukeboxCommand(int argc, char** argv) {
         return 1;
     }
     options.run.catalogDirectory = *patterns;
+    if (options.withGame) {
+        if (options.recording.empty()) {
+            const auto loaded = generation::loadPatternCatalog(*patterns);
+            if (!loaded.ok() || loaded.catalog.patterns.empty()) {
+                std::fprintf(stderr, "[cacp] ERROR: patterns not loaded from %s\n", patterns->string().c_str());
+                return 1;
+            }
+            options.run.game = cacp::demonstrationGame(loaded.catalog);
+        } else {
+            options.run.game = readRecording(options.recording);
+            if (!options.run.game) return 1;
+            options.run.playtest = playtestKey(*patterns);
+            options.run.outputDirectory = std::filesystem::path("artifacts/cacp") / ("play_v1_" + std::filesystem::path(options.recording).stem().string());
+        }
+    }
     return options.live ? runLive(options) : runScenario(options);
 }

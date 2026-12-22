@@ -13,6 +13,7 @@
 #include "phrase_music_context.h"
 #include "plan_scheduler.h"
 #include "planning_horizon.h"
+#include "playtest.h"
 #include "run_record.h"
 #include "simulation_view.h"
 #include "wall.h"
@@ -40,7 +41,9 @@ struct LevelConfig {
     std::uint64_t seed{kFirstToolSeed};
     generation::MappingMode mapping{generation::MappingMode::Structural};
     std::vector<gameplay::Wall> walls; // of the assembled level; M3 has none, and the check of the level counts these
+    std::optional<PlaytestKey> playtest{}; // the only way to a seed below 100
 };
+[[nodiscard]] bool seedAllowed(const LevelConfig& config) noexcept;
 
 struct LevelMusic {
     audio::LevelFormM3Profile profile{};

@@ -2,6 +2,7 @@
 
 #include "event_chain_log.h"
 #include "level_coordinator.h"
+#include "level_play.h"
 #include "music_intent.h"
 #include "pattern_definition.h"
 #include "phrase_music_context.h"
@@ -17,8 +18,9 @@
 #include <string>
 #include <vector>
 
-// jukebox_v1, offline (D-M3-11, ADR-0011 P-03): images, WAV and manifests of a generated level, without a player. The
-// level is session::LevelCoordinator, the one of the live window and of the game. No raylib here.
+// jukebox_v1 and play_v1, offline (D-M3-11, ADR-0011 P-03, AC-AO-03): images, WAV and manifests of a generated level,
+// alone or with a recorded game in it. The level is session::LevelCoordinator, the one of the live window and of the
+// game. No raylib here.
 namespace cymatica::cacp {
 
 struct JukeboxOptions {
@@ -29,7 +31,15 @@ struct JukeboxOptions {
     std::uint32_t visualInvariantsVersion{0}; // graphics::kVisualInvariantsVersion: this library does not see graphics
     std::filesystem::path catalogDirectory{"data/patterns"};
     std::filesystem::path outputDirectory; // empty: artifacts/cacp/jukebox_v1_seed_<seed>_<mapping>
+    // play_v1: the game to show. Seed and mapping are then its own, and by default the window is centred on its first
+    // hit. A game that does not play again identically is refused.
+    std::optional<replay::PlayRecord> game;
+    std::optional<session::PlaytestKey> playtest; // for a game of the playtest
 };
+
+// The game play_v1 shows when none is given: an agent on seed 100, through the same commands as the keyboard. It moves
+// in turns around the plate and dashes now and then, without looking.
+[[nodiscard]] replay::PlayRecord demonstrationGame(const generation::PatternCatalog& catalog);
 
 // Draws the state in "player" or "debug" and writes a PNG; its size, or nullopt on failure (graphics::captureView).
 using JukeboxCapture = std::function<std::optional<std::size_t>(const gameplay::SimulationView& state,
@@ -81,6 +91,7 @@ struct JukeboxResult {
                                                     const core::PhraseMusicContext& music, generation::MappingMode mapping,
                                                     std::span<const audio::AppliedEventRecord> records);
 
+// With options.game it is play_v1, with the player and the names of that scenario.
 [[nodiscard]] JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& capture);
 
 } // namespace cymatica::cacp

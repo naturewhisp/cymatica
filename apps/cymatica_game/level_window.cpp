@@ -29,12 +29,12 @@ struct WindowInput {
     std::array<core::PhysicalKeyEvent, 32> events{};
     core::PhysicalFrameInput frame{};
 
-    void read(bool player) {
+    void read(bool player, bool dash) {
         std::size_t count = 0;
         for (int key = GetKeyPressed(); key != 0; key = GetKeyPressed()) {
             if (count == events.size()) continue;
             if (key == KEY_P) events[count++] = core::PhysicalKeyEvent::Pause;
-            else if (player && key == KEY_SPACE) events[count++] = core::PhysicalKeyEvent::Dash;
+            else if (player && dash && key == KEY_SPACE) events[count++] = core::PhysicalKeyEvent::Dash;
         }
         frame = {};
         frame.keyPressQueue = std::span(events).first(count);
@@ -46,7 +46,7 @@ struct WindowInput {
         if (!IsGamepadAvailable(0)) return;
         frame.stickX = GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_X);
         frame.stickY = GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_Y);
-        frame.gamepadDashDown = IsGamepadButtonDown(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN);
+        frame.gamepadDashDown = dash && IsGamepadButtonDown(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN);
     }
 };
 
@@ -108,7 +108,7 @@ LevelWindowReport playInWindow(session::LevelPlay& play, const LevelWindowOption
         if (options.smokeSeconds > 0.0 && now - start >= options.smokeSeconds) break;
 
         level.feedAudio(engine.framesRendered(), engine); // first: its answers say whether the piece has ended
-        input.read(options.showPlayer);
+        input.read(options.showPlayer, options.allowDash);
         play.readFrame(input.frame, IsWindowFocused(), engine);
         (void)engine.updateTelemetry();
 

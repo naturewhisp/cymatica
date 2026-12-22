@@ -255,6 +255,18 @@ build/x64-release/apps/cymatica_game/cymatica_game.exe --jukebox 100 --mapping s
 
 All'uscita stampa FPS medi, fotogramma più lento, sospensioni tecniche, note scartate, piani in ritardo e l'esito del controllo del livello (`level=OK`). Il ritardo fra schermo e cuffie **non è misurato**.
 
+## 2e. Una partita vista e sentita (play_v1 — M3, AC-AO-03)
+
+Come `jukebox_v1`, con dentro una partita registrata dal gioco (`artifacts/plays/*.json`). Senza `--recording` mostra una partita dimostrativa sul seed 100.
+
+```powershell
+build/x64-release/apps/cymatica_game/cymatica_game.exe --cacp-run play_v1 --recording <file> --from-tick <tick>
+```
+
+- Tutto finisce in `artifacts/cacp/play_v1_<nome della partita>/`. Senza `--from-tick` i 10 s stanno a cavallo del primo colpo.
+- **Cosa controllare**, oltre a §2d: `game.same_as_recorded` = `true`. In `game.player_at_images` c'è lo stato del Seme a ogni immagine: `invulnerable` nei 6 tick del dash, `ticks_since_hit` da 0 a 29 con l'anello spezzato, `dash_ready`.
+- I seed 1–3 sono della prova D-M3-10 e si aprono solo dal file `data/playtest/d_m3_10.json`: non modificarlo.
+
 ## 3. Evoluzione del CACP nelle Milestone e Sottofasi
 
 Il CACP si sviluppa in parallelo continuo e proporzionato con il codice: ogni incremento con impatto audiovisivo o di controllo introduce o aggiorna il relativo profilo diagnostico.
@@ -266,6 +278,6 @@ Il CACP si sviluppa in parallelo continuo e proporzionato con il codice: ogni in
   - **Inc-3:** `planner_probe_v1` (`--cacp-run planner_test` / `planner_probe_v1`) — generazione simbolica, invarianti motivici, trace diagnostico.
   - **Inc-4 (implementato):** `fixture_probe_v1` (alias `fixture_test`) per contenuto e segnale della fixture A-B-A' di 96 battute (manifest `artifacts/cacp/fixture_probe_v1_manifest.json`, WAV ~35 MB), e `profile_probe_v1` (alias `profile_test`) per il profiling D-M2-10 (W e F × CACP OFF/ON × 3 ripetizioni; W include il tono diagnostico a 0,8 e richiede riduzione di guadagno del limiter > 0 dB; i tempi sono vincolanti solo in Release); verdetti separati ([ADR-0005](../../../docs/adr/0005-m2-4-inc4-entry-decisions.md) D-M2-11). Il manifest della fixture riporta `perceptual_judgement: not_run`: un eventuale giudizio dell'agente va registrato a parte. Da Inc-5 fase 5a il manifest (versione 1.2) riporta anche `jit_plan_hash` con `jit_golden_status`, il `content_fingerprint` del contenuto musicale e il blocco `event_chain` (riconciliazione O3 per identità, [ADR-0006](../../../docs/adr/0006-m2-4-inc5-entry-decisions.md) D-M2-12): verificare `event_chain.passed` e `mismatches == 0`. Da Inc-5 fase 5e.1 lo scenario `procedural_v1` (alias `procedural`) rende la stessa fixture con l'intera catena in un manifest (`artifacts/cacp/procedural_v1_manifest.json`). Il verdetto PASS/FAIL copre solo i controlli vincolanti; true peak, LUFS, onset per ruolo e presenza per frase sono `MEASURED`, mai gate. Da M2.5.1c `measures.loudness_per_stem` riporta la loudness BS.1770 di ogni stem e del bus mix, sul brano e per sezione, con il livello relativo al bus in LU; i valori sono `null` se il loro stato non è `MEASURED`, e lo stato del blocco non entra in `measures.status`. Produce una vista a pentagramma per frase in `artifacts/cacp/procedural_v1/staff_pNN.png`, con la legenda nel manifest e, da M2.5.1c, anche nell'immagine (nomi di strumento per corsia, numeri di battuta, griglia di battute, quarti e sedicesimi): va ispezionata in modo multimodale insieme al WAV. Da 5c (DIF-5c-01) il manifest riporta il `run_seed` effettivo e `golden_applicable`: con un seed diverso dal 1337 i golden fissi sono `NOT_APPLICABLE`, mentre `jit_offline_plan_match`, determinismo e catena O3 restano vincolanti.
   - **Inc-5:** Suite diagnostica consolidata, artefatti WAV definitivi e dossier CACP per il gate M2.5.
-- **Milestone 3:** `VisualProbe` (cattura sequenziale di frame grafici, verifica telegraph, maschere di collisione e hazard visuali); `jukebox_v1` unisce immagini, WAV e manifest dello stesso piano (§2d).
+- **Milestone 3:** `VisualProbe` (cattura sequenziale di frame grafici, verifica telegraph, maschere di collisione e hazard visuali); `jukebox_v1` unisce immagini, WAV e manifest dello stesso piano (§2d); `play_v1` aggiunge una partita registrata (§2e).
 - **Milestone 4:** Scenari deterministici `.cymtest`, clip pre/post evento, replay comparativo e structured evaluation results.
 - **Milestone 5:** Valutazione live della latenza end-to-end e osservazione non invasiva del gameplay in tempo reale.

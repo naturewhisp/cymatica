@@ -78,10 +78,13 @@ private:
     bool focused_{true};
 };
 
-// The level a recording speaks of. nullopt, with the reason, when rules, catalog or player are not those of today.
-[[nodiscard]] std::optional<LevelConfig> levelOf(const replay::PlayRecord& record, const generation::PatternCatalog& catalog, std::string& why);
+// The level a recording speaks of. nullopt, with the reason, when rules, catalog or player are not those of today. A
+// game of the playtest needs its key.
+[[nodiscard]] std::optional<LevelConfig> levelOf(const replay::PlayRecord& record, const generation::PatternCatalog& catalog, std::string& why,
+                                                 const std::optional<PlaytestKey>& key = std::nullopt);
 
 // Plays the recording again without audio. Empty when every tick, hit and decision is the same; otherwise the reason.
-[[nodiscard]] std::string checkRecording(const replay::PlayRecord& record, const generation::PatternCatalog& catalog);
+[[nodiscard]] std::string checkRecording(const replay::PlayRecord& record, const generation::PatternCatalog& catalog,
+                                         const std::optional<PlaytestKey>& key = std::nullopt);
 
 } // namespace cymatica::session

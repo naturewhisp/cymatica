@@ -2,7 +2,7 @@
 
 - **Branch:** `m3/game`, base `5fd76a0`. **Autore:** Claude. **Revisore:** da indicare, a M3.4 finita.
 - **Decisioni:** D-M3-02, 05, 07, 10, 11; ADR-0011 P-03, P-04, P-10. Nessun valore qui è `validated`.
-- **Stato:** fatti i passi 1 (coordinatore) e 2 (jukebox col generatore vero), visti e ascoltati dal titolare: risultato buono (S-M3-01). Fatto il passo 3 (gioco). Manca il passo 4 (catture del gioco e prova di giocabilità).
+- **Stato:** fatti i passi 1 (coordinatore) e 2 (jukebox col generatore vero), visti e ascoltati dal titolare: risultato buono (S-M3-01). Fatti il passo 3 (gioco), provato dal titolare con tastiera e pad, e il passo 4 (catture e prova di giocabilità, chiusa fino a M3.5). Pronto per la revisione.
 
 ## 1. Cosa è cambiato
 
@@ -17,12 +17,15 @@
 | `apps/cymatica_game/game_app.*` | Il gioco: `--play`, `--replay`, `--check-replay` |
 | `apps/cymatica_game/main.cpp` | Via la piastra di M1 e il tono di prova (NT-10). Restano gli scenari `--cacp-run`; tutto il resto è il gioco |
 | `engine/cacp/jukebox.h`, `jukebox_scenario.cpp` | Lo scenario usa il coordinatore. Manifest `jukebox_v1` alla versione 2: `slots`, `mapping_mode`, `level_check` |
+| `engine/cacp/jukebox.h`, `jukebox_scenario.cpp`, scenario `play_v1` | Le catture del gioco: lo stesso giro di `jukebox_v1`, con dentro una partita registrata |
+| `engine/cacp/flash_meter.*` | Conta i lampi secondo W3C (NT-11) |
+| `engine/session/playtest.*`, `data/playtest/d_m3_10.json` | La prova D-M3-10 e la chiave dei seed 1, 2 e 3. Il file oggi dice chiusa |
 | `engine/cacp/scartato_jukebox_run.cpp` | Il vecchio `JukeboxRun` con le minacce di prova. Non si compila |
 | `apps/cymatica_game/jukebox_app.cpp`, `data_path.*` | `--mapping`, prova generale, controllo finale; ricerca di `data/patterns` (NT-25). Dal passo 3 la finestra è quella comune |
 | `engine/core/player_command_stream.cpp` | Traccia iniziale da 4096 a 16384 posti (approvato) |
 | `CMakeLists.txt` | La riga di `engine/session` (approvata) |
 
-Gioco, jukebox dal vivo, scenario `jukebox_v1` e test usano lo stesso coordinatore; lo useranno anche le catture del gioco. Pool, coda, giocatore, comandi, generatore, pianificatore musicale e disegno sono usati come erano. Nessuna interfaccia di M3.1 è cambiata.
+Gioco, jukebox dal vivo, scenario `jukebox_v1` e test usano lo stesso coordinatore; anche le catture del gioco (`play_v1`). Pool, coda, giocatore, comandi, generatore, pianificatore musicale e disegno sono usati come erano. Nessuna interfaccia di M3.1 è cambiata.
 
 ## 2. Come funziona
 
@@ -33,7 +36,7 @@ Gioco, jukebox dal vivo, scenario `jukebox_v1` e test usano lo stesso coordinato
 - **Muri (NT-33):** il controllo conta quelli della configurazione del livello, non uno zero scritto a mano.
 - **Ritardo (NT-18):** tempo e audio non si fermano. La musica in ritardo passa per la scala di riserva del pianificatore; lo slot in ritardo diventa `RecoveryWindow`, senza minacce, e la proposta si butta senza consumare identificativi. `planner_deadline_miss` va nel `RunRecord`, che toglie `pureSeedEligible` prima della riserva.
 - **Cambio di tempo non previsto:** arriva solo dai test. Vale dalla prima frase ancora raggiungibile; i pattern fissati restano ai loro frame, segnati `committedBeforeTempoChange` se superano il confine; il resto si rifà sulla nuova griglia. Tempi fuori da 40–300 BPM e altri metri sono rifiutati senza cambiare nulla.
-- **Seed 1, 2 e 3:** il coordinatore rifiuta ogni seed sotto 100. L'apertura per `--playtest` arriva al passo 4.
+- **Seed 1, 2 e 3:** il coordinatore rifiuta ogni seed sotto 100, a meno che la configurazione porti una `PlaytestKey`. La crea solo `loadPlaytest`, e solo se il file versionato dice `"open": true`. Vale anche per rileggere e catturare le partite della prova.
 
 **La partita** (passo 3):
 
@@ -45,6 +48,14 @@ Gioco, jukebox dal vivo, scenario `jukebox_v1` e test usano lo stesso coordinato
 - **Una sola sorgente:** il gioco usa solo `PlayerCommandStream`. La finestra non usa più `InputDispatcher`, quindi non ci sono due sorgenti da tenere uguali; resta per gli scenari diagnostici, con i suoi test.
 - **Sospensione tecnica:** nessun tick si salta. I comandi si rilasciano, la partita è segnata come disturbata e non si confronta (SEM-52).
 - **File:** `artifacts/plays/play_seed_<seed>_<mapping>_<data UTC>.json`, uno per partita, anche se interrotta; mai sovrascritto. Contiene comandi, colpi con tick e minaccia, dash, decisioni, versioni, immagini al secondo e un'impronta dello stato di ogni tick. Se regole, catalogo o profilo sono cambiati, la rilettura si rifiuta e dice perché.
+
+**Le catture del gioco** (passo 4), `--cacp-run play_v1`:
+
+- Mostra una partita registrata: `--recording <file>`. Senza file, una partita dimostrativa sul seed 100, giocata da un agente con gli stessi comandi della tastiera.
+- 10 secondi di immagini `player` e `debug` (dal primo colpo, o da `--from-tick`), il WAV dell'intero brano, i fogli riassuntivi, `visual_probe_v1.json` e `play_v1_manifest.json`. Quest'ultimo aggiunge colpi, dash e lo stato del Seme a ogni immagine; accanto c'è una copia della partita.
+- La partita deve rileggersi identica, e lo stato mostrato deve avere la stessa impronta: altrimenti `FAIL`. Una partita disturbata non si cattura.
+
+**La prova D-M3-10:** `--playtest <0..3>`, `--no-dash`, `--trial`; scheda in [playtest_d_m3_10.md](playtest_d_m3_10.md). Con `--no-dash` il tasto non arriva al gioco. Alla fine il programma dice se la partita vale o va ripetuta.
 
 ## 3. Prove
 
@@ -112,6 +123,34 @@ I 7 tick lenti sono tutti di pianificazione. Il limite è 1 ms al p95.
 **Suite completa** al passo 3 (avvisi come errori, nessun avviso): Release headless 526 su 526, Debug headless 526 su 526, scheda grafica 18 su 18, `device` e `perf` 11 su 11 (Release).
 
 Foto della finestra guardate: Seme, minacce, preavvisi, pausa e fine si leggono; le scritte stanno nel margine, fuori dalla piastra.
+
+**Prova del titolare** (2026-12-22, `42fc82c`, seed 100, tre partite intere): tastiera, pausa e pad funzionano; la velocità modulata con la levetta è piaciuta (S-M3-03). 60,0 immagini al secondo, la più lenta 19,6 ms, 0 sospensioni, 0 note perse, 15, 12 e 13 colpi. Le tre partite rilette dal file sono identiche.
+
+### 3.2 Catture e prova di giocabilità
+
+Test in `tests/unit/test_play_capture.cpp`.
+
+| Controllo | Esito |
+|---|---|
+| `play_v1` sulla partita dimostrativa e su una del titolare | PASS: 642 immagini ciascuna, nessun buco, note come da piano |
+| WAV con e senza giocatore | identico (`c2ad8c65…66f2`) |
+| Segno del dash nelle immagini: solo nei 6 tick di ogni dash (NT-22). Anello spezzato: dal tick dopo il colpo | sì |
+| Immagine persa (NT-29), colpo tolto, impronta cambiata, partita disturbata | `FAIL` ogni volta |
+| Seed 1–3: rifiutati senza chiave, con file chiuso e da gioco, jukebox e catture; ammessi solo con la chiave. Nessun livello di quei seed è stato generato | sì |
+| File della prova rovinato in 9 modi | rifiutato |
+| Collaudo intero `--playtest 1 --no-dash --trial`, premendo Spazio di continuo | 0 dash, `partita valida`. Con gli stessi tasti e il dash permesso: 9 dash in 9 s |
+
+**Lampi (NT-11).** Parte dell'immagine che fa più di tre lampi in un secondo, livello intero a 60 immagini al secondo, partita dimostrativa:
+
+| Seed | 100 | 107 | 123 | 146 |
+|---|---|---|---|---|
+| Caso peggiore | 0,37 % | 0,19 % | 0,16 % | 0,17 % |
+
+Il riferimento W3C citato in DESIGN §19.6 è 2,8 % dell'immagine in una zona sola; qui si somma tutta l'immagine, quindi il conto è prudente. Immagini a 640×360; lampi rossi non misurati. Il giudizio finale resta a M7.
+
+**Suite completa** al passo 4 (avvisi come errori, nessun avviso): Release headless 531 su 531, Debug headless 531 su 531, scheda grafica 20 su 20, `device` e `perf` 11 su 11 (Release). Dopo le due suite headless è stato aggiunto un controllo a un test (partita con seed riservato): quel gruppo è stato ripetuto da solo, Release e Debug, e passa.
+
+**Immagini guardate** (Claude, partita del titolare): Seme pieno prima del colpo, spezzato dopo, segno del dash visibile; preavviso, riempimento, accensione e fine di `ring.echo` leggibili; forme di collisione della vista `debug` sovrapposte ai segni. Sopra una minaccia accesa il cerchio del Seme si vede poco, il punto centrale sì. **Il WAV non è stato ascoltato:** tocca a Gemini in revisione.
 
 ## 4. Sincronia fra immagini e musica
 
@@ -184,11 +223,12 @@ OBS non pesa sul jukebox. Col giocatore si ripete prima della prova di M3.5.
 | NT-02 | **fatta**: partita su file e rilettura identica |
 | NT-03 | **fatta**: coda dei tasti letta in un punto solo, provata anche dal vivo |
 | NT-10 | **fatta**: la piastra di M1 non c'è più |
-| NT-22 | gioco **fatto**; `VisualProbe` legge la stessa vista al passo 4 |
+| NT-22 | **fatta**: gioco e `VisualProbe` leggono la stessa vista |
 | NT-30 | **fatta** |
-| NT-11, NT-29 | aperte: passo 4. NT-29 vale già per `jukebox_v1` |
+| NT-11 | **misurata**, §3.2; il giudizio finale resta a M7 |
+| NT-29 | **fatta** per `jukebox_v1` e `play_v1` |
 | NT-32 | **fatta** per il jukebox, §7; da ripetere col gioco |
 
-**Non misurato:** ritardo fra schermo e altoparlanti; confronto con OBS durante una partita; gamepad vero (la levetta è provata solo nei test); tastiera fisica usata da una persona.
+**Non misurato:** ritardo fra schermo e altoparlanti; confronto con OBS durante una partita; lampi rossi; la prova con i seed 1–3, che è di M3.5.
 
-**File fuori dal versionamento da conservare:** nessuno. Le partite in `artifacts/plays/` sono di collaudo; quelle della prova di M3.5 andranno conservate.
+**File fuori dal versionamento da conservare:** nessuno. Le partite in `artifacts/plays/` sono di collaudo; quelle della prova di M3.5, in `artifacts/playtest/D-M3-10/`, andranno conservate.

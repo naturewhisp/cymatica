@@ -16,6 +16,8 @@ add_library(cymatica_cacp STATIC
     diversity.h
     ensemble_tools.cpp
     fade_events.cpp
+    flash_meter.cpp
+    flash_meter.h
     fade_events.h
     release_null.cpp
     release_null.h

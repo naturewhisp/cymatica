@@ -9,6 +9,7 @@
 struct LevelWindowOptions {
     std::string title;
     bool showPlayer{true};    // false in the jukebox, which reads nothing but the pause
+    bool allowDash{true};     // false in the games of D-M3-10 without the dash: the press never reaches the game
     double smokeSeconds{0.0}; // 0 = until the window is closed
 };
 
