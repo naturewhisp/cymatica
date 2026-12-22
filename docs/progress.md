@@ -48,7 +48,7 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); CI ordinaria verde su `60070a1` |
 | 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le cartelle delle piste sono pronte ([messaggi d'avvio](M3_2_Start_Prompts.md)). Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 | 8 | M3.2, cinque lavori | Claude e Gemini, ciascuno rivede l'altro | **su `main`:** M3.2c (PR 2), M3.2e (PR 3), M3.2d (PR 4), M3.2a (PR 5), M3.2b (PR 6). **Tutti integrati** il 2026-12-22 |
-| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | **jukebox, primo tempo, su `main`** (PR 7) il 2026-12-22; M3.3 in revisione sul suo branch; M3.4 aspetta M3.3 |
+| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | **jukebox, primo tempo, su `main`** (PR 7) il 2026-12-22; **M3.3 su `main`** (PR 8) il 2026-12-22; **M3.4 può partire** |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4943,3 +4943,12 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Note tecniche:** NT-32 (OBS) misurata sul jukebox dal revisore, due prove per caso: 60,0 immagini al secondo e nessuna sospensione, con e senza ([appunti](m3/jukebox.md) §4). Resta aperta per le partite, M3.4 e M3.5. NT-11, NT-25, NT-30 e NT-31 non toccate.
 - **Non misurato:** il ritardo fra schermo e cuffie. **Semplificazione:** le minacce di prova stanno al posto del generatore fino a M3.4 (già in P-03).
 - **Prossimo:** M3.3, poi M3.4.
+
+**M3.3 su `main` (2026-12-22).** Generatore dei livelli, scritto da Gemini: per ogni slot di musica un pattern o una pausa, tre modalità di `--mapping` e il controllo di validità di D-M3-10 ([appunti](m3/generator.md)).
+- **Revisione di Claude:** **OK al giro 3**; `DIF-M33-01..07` chiusi ([prompt](m3/m3_3_Review_Prompt.md)). Dopo l'OK sono cambiati solo gli appunti, più il riallineamento.
+- **Cento livelli, seed `100`–`199`:** 100 validi e 100 diversi, cinque famiglie in ognuno; nessuna regola contro le ripetizioni allentata, nessun ritorno del tema saltato, nessuno slot vuoto per mancanza di candidati.
+- **Integrazione:** branch riallineato su `6e87a26`, un conflitto nell'elenco dei test, copia di prima in `scartato_m3-generator-prima-del-rebase`. PR [naturewhisp/cymatica#8](https://github.com/naturewhisp/cymatica/pull/8) su `8356efe`: [Windows CI 51098373666](https://github.com/naturewhisp/cymatica/actions/runs/51098373666), `success` in Release e Debug. Unita su via libera del titolare: merge `8850e24`.
+- **Dopo l'unione, su `main`:** albero `67c8416`, uguale a quello provato dalla CI, quindi niente Debug locale (AGENTS §6.3). Release da zero con `-WarningsAsErrors`: 513/513, zero warning; `[gpu]` 18/18.
+- **Note tecniche:** NT-14, NT-15, NT-21 e NT-26 **fatte**; NT-20 fatta per la parte di M3.3. Nuove, tutte per M3.4: NT-33 (muri del livello assemblato), NT-34 (ritorni del tema da guardare nel jukebox), NT-35 (ritocchi ai test).
+- **Semplificazioni:** nuova `SEM-48` (M5, aperture spesso uguali). L'assenza di muri è già in `SEM-40`; che un pattern si possa schivare lo dirà M4, come dichiara D-M3-10.
+- **Prossimo:** M3.4, il livello giocabile in `cymatica_game`.

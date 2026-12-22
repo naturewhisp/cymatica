@@ -50,6 +50,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-31 | Le opportunità non compaiono nei livelli | Generarle, insieme a Graze e Risonanza (DESIGN §24 Q15) | D-M3-03 | aperta |
 | SEM-35 | Nessun suono dedicato all'accensione del preavviso | Eventuali suoni di preavviso (DESIGN §16.2), che anticipano il blocco di `L_audio` prima di `F_tel` | D-M3-07 | aperta |
 | SEM-41 | Il Seme non lascia traccia, nemmeno nel dash | La Traccia (DESIGN §13.0, §15.5): serve la storia delle posizioni, che `SimulationView` non porta | D-M3-01 | aperta |
+| SEM-48 | I punteggi di scelta portano spesso alle stesse aperture: sui seed `100`–`199`, `ExpandingRing` apre 75 livelli su 100 e `NodalCorridor` apre la sezione B in 59 | Tarare i pesi, se giocando i livelli sembrano cominciare tutti uguali. Prima occhiata in M3.5 | M3.3 | aperta |
 
 ## M6 — quando il gioco si adatta
 
