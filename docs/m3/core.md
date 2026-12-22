@@ -2,7 +2,7 @@
 
 ## M3.2b — Pool delle minacce e coda del piano
 
-- **Data:** 2026-12-21. **Branch:** `m3/core`, dalla base `27024ee` (uguale a `main`). **Stato:** in revisione.
+- **Data:** 2026-12-21. **Branch:** `m3/core`, dalla base `27024ee` (uguale a `main`). **Stato:** revisione chiusa con OK al giro 1 (2026-12-22), su `4c26f1d`; dopo l'OK, le osservazioni qui sotto.
 - **Fonti:** [SD §1.1 e §3](../M3_0_Decisions_Proposal.md), [MU §2](../M3_0_Music_Decisions_Proposal.md), [ADR-0011](../adr/0011-m3-entry-decisions.md) §2 (D-M3-06, D-M3-07) e P-10. Nessun valore è `validated`.
 - **Contratti:** `hazard_pool.h` e `plan_scheduler.h` invariati; solo membri privati dietro `Impl`.
 
@@ -32,7 +32,7 @@
 | NT-05 | **fatta** | Con `touchesPlayer` vero di M3.2a (già su `main`, nessun valore di prova): un disco tocca il Seme per più di 10 tick e conta un colpo; al riuso del posto il segno riparte da zero. |
 | NT-19 | **fatta** | `HazardTiming::create` rifiuta i tre momenti non in tre tick crescenti (fine nel tick dell'attivazione, fine prima, preavviso corto o dopo). Dal generatore: in tutti i pattern del catalogo, tagliare la fine del livello subito dopo la prima attivazione dà `InvalidTiming` e il pattern intero è scartato, quindi alla coda non arriva. |
 | NT-24 | **fatta** | Pool finto rinominato `scartato_*` (AGENTS §6.4) e non compilato; i test grafici passano col pool vero (490/490). |
-| NT-16, parte mia | **fatta** | La coda tiene il passo dell'orizzonte di pianificazione: simulo il coordinatore con `shouldPlanPhrase`, un pattern per slot col preavviso più anticipato (16 sedicesimi), su 9 casi: 40, 120, 300 BPM in 4/4; 120 in 3/4; 240 in 3/8; 300 in 1/16; 112 → 150 e 60 → 121 in 4/4; 60 → 121 in 3/8. Ogni pattern arriva revocabile e la coda lo accoglie; finché restano frasi, la fine pianificata supera di `>= 48 000` frame l'ultima attivazione dei pattern fissati; zero preavvisi senza posto. La misura stretta di $H_{\text{commit, act}}$ resta quella di M3.2e. |
+| NT-16, parte mia | **fatta** | La coda tiene il passo dell'orizzonte di pianificazione: simulo il coordinatore con `shouldPlanPhrase`, un pattern per slot col preavviso più anticipato (16 sedicesimi) e l'ultima attivazione a fine slot, su 9 casi: 40, 120, 300 BPM in 4/4; 120 in 3/4; 240 in 3/8; 300 in 1/16; 112 → 150 e 60 → 121 in 4/4; 60 → 121 in 3/8. Ogni pattern arriva revocabile e la coda lo accoglie; finché restano frasi, la fine dell'ultima frase pianificata supera di `>= 48 000` frame la fine dello slot di ogni pattern fissato; zero preavvisi senza posto. La formula di $H_{\text{commit, act}}$ la prova M3.2e. |
 | NT-17, parte mia | **fatta** | Al taglio esatto: preavviso a `cut - 1` resta, a `cut` è revocato. Dopo la revoca e un nuovo pattern, i fissati escono a frame identici a prima. Un pattern già mostrato non si revoca mai. `committedBeforeTempoChange` è del coordinatore, M3.4. |
 | NT-18, parte mia | **fatta** | Uno slot senza piano non ferma i tick; un pattern arrivato tardi è rifiutato (`AlreadyExposed`) senza toccare la coda, e i suoi id restano usabili. `RecoveryWindow`, fallback, `planner_deadline_miss` e `pureSeedEligible` restano a M3.4. |
 | D-M3-06, memoria | **fatta** | Allocation tracker a zero dopo la costruzione: pool (tre giri di riempimento, colpi, rilasci, `clear`) e coda (30 ondate, 3 500 tick, revoca, `occupancy`, `clear`). |
@@ -61,8 +61,21 @@ Nessuna.
 
 ### Limiti
 
-- `stagePattern` riordina fino a 2 048 aperture e chiusure a ogni chiamata, una volta per slot. Non l'ho misurato a coda piena: lo misura M3.4 nel tick vero.
+- `stagePattern` riordina fino a 2 048 aperture e chiusure a ogni chiamata. Con la coda a 1024, accogliere e revocare un pattern da 16: mediana 0,023 ms, p95 0,040 ms, massimo 0,064 ms (Release). Nel tick vero lo misura M3.4.
 - I tempi sono di questa macchina, in Release.
+
+### Revisione, giro 1 (2026-12-22): OK
+
+Zero difetti. Ha provato Release headless 490/490 e i test `[gameplay]`; le mutazioni le ha controllate leggendo, senza rilanciarle.
+
+| Osservazione | Esito |
+|---|---|
+| 1, NT-16 misurata con l'attivazione a inizio slot | accolta: ogni pattern ha anche una minaccia che si attiva a fine slot, e la misura parte da lì. Rileggendo ho trovato un'altra larghezza: nei metri cortissimi la fine pianificata contava minacce oltre la frase; ora conta la fine della frase. I 9 casi passano |
+| 2, `occupied()` conta le minacce già finite | accolta: una riga in `plan_scheduler.cpp`, con un test. Cambia solo la risposta sui tick passati, che nessuno chiede oggi |
+| 3, tempo di `stagePattern` a coda piena | accolta in parte: misurato da solo (vedi «Limiti»); nel tick vero resta a M3.4 |
+| 4, il prompt cita `4c26f1d` e non `HEAD` | nessuna modifica: un commit non può citare sé stesso, e il successivo aggiunge solo il prompt |
+
+La riga dell'osservazione 2 è l'unica modifica al codice del gioco dopo l'OK e non è stata riletta dal revisore. Riprovato tutto dopo le modifiche: Release e Debug headless 490/490 con `-WarningsAsErrors`; i test `[perf]`, che headless non esegue, passati a parte in Release.
 
 ## M3.2c — Pattern
 

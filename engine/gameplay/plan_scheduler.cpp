@@ -193,6 +193,7 @@ std::size_t PlanScheduler::occupied(core::HazardPoolKind pool, std::uint64_t tic
     const Impl& q = *impl_;
     std::size_t n = 0;
     for (std::size_t i = 0; i < q.size; ++i) {
+        if (q.entries[i].ended) continue; // out of the queue already, as for occupancy()
         const auto& h = *q.entries[i].hazard;
         n += static_cast<std::size_t>(core::poolOf(h.body.shape) == pool && h.timing.occupiesAt(tick));
     }

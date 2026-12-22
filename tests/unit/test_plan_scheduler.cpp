@@ -129,6 +129,10 @@ TEST_CASE("Ticks skipped by the caller still hand out their events, tick by tick
                                       {PlanEventKind::Activation, 84 * kTick, 2},
                                       {PlanEventKind::End, 90 * kTick, 1}});
     CHECK(plan.queuedHazards() == 1);
+    // Threat 1 is out of the queue for every query, before and after the next call drops its entry.
+    CHECK(plan.occupied(HazardPoolKind::Disc, 85) == 1);
+    (void)plan.eventsForTick(91);
+    CHECK(plan.occupied(HazardPoolKind::Disc, 85) == 1);
 }
 
 TEST_CASE("A pattern is staged whole or refused whole, with its reason", "[gameplay]") {
@@ -337,7 +341,7 @@ TEST_CASE("NT-18: a slot without a plan stops nothing, and a pattern that arrive
 
 // NT-16, the part of the queue: the coordinator of M3.4 plans as D-M3-07 says (shouldPlanPhrase) and stages one pattern
 // per slot, its first telegraph as early as a pattern may be (16 sixteenths before the slot) or at the start of the
-// level. Every pattern must arrive in time, the queue must keep >= 48 000 revocable frames beyond the committed
+// level, its last activation as late as the slot allows. Every pattern must arrive in time, the queue must keep >= 48 000 revocable frames beyond the committed
 // activations while phrases remain, and the queue played into a pool must never miss a slot.
 TEST_CASE("NT-16: the queue keeps pace with the planning horizon at every supported tempo and meter", "[gameplay]") {
     struct Case {
@@ -360,7 +364,7 @@ TEST_CASE("NT-16: the queue keeps pace with the planning horizon at every suppor
             phrases.push_back(*pm);
         }
         struct Staged {
-            std::uint64_t expose, lastActivation, end;
+            std::uint64_t expose, slotEnd; // no activation of the pattern falls after slotEnd
         };
         std::vector<Staged> staged;
         PlanScheduler plan;
@@ -384,25 +388,26 @@ TEST_CASE("NT-16: the queue keeps pace with the planning horizon at every suppor
                     const std::uint64_t slotEnd = clock.frameAtBar(bar + pm.barsPerSlot);
                     const std::uint64_t telegraph = *audio::frameSixteenthsBefore(clock, bar);
                     const std::uint64_t activation = std::max(slotStart, telegraph + core::kMinTelegraphFrames);
-                    const std::uint64_t end = std::max(slotEnd, activation + 2 * kTick);
-                    const auto h = threat(id, telegraph, activation, end);
+                    const std::uint64_t last = std::max(slotEnd - 1, activation);
+                    const auto hazards = std::array{threat(2 * id, telegraph, activation, activation + 2 * kTick),
+                                                    threat(2 * id + 1, telegraph, last, last + 2 * kTick)};
                     CAPTURE(next, s, tick, telegraph);
                     if (tick > 0) CHECK(audio::isPatternRevocable(telegraph, now)); // planned before its cut
-                    REQUIRE(plan.stagePattern(id, std::array{h}) == StageResult::Staged);
-                    staged.push_back({telegraph, activation, end});
+                    REQUIRE(plan.stagePattern(id, hazards) == StageResult::Staged);
+                    staged.push_back({telegraph, slotEnd});
                     ++id;
                 }
                 ++next;
             }
             if (next < phrases.size()) {
-                std::uint64_t committedAct = 0, plannedEnd = 0;
+                std::uint64_t committedAct = now;
                 for (const auto& p : staged) {
-                    plannedEnd = std::max(plannedEnd, p.end);
-                    if (audio::isPatternCommitted(p.expose, now)) committedAct = std::max(committedAct, p.lastActivation);
+                    if (audio::isPatternCommitted(p.expose, now)) committedAct = std::max(committedAct, p.slotEnd);
                 }
-                // Revocable beyond the last committed activation; at the level's start nothing is committed yet.
-                const std::uint64_t tail = plannedEnd - std::max(committedAct, now);
-                minTail = std::min(minTail, tail);
+                // From the last activation a committed pattern may have to the end of the planned phrases.
+                const std::uint64_t plannedEnd = phrases[next - 1].endFrame;
+                REQUIRE(plannedEnd >= committedAct);
+                minTail = std::min(minTail, plannedEnd - committedAct);
             }
             game.step(tick);
         }
@@ -491,5 +496,31 @@ TEST_CASE("A tick of queue, pool and collisions stays under 1 ms with the plan a
     std::printf("[perf] queue + pool + collisions, 320 live threats: median=%.4f ms, p95=%.4f ms, max=%.4f ms\n",
                 ms[ms.size() / 2], p95, ms.back());
     CHECK(game.refusedClaims == 0);
+    CHECK(p95 < 1.0);
+}
+
+TEST_CASE("Staging and revoking a pattern with the queue full stays under 1 ms", "[gameplay][perf]") {
+    PlanScheduler plan;
+    const auto pattern = [](std::uint64_t p) {
+        std::vector<core::PlannedHazard> hazards;
+        for (std::uint64_t i = 0; i < 16; ++i) hazards.push_back(threatAt(p * 16 + i, 100 + p * 100, 190 + p * 100));
+        return hazards;
+    };
+    for (std::uint64_t p = 0; p < 63; ++p) REQUIRE(plan.stagePattern(p, pattern(p)) == StageResult::Staged);
+    const auto last = pattern(63);
+    std::vector<double> ms;
+    for (int i = 0; i < 500; ++i) {
+        const auto t0 = std::chrono::steady_clock::now();
+        const auto result = plan.stagePattern(63, last);
+        const auto revoked = plan.revokeFromExposeFrame(last[0].timing.telegraphFrame());
+        const auto t1 = std::chrono::steady_clock::now();
+        REQUIRE(result == StageResult::Staged);
+        REQUIRE(revoked == 1);
+        ms.push_back(std::chrono::duration<double, std::milli>(t1 - t0).count());
+    }
+    std::sort(ms.begin(), ms.end());
+    const double p95 = ms[ms.size() * 95 / 100];
+    std::printf("[perf] stage + revoke, queue at 1024: median=%.4f ms, p95=%.4f ms, max=%.4f ms\n", ms[ms.size() / 2], p95,
+                ms.back());
     CHECK(p95 < 1.0);
 }
