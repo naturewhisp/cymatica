@@ -20,7 +20,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 | Ultima CI verificata | [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
 | Target prodotti | `cymatica_audio` (static lib), `cymatica_audio_diag` (static lib, solo diagnostica: cattura loopback di `device_probe_v1`), `cymatica_core` (static lib), `cymatica_replay` (static lib), `cymatica_cacp` (static lib), `cymatica_game` (app), `cymatica_tests` (test runner) |
-| Ultimo aggiornamento | 2026-12-21: M3.2a (giocatore) integrata su `main` con la PR 5. 2026-12-16: M3.2d (grafica) e M3.2e (musica) integrate su `main` con le PR 4 e 3. 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
+| Ultimo aggiornamento | 2026-12-22: M3.2b (pool e coda) integrata su `main` con la PR 6: i cinque lavori di M3.2 sono tutti su `main`. 2026-12-21: M3.2a (giocatore) integrata su `main` con la PR 5. 2026-12-16: M3.2d (grafica) e M3.2e (musica) integrate su `main` con le PR 4 e 3. 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
 
 ## Punto di ripartenza (2026-12-09)
 
@@ -47,8 +47,8 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 5 | ADR-0011 con D-M3-01..11, poi la review incrociata | Claude scrive; Gemini rivede | **fatto** il 2026-12-10 ([ADR-0011](adr/0011-m3-entry-decisions.md)); review di Gemini **OK al giro 2** ([prompt](M3_0_ADR-0011_Review_Prompt.md)). A-01: **in M3 i livelli non hanno muri** (titolare, 2026-12-10; SEM-40) |
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); CI ordinaria verde su `60070a1` |
 | 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le cartelle delle piste sono pronte ([messaggi d'avvio](M3_2_Start_Prompts.md)). Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
-| 8 | M3.2, cinque lavori | Claude e Gemini, ciascuno rivede l'altro | **su `main`:** M3.2c (PR 2), M3.2e (PR 3), M3.2d (PR 4), M3.2a (PR 5). **Da fare:** M3.2b (Claude, `m3/core`) |
-| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | il jukebox, M3.3 e M3.4 aspettano M3.2b |
+| 8 | M3.2, cinque lavori | Claude e Gemini, ciascuno rivede l'altro | **su `main`:** M3.2c (PR 2), M3.2e (PR 3), M3.2d (PR 4), M3.2a (PR 5), M3.2b (PR 6). **Tutti integrati** il 2026-12-22 |
+| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | il jukebox e M3.3 possono partire, insieme; M3.4 aspetta M3.3 |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4922,3 +4922,12 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 
 **Verifica dopo l'unione, regola cambiata (titolare, 2026-12-21).** La build Debug locale si salta quando l'albero del merge è uguale a quello provato dalla CI della PR, che gira già in Debug; restano la Release da zero e i test `[gpu]`. A fine milestone valgono tutte le configurazioni (AGENTS §6.3, §5.1.1).
 - **Prossimo:** M3.2b (pool e coda), che toglie il pool finto dei test (NT-24). Poi il jukebox e M3.3.
+
+**M3.2b su `main` (2026-12-22).** Quinta e ultima pista di M3.2: pool delle minacce e coda del piano ([appunti](m3/core.md), M3.2b).
+- **Revisione di Gemini:** **OK al giro 1**, zero difetti, quattro osservazioni con esito ([prompt](m3/M3.2b_Review_Prompt.md)). Una riga di `plan_scheduler.cpp`, cambiata dopo l'OK per accogliere un'osservazione, è stata riletta da un'altra sessione di Claude, non da Gemini.
+- **Integrazione:** il branch partiva già da `27024ee`. PR [naturewhisp/cymatica#6](https://github.com/naturewhisp/cymatica/pull/6) su `ba64c92`: [Windows CI 51005332377](https://github.com/naturewhisp/cymatica/actions/runs/51005332377), `success` in Release e Debug. Unita su via libera del titolare: merge `db1c565`.
+- **Dopo l'unione, su `main`:** albero `166a170`, uguale a quello provato dalla CI, quindi niente Debug locale (AGENTS §6.3). Release da zero con `-WarningsAsErrors`: 490/490, zero warning; `[gpu]` 17/17, ora con il pool vero.
+- **Tempi, Release, sul branch:** coda, pool, giocatore e collisioni con 320 minacce vive, p95 0,011 ms. Il tick completo si misura in M3.4.
+- **Note tecniche:** NT-04, NT-05, NT-19 e NT-24 **fatte**; NT-16, NT-17 e NT-18 fatte per la parte di M3.2b, con un coordinatore simulato. Nuova: NT-31 (M3.4, coordinatore vero e tick completo).
+- **Semplificazioni:** nessuna nuova.
+- **Prossimo:** M3.3 (generatore dei livelli) e il jukebox, primo tempo (ADR-0011, P-03).
