@@ -1,5 +1,7 @@
 add_executable(cymatica_game
     main.cpp
+    jukebox_app.cpp
+    jukebox_app.h
 )
 
 target_link_libraries(cymatica_game
@@ -9,6 +11,7 @@ target_link_libraries(cymatica_game
         cymatica_audio
         cymatica_audio_diag
         cymatica_cacp
+        cymatica_graphics
         cymatica_replay
         cymatica_compile_options
 )
