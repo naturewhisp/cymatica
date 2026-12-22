@@ -1,0 +1,84 @@
+# Prompt di revisione incrociata — M3.3 (`m3/generator`)
+
+## Giro 1
+
+Stai facendo la revisione incrociata indipendente (sola lettura: **non modificare alcun file**) di **CYMATICA, milestone M3, sotto-fase M3.3** (generatore dei livelli `CandidateGenerator`, modalità di mapping come configurazione e validatore di livello D-M3-10).
+
+### Coordinate Git e perimetro
+
+- **Worktree da leggere:** `c:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music`
+- **Branch:** `m3/generator`
+- **Commit base su `main`:** `40940e2` (usa `git diff 40940e2...m3/generator` oppure `git diff main...m3/generator` dopo aver verificato `git merge-base main m3/generator`)
+- **Commit implementazione + test + appunti:** `21f4819` (il commit successivo aggiunge solo questo prompt)
+- **File introdotti / modificati dalla pista:**
+  - `engine/generation/candidate_generator.cpp` *(nuovo)*
+  - `engine/generation/level_validator.h` *(nuovo)*
+  - `engine/generation/level_validator.cpp` *(nuovo)*
+  - `engine/generation/CMakeLists.txt` *(+3 righe)*
+  - `tests/unit/test_candidate_generator.cpp` *(nuovo, etichetta `[generator]`)*
+  - `tests/CMakeLists.txt` *(+1 riga)*
+  - `docs/m3/generator.md` *(nuovo, con tabella completa dei 100 seed `100..199`)*
+
+*(Nota: la riga `docs/M3_Entry_Proposal.md | 1 -` che compare in `git diff main...HEAD` apparteneva già al commit base `40940e2`.)*
+
+### Cosa NON aprire e cosa NON fare
+
+- **Non aprire mai** `CHIAVE_*`, `NON_APRIRE`, `artifacts/sealed`.
+- **Non usare i seed `1`, `2`, `3`** in eventuali verifiche: si usano solo seed da `100` in su.
+- **Non modificare file** e non eseguire commit/push.
+
+### Fonti normative di riferimento
+
+1. `docs/adr/0011-m3-entry-decisions.md` (§1, §2 `P-01`, `P-02`, `P-04`, `P-08`, `P-10`, §3 `A-01`).
+2. `docs/M3_0_Music_Decisions_Proposal.md` (§1.3, §1.5, §1.6).
+3. `docs/M3_0_Decisions_Proposal.md` (§2, §3, §5).
+4. `docs/M3_Entry_Proposal.md` (§3, §3.2 per le note `NT-14`, `NT-15`, `NT-20`, `NT-21`, `NT-26`).
+5. `engine/generation/candidate_generator.h`, `pattern_definition.h`, `pattern_family.h`, `pattern_emitter.h`, `pattern_buffer.h`, `pattern_catalog.h`, `engine/core/phrase_music_context.h`, `engine/core/hazard.h`, `engine/gameplay/plan_scheduler.cpp`.
+6. `docs/m3/core.md` e `docs/m3/music.md`.
+
+### Checklist di verifica
+
+1. **Confini e dipendenze (`P-01`):**
+   - Nessuna modifica a `CMakeLists.txt` radice, `apps/cymatica_game/main.cpp`, `docs/progress.md`, header congelati di M3.1 (incluso `candidate_generator.h`), `data/patterns/*`, `pattern_catalog.*`, `pattern_family.h`, `pattern_families.cpp`, `pattern_emitter.*`, `chladni.*`, `engine/cacp/*`, `engine/audio/*`, `engine/gameplay/*`, `engine/graphics/*`, `engine/core/*`.
+   - `cymatica_generation` dipende solo da `cymatica_core` (+ `nlohmann_json`, `cymatica_compile_options`), zero dipendenze da audio, gameplay o grafica.
+2. **Correttezza algoritmica di `CandidateGenerator` (`MU §1.3, §1.5, §1.6`):**
+   - Pause: Regola 1 (`MusicalRest`: `SilentRecovery`, `ModalResolution` finale, `isPulsoMasked`), Regola 2 (`PressureLimit`: dopo 6 slot attivi a fine frase, soppressa entro 3 slot da pausa musicale, max 1 pausa pre-finale in A′), Regola 3 (`NoCandidate`). Le pause non entrano in `PatternHistoryWindow`.
+   - Slot `0` (`Intro`): ancora spostata a battuta 1, battito 0 (`16` in `4/4`), nessuna attivazione `< frame 28 800`.
+   - Round-robin fino a `16` candidati in ordine canonico di famiglia (`RadialPulse`, `CartesianCrossfire`, `ExpandingRing`, `RotatingArc`, `NodalCorridor`), zero famiglie con ruolo guida muto (salvo in `BeatOnly`).
+   - Chiavi `RandomKey` su `StreamId::Pattern` (`candidateDecisionSlot`) e `StreamId::Director` (`tieBreakDecisionSlot`), isolamento rispetto a `Vfx`, `Cosmetic`, `AudioHumanization`.
+   - Passi 2a/2b (anti-ripetizione + contrasto apertura B in `Structural`, rilassamento tracciato `antiRepeatRelaxed`), Passo 3 (ritorno tematico `RecallSectionOpening` con trasformazione distinta e preservazione `(n, m)` su `NodalCorridor`, `themeRecalled` / `recallSkipped`), Passo 4 (formule intere `0..500`, `+250` novità sezione, `-450`/`-200` penalità ripetizione, clamp `[0, 1000]`, spareggio deterministico).
+   - Le tre modalità di `MappingMode` (`BeatOnly`, `RoleIntent`, `Structural`) agiscono correttamente dentro l'unico `CandidateGenerator`, inclusa `sixteenthOnsetMask` azzerata in `BeatOnly`.
+   - Sweep-line budget (`D-M3-06`, `NT-26`): allineato a `PlanScheduler::Impl::checkLimits` (chiusure `-1` prima di aperture `+1`, `<= 1024`, `<= 256` dischi, `<= 64` estesi, `<= 64` preavvisi/tick).
+   - `rewindTo` (`NT-21`): snapshot pre-decisione (capacità `>= 24` slot, qui `64`), pause comprese; ritorno `false` senza corrompere lo stato su coordinate assenti; identità bit-esatta alla rigenerazione.
+   - Assenza di bug aritmetici (overflow signed/unsigned), undefined behavior, input non sanificati o warning `/W4 /WX`.
+3. **Validatore D-M3-10 (`level_validator.h/.cpp`):**
+   - Calcolo esatto dell'unione degli intervalli `[telegraphTick, endTick)` clampati a `[0, totalTicks)`.
+   - Controllo intero senza overflow per `>= 60 %` e `>= 3` famiglie distinte.
+   - `wallCount > 0` rifiutato esplicitamente (`A-01`, `NT-20`).
+   - Errori espliciti con prefisso `"InvalidGeneratedLevel: "` e nessun retry nascosto su altri seed.
+4. **Qualità e falsificabilità dei test (`tests/unit/test_candidate_generator.cpp`):**
+   - Assenza di test tautologici.
+   - Verifica reale di `NT-15` sui 100 seed `100..199` con `planLevelFormM3`, `PlanScheduler` reale e catalogo reale `data/patterns`.
+   - Verifica reale di `NT-14` (parte M3.3), `NT-20`, `NT-21`, `NT-26`, round-robin `> 16` pattern, pause escluse da `PatternHistoryWindow` e casi negativi di `validateGeneratedLevel`.
+   - Verifica dei due punti segnalati in verifica interna: (a) `candidate_generator.cpp:433` (`maxStep + 1U`), (b) `test_candidate_generator.cpp:824-833` (test isolamento stream).
+   - Solo seed `>= 100` (mai `1, 2, 3`).
+5. **Appunti `docs/m3/generator.md`:**
+   - Completezza e coerenza della tabella dei 100 seed `100..199`, totali aggregati (`AntiRepeatRelaxed`, `RecallSkipped`, `NoCandidate`, `themeRecalled`), esito di `NT-14`, `NT-15`, `NT-20`, `NT-21`, `NT-26`, semplificazioni da riaprire (`AGENTS §1.2`).
+6. **Build e test (facoltativo se vuoi rieseguirli; se li esegui usa solo questa cartella che è ferma):**
+   ```powershell
+   $env:CYMATICA_DEPS_SRC = 'C:\Users\dendo\Documents\GitHub\cymatica-wt\deps'
+   .\scripts\build.ps1 -Config Release -Test -Headless -WarningsAsErrors
+   ```
+
+### Formato obbligatorio della risposta
+
+- **Verdetto:** `OK` oppure `NON OK` (`OK` solo con **zero** difetti aperti).
+- **Difetti** (se presenti), ciascuno con:
+  - sigla `DIF-M33-NN`;
+  - gravità (`HIGH`, `MED`, `LOW`);
+  - `file:riga`;
+  - prova concreta;
+  - correzione proposta.
+- **Osservazioni non bloccanti** (se presenti), numerate, con `file:riga`.
+- **Verifica per voce della checklist:** cita **sempre `file:riga`** dopo aver riletto il file, anche per ogni affermazione positiva.
+- Dichiara esplicitamente se hai compilato/eseguito i test o se hai svolto sola lettura statica.
