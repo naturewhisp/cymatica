@@ -4931,3 +4931,5 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Note tecniche:** NT-04, NT-05, NT-19 e NT-24 **fatte**; NT-16, NT-17 e NT-18 fatte per la parte di M3.2b, con un coordinatore simulato. Nuova: NT-31 (M3.4, coordinatore vero e tick completo).
 - **Semplificazioni:** nessuna nuova.
 - **Prossimo:** M3.3 (generatore dei livelli) e il jukebox, primo tempo (ADR-0011, P-03).
+
+**Divisione dei prossimi lavori (titolare, 2026-12-22).** M3.3, generatore dei livelli: Gemini, `m3/generator`, rivede Claude. Jukebox, primo tempo: Claude, `m3/jukebox`, rivede Gemini. Vanno insieme; in comune hanno solo `tests/CMakeLists.txt` ([messaggi d'avvio](M3_2_Start_Prompts.md)).

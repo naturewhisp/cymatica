@@ -1,16 +1,18 @@
-# M3.2: messaggi d'avvio delle piste
+# M3.2, M3.3 e jukebox: messaggi d'avvio
 
 Una chat nuova per lavoro, aperta **dentro la cartella di chi lo scrive** (D-M3-08, AGENTS §6.3). Si incolla il blocco comune e, sotto, quello del lavoro. Se l'app propone di creare un worktree, va lasciato disattivato.
 
-| Lavoro | Cartella | Branch | Chi | Revisore | Stato, 2026-12-16 |
+| Lavoro | Cartella | Branch | Chi | Revisore | Stato, 2026-12-22 |
 |---|---|---|---|---|---|
-| Grafica, M3.2d | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-visual` | `m3/visual` | Claude | Gemini | revisione OK, in integrazione |
+| Grafica, M3.2d | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-visual` | `m3/visual` | Claude | Gemini | su `main` |
 | Musica, M3.2e | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/music` | Gemini | Claude | su `main` |
 | Nucleo, M3.2c | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/core` | Claude | Gemini | su `main` |
-| Nucleo, M3.2b | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/core` | Claude | Gemini | da avviare |
-| Nucleo, M3.2a | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/player` | Gemini | Claude | da avviare |
+| Nucleo, M3.2b | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/core` | Claude | Gemini | su `main` |
+| Nucleo, M3.2a | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/player` | Gemini | Claude | su `main` |
+| **Generatore, M3.3** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-music` | `m3/generator` | Gemini | Claude | da avviare |
+| **Jukebox, primo tempo** | `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core` | `m3/jukebox` | Claude | Gemini | da avviare |
 
-M3.2b e M3.2a vanno insieme. I nomi delle cartelle ricordano le piste di prima: `m3-core` è la cartella di Claude, `m3-music` quella di Gemini, `m3-visual` quella in più, libera dopo l'unione della grafica. Si rinominano all'ingresso di M4.
+M3.3 e il jukebox vanno insieme; M3.3 è sul percorso critico, il jukebox no. I nomi delle cartelle ricordano le piste di prima: `m3-core` è la cartella di Claude, `m3-music` quella di Gemini, `m3-visual` quella in più, libera. Si rinominano all'ingresso di M4.
 
 ## Torre di controllo
 
@@ -132,4 +134,37 @@ Header: engine/gameplay/player.h, engine/core/player_command.h e input_*.
 File tuoi: engine/gameplay/player*, engine/core/input_* e player_command*, i test relativi (etichetta [gameplay]).
 In parallelo Claude scrive M3.2b su m3/core (hazard_pool*, plan_scheduler*): non toccarli. Per provare la collisione costruisci le minacce a mano nei test.
 Note: NT-02, NT-03, NT-23 e la tua parte di NT-22.
+```
+
+## Generatore dei livelli (M3.3, Gemini)
+
+```text
+M3.3, generatore dei livelli. Cartella m3-music, branch m3/generator, appunti in docs/m3/generator.md.
+Fai: il corpo di CandidateGenerator, che per ogni slot di musica sceglie un pattern o una pausa; le tre modalità di --mapping (beat, roles, structural) come configurazione; il controllo di validità del livello di D-M3-10, che fallisce in modo esplicito e non prova mai di nascosto un altro seed.
+Fonti: docs/M3_0_Music_Decisions_Proposal.md §1.3, §1.5 e §1.6; docs/M3_0_Decisions_Proposal.md §2, §3 e §5; ADR-0011 §2, soprattutto P-01, P-02, P-04 e P-08; docs/m3/core.md e docs/m3/music.md per ciò che c'è già.
+Header: engine/generation/candidate_generator.h. Usa così come sono pattern_catalog, pattern_family, pattern_emitter, PhraseMusicContext e PlanScheduler.
+File tuoi: engine/generation/candidate_generator* e file nuovi in engine/generation/, i test relativi (etichetta [generator]).
+Confini:
+- engine/generation non dipende da audio, gameplay o grafica: i test possono collegare tutto, il modulo no.
+- Se un pattern del catalogo o una famiglia di M3.2c non basta, per esempio per la copertura, fermati e dimmelo: non cambiarli da solo.
+- In parallelo Claude scrive il jukebox su m3/jukebox (apps/cymatica_game, engine/cacp/jukebox*): non toccarli. --mapping come opzione del programma arriva in M3.4: tu fornisci la configurazione.
+Note: NT-15, NT-20, NT-21, NT-26 e la tua parte di NT-14. NT-15 si prova sui seed 100..199: riporta i numeri di tutti e cento, non solo l'esito.
+Nei test riporta anche quante volte scattano AntiRepeatRelaxed, RecallSkipped e NoCandidate: se succede spesso, le regole non lavorano come previsto.
+```
+
+## Jukebox, primo tempo (Claude)
+
+```text
+Jukebox, primo tempo (ADR-0011, P-03). Cartella m3-core, branch m3/jukebox, appunti in docs/m3/jukebox.md.
+Fai: si guardano e si ascoltano insieme un brano e delle minacce di prova, senza giocatore né collisioni; unici tasti, P per la pausa ed Esc per uscire. Due ingressi: --jukebox <seed> dal vivo e --cacp-run jukebox_v1 per le catture, con immagini, WAV e manifest dello stesso piano.
+Fonti: docs/M3_0_Decisions_Proposal.md §6 e §1.2; docs/M3_Entry_Proposal.md §3.1; ADR-0011 §2, P-03 e P-04; docs/m3/visual.md §6; docs/m3/core.md, M3.2b.
+Eccezione ai confini comuni: per questo lavoro apps/cymatica_game/ è tuo, main.cpp compreso, perché in M3 il suo owner è Claude. Tieni piccola la modifica a main.cpp e metti il resto in file nuovi: M3.4 lavorerà lì.
+File tuoi: apps/cymatica_game/, engine/cacp/jukebox*, i test relativi (etichetta [jukebox]; [gpu] se serve la scheda grafica), la skill .agents/skills/cacp-testing per il nuovo scenario.
+Confini:
+- Lo stesso percorso del gioco: PlanScheduler, HazardPool, ArenaRenderer con showPlayer falso, un solo owner dell'audio. Nessun disegno e nessuna regola solo per il jukebox.
+- Le minacce di prova sono dichiarate tali nel titolo della finestra e nel manifest, con seed e versioni; mai scritte sopra l'immagine. Non scegliere i pattern dalla musica: è il lavoro di M3.3, che Gemini scrive in parallelo su m3/generator (engine/generation/: non toccarlo). Lascia un solo punto in cui M3.4 sostituirà la sorgente di prova con il generatore.
+- Niente --mapping: arriva in M3.4.
+Da proporre nel piano, decido io: P-03 dice «brano di M2.5», ma ora su main c'è anche LevelFormM3_v1. Quale usare e perché.
+Verifica: la prova dal vivo dice quanto tempo passa fra ciò che si vede e ciò che si sente solo se lo misura davvero; altrimenti scrivi «non misurato». Guarda le immagini e controlla nel manifest che attivazioni e audio cadano sugli stessi tick. L'ascolto del WAV lo fa Gemini in revisione.
+Note: rispetta NT-29 quando leggi il manifest di VisualProbe. NT-11, NT-25, NT-30 e NT-31 restano a M3.4: se ne tocchi una, segnala cosa manca.
 ```
