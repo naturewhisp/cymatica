@@ -1,6 +1,6 @@
 # M3.3 — Generatore di candidati e validatore di livello (`m3/generator`)
 
-Stato: implementazione, test unitari `[generator]`, correzioni di Giro 3 e verifica interna Release/Debug completati su branch `m3/generator` (base `40940e2`), pronto per il Giro 3 di revisione incrociata.  
+Stato: revisione di Claude chiusa con **OK al Giro 3** (2026-12-22), zero difetti aperti. Branch `m3/generator` riallineato su `main` `6e87a26` dalla chat di coordinamento; copia di prima in `scartato_m3-generator-prima-del-rebase` (`d45f0ac`).  
 Riferimenti normativi: `ADR-0011` (`D-M3-04`, `D-M3-06`, `D-M3-10`, `P-01`), `docs/M3_0_Music_Decisions_Proposal.md` (§1.3, §1.5, §1.6), `docs/M3_0_Decisions_Proposal.md` (§3, §5).  
 Tutti i test e i dati sotto usano **solo seed `>= 100`** (mai `1, 2, 3`).
 
@@ -228,3 +228,19 @@ Osservazioni non bloccanti del Giro 2:
 - **Obs 1 (4 mutazioni sopravvissute nei test):** accolta con un `TEST_CASE` dedicato che verifica: (1) bonus `Spostato` di `RadialPulse` (`+120`: punteggio `490` ancorato vs `610` spostato); (2) `recallSkipped == true` su slot di recall con tutti i ruoli muti (`{0, 0, 0, 0}`, `NoCandidate`); (3) `recallSkipped == true` e `themeRecalled == false` quando l'anti-ripetizione è rilassata su uno slot di recall (catalogo a 1 `RadialPulse` con `rotate_90`/`mirror`, due slot consecutivi prima del recall); (4) limite di 1 pausa pre-finale in sezione A′ (dopo 1 `MusicalRest` pre-finale e 7 slot attivi consecutivi con `totalSlots = 40`, `PressureLimit` non scatta a fine frase `11`).
 - **Obs 2 (collisioni visive su trasformazione registrata diversa):** registrata per il jukebox M3.4: 7 casi su 1 500 livelli esaminati (seed `377, 475, 501, 851, 942, 1123, 1408`; `0` casi su `100..199`) presentano posizioni, angoli e varchi uguali a vista pur con trasformazione registrata distinta. Nessuna modifica a `engine/` in M3.3.
 - **Obs 3 (blocco tautologico `volatile sink` in NT-14):** accolta rimuovendo il blocco `volatile std::uint64_t sink` in `tests/unit/test_candidate_generator.cpp` e aggiornando la riga `NT-14 (parte M3.3)` in §4 per citare solo il test di determinismo bit-esatto e l'oracolo diretto su `StreamId::Director` / `StreamId::Pattern`.
+
+## 10. Registro revisione Giro 3 (OK)
+
+Verdetto **OK**, `DIF-M33-01..07` chiusi, nessun difetto nuovo. Il codice in `engine/` è quello del Giro 2. Mutazioni provate dal revisore: `35/38` fermate; le 3 residue non sono bloccanti.
+
+| Osservazione | Esito |
+| --- | --- |
+| 1. Ramo `rotate_90` di `candidate_generator.cpp:531-540` non coperto da un test | Rinviata al prossimo ritocco dei test. Il controllo a `:653` impedisce comunque un ritorno con la stessa trasformazione |
+| 2. Due uscite difensive (`candidate_generator.cpp:374` e `:723`) senza test | Scartata: il revisore conferma che non serve |
+| 3. Il titolo del test NT-14 (`test_candidate_generator.cpp:794`) cita ancora «stream isolation», ora coperta dall'oracolo a `:1073` | Rinviata al prossimo ritocco del file |
+
+Da riportare su `main` all'integrazione: le semplificazioni di §7 in `docs/deferred_decisions.md`; per M3.4, il conteggio dei muri del livello assemblato (NT-20) e lo sguardo dal jukebox ai ritorni identici a vista e al richiamo dello stesso pattern.
+
+**Riallineamento:** unico conflitto in `tests/CMakeLists.txt`, risolto tenendo le righe di entrambi i lavori; il resto delle modifiche è identico (`git range-diff`). Gli hash citati sopra e nel prompt sono quelli di prima del riallineamento.
+
+**Dopo il riallineamento**, Release da zero con `-WarningsAsErrors`: `513/513`, 0 warning; `[gpu]` `18/18`. Il Debug sul codice unito lo prova la CI della PR.
