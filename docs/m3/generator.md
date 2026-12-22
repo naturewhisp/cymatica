@@ -1,0 +1,197 @@
+# M3.3 — Generatore di candidati e validatore di livello (`m3/generator`)
+
+Stato: implementazione, test unitari `[generator]` e verifica interna Release/Debug completati su branch `m3/generator` (base `40940e2`), pronto per revisione incrociata.  
+Riferimenti normativi: `ADR-0011` (`D-M3-04`, `D-M3-06`, `D-M3-10`, `P-01`), `docs/M3_0_Music_Decisions_Proposal.md` (§1.3, §1.5, §1.6), `docs/M3_0_Decisions_Proposal.md` (§3, §5).  
+Tutti i test e i dati sotto usano **solo seed `>= 100`** (mai `1, 2, 3`).
+
+## 1. Perimetro e file toccati
+
+**Libreria `cymatica_generation`** (nessuna dipendenza aggiunta da `cymatica_audio`, `cymatica_gameplay` o `cymatica_graphics`):
+- `engine/generation/candidate_generator.cpp` (nuovo): implementazione di `CandidateGenerator` (`candidate_generator.h` invariato).
+- `engine/generation/level_validator.h` (nuovo): interfaccia del controllo pre-partita D-M3-10 (`validateGeneratedLevel`, `LevelValidityReport`, `LevelValidityError`).
+- `engine/generation/level_validator.cpp` (nuovo): calcolo esatto dell'unione degli intervalli `[telegraphTick, endTick)` senza overflow e verifica delle soglie (`>= 3` famiglie, copertura `>= 60%`, `wallCount == 0`).
+- `engine/generation/CMakeLists.txt`: aggiunti solo i 3 file sopra.
+
+**Test e documentazione:**
+- `tests/unit/test_candidate_generator.cpp` (nuovo, etichetta `[generator]`).
+- `tests/CMakeLists.txt`: aggiunta solo la riga `unit/test_candidate_generator.cpp`.
+- `docs/m3/generator.md` (questo file).
+
+Nessun file vietato modificato (`candidate_generator.h`, header congelati M3.1, `data/patterns/*`, `engine/audio/*`, `engine/gameplay/*`, `engine/graphics/*`, `engine/core/*`, `CMakeLists.txt` radice, `apps/cymatica_game/main.cpp`, `docs/progress.md`).
+
+## 2. Scelte implementative e limiti
+
+- **Candidati e round-robin (`<= 16`):** il catalogo è indicizzato per famiglia in ordine lessicografico di `id`, scartando eventuali definizioni con `requiresDash == true`. A ogni slot attivo si selezionano fino a `kMaxPatternCandidatesPerSlot = 16` candidati a round-robin sulle famiglie ammissibili in ordine canonico (`RadialPulse`, `CartesianCrossfire`, `ExpandingRing`, `RotatingArc`, `NodalCorridor`). In `RoleIntent` e `Structural` una famiglia è ammissibile solo se il suo ruolo guida ha `slotRoleOnsetCount[slot][kLeadRole[f]] > 0`; in `BeatOnly` tutte le famiglie del catalogo sono ammissibili e `sixteenthOnsetMask` viene azzerata per l'emettitore.
+- **Budget D-M3-06 / NT-26:** `CandidateGenerator` integra uno sweep-line preallocato a `2 * (kPlanQueueCapacity + PatternBuffer::kCapacity)` allineato a `PlanScheduler::Impl::checkLimits` (chiusure `-1` elaborate prima delle aperture `+1` su intervalli semiaperti `[telegraphTick, endTick)`), rifiutando candidati che superano `kMaxSpawnsPerTick = 64`, `kMaxPlannedDiscs = 256` o `kMaxPlannedExtended = 64`.
+- **Pause e finestra storica (`PatternHistoryWindow`):**
+  - Regola 1 (`MusicalRest`): frase di fallback (`SilentRecovery`), ultimo slot con `ModalResolution`, oppure ultimo slot con `isPulsoMasked`.
+  - Regola 2 (`PressureLimit`): dopo 6 slot attivi consecutivi a fine frase, salvo che una pausa musicale cada entro i prossimi 3 slot o che `A'` abbia già avuto 1 pausa pre-finale.
+  - Le pause non entrano nella finestra storica di 4 slot attivi: la regola di non avere 3 slot attivi consecutivi della stessa famiglia persiste oltre una pausa.
+- **Intro, ancore e richiamo tematico:** nello slot `0` dell'Intro `anchorSixteenth = slotStartSixteenth + sixteenthsPerBar[0]` con vincolo esplicito `activationFrame >= kMinTelegraphFrames` (`28'800` frame = `0.6 s`). Le aperture di sezione (`phraseIndex == 0 && slot == 0`) salvano la propria ancora (`family`, `patternId`, `transformSig`, `ChladniFigure`). In `Structural`, sui `RecallSectionOpening` si tenta il richiamo della stessa famiglia con trasformazione distinta (preservando `(n, m)` su `NodalCorridor` quando esistono gli step esatti). L'apertura di B (`sectionIndex == 1, phraseIndex == 0, slot == 0`) esclude la famiglia dell'apertura di A.
+- **Punteggio e spareggio:** punteggio intero `[0, 1000]` (`roleFit + sectionBonus - repeatPenalty`), con spareggio deterministico su `core::StreamId::Director`. Le estrazioni dei parametri e delle trasformazioni avvengono su `core::StreamId::Pattern`.
+- **Riavvolgimento (`rewindTo`, NT-21):** coda di snapshot pre-decisione con capacità `64` (copre oltre 24 slot, pause comprese). Un `rewindTo` su `(globalPhraseIndex, slot)` inesistente restituisce `false` senza corrompere lo stato. Un input di contesto non valido restituisce `PauseReason::NoCandidate` senza registrare snapshot né alterare lo stato.
+- **Limiti attuali:** `validateGeneratedLevel` controlla solo diversità famiglie, copertura temporale e assenza di muri (`wallCount == 0`); non verifica ancora la navigabilità spazio-temporale del giocatore (M4). La capacità della coda snapshot è limitata a `64` slot recenti.
+
+## 3. Verifica eseguita
+
+Comando di build e test (Release headless con `-WarningsAsErrors`, 0 warning):
+```powershell
+$env:CYMATICA_DEPS_SRC = 'C:\Users\dendo\Documents\GitHub\cymatica-wt\deps'
+.\scripts\build.ps1 -Config Release -Headless -WarningsAsErrors
+$env:CYMATICA_DUMP_NT15 = '1'
+$env:CYMATICA_NT15_CSV = 'build\nt15_seeds.csv'
+.\build\x64-release\tests\cymatica_tests.exe "[generator]"
+```
+Esito: **7 / 7 test case passati, 10 580 asserzioni passate** (exit code `0`). Il file temporaneo `build\nt15_seeds.csv` è stato rimosso dopo l'estrazione delle statistiche.
+
+Suite complete headless con `-WarningsAsErrors` (verifica finale `verifier`):
+- **Release:** `.\scripts\build.ps1 -Config Release -Test -Headless -WarningsAsErrors` — **`497/497` test passati (100%), 0 warning**, `53.36 s` (`[generator]`: 7 test case, `10 580` asserzioni, `1.71 sec*proc`).
+- **Debug:** `.\scripts\build.ps1 -Config Debug -Test -Headless -WarningsAsErrors` — **`497/497` test passati (100%), 0 warning**, `539.55 s` (`[generator]`: 7 test case, `5.66 sec*proc`).
+- Verifica incrociata Python indipendente sulla tabella di tutti i 100 seed (`100..199`) in §6 contro il CSV rigenerato dal binario Release: **0 discrepanze su 1 300 celle**.
+
+## 4. Stato delle note tecniche
+
+| Nota | Verifica eseguita | Esito |
+| --- | --- | --- |
+| **NT-15** | 100 seed (`100..199`) con `planLevelFormM3`, `CandidateGenerator` (`Structural`, `totalSlots = 20`), `PlanScheduler` reale e catalogo reale `data/patterns` (10 file): `StageResult::Staged` su ogni slot attivo, 100/100 impronte hash distinte, 100/100 validi per D-M3-10, slot `0` con attivazione `>= 28'800` frame e preavviso `>= 28'800`, apertura B sempre diversa da apertura A, pause esatte (`{7, 17, 19}` se `aPrimePulsoRest == true`, `{7, 15, 19}` se `false`), zero famiglie con ruolo guida muto. | **Passata** (`100/100`) |
+| **NT-20** | 0 muri su tutti i 100 seed `100..199`; test negativo `validateGeneratedLevel(..., wallCount = 1)` restituisce `valid == false`, `WallsNotAllowedInM3`, prefisso `"InvalidGeneratedLevel: "`. | **Passata** |
+| **NT-21** | Sequenza sintetica di 28 slot (14 frasi × 2 slot, 3 sezioni, pause `MusicalRest` e `PressureLimit`, ancora di sezione e recall): `rewindTo` indietro di 25 slot (fino a frase 1 slot 1), `rewindTo` diretto sulla pausa `MusicalRest` (frase 4 slot 1) e `rewindTo` su coordinata inesistente (`false`, stato integro). Rigenerazione bit-esatta su tutte le `SlotDecision` e tutti i `PlannedHazard`. | **Passata** |
+| **NT-26** | Confine cambio tempo A → B (`planLevelFormM3(100)`, frase 3 slot 0, telegraphs nella sezione A): frontiera esatta `64` annunci/tick accettata e `65` rifiutata (`NoCandidate` / `candidatesValid == 0` in `CandidateGenerator`, `StageResult::OverSpawnLimit` in `PlanScheduler::stagePattern`). | **Passata** |
+| **NT-14 (parte M3.3)** | Seed `100` sullo stesso piano audio (`contentFingerprint` e `intentsPerPhrase` identici): `BeatOnly`, `RoleIntent` e `Structural` producono 3 piani di minacce distinti fra loro; `RoleIntent` ha `themeRecalled == 0` e `recallSkipped == 0`; `BeatOnly` emette famiglie con ruolo guida muto (test mirato su solo `CartesianCrossfire` con `Trama` muta); isolamento stream rispetto a estrazioni da `Vfx`, `Cosmetic`, `AudioHumanization`; determinismo bit-esatto su ripetizione. | **Passata** |
+
+Test negativi aggiuntivi inclusi in `[generator]`:
+- **D-M3-10 (`validateGeneratedLevel`):** `< 3` famiglie (`TooFewFamilies`), `< 60%` copertura (`CoverageBelowThreshold`) più frontiera esatta `599/1000` vs `600/1000`, `wallCount > 0` (`WallsNotAllowedInM3`), `totalTicks == 0` (`EmptyLevel`). Tutti con `summary` che inizia con `"InvalidGeneratedLevel: "`.
+- **Round-robin (> 16 pattern):** catalogo sintetico con 18 `RadialPulse` lessicograficamente primi (`a00.radial`..`a17.radial`) + 1 definizione per ciascuna delle altre 4 famiglie (`z.arc`, `z.cross`, `z.nodal`, `z.ring`): `candidatesBuilt == 16`, ciascuna famiglia diversa da `RadialPulse` vince quando il suo `roleFitScore` è più alto con `candidateIndex % 5 == static_cast<size_t>(family)`.
+- **Pause escluse da `PatternHistoryWindow`:** due slot attivi consecutivi di `RotatingArc`, pausa `MusicalRest`, poi slot successivo: con solo `RotatingArc` ammissibile scatta `antiRepeatRelaxed == true` (con `candidatesValid >= 2`); con `RotatingArc` (punteggio più alto) e `RadialPulse` ammissibili vince `RadialPulse` con `antiRepeatRelaxed == false`.
+
+## 5. Totali aggregati NT-15 (seed `100..199`)
+
+| Metrica | Valore |
+| --- | --- |
+| Livelli generati / validi D-M3-10 | `100 / 100` |
+| Piani distinti (hash di `SlotDecision` + `PlannedHazard`) | `100 / 100` |
+| Slot totali / attivi / pausa | `2000 / 1700 / 300` |
+| Durata livello (s): min / media / max | `69.24 / 74.63 / 80.52` |
+| Famiglie distinte per livello: min / max | `5 / 5` |
+| Copertura temporale (%): min / media / max | `85.16 / 89.24 / 94.55` |
+| Pause `{7, 17, 19}` (`aPrimePulsoRest == true`) | `41` |
+| Pause `{7, 15, 19}` (`aPrimePulsoRest == false`) | `59` |
+| `AntiRepeatRelaxed` totali | `0` (`0.00%` degli slot attivi) |
+| `RecallSkipped` totali | `0` (`0.00%` degli slot di recall) |
+| `NoCandidate` totali | `0` (`0.00%` degli slot attivi) |
+| `themeRecalled` totali | `100` (`100 / 100` slot di recall) |
+| Apertura A == Apertura B | `0` |
+| Distribuzione Apertura A | `ExpandingRing`: 75, `RotatingArc`: 25 |
+| Distribuzione Apertura B | `NodalCorridor`: 59, `RadialPulse`: 18, `RotatingArc`: 13, `ExpandingRing`: 10 |
+
+## 6. Tabella completa dei 100 seed NT-15 (`100..199`)
+
+| Seed | profileIndex | Durata (s) | Famiglie | Copertura % | Pause | AntiRepeatRelaxed | RecallSkipped | NoCandidate | themeRecalled | Apertura A | Apertura B | D-M3-10 |
+| ---: | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: | --- | --- | :---: |
+| 100 | 1436 | 69.24 | 5 | 86.21 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 101 | 1196 | 69.24 | 5 | 87.93 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 102 | 713 | 75.43 | 5 | 91.78 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 103 | 835 | 72.38 | 5 | 87.95 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 104 | 778 | 72.38 | 5 | 88.64 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 105 | 400 | 75.43 | 5 | 86.98 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | RadialPulse | OK |
+| 106 | 1387 | 69.24 | 5 | 88.10 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 107 | 1458 | 69.24 | 5 | 91.26 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 108 | 363 | 80.52 | 5 | 88.15 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 109 | 1524 | 69.24 | 5 | 90.29 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 110 | 330 | 80.52 | 5 | 90.02 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 111 | 1496 | 69.24 | 5 | 88.05 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 112 | 904 | 72.38 | 5 | 92.90 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 113 | 160 | 80.52 | 5 | 89.94 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 114 | 1008 | 72.38 | 5 | 89.24 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 115 | 1115 | 72.38 | 5 | 92.38 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 116 | 1004 | 72.38 | 5 | 87.29 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 117 | 1365 | 69.24 | 5 | 91.15 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 118 | 475 | 75.43 | 5 | 92.40 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 119 | 995 | 72.38 | 5 | 90.19 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 120 | 1021 | 72.38 | 5 | 87.27 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 121 | 97 | 80.52 | 5 | 90.08 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 122 | 868 | 72.38 | 5 | 88.57 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 123 | 735 | 75.43 | 5 | 92.41 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 124 | 1222 | 69.24 | 5 | 87.59 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 125 | 1090 | 72.38 | 5 | 91.60 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 126 | 423 | 75.43 | 5 | 90.64 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 127 | 244 | 80.52 | 5 | 87.00 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 128 | 1461 | 69.24 | 5 | 92.12 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 129 | 1164 | 69.24 | 5 | 90.47 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 130 | 1313 | 69.24 | 5 | 87.66 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 131 | 634 | 75.43 | 5 | 89.33 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 132 | 1044 | 72.38 | 5 | 91.61 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 133 | 1225 | 69.24 | 5 | 92.21 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 134 | 806 | 72.38 | 5 | 88.11 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 135 | 1181 | 69.24 | 5 | 86.93 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 136 | 416 | 75.43 | 5 | 90.30 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 137 | 363 | 80.52 | 5 | 88.78 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 138 | 1487 | 69.24 | 5 | 91.80 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 139 | 126 | 80.52 | 5 | 85.50 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 140 | 440 | 75.43 | 5 | 85.48 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 141 | 855 | 72.38 | 5 | 91.96 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 142 | 445 | 75.43 | 5 | 88.48 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 143 | 773 | 72.38 | 5 | 90.73 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 144 | 373 | 80.52 | 5 | 89.97 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 145 | 450 | 75.43 | 5 | 88.14 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 146 | 1161 | 69.24 | 5 | 91.76 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 147 | 327 | 80.52 | 5 | 90.97 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 148 | 119 | 80.52 | 5 | 92.04 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 149 | 1299 | 69.24 | 5 | 89.14 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 150 | 1113 | 72.38 | 5 | 89.56 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 151 | 424 | 75.43 | 5 | 92.03 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 152 | 1422 | 69.24 | 5 | 88.61 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 153 | 116 | 80.52 | 5 | 88.34 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 154 | 244 | 80.52 | 5 | 86.46 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 155 | 874 | 72.38 | 5 | 91.35 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 156 | 148 | 80.52 | 5 | 86.00 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 157 | 365 | 80.52 | 5 | 87.50 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 158 | 120 | 80.52 | 5 | 87.41 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | RadialPulse | OK |
+| 159 | 335 | 80.52 | 5 | 86.11 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 160 | 220 | 80.52 | 5 | 89.87 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 161 | 196 | 80.52 | 5 | 89.93 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 162 | 1336 | 69.24 | 5 | 88.96 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 163 | 154 | 80.52 | 5 | 89.67 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 164 | 26 | 80.52 | 5 | 87.33 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 165 | 728 | 75.43 | 5 | 88.56 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 166 | 344 | 80.52 | 5 | 87.41 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 167 | 450 | 75.43 | 5 | 88.56 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 168 | 122 | 80.52 | 5 | 89.51 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 169 | 289 | 80.52 | 5 | 89.33 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 170 | 430 | 75.43 | 5 | 90.48 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 171 | 1169 | 69.24 | 5 | 91.64 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 172 | 1458 | 69.24 | 5 | 88.16 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 173 | 414 | 75.43 | 5 | 87.34 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 174 | 657 | 75.43 | 5 | 90.99 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 175 | 440 | 75.43 | 5 | 88.09 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 176 | 624 | 75.43 | 5 | 89.20 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | RadialPulse | OK |
+| 177 | 638 | 75.43 | 5 | 87.81 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 178 | 1443 | 69.24 | 5 | 92.43 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 179 | 49 | 80.52 | 5 | 88.32 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 180 | 712 | 75.43 | 5 | 87.06 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 181 | 340 | 80.52 | 5 | 85.16 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 182 | 760 | 75.43 | 5 | 85.33 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 183 | 852 | 72.38 | 5 | 85.52 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 184 | 228 | 80.52 | 5 | 90.21 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 185 | 1134 | 72.38 | 5 | 85.93 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 186 | 1345 | 69.24 | 5 | 91.76 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 187 | 1015 | 72.38 | 5 | 94.55 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 188 | 896 | 72.38 | 5 | 89.33 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 189 | 293 | 80.52 | 5 | 87.30 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 190 | 1479 | 69.24 | 5 | 91.37 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 191 | 810 | 72.38 | 5 | 91.43 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 192 | 1155 | 69.24 | 5 | 91.83 | {7, 17, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 193 | 418 | 75.43 | 5 | 85.52 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | NodalCorridor | OK |
+| 194 | 10 | 80.52 | 5 | 87.38 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 195 | 1314 | 69.24 | 5 | 89.07 | {7, 15, 19} | 0 | 0 | 0 | 1 | RotatingArc | ExpandingRing | OK |
+| 196 | 868 | 72.38 | 5 | 90.11 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RotatingArc | OK |
+| 197 | 1470 | 69.24 | 5 | 90.62 | {7, 15, 19} | 0 | 0 | 0 | 1 | ExpandingRing | RadialPulse | OK |
+| 198 | 389 | 75.43 | 5 | 88.05 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+| 199 | 75 | 80.52 | 5 | 90.39 | {7, 17, 19} | 0 | 0 | 0 | 1 | ExpandingRing | NodalCorridor | OK |
+
+## 7. Semplificazioni da riaprire (AGENTS §1.2)
+
+- **Esclusione dei muri in M3 (`wallCount == 0`):** oggi `validateGeneratedLevel` rifiuta livelli con muri; eventuale riapertura in M4/M5 solo se il gameplay introdurrà ostacoli statici con dash/corridoi validati.
+- **Validazione solo strutturale/temporale in M3.3:** la verificabilità geometrica del percorso sicuro e delle risorse di dash resta fuori da `validateGeneratedLevel` e appartiene al validatore spazio-temporale di M4.
+- **Concentrazione delle aperture (`ExpandingRing` 75/100 in A, `NodalCorridor` 59/100 in B):** effetto atteso del profilo di punteggio iniziale `accepted for implementation` (bonus di ingresso +100 su `ExpandingRing`, alta presenza di cambi accordo/pad/basso e `Trama` assente o bassa in apertura B). Valutare durante la prova di varietà percettiva/playtest (M3.5 / M5) se tarare i pesi di punteggio; nessun cambiamento richiesto prima di evidenza giocabile.
+- Note di tracciabilità: `docs/deferred_decisions.md` non è stato modificato in questo branch perché fuori dal perimetro file di M3.3; l'integrazione in `main` potrà allinearlo se ritenuto opportuno.
