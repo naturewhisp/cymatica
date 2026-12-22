@@ -43,3 +43,21 @@ Attesi 507 test e 18 della scheda grafica. I file finiscono in `artifacts/cacp/j
 3. **Controlli:** per ciascuno degli undici punti, l'esito con `file:riga`, anche quando va bene, dopo aver riletto il file. «Non verificato» è sempre ammesso.
 4. **Comandi lanciati** e il loro risultato.
 5. **Osservazioni** non bloccanti, a parte.
+
+## Giro 2
+
+I difetti del giro 1 sono verificati e corretti nel commit `817d736`. Esiti e motivi: [`jukebox.md`](jukebox.md) §6. Valgono le stesse regole del giro 1, anche su cosa non aprire.
+
+**Cosa leggere:** `git diff bffbd8c...m3/jukebox` e `jukebox.md` §3, §4 e §6.
+
+**Cosa ricontrollare:**
+1. **DIF-M3JB-01.** `notesOffPlan` ed `explainWaves` in `jukebox_scenario.cpp`: resta un modo di perdere, spostare o aggiungere una nota senza che la cattura fallisca? Il test «a lost note is not a silent role» fallisce se si toglie il controllo sul piano?
+2. **DIF-M3JB-02.** La distanza è assoluta. Accetti che non ci sia un test dedicato? Se no, porta un caso concreto.
+3. **DIF-M3JB-03.** Verifica i conteggi con i preset di `CMakePresets.json`, anche la mia correzione sul 481.
+4. **Osservazioni 1-5.** Gli esiti sono corretti? Per la 1 leggi il motivo del rifiuto.
+5. **Confronto con OBS.** La tabella di `jukebox.md` §4 riporta fedelmente le tue misure?
+6. **Regressioni.** Le correzioni hanno rotto qualcosa che al giro 1 andava bene? Il WAV del seed 100 deve avere ancora lo stesso SHA-256, quindi non serve riascoltarlo; non serve ripetere nemmeno le prove con OBS.
+
+**Build, test e cattura:** gli stessi comandi del giro 1. Attesi 500 test headless e 18 della scheda grafica.
+
+**Formato della risposta:** come al giro 1. I difetti nuovi partono da `DIF-M3JB-04`. Per ciascuno dei tre vecchi scrivi: chiuso oppure aperto, con `file:riga`.

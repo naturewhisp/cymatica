@@ -2,7 +2,7 @@
 
 - **Branch:** `m3/jukebox`, base `e00fef8`. **Autore:** Claude. **Revisore:** Gemini, sessione nuova.
 - **Decisioni:** D-M3-11 e P-03 (ADR-0011). Nessun valore qui è `validated`.
-- **Stato:** pronto per la revisione.
+- **Stato:** giro 1 NON OK, difetti corretti (§6); in attesa del giro 2.
 
 ## 1. Cosa fa
 
@@ -48,17 +48,19 @@ Dal vivo gli unici tasti sono P (pausa) ed Esc. `--jukebox-from-tick <tick>` spo
 |---|---|---|
 | Il WAV del seed 100 è identico, campione per campione, a quello di M3.2e | SHA-256 `c2ad8c65…66f2`, uguale | test «images, WAV and manifest of one plan» e cattura |
 | Attivazioni e note sugli stessi tick | seed 100: 60 ondate, tutte spiegate; quelle su una nota hanno scarto di 0 tick (`max_lead_note_tick_offset`) | `jukebox_v1_manifest.json` |
+| Ogni nota del piano è suonata una volta, al suo frame, e nessuna in più (`notes_off_plan` = 0) | 537 su 537 nel seed 100 | manifest e test «a lost note is not a silent role» |
 | NT-29: la cattura fallisce se manca un'immagine, anche con `complete` vero | sì | test «does not pass with a lost image» |
 | Stesso seed, stesse minacce, anche con passi diversi della finestra | sì | test «same seed, same threats» |
 | Seed 100–139: 20 slot su 20 pieni, ogni pattern due volte, nessuna minaccia senza posto, piastra a riposo alla fine | sì | test «on many seeds» |
-| Tre pause (sezione A, a ridosso di A→B, sezione B): stesse note, stessi frame, nessuna scartata | sì | test «pauses stop the time» |
+| Quattro pause (sezione A, a ridosso di A→B, sezione B, a ridosso della fine), con blocchi da 480, 2048 e 4096 frame: stesse note, stessi frame, nessuna scartata | sì | test «pauses stop the time» |
 | `jukebox_v1` su altri 12 seed e altre finestre | tutti PASS | test «on several seeds and windows» |
-| Release e Debug headless, avvisi come errori | 507 su 507 in entrambe | `scripts/build.ps1`, `ctest` |
+| Release e Debug headless, avvisi come errori | 500 su 500 in entrambe | `ctest --preset x64-release-headless` e `x64-debug-headless` |
+| Test `device` e `perf` | 9 su 9 in entrambe | `ctest -L '^(device\|perf)$'` |
 | Test della scheda grafica | 18 su 18 | `ctest -L '^gpu$'` |
 
-**I test sanno fallire.** Quattro guasti messi apposta in `jukebox.cpp` e poi tolti: tempo di B in ritardo di un tick, ondate spostate di un sedicesimo, pausa che non aspetta la risposta, note inviate in ritardo. Ognuno fa fallire almeno un test.
+**I test sanno fallire.** Quattro guasti messi apposta in `jukebox.cpp` e poi tolti: tempo di B in ritardo di un tick, ondate spostate di un sedicesimo, pausa che non aspetta la risposta, note inviate in ritardo. Ognuno fa fallire almeno un test. Al giro 1 se ne aggiungono due: il silenzio del ruolo guida non confrontato con il piano, e una nota mai inviata al motore (qui fallisce anche `jukebox_v1`).
 
-**Immagini guardate da me** (seed 100 e 101). Si vede: il preavviso tratteggiato che si riempie, il pieno chiaro nel tick dell'attivazione, i frammenti alla fine; nel cambio A→B (tick 2619) la vista `debug` segna 14 minacce attive e 5 preavvisi; con `nodal.lattice` i grani disegnano la figura e le barre stanno fra le sue linee. Nessun difetto visto. Il WAV non l'ho ascoltato: tocca al revisore.
+**Immagini guardate da me** (seed 100 e 101). Si vede: il preavviso tratteggiato che si riempie, il pieno chiaro nel tick dell'attivazione, i frammenti alla fine; nel cambio A→B (tick 2619) la vista `debug` segna 14 minacce attive e 5 preavvisi; con `nodal.lattice` i grani disegnano la figura e le barre stanno fra le sue linee. Nessun difetto visto. Il WAV non l'ho ascoltato io; l'ascoltatore agente lo ha trovato intero, senza buchi né distorsioni evidenti (giro 1, punto 10).
 
 **Dal vivo**, commit `2e946b7`, comando di §4, brano intero su questo PC:
 
@@ -68,17 +70,24 @@ Pausa, ripresa ed uscita provate mandando P ed Esc alla finestra. L'apertura del
 
 ## 4. Confronto con e senza OBS (NT-32)
 
-Da fare quando il titolare vuole; **non ancora fatto**. Il codice non sa nulla di OBS: l'eseguibile è `cymatica_game.exe`, la finestra 1280x720, F9 è libero. Il comando è lo stesso nelle due prove, e finisce da solo dopo l'intero brano del seed 100 (69 s):
+Il codice non sa nulla di OBS: l'eseguibile è `cymatica_game.exe`, la finestra 1280x720, F9 è libero. Il comando è lo stesso nelle due prove e finisce da solo dopo l'intero brano del seed 100 (69 s):
 
 ```powershell
 build\x64-release\apps\cymatica_game\cymatica_game.exe --jukebox 100 --smoke-seconds 75
 ```
 
-1. Senza OBS: lanciare e copiare la riga `[jukebox]`.
-2. Con OBS aperto: lanciare, premere F9 appena compare la finestra e di nuovo alla fine; copiare la riga.
-3. Confrontare `avg_fps`, `worst_frame_ms`, `suspensions`, `max_ticks_per_frame` e `dropped_notes`. Conviene ripetere ogni caso due o tre volte.
+**Misurato dal revisore** il 2026-12-22 sul commit `bffbd8c`, due corse per caso, registrazione 1280x720 a 60 immagini/s:
 
-`suspensions` conta le immagini in cui i tick da recuperare raggiungono la soglia del gioco (16). Gli altri valori delle immagini si misurano dopo il primo secondo. La riga senza OBS in §3 fa già da primo riferimento.
+| Prova | `avg_fps` | `worst_frame_ms` | `suspensions` | `max_ticks_per_frame` | `dropped_notes` |
+|---|---:|---:|---:|---:|---:|
+| Senza OBS, 1 | 60,0 | 17,2 | 0 | 2 | 0 |
+| Senza OBS, 2 | 60,0 | 18,7 | 0 | 2 | 0 |
+| Con OBS, 1 | 60,0 | 17,1 | 0 | 3 | 0 |
+| Con OBS, 2 | 60,0 | 17,3 | 0 | 2 | 0 |
+
+OBS dichiara un fotogramma saltato su circa 6 400 in ciascuna registrazione. Secondo il criterio di NT-32, qui OBS non pesa: gli FPS non calano e non compaiono sospensioni. **Vale per il jukebox, su questo PC.** L'esito di NT-32 lo registra chi coordina, in M3.4 o M3.5. I video sono in `C:\Users\dendo\Videos\CYMATICA`, fuori dal repository.
+
+`suspensions` conta le immagini in cui i tick da recuperare raggiungono la soglia del gioco (16). Gli altri valori delle immagini si misurano dopo il primo secondo.
 
 ## 5. Cosa resta aperto
 
@@ -90,3 +99,18 @@ build\x64-release\apps\cymatica_game\cymatica_game.exe --jukebox 100 --smoke-sec
 - **Brano:** `LevelFormM3_v1` finora è stato sentito solo dall'ascoltatore agente.
 - **Prova sul dispositivo:** il brano intero è girato qui; quella che fa fede si ripete nel checkout principale dopo l'unione (AGENTS §6.3).
 - **File fuori dal versionamento:** `artifacts/cacp/jukebox_v1_seed_100/` e `_101/`. Si rigenerano con il comando di §1; non serve conservarli.
+
+## 6. Revisione, giro 1 (NON OK)
+
+Ogni voce è stata verificata sul codice prima di accettarla.
+
+| Voce | Esito | Cosa è cambiato |
+|---|---|---|
+| **DIF-M3JB-01**, MED: una nota persa sembra un ruolo che tace | **Confermato.** Le note scartate dal motore facevano già fallire la cattura (`dropped_events`), ma non quelle rifiutate dalle voci (`Ignored`) né quelle mai inviate | `notesOffPlan` confronta tutte le note suonate con il piano: ruolo, evento, epoch e frame. `explainWaves` accetta il silenzio solo se c'è anche nel piano. La cattura fallisce anche senza ondate da controllare. Test nuovo |
+| **DIF-M3JB-02**, LOW: sottrazione sotto zero in `max_lead_note_tick_offset` | **Confermato**, solo in un manifest già `FAIL` | Distanza assoluta. Nessun test dedicato: il caso richiede una nota in anticipo, che ora fa già fallire la cattura |
+| **DIF-M3JB-03**, LOW: conteggio dei test | **Confermato in parte.** 507 era vero per il comando lanciato da me (`-LE '^gpu$'`, con `device` e `perf`), ma non per quello citato qui e nel prompt. Il 481 proposto per il Debug è del preset `x64-debug-fast`; `x64-debug-headless` ne aveva 499 | Numeri e comandi corretti in §3 e nel prompt. Con il test nuovo sono 500 |
+| Osservazione 1: due ondate sullo stesso frame | **Scartata.** Le finestre delle ondate sono separate e mai vuote (`pattern_emitter.cpp:122-126`), quindi i frame sono sempre diversi. In M3.4, con ondate spostate dal generatore, `explainWaves` andrà rivisto | — |
+| Osservazione 2: pause vicino alla fine e blocchi grandi | **Accolta** | Test delle pause esteso |
+| Osservazione 3: `PASS` a schermo con un foglio non scritto | **Accolta** | La riga del verdetto dice `FAIL` e che il manifest parla solo della cattura |
+| Osservazione 4: ordine di `feedAudio` e P, `delta`, `--smoke-seconds` | **Accolta** | Prima le risposte del motore, poi P; `delta` mai negativo; un numero non valido ferma il programma |
+| Osservazione 5: interpolazione sempre sotto 1 | **Accolta** | Limite dentro `JukeboxRun::view` |
