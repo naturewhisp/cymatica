@@ -172,3 +172,9 @@ Portate il 2026-12-14, all'integrazione: `SEM-43`, `-44`, `-45` (M4) e `-46` (M7
 
 - Seno e coseno sono quelli di sistema: fra processori diversi può cambiare l'ultima cifra. «Stessi eventi» è provato su questa macchina.
 - Nessuno garantisce ancora che un pattern sia schivabile: è M4.
+
+### Controllo prima dell'integrazione (2026-12-22, chat di coordinamento)
+
+- **Base:** il branch parte da `27024ee`, l'ultimo `main`: nessun riallineamento.
+- **Cambio dopo l'OK** (`f7d6d80` → `a305b87`): riletto da una sessione di Claude diversa da quella che l'ha scritto; Gemini non l'ha riletto. `occupied()` ora esclude le minacce finite come `occupancy()` e `queuedHazards()`, e risponde uguale prima e dopo la pulizia della coda. Le prove cambiate sono più severe di prima. Nessun difetto.
+- **Prove su `a305b87`**, Release da zero con avvisi come errori: 490/490 senza scheda grafica; `[gpu]` 17/17, la prima volta con il pool vero al posto di quello finto; `[gameplay]` con i tempi 44/44.
