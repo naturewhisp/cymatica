@@ -102,7 +102,7 @@ Test in `tests/unit/test_level_play.cpp`, Release.
 | Colpi contro un conto indipendente fatto sul piano, senza il pool, 12 seed | uguali |
 | Segno del dash: 6 tick esatti. Anello spezzato: dal tick dopo il colpo, per 30 tick | sì |
 | Pausa e dash insieme, doppia pausa, dash in pausa, ritorno dal focus con un pulsante giù | sì |
-| Registrazione alterata in 13 modi, file rovinato in 14 | tutte rifiutate |
+| Registrazione alterata in 16 modi, file rovinato in 26 | tutte rifiutate |
 | Tick ordinari con Seme, collisioni e lettura dei comandi, 6 seed: allocazioni | 0 |
 
 **Tick completo** (NT-31; 100 seed, 895 649 tick, piani compresi):
@@ -117,7 +117,7 @@ I 7 tick lenti sono tutti di pianificazione. Il limite è 1 ms al p95.
 **Dal vivo**, seed 100, `structural`, finestra, audio e tasti mandati alla coda di Windows:
 
 - **Livello intero** (finestra aperta 88 s): 60,0 immagini al secondo, la più lenta 17,7 ms, 0 sospensioni, 0 note perse, 0 piani in ritardo, 18 colpi, 26 dash, `level=OK`. Riletta dal file: identica.
-- **Pausa con P:** funziona sia col tocco normale (60–90 ms) sia con quello istantaneo. La lettura di prima (`IsKeyPressed`) confronta due stati per immagine e può perdere un tocco così breve: è la spiegazione probabile del tentativo di Gemini, non verificata. Il dash premuto in pausa non parte. **Una persona con la tastiera vera non l'ha ancora provata.**
+- **Pausa con P:** funziona sia col tocco normale (60–90 ms) sia con quello istantaneo. La lettura di prima (`IsKeyPressed`) confronta due stati per immagine e può perdere un tocco così breve: è la spiegazione probabile del tentativo di Gemini, non verificata. Il dash premuto in pausa non parte. Il titolare l'ha poi provata con la tastiera vera: funziona.
 - **Jukebox** (seed 146, `roles`): 60,0 immagini al secondo. Scenario `jukebox_v1` del seed 100: PASS, WAV identico a prima.
 
 **Suite completa** al passo 3 (avvisi come errori, nessun avviso): Release headless 526 su 526, Debug headless 526 su 526, scheda grafica 18 su 18, `device` e `perf` 11 su 11 (Release).
@@ -137,7 +137,7 @@ Test in `tests/unit/test_play_capture.cpp`.
 | Segno del dash nelle immagini: solo nei 6 tick di ogni dash (NT-22). Anello spezzato: dal tick dopo il colpo | sì |
 | Immagine persa (NT-29), colpo tolto, impronta cambiata, partita disturbata | `FAIL` ogni volta |
 | Seed 1–3: rifiutati senza chiave, con file chiuso e da gioco, jukebox e catture; ammessi solo con la chiave. Nessun livello di quei seed è stato generato | sì |
-| File della prova rovinato in 9 modi | rifiutato |
+| File della prova rovinato in 11 modi | rifiutato |
 | Collaudo intero `--playtest 1 --no-dash --trial`, premendo Spazio di continuo | 0 dash, `partita valida`. Con gli stessi tasti e il dash permesso: 9 dash in 9 s |
 
 **Lampi (NT-11).** Parte dell'immagine che fa più di tre lampi in un secondo, livello intero a 60 immagini al secondo, partita dimostrativa:
@@ -146,11 +146,26 @@ Test in `tests/unit/test_play_capture.cpp`.
 |---|---|---|---|---|
 | Caso peggiore | 0,37 % | 0,19 % | 0,16 % | 0,17 % |
 
-Il riferimento W3C citato in DESIGN §19.6 è 2,8 % dell'immagine in una zona sola; qui si somma tutta l'immagine, quindi il conto è prudente. Immagini a 640×360; lampi rossi non misurati. Il giudizio finale resta a M7.
+Il riferimento W3C citato in DESIGN §19.6 è 2,1 % dell'immagine in una zona sola (un quarto di 10 gradi, riportato al 16:9); qui si somma tutta l'immagine, quindi il conto è prudente. Immagini a 640×360; lampi rossi non misurati. Il giudizio finale resta a M7.
 
 **Suite completa** al passo 4 (avvisi come errori, nessun avviso): Release headless 531 su 531, Debug headless 531 su 531, scheda grafica 20 su 20, `device` e `perf` 11 su 11 (Release). Dopo le due suite headless è stato aggiunto un controllo a un test (partita con seed riservato): quel gruppo è stato ripetuto da solo, Release e Debug, e passa.
 
 **Immagini guardate** (Claude, partita del titolare): Seme pieno prima del colpo, spezzato dopo, segno del dash visibile; preavviso, riempimento, accensione e fine di `ring.echo` leggibili; forme di collisione della vista `debug` sovrapposte ai segni. Sopra una minaccia accesa il cerchio del Seme si vede poco, il punto centrale sì. **Il WAV non è stato ascoltato:** tocca a Gemini in revisione.
+
+### 3.3 Revisione, giro 1
+
+Gemini su `bd5519d`: **NON OK**, quattro difetti. Ognuno verificato nel codice.
+
+| Difetto | Esito | Correzione |
+|---|---|---|
+| DIF-M34-01 | confermato | La copia della partita si scrive prima del verdetto; un test la fa fallire e legge `FAIL` nel manifest |
+| DIF-M34-02 | confermato | La lettura controlla `schema`, `reproducible`, fine, sospensione, ordine di colpi e dash; `reproducible()` guarda anche `pureSeedEligible`; `levelOf` controlla orologio e tipo di partita |
+| DIF-M34-03 | confermato in parte | Una partita vale solo se è finita anche la registrazione, e se il file è salvato. Accolte le note perse, ma la frase citata non è in M3_0_Decisions_Proposal §5: è una regola in più, come il livello disturbato, e fa solo ripetere la partita. `whyRepeat` ora sta in `engine/session` e ha un test |
+| DIF-M34-04 | confermato | Rifiutati un elenco di livelli che non è una lista e un nome vuoto |
+
+Osservazioni: 1 (frase superata), 2 (`dash_ready` nel primo tick del dash), 3 (limite dei lampi in 16:9), 5 (opzioni sconosciute o in più) e 8 (testo della skill) **accolte**. 4: **accolta**; dopo la fine di una partita interrotta il Seme sta fermo e le immagini mostrano la partita. 6: **accolta**, 0 allocazioni nei tick di slot, preteso in Release (in Debug se ne contano 13, soglia 16), e anello intero al tick giusto; la soglia sulle frasi resta 64, da stringere con SEM-49. 7: **rinviata** a M4, SEM-55.
+
+**Suite dopo le correzioni** (nessun avviso): Release headless 534 su 534; Debug headless 533 su 534, l'unico caduto era la soglia nuova sulle allocazioni, troppo stretta per Debug: corretta e ripetuto quel test, passa in Release e Debug; scheda grafica 20 su 20; `device` e `perf` 11 su 11. Le partite scritte prima delle correzioni si rileggono identiche (10 su 10).
 
 ## 4. Sincronia fra immagini e musica
 

@@ -78,16 +78,6 @@ std::optional<std::filesystem::path> writeRecording(const replay::PlayRecord& re
     return file;
 }
 
-// Why a game of the playtest does not count and is played once more (M3_0_Decisions_Proposal 5). In Italian: it is read
-// by who plays.
-std::string whyRepeat(const session::LevelPlay& run, const LevelWindowReport& report, const std::string& problem) {
-    if (!problem.empty()) return "il livello non e' valido: " + problem;
-    if (!run.level().stopped()) return "non e' arrivata in fondo";
-    if (report.suspensions > 0) return "c'e' stata una sospensione tecnica";
-    if (!run.level().record().runtimeInterventions.empty()) return "il livello e' stato disturbato";
-    return {};
-}
-
 int play(const Options& options, const generation::PatternCatalog& catalog, const std::filesystem::path& recordings, const std::optional<session::PlaytestKey>& key) {
     std::optional<replay::PlayRecord> recording;
     session::LevelConfig config = options.level;
@@ -150,7 +140,14 @@ int play(const Options& options, const generation::PatternCatalog& catalog, cons
         else std::fprintf(stderr, "[cymatica_game] ERROR: recording not written in %s\n", recordings.string().c_str());
     }
     if (options.playtest) {
-        const std::string why = report.windowOk && report.audioOk ? whyRepeat(*run, report, problem) : "finestra o audio non aperti";
+        const std::string why = !report.windowOk || !report.audioOk
+                                    ? std::string("finestra o audio non aperti")
+                                    : session::whyRepeat({.levelProblem = problem,
+                                                          .finished = run->level().stopped() && record.finished,
+                                                          .suspensions = report.suspensions,
+                                                          .planDisturbed = !record.run.runtimeInterventions.empty(),
+                                                          .droppedNotes = report.droppedNotes,
+                                                          .saved = written});
         std::printf("[cymatica_game] prova %s: partita %s%s\n", options.trial ? "di collaudo" : "D-M3-10", why.empty() ? "valida" : "DA RIPETERE: ", why.c_str());
     }
     return report.windowOk && report.audioOk && problem.empty() && written ? 0 : 1;
@@ -161,6 +158,7 @@ int play(const Options& options, const generation::PatternCatalog& catalog, cons
 int runGameCommand(int argc, char** argv) {
     Options options;
     bool good = true;
+    bool levelChosen = false; // by --play or --mapping
     for (int i = 1; i < argc; ++i) {
         const auto is = [&](const char* name) { return std::strcmp(argv[i], name) == 0; };
         if (is("--no-dash") || is("--trial")) { // the two without a value
@@ -168,6 +166,7 @@ int runGameCommand(int argc, char** argv) {
             continue;
         }
         const char* value = i + 1 < argc ? argv[i + 1] : "";
+        levelChosen = levelChosen || is("--play") || is("--mapping");
         if (is("--play")) good = parseNumber(value, options.level.seed) && good;
         else if (is("--mapping")) good = parseMapping(value, options.level.mapping) && good;
         else if (is("--smoke-seconds")) good = parseNumber(value, options.smokeSeconds) && options.smokeSeconds >= 0.0 && good;
@@ -179,7 +178,7 @@ int runGameCommand(int argc, char** argv) {
         ++i;
     }
     // The playtest has its own seeds and mapping; nothing else goes with it.
-    if (options.playtest) good = good && options.level.seed == session::kFirstToolSeed && options.replay.empty() && options.check.empty();
+    if (options.playtest) good = good && !levelChosen && options.replay.empty() && options.check.empty();
     else good = good && !options.trial && !options.noDash;
     if (!good || options.level.seed < session::kFirstToolSeed || (!options.replay.empty() && !options.check.empty())) {
         std::fprintf(stderr, "usage: cymatica_game [--play <seed>] [--mapping beat|roles|structural] [--smoke-seconds <seconds>]\n"

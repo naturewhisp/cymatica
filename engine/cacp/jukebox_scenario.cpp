@@ -175,7 +175,7 @@ nlohmann::ordered_json manifestJson(const JukeboxResult& r, const session::Level
 // The player at one captured tick, as drawn: the manifest of VisualProbe knows the threats only.
 nlohmann::ordered_json playerJson(const gameplay::SimulationView& v) {
     return {{"tick", v.tick}, {"x", v.player.x}, {"y", v.player.y}, {"invulnerable", v.invulnerable},
-            {"dash_ready", v.tick >= v.player.nextDashTick}, {"ticks_since_hit", v.ticksSinceHit == UINT32_MAX ? nlohmann::ordered_json() : nlohmann::ordered_json(v.ticksSinceHit)}};
+            {"dash_ready", !v.invulnerable && v.tick >= v.player.nextDashTick}, {"ticks_since_hit", v.ticksSinceHit == UINT32_MAX ? nlohmann::ordered_json() : nlohmann::ordered_json(v.ticksSinceHit)}};
 }
 
 } // namespace
@@ -302,8 +302,8 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     const std::uint64_t lastTick = core::frameToTick(rehearsal.level->endFrame() + kPostStopFrames) - 1;
     r.slots.assign(rehearsal.level->slots().begin(), rehearsal.level->slots().end());
 
-    const std::uint64_t centreTick = options.game && !options.game->hits.empty() ? options.game->hits.front().tick
-                                                                                : core::frameToTick(rehearsal.level->music().sections.boundaryB);
+    std::uint64_t centreTick = core::frameToTick(rehearsal.level->music().sections.boundaryB);
+    if (options.game) centreTick = options.game->hits.empty() ? std::min(centreTick, options.game->input.closedAtTick) : options.game->hits.front().tick;
     constexpr std::uint64_t kHalfWindow = kVisualProbeMaxTicks / 2;
     VisualProbeManifest& m = r.visual;
     m.buildId = CYMATICA_BUILD_ID;
@@ -417,6 +417,14 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
         fail("WAV not readable");
     }
 
+    if (options.game) {
+        std::ofstream copy(r.directory / "play_v1_recording.json", std::ios::binary | std::ios::trunc);
+        copy << options.game->toJson() << '\n';
+        copy.close();
+        if (!copy) fail("copy of the recording not written");
+    }
+
+    // The last fault the manifest can tell: after this line only its own writing can go wrong.
     r.passed = r.failureReason.empty();
     r.manifestPath = r.directory / (scenario + "_manifest.json");
     std::ofstream out(r.manifestPath, std::ios::binary | std::ios::trunc);
@@ -428,10 +436,6 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
         manifest["game"] = {{"recorded_by_build", g.run.buildId}, {"player_profile_version", g.playerProfileVersion}, {"finished", g.finished},
                             {"closed_at_tick", g.input.closedAtTick}, {"state_digest", hex(g.stateDigest)}, {"same_as_recorded", digestAtEnd == g.stateDigest},
                             {"dash_ticks", g.dashTicks}, {"hits", std::move(hits)}, {"player_at_images", std::move(players)}};
-        std::ofstream copy(r.directory / "play_v1_recording.json", std::ios::binary | std::ios::trunc);
-        copy << g.toJson() << '\n';
-        copy.close();
-        if (!copy) fail("copy of the recording not written");
     }
     out << manifest.dump(1, ' ', false, nlohmann::ordered_json::error_handler_t::replace) << '\n';
     out.close();

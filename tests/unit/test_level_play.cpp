@@ -236,6 +236,7 @@ TEST_CASE("NT-22: the picture shows the dash for its 6 ticks and the hit for a q
         if (alone && first + graphics::kHitTicks <= lastTickOf(play)) {
             CHECK(std::ranges::count_if(broken, [&](std::uint64_t t) { return t <= first + 2 * graphics::kHitTicks; }) >= graphics::kHitTicks);
             CHECK(std::ranges::find(broken, first + graphics::kHitTicks) != broken.end());
+            CHECK(std::ranges::find(broken, first + graphics::kHitTicks + 1) == broken.end());
             return;
         }
     }
@@ -343,6 +344,9 @@ TEST_CASE("NT-02: a recording changed, cut or written by other rules is refused 
     refused("another player", [](auto& r) { ++r.playerProfileVersion; });
     refused("not closed", [](auto& r) { r.input.closed = false; });
     refused("endless", [](auto& r) { r.input.closedAtTick = UINT64_MAX; });
+    refused("declared not comparable", [](auto& r) { r.run.pureSeedEligible = false; });
+    refused("another clock", [](auto& r) { r.run.timingProfile = {44'100, 100, 441}; });
+    refused("not a level", [](auto& r) { r.run.mode = "fake_mode"; });
     refused("a playtest seed", [](auto& r) { r.run.runSeed = 0; });
 
     const std::string text = good.toJson();
@@ -365,6 +369,28 @@ TEST_CASE("NT-02: a recording changed, cut or written by other rules is refused 
     broken("\"entries\"", "\"entry\"");
     broken("\"input_trace\"", "\"input\"");
     broken("\"schema_version\": 1", "\"schema_version\": 2");
+    // DIF-M34-02
+    broken("\"play_record_v1\"", "\"not_a_play_record\"");
+    broken("\"input_trace_v1\"", "\"not_an_input_trace\"");
+    broken("\"schema\": \"play_record_v1\"", "\"scheme\": \"play_record_v1\"");
+    broken("\"reproducible\": true", "\"reproducible\": \"banana\"");
+    broken("\"reproducible\": true", "\"reproducible\": false");
+    broken("\"pure_seed_eligible\": true", "\"pure_seed_eligible\": false");
+    broken("\"closed\": true", "\"closed\": false"); // with its end still there
+    broken("\"closed\": true", "\"technical_suspension_tick\": 2000, \"closed\": true");
+    const auto unwritten = [&](const char* what, const std::function<void(replay::PlayRecord&)>& change) {
+        auto r = good;
+        change(r);
+        INFO(what);
+        CHECK_THROWS_AS(replay::PlayRecord::fromJson(r.toJson()), std::runtime_error);
+    };
+    unwritten("hits not in order", [](auto& r) { r.hits = {{50, 2, "x"}, {40, 1, "x"}}; });
+    unwritten("a hit after the end", [](auto& r) { r.hits = {{2'000, 1, "x"}}; });
+    unwritten("dashes not in order", [](auto& r) { r.dashTicks = {90, 90}; });
+    unwritten("a dash after the end", [](auto& r) { r.dashTicks = {90, 2'000}; });
+    auto together = good;
+    together.hits = {{40, 1, "x"}, {40, 2, "x"}}; // two threats in one tick are possible
+    CHECK((replay::PlayRecord::fromJson(together.toJson()) == together));
     CHECK_THROWS_AS(replay::PlayRecord::fromJson(text.substr(0, text.size() / 2)), std::runtime_error);
     CHECK_THROWS_AS(replay::PlayRecord::fromJson("[]"), std::runtime_error);
     CHECK_THROWS_AS(replay::inputTraceFromJson(""), std::runtime_error);

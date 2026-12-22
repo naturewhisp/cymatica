@@ -57,7 +57,7 @@ La pipeline GitHub Actions (`.github/workflows/windows-ci.yml`) esegue questo ru
 ### Passo 2c: Verifica Quantitativa di Headroom e Assenza di Clipping
 Prima di considerare valido qualsiasi artefatto audio generato:
 - Verificare che il numero di campioni saturati a fondo scala ($\pm 32767$ in 16-bit PCM o $|x| \ge 1.0\text{f}$ in float) sia **esattamente pari a 0**.
-- Verificare che il picco massimo dell'ampiezza non superi **$-6\text{ dBFS}$** ($\approx 0.50\text{f}$), confermando il rispetto del gain staging nominale di progetto (ADR-0003 D-M2-06).
+- Verificare che il picco massimo dell'ampiezza non superi **$-6\text{ dBFS}$** ($\approx 0.50\text{f}$), confermando il rispetto del gain staging nominale di progetto (ADR-0003 D-M2-06). Vale per gli scenari di M2; `jukebox_v1` e `play_v1` controllano solo che il segnale non saturi.
 - **Gestione Lock File Windows:** prima di sovrascrivere file WAV in rigenerazioni locali, verificare che non siano bloccati in lettura esclusiva da player esterni o app di messaggistica (`[Errno 13] Permission denied`).
 
 ### Passo 3: Ascolto Multimodale Diretto (AC-AO-01B)

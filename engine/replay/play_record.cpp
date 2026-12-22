@@ -46,6 +46,7 @@ std::int8_t readAxis(const json& j, const char* name) {
 }
 
 void checkVersion(const json& j, std::uint32_t expected, const char* what) {
+    if (field(j, "schema") != std::string(what) + "_v" + std::to_string(expected)) refuse(std::string("not a ") + what);
     const std::uint64_t version = readU64(j, "schema_version");
     if (version != expected) refuse(std::string("unsupported version of ") + what + ": " + std::to_string(version));
 }
@@ -73,10 +74,13 @@ core::InputTrace readTrace(const json& j) {
     if (trace.closed) {
         trace.closedAtTick = readU64(j, "closed_at_tick");
         if (!trace.entries.empty() && trace.entries.back().tick >= trace.closedAtTick) refuse("a command after the end of the recording");
+    } else if (j.contains("closed_at_tick")) {
+        refuse("an end in a recording that is not closed");
     }
     if (j.contains("technical_suspension_tick")) {
         trace.technicalSuspensionOccurred = true;
         trace.technicalSuspensionTick = readU64(j, "technical_suspension_tick");
+        if (trace.closed && trace.technicalSuspensionTick >= trace.closedAtTick) refuse("a suspension after the end of the recording");
     }
     return trace;
 }
@@ -146,6 +150,15 @@ PlayRecord PlayRecord::fromJson(std::string_view text) {
         if (!t.is_number_unsigned()) refuse("dash_ticks must be whole numbers");
         r.dashTicks.push_back(t.get<std::uint64_t>());
     }
+    // Two threats may hit in the same tick; two dashes never start together.
+    const auto beforeEnd = [&](std::uint64_t tick) { return !r.input.closed || tick < r.input.closedAtTick; };
+    for (std::size_t i = 0; i < r.hits.size(); ++i) {
+        if (!beforeEnd(r.hits[i].tick) || (i > 0 && r.hits[i].tick < r.hits[i - 1].tick)) refuse("the hits are not in order of tick, or after the end");
+    }
+    for (std::size_t i = 0; i < r.dashTicks.size(); ++i) {
+        if (!beforeEnd(r.dashTicks[i]) || (i > 0 && r.dashTicks[i] <= r.dashTicks[i - 1])) refuse("the dashes are not in order of tick, or after the end");
+    }
+    if (readBool(j, "reproducible") != r.reproducible()) refuse("reproducible does not agree with the rest");
     return r;
 }
 

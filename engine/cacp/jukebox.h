@@ -32,7 +32,7 @@ struct JukeboxOptions {
     std::filesystem::path catalogDirectory{"data/patterns"};
     std::filesystem::path outputDirectory; // empty: artifacts/cacp/jukebox_v1_seed_<seed>_<mapping>
     // play_v1: the game to show. Seed and mapping are then its own, and by default the window is centred on its first
-    // hit. A game that does not play again identically is refused.
+    // hit, or without hits on the change to B if the game got there. A game that does not play again identically is refused.
     std::optional<replay::PlayRecord> game;
     std::optional<session::PlaytestKey> playtest; // for a game of the playtest
 };

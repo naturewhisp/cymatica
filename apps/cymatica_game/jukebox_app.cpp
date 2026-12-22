@@ -123,6 +123,7 @@ std::optional<int> runJukeboxCommand(int argc, char** argv) {
     Options options;
     options.run.visualInvariantsVersion = graphics::kVisualInvariantsVersion;
     bool good = true;
+    bool unknown = false; // an option of nobody, or of another program
     for (int i = 1; i < argc; ++i) {
         const auto is = [&](const char* name) { return std::strcmp(argv[i], name) == 0; };
         const char* value = i + 1 < argc ? argv[i + 1] : "";
@@ -146,10 +147,14 @@ std::optional<int> runJukeboxCommand(int argc, char** argv) {
             options.run.fromTick = number;
         } else if (is("--smoke-seconds")) {
             good = parseNumber(value, options.smokeSeconds) && options.smokeSeconds >= 0.0 && good;
+        } else {
+            unknown = true;
+            continue;
         }
+        ++i; // each of these has a value
     }
     if (!options.live && !options.scenario) return std::nullopt;
-    if (!good || options.run.seed < session::kFirstToolSeed || (options.live && options.scenario) ||
+    if (!good || unknown || options.run.seed < session::kFirstToolSeed || (options.live && options.scenario) ||
         (!options.recording.empty() && !options.withGame)) {
         std::fprintf(stderr, "usage: cymatica_game --jukebox <seed> [--mapping <mode>] [--smoke-seconds <seconds>]\n"
                              "       cymatica_game --cacp-run jukebox_v1 [--jukebox-seed <seed>] [--mapping <mode>] [--jukebox-from-tick <tick>]\n"

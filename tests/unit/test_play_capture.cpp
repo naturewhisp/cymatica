@@ -90,6 +90,10 @@ TEST_CASE("play_v1: images, WAV and manifest show the recorded game", "[session]
     for (const auto& [tick, v] : drawn) {
         const bool inDash = std::any_of(game.dashTicks.begin(), game.dashTicks.end(), [&](std::uint64_t d) { return tick >= d && tick < d + 6; });
         CHECK(v.invulnerable == inDash);
+        const auto& said = g.at("player_at_images").at(static_cast<std::size_t>(std::distance(drawn.begin(), drawn.find(tick))));
+        CHECK(said.at("tick") == tick);
+        const bool recharging = std::any_of(game.dashTicks.begin(), game.dashTicks.end(), [&](std::uint64_t d) { return tick >= d && tick < d + 60; });
+        CHECK(said.at("dash_ready") == !recharging);
         dashing += inDash ? 1 : 0;
         std::uint64_t last = UINT64_MAX;
         for (const auto& h : game.hits) last = h.tick < tick ? h.tick : last;
@@ -138,6 +142,61 @@ TEST_CASE("play_v1 refuses a game that is not the one recorded, and a lost image
     CHECK(run(0).failureReason.find("playtest") != std::string::npos);
 }
 
+TEST_CASE("play_v1 says FAIL when the copy of the game cannot be written (DIF-M34-01)", "[session][play_capture]") {
+    Folder folder;
+    std::filesystem::create_directories(folder.path / "play_v1_recording.json"); // a folder where the file should go
+    const auto r = cacp::runJukeboxV1({.catalogDirectory = kData / "patterns", .outputDirectory = folder.path, .game = cacp::demonstrationGame(catalog())},
+                                      [](const gameplay::SimulationView&, const std::string&, const std::filesystem::path& png) {
+                                          std::ofstream(png) << "x";
+                                          return std::optional<std::size_t>(1);
+                                      });
+    CHECK_FALSE(r.passed);
+    std::ifstream in(r.manifestPath);
+    const auto j = nlohmann::json::parse(in);
+    CHECK(j.at("verdict") == "FAIL");
+    CHECK(j.at("failure_reason") == "copy of the recording not written");
+}
+
+TEST_CASE("play_v1: after a game left early nobody moves the Seme", "[session][play_capture]") {
+    Folder folder;
+    core::InputTrace script;
+    script.entries = {{.tick = 0, .moveX = 127}};
+    script.closed = true;
+    script.closedAtTick = 60;
+    session::LevelPlay play({.seed = 100}, catalog(), script);
+    play.stepTo(59);
+    const auto game = play.record();
+    REQUIRE(game.hits.empty());
+    const float x = play.player().x;
+    CHECK(x > 0.0f);
+    play.stepTo(200);
+    CHECK(play.player().x == x);
+    const auto r = cacp::runJukeboxV1({.catalogDirectory = kData / "patterns", .outputDirectory = folder.path, .game = game},
+                                      [](const gameplay::SimulationView&, const std::string&, const std::filesystem::path& png) {
+                                          std::ofstream(png) << "x";
+                                          return std::optional<std::size_t>(1);
+                                      });
+    INFO(r.failureReason);
+    CHECK(r.passed);
+    CHECK(r.visual.firstTick == 0); // the images show the game, not what came after
+}
+
+TEST_CASE("D-M3-10: a game counts only when it ended, undisturbed, and is on disk (DIF-M34-03)", "[session][playtest]") {
+    const session::PlaytestGame good{.finished = true, .saved = true};
+    CHECK(session::whyRepeat(good).empty());
+    const auto repeat = [&](auto change) {
+        auto game = good;
+        change(game);
+        return !session::whyRepeat(game).empty();
+    };
+    CHECK(repeat([](auto& g) { g.levelProblem = "x"; }));
+    CHECK(repeat([](auto& g) { g.finished = false; }));
+    CHECK(repeat([](auto& g) { g.suspensions = 1; }));
+    CHECK(repeat([](auto& g) { g.planDisturbed = true; }));
+    CHECK(repeat([](auto& g) { g.droppedNotes = 1; }));
+    CHECK(repeat([](auto& g) { g.saved = false; }));
+}
+
 TEST_CASE("D-M3-10: the versioned playtest is written as decided", "[session][playtest]") {
     std::string why;
     const auto test = session::loadPlaytest(kData / "playtest" / "d_m3_10.json", why);
@@ -168,7 +227,8 @@ TEST_CASE("ADR-0011 P-04: only the key of an open playtest lets its seeds throug
         CHECK(session::seedAllowed({.seed = seed, .playtest = closed->key}) == (seed >= 100));
         CHECK(session::seedAllowed({.seed = seed, .playtest = open->key}) == ((seed >= 1 && seed <= 3) || seed >= 100));
     }
-    for (const std::string& bad : {std::string(), std::string("[]"), text("1", "[1]"), text("true", "[]"), text("true", "[1,1]"), text("true", "[-1]"), text("true", "[1.5]"),
+    for (const std::string& bad : {std::string(), std::string("[]"), text("1", "[1]"), text("true", "[]"), text("true", "[1,1]"), text("true", "[-1]"), text("true", "[1.5]"), text("true", R"({"a":1})"),
+                                   std::string(R"({"schema":"playtest_v1","id":"","open":true,"mapping_mode":"structural","warm_up_seed":100,"level_seeds":[1]})"),
                                    text("true", "[1],\"more\":0"), std::string(R"({"schema":"playtest_v2"})")}) {
         CAPTURE(bad);
         CHECK_FALSE(written(file, bad).has_value());

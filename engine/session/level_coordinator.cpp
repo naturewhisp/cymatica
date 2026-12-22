@@ -71,7 +71,7 @@ LevelCoordinator::LevelCoordinator(const LevelConfig& config, const generation::
     }
     record_.buildId = CYMATICA_BUILD_ID;
     record_.runSeed = config.seed;
-    record_.mode = "level_m3";
+    record_.mode = kLevelRunMode;
     record_.difficultyPolicy = "fixed-m3";
     record_.gameplay = replay::GameplayVersions{
         .mappingMode = std::string(generation::kMappingModeNames[static_cast<std::size_t>(config.mapping)]),

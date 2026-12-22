@@ -74,7 +74,11 @@ void LevelPlay::suspend() {
 
 void LevelPlay::step() {
     const std::uint64_t tick = level_.nextTick();
-    const core::PlayerCommand command = script_ ? core::replayTraceCommandAt(*script_, tick) : commands_.consumeTickCommand(tick);
+    // After the end of a recording nobody is at the controls: its last command does not go on.
+    const bool over = script_ && script_->closed && tick >= script_->closedAtTick;
+    const core::PlayerCommand command = over      ? core::PlayerCommand{.tick = tick}
+                                        : script_ ? core::replayTraceCommandAt(*script_, tick)
+                                                  : commands_.consumeTickCommand(tick);
     level_.step();
     before_ = player_;
     last_ = gameplay::stepPlayer(kProfile, player_, command, level_.config().walls);
@@ -145,7 +149,9 @@ replay::PlayRecord LevelPlay::record() const {
 std::optional<LevelConfig> levelOf(const replay::PlayRecord& record, const generation::PatternCatalog& catalog, std::string& why,
                                    const std::optional<PlaytestKey>& key) {
     const auto& versions = record.run.gameplay;
-    if (!versions) why = "the recording does not say which rules made its threats";
+    if (record.run.mode != kLevelRunMode) why = "the recording is not of a level";
+    else if (record.run.timingProfile != replay::TimingProfile{core::kSampleRate, core::kSimulationHz, core::kFramesPerTick}) why = "the recording has another clock";
+    else if (!versions) why = "the recording does not say which rules made its threats";
     else if (versions->policyVersion != core::GAMEPLAY_POLICY_VERSION_ID.toU32()) why = "the rules of the threats have changed since the recording";
     else if (versions->catalogFingerprint != catalog.fingerprint) why = "the patterns have changed since the recording";
     else if (record.playerProfileVersion != kProfile.version) why = "the player has changed since the recording";

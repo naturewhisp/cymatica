@@ -37,7 +37,7 @@ struct PlayRecord {
     std::uint64_t stateDigest{0};         // of the state of the player and of the hits after every tick
 
     // False after an intervention: what followed also depended on the clock of that machine.
-    [[nodiscard]] bool reproducible() const noexcept { return input.reproducible() && run.runtimeInterventions.empty(); }
+    [[nodiscard]] bool reproducible() const noexcept { return input.reproducible() && run.pureSeedEligible && run.runtimeInterventions.empty(); }
     [[nodiscard]] std::string toJson() const;
     [[nodiscard]] static PlayRecord fromJson(std::string_view text); // throws as inputTraceFromJson
     [[nodiscard]] bool operator==(const PlayRecord&) const noexcept = default;

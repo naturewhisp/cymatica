@@ -10,8 +10,9 @@
 // measured. The area counted is the sum over the image, not the largest patch in one place, so it errs on the high side.
 namespace cymatica::cacp {
 
-// W3C: a quarter of any 10 degree field, 341 x 256 pixels of a 1024 x 768 screen.
-inline constexpr double kFlashAreaLimit = 341.0 * 256.0 * 0.25 / (1024.0 * 768.0);
+// W3C: a quarter of any 10 degree field, 341 x 256 pixels of a 1024 x 768 screen. Here as a share of a 16:9 image of the
+// same height, which is the stricter reading.
+inline constexpr double kFlashAreaLimit = 341.0 * 256.0 * 0.25 / (768.0 * 768.0 * 16.0 / 9.0);
 
 class FlashMeter {
 public:

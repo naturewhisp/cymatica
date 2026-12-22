@@ -14,6 +14,16 @@ namespace cymatica::session {
 
 bool PlaytestKey::opens(std::uint64_t seed) const noexcept { return std::find(seeds_.begin(), seeds_.end(), seed) != seeds_.end(); }
 
+std::string whyRepeat(const PlaytestGame& game) {
+    if (!game.levelProblem.empty()) return "il livello non e' valido: " + game.levelProblem;
+    if (!game.finished) return "non e' arrivata in fondo";
+    if (game.suspensions > 0) return "c'e' stata una sospensione tecnica";
+    if (game.planDisturbed) return "il livello e' stato disturbato";
+    if (game.droppedNotes > 0) return "si sono perse delle note";
+    if (!game.saved) return "la registrazione non e' stata salvata";
+    return {};
+}
+
 std::optional<Playtest> loadPlaytest(const std::filesystem::path& file, std::string& why) {
     std::ifstream in(file, std::ios::binary);
     if (!in) {
@@ -29,6 +39,8 @@ std::optional<Playtest> loadPlaytest(const std::filesystem::path& file, std::str
         if (json.size() != 6 || json.at("schema") != "playtest_v1") throw std::runtime_error("not a playtest_v1 file");
         Playtest p;
         p.id = json.at("id").get<std::string>();
+        if (p.id.empty()) throw std::runtime_error("the playtest has no name");
+        if (!json.at("level_seeds").is_array()) throw std::runtime_error("the levels must be a list");
         const auto& names = generation::kMappingModeNames;
         const auto name = std::find(names.begin(), names.end(), json.at("mapping_mode").get<std::string>());
         if (name == names.end()) throw std::runtime_error("unknown mapping mode");

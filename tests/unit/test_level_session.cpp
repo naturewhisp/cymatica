@@ -359,7 +359,11 @@ TEST_CASE("NT-31: ordinary ticks take no memory; planning ticks take a counted, 
     CHECK(phrases > 100);
     CHECK(slots > 200);
     CHECK(mostPhrase <= 64);
-    CHECK(mostSlot <= 16);
+#ifdef NDEBUG
+    CHECK(mostSlot == 0); // SEM-49 speaks of the phrases only
+#else
+    CHECK(mostSlot <= 16); // 13 in Debug, none in Release
+#endif
 }
 
 TEST_CASE("NT-31: time of the whole tick of the level, planning included", "[session][perf]") {

@@ -36,6 +36,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-43 | `min_safe_area` (specifica §11.1) non è nello schema dei pattern | Rimetterlo, quando il validatore lo può misurare | M3.2c | aperta |
 | SEM-44 | In `NodalCorridor` il centro della piastra è sempre libero | Un giocatore fermo lì non rischia mai con questa famiglia: va bene? | M3.2c | aperta |
 | SEM-45 | Molte barre di `NodalCorridor` stanno lungo il bordo | Quanto contano davvero per chi gioca | M3.2c | aperta |
+| SEM-55 | Una partita registrata non dice la versione del pianificatore musicale. Se cambia, la rilettura può fallire senza dirne il motivo, oppure riuscire con una musica diversa se minacce e giocatore restano uguali | Scriverla nella partita e controllarla prima di rileggere, prima di toccare il pianificatore | M3.4, revisione giro 1 | aperta |
 
 ## M5 — quando il gioco prende la sua sensazione
 

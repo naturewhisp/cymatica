@@ -25,7 +25,7 @@ Comandi dalla radice del repository. Il riscaldamento dura 2 minuti: si può ril
 | Livello 3, libera | `build\x64-release\apps\cymatica_game\cymatica_game.exe --playtest 3` | tastiera |
 
 - Con `--no-dash` il tasto del dash non fa nulla: non si può sbagliare.
-- Si gioca fino alla scritta FINE, poi Esc. L'ultima riga dice `partita valida` oppure `DA RIPETERE` e perché. Una partita disturbata da fuori si ripete una volta.
+- Si gioca fino alla scritta FINE, poi Esc. L'ultima riga dice `partita valida` oppure `DA RIPETERE` e perché. Una partita disturbata da fuori si ripete una volta. Oltre alle sospensioni fanno ripetere un piano in ritardo e note perse: sono regole aggiunte in M3.4.
 - Ogni partita è un file in `artifacts/playtest/D-M3-10/`. **Non è versionato: va conservato** insieme a questa scheda compilata.
 
 ## Domande, dopo le due partite di ogni livello

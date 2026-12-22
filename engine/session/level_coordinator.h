@@ -37,6 +37,8 @@ inline constexpr std::uint64_t kFirstToolSeed = 100; // seeds 1, 2 and 3 are for
 inline constexpr std::uint32_t kSlotsPerPhrase = 2;  // LevelFormM3_v1 is in 4/4
 inline constexpr std::uint32_t kLevelSlotCount = audio::kLevelFormM3PhraseCount * kSlotsPerPhrase;
 
+inline constexpr std::string_view kLevelRunMode = "level_m3"; // RunRecord::mode
+
 struct LevelConfig {
     std::uint64_t seed{kFirstToolSeed};
     generation::MappingMode mapping{generation::MappingMode::Structural};
