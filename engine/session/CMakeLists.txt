@@ -3,6 +3,8 @@
 add_library(cymatica_session STATIC
     level_coordinator.cpp
     level_coordinator.h
+    level_play.cpp
+    level_play.h
     level_rehearsal.cpp
     level_rehearsal.h
     presentation_follower.cpp

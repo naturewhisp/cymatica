@@ -59,6 +59,7 @@ add_executable(cymatica_tests
     unit/test_plan_scheduler.cpp
     unit/test_jukebox.cpp
     unit/test_level_session.cpp
+    unit/test_level_play.cpp
     unit/test_candidate_generator.cpp
 )
 

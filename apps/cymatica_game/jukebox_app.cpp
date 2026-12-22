@@ -1,20 +1,16 @@
 #include "jukebox_app.h"
 
 #include "arena_renderer.h"
-#include "audio_engine.h"
 #include "data_path.h"
-#include "fixed_step.h"
 #include "frame_capture.h"
 #include "jukebox.h"
+#include "level_play.h"
 #include "level_rehearsal.h"
-#include "presentation_follower.h"
-#include "scene.h"
+#include "level_window.h"
 #include "version_ids.h"
 #include "visual_invariants.h"
 #include "visual_probe.h"
 #include "visual_probe_session.h"
-
-#include "raylib.h"
 
 #include <algorithm>
 #include <charconv>
@@ -30,10 +26,6 @@ namespace {
 
 using namespace cymatica;
 
-// Opening the window costs an image of 60 to 100 ms: the measures of the images start after it. The first threat shows
-// later still, and the suspensions are counted from the start.
-constexpr double kWarmUpSeconds = 1.0;
-
 struct Options {
     bool live{false};
     bool scenario{false};
@@ -46,19 +38,6 @@ bool parseNumber(const char* text, Number& out) {
     const char* end = text + std::strlen(text);
     const auto [stop, error] = std::from_chars(text, end, out);
     return error == std::errc{} && stop == end && stop != text;
-}
-
-const char* mappingName(generation::MappingMode mapping) {
-    return generation::kMappingModeNames[static_cast<std::size_t>(mapping)].data();
-}
-
-bool parseMapping(const char* text, generation::MappingMode& out) {
-    for (std::size_t i = 0; i < generation::kMappingModeNames.size(); ++i) {
-        if (generation::kMappingModeNames[i] != text) continue;
-        out = static_cast<generation::MappingMode>(i);
-        return true;
-    }
-    return false;
 }
 
 // The versions are those of the manifest.
@@ -122,99 +101,16 @@ int runLive(const Options& options) {
         return 1;
     }
     std::printf("[jukebox] level valid (%s), rehearsal_ms=%.1f\n", rehearsal.validity.summary.c_str(), rehearsal.milliseconds);
-    const auto run = std::make_unique<session::LevelCoordinator>(level, loaded.catalog);
-
-    SetConfigFlags(FLAG_VSYNC_HINT);
-    InitWindow(1280, 720, windowTitle(options, loaded.catalog).c_str());
-    if (!IsWindowReady()) {
-        std::fprintf(stderr, "[jukebox] ERROR: window not opened\n");
-        return 1;
-    }
-    SetTargetFPS(60);
-    auto renderer = std::make_unique<graphics::ArenaRenderer>(); // goes before the window
-
-    // Tempo, start and first notes wait in the engine before the device asks for its first block.
-    audio::AudioEngine engine;
-    bool audioOk = engine.init({48'000, 2, 220.0f});
-    if (audioOk) {
-        run->startAudio(engine);
-        audioOk = engine.startTone(220.0f, 0.0f); // starts the device; the diagnostic tone stays silent
-    }
-    if (!audioOk) std::fprintf(stderr, "[jukebox] ERROR: no audio device\n");
-
-    // Past the last note the plate comes to rest, then nothing moves until Esc.
-    const std::uint64_t restTick = core::frameToTick(run->endFrame()) + graphics::kDissolveTicks;
-    const std::uint32_t suspensionTicks = core::FixedStepConfig{}.overloadThresholdTicks;
-    session::PresentationFollower follower;
-    std::uint64_t shown = 0; // the frame drawn last
-    double worstFrame = 0.0;
-    double worstFrameAt = 0.0; // seconds from the opening of the window
-    std::uint64_t frames = 0;
-    std::uint64_t mostTicks = 0;
-    std::uint32_t suspensions = 0;
-    const double start = GetTime();
-    double previous = start;
-    double measuredSeconds = 0.0;
-    std::uint64_t measured = 0;
-    while (audioOk && run->problem().empty() && !WindowShouldClose()) {
-        const double now = GetTime();
-        const double delta = now - previous;
-        previous = now;
-        if (options.smokeSeconds > 0.0 && now - start >= options.smokeSeconds) break;
-
-        run->feedAudio(engine.framesRendered(), engine); // first: its answers say whether the piece has ended
-        if (IsKeyPressed(KEY_P)) (void)run->togglePause(engine);
-        (void)engine.updateTelemetry();
-
-        std::uint64_t frame = follower.advance(engine.telemetry(), delta);
-        if (run->stopped()) { // the time of the audio stands still: the window alone goes on to the rest
-            frame = std::min(shown + static_cast<std::uint64_t>(std::max(delta, 0.0) * 48'000.0), restTick * core::kFramesPerTick);
-        }
-        shown = frame;
-        const std::uint64_t before = run->nextTick();
-        const std::uint64_t tick = std::max(frame / core::kFramesPerTick, before == 0 ? 0 : before - 1);
-        run->stepTo(tick);
-        const std::uint64_t ticks = run->nextTick() - before;
-        // No tick is thrown away: a jump that reaches the limit of the game is a technical suspension of the picture.
-        if (frames > 0 && ticks >= suspensionTicks) ++suspensions;
-        if (now - start - delta >= kWarmUpSeconds) {
-            ++measured;
-            measuredSeconds += delta;
-            mostTicks = std::max(mostTicks, ticks);
-            if (delta > worstFrame) {
-                worstFrame = delta;
-                worstFrameAt = now - start;
-            }
-        }
-        BeginDrawing();
-        renderer->draw(run->view(static_cast<std::uint32_t>(frame % core::kFramesPerTick)), graphics::ViewMode::Player,
-                       GetScreenWidth(), GetScreenHeight());
-        EndDrawing();
-        ++frames;
-    }
-    const double total = GetTime() - start;
-
-    audio::AudioDeviceReport device;
-    const bool deviceKnown = engine.deviceReport(device);
-    const std::uint64_t audioFrames = engine.framesRendered();
-    const std::uint64_t dropped = engine.droppedScheduledEvents();
-    engine.shutdown();
-    renderer.reset();
-    CloseWindow();
+    // Nobody is at the controls and nobody is drawn: the Seme stays still out of sight.
+    const auto run = std::make_unique<session::LevelPlay>(level, loaded.catalog);
+    const LevelWindowReport report =
+        playInWindow(*run, {.title = windowTitle(options, loaded.catalog), .showPlayer = false, .smokeSeconds = options.smokeSeconds});
 
     // A level closed before its end was not played whole: there is nothing to compare.
-    std::string problem = run->problem();
-    if (problem.empty() && run->stopped()) problem = session::checkPlayedLevel(*run, rehearsal);
-    std::printf("[jukebox] seed=%llu mapping=%s build=%s frames=%llu seconds=%.2f avg_fps=%.1f worst_frame_ms=%.1f worst_frame_at_s=%.2f suspensions=%u "
-                "max_ticks_per_frame=%llu audio_frames=%llu ticks=%llu finished=%s dropped_notes=%llu threats_without_place=%u late_plans=%zu "
-                "device_period_frames=%u screen_to_speaker_delay=not_measured audio=%s level=%s\n",
-                static_cast<unsigned long long>(options.run.seed), mappingName(options.run.mapping), CYMATICA_BUILD_ID, static_cast<unsigned long long>(frames),
-                total, measuredSeconds > 0.0 ? static_cast<double>(measured) / measuredSeconds : 0.0, worstFrame * 1000.0, worstFrameAt, suspensions,
-                static_cast<unsigned long long>(mostTicks), static_cast<unsigned long long>(audioFrames),
-                static_cast<unsigned long long>(run->nextTick()), run->stopped() ? "yes" : "no",
-                static_cast<unsigned long long>(dropped), run->threatsWithoutPlace(), run->record().runtimeInterventions.size(),
-                deviceKnown ? device.internalPeriodFrames : 0U, audioOk ? "OK" : "FAIL", problem.empty() ? "OK" : problem.c_str());
-    return audioOk && problem.empty() ? 0 : 1;
+    std::string problem = run->level().problem();
+    if (problem.empty() && run->level().stopped()) problem = session::checkPlayedLevel(run->level(), rehearsal);
+    printReport("jukebox", *run, report, problem);
+    return report.windowOk && report.audioOk && problem.empty() ? 0 : 1;
 }
 
 } // namespace

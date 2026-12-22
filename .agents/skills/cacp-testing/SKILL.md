@@ -187,15 +187,21 @@ Per verificare l'applicazione completa end-to-end (inclusi finestra grafica rayl
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -Run -SmokeSeconds 4
 ```
 
-In modalità smoke automatica (`smokeSeconds > 0`):
-- Il gioco avvia la finestra a 60 FPS;
-- Simula attivamente la pressione prolungata di SPAZIO tra 1.0s e 2.5s;
-- Chiunque assista alla prova sente chiaramente il cambio di tono dal vivo (220 Hz $\to$ 440 Hz $\to$ 220 Hz);
-- Verifica a fine corsa: exit code 0, zero sospensioni tecniche, `pure_seed=ELIGIBLE`.
+Da M3.4 parte il gioco: seed 100, `structural`. Con `-SmokeSeconds` si chiude da solo; nessuno muove il Seme.
 
-In modalità interattiva manuale (`cymatica_game.exe` senza flag smoke):
-- La finestra resta aperta indefinitamente;
-- L'utente o un tester possono premere e rilasciare fisicamente la barra spaziatrice per verificare la reattività a schermo e in cuffia.
+- Riga finale da controllare: `level=OK`, `audio=OK`, `suspensions=0`, `dropped_notes=0`, `late_plans=0`, `avg_fps` vicino a 60; exit code 0.
+- Il tono di prova 220/440 Hz non è più nella finestra: resta in `--cacp-run tone_test` (M3_0_Decisions_Proposal, «Tasto del dash»).
+
+Opzioni del gioco:
+
+```powershell
+build\x64-release\apps\cymatica_game\cymatica_game.exe --play 100 --mapping structural
+```
+
+- **Comandi:** WASD, frecce o levetta; Spazio o pulsante in basso per il dash; P pausa; Esc esce.
+- **Registrazione:** ogni partita, anche interrotta, va in `artifacts/plays/play_seed_<seed>_<mapping>_<data UTC>.json` (`play_record_v1`: comandi, colpi con tick e minaccia, dash, sospensioni, immagini al secondo).
+- `--replay <file>` la fa rivedere nella finestra; `--check-replay <file>` la rifà senza finestra né audio e dice `IDENTICAL`, oppure il motivo.
+- Una partita con una sospensione tecnica o un piano in ritardo è segnata `reproducible=no` e non si confronta.
 
 ---
 

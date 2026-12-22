@@ -103,5 +103,5 @@ Per questo documento:
 
 | Voce | Da chi | Suggerimento | Destinazione | Esito |
 |---|---|---|---|---|
-| S-M3-01 | Titolare, jukebox di M3.4 (`72a8210`) | Animazioni e musica si devono sentire come una cosa sola: a ogni evento grafico un evento caratteristico della musica (batteria, nota della melodia, cambio di tempo o di tema). All'inizio riesce, nel finale un po' meno | Domanda nella prova di M3.5; SEM-50 (M5) per le reazioni della piastra | aperto; misure in [`docs/m3/game.md`](../m3/game.md) §4 |
-| S-M3-02 | Gemini, stesso jukebox | Evitare 3–4 s di arena vuota mentre suona la coda (slot 18 e 19) | Domanda nella prova di M3.5; SEM-51 (M5) | aperto; non si cambia il generatore in M3 |
+| S-M3-01 | Titolare, jukebox di M3.4 (`72a8210`) | Animazioni e musica si devono sentire come una cosa sola: a ogni evento grafico un evento caratteristico della musica (batteria, nota della melodia, cambio di tempo o di tema). All'inizio riesce, nel finale un po' meno | Domanda 6 della prova di M3.5; SEM-50 (M5) per le reazioni della piastra | destinazioni approvate dal titolare il 2026-12-22; misure in [`docs/m3/game.md`](../m3/game.md) §4 |
+| S-M3-02 | Gemini, stesso jukebox | Evitare 3–4 s di arena vuota mentre suona la coda (slot 18 e 19) | Domanda 7 della prova di M3.5; SEM-51 (M5) | destinazioni approvate dal titolare il 2026-12-22; non si cambia il generatore in M3 |

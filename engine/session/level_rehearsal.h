@@ -22,7 +22,7 @@ struct LevelRehearsal {
 [[nodiscard]] LevelRehearsal rehearseLevel(const LevelConfig& config, const generation::PatternCatalog& catalog);
 
 // The check after the last tick: why the level played is not the one rehearsed, or not valid. Empty when all is well.
-// A run with interventions on record is not compared: its plan differs for a declared cause.
+// A run whose plan changed for a declared cause (late plan, tempo change) is not compared.
 [[nodiscard]] std::string checkPlayedLevel(const LevelCoordinator& played, const LevelRehearsal& rehearsal);
 
 } // namespace cymatica::session

@@ -145,6 +145,8 @@ Già approvata dal titolare (proposta d'ingresso §8.1) e in AGENTS §6.3. In AD
 3. I comandi hanno fatto quello che volevi? *Sì / in parte / no*
 4. Hai confuso un segno con un altro? *No / sì, quali*
 5. Il livello segue la musica? *Sì / in parte / no* (solo informativa)
+6. Immagini e musica si sentono come una cosa sola? *Sì / in parte / no* (solo informativa; aggiunta dal titolare il 2026-12-22, S-M3-01)
+7. Il finale ti è sembrato vuoto? *No / un po' / sì* (solo informativa; aggiunta dal titolare il 2026-12-22, S-M3-02)
 
 **Passa se:**
 - i tre livelli sono validi;
