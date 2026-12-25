@@ -1,6 +1,6 @@
 # M3.5 — Dossier dei criteri
 
-- **Stato, 2026-12-25:** dopo il passo 4 del [piano](M3_5_Gate_Plan.md). La prova D-M3-10 passa (§6). Dopo la prova è stato corretto DIF-M35-02, il gioco che si chiudeva con un accento nel percorso ([gate.md](m3/gate.md) §7.6). **M3 non è chiusa:** mancano il secondo giro di Gemini, la revisione di Claude e le verifiche finali su `main`.
+- **Stato, 2026-12-25:** dopo il passo 4 del [piano](M3_5_Gate_Plan.md). La prova D-M3-10 passa (§6). Dopo la prova è stato corretto DIF-M35-02, il gioco che si chiudeva con un accento nel percorso ([gate.md](m3/gate.md) §7.6). Le due revisioni finali, di Gemini e di Claude, sono **OK su `dec177f`** ([esiti](M3_5_Closure_Review_Prompt.md)). **M3 non è chiusa:** mancano le verifiche finali su `main` e il via del titolare.
 - **Codice provato:** `f8a7ceb`, base di `m3/gate`, per E1–E5; `b87e40c`, con la correzione dei preavvisi, per E6–E8; `de82762`, con il nuovo finale, per E9–E11. Fra il primo e l'ultimo cambiano il disegno dei preavvisi, la dissolvenza delle ultime note e i loro test. La prova D-M3-10 e E12–E15 sono su `352c5bf`: dopo `de82762` cambiano ancora il segno sulle barre che si riaccendono (`27793cc`) e l'ultima riga del log (`af4dc3d`), con le prove in [gate.md](m3/gate.md) §7.4 e §7.5. E16–E18 sono sulla correzione di DIF-M35-02, che non tocca livelli, disegno né suono.
 - **Regola:** «Claude, M3.5» è ciò che ho eseguito io adesso. I risultati di altri, o di fasi precedenti, hanno la loro fonte e non contano come nuova verifica.
 
@@ -35,7 +35,7 @@
 | Pattern deterministici per chiave | E1: `test_pattern_families.cpp` (1000 seed per famiglia), `test_candidate_generator.cpp` (100 livelli, chiavi distinte), `test_level_session.cpp` (pianificato in corsa uguale a pianificato intero, 100 seed) | **passato** |
 | Nessun pericolo senza preavviso | E1: `test_m3_contracts.cpp` (non si può costruire), `test_plan_scheduler.cpp` (NT-04, NT-19). E3: 169 minacce, tutte con almeno 0,6 s di preavviso nel piano. Fino a `f8a7ceb` l'11 % restava in vista meno di 0,6 s, sotto minacce accese (§9). Corretto in `b87e40c`: E6, test «DIF-M35-01», ed E7 | **passato** nei test, nelle immagini e nella revisione di Gemini |
 | Budget delle entità rispettato | E1: `test_plan_scheduler.cpp`, `test_hazard_pool.cpp`, `test_pattern_families.cpp` (D-M3-06), `test_candidate_generator.cpp` (NT-26, 256 e 64) | **passato** |
-| Livello di 60–90 s giocabile con policy fissa | Durata: 69,24–80,53 s sui seed 100–109 (E4). Percorso a piedi senza colpi: dieci su dieci (E4). Prova del titolare, soglie di D-M3-10: **passata** su tre livelli nuovi, seed 1–3, con percorso a piedi su tutti e tre (§6) | **passato**, da confermare nella revisione finale |
+| Livello di 60–90 s giocabile con policy fissa | Durata: 69,24–80,53 s sui seed 100–109 (E4). Percorso a piedi senza colpi: dieci su dieci (E4). Prova del titolare, soglie di D-M3-10: **passata** su tre livelli nuovi, seed 1–3, con percorso a piedi su tutti e tre (§6) | **passato**, confermato nelle due revisioni finali |
 | AC-AO-03 | §4 | **passato** nei test, nelle immagini e nel controllo di Gemini (nove ondate su nove) |
 | Tavola delle invarianti visive anche sui segnaposto | E1: `test_visual_scene.cpp` (NT-08). E2: `test_arena_renderer.cpp` (NT-07, 08, 09, 10). E5: segni distinti; per Gemini il preavviso coperto non si vedeva: corretto in `b87e40c` (§9), E6 | **passato** nei test, nelle immagini e nella revisione di Gemini |
 | Deliverable della specifica | §3 | **presenti tutti** |
@@ -107,8 +107,8 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 | NT-12, `[gpu]` sul commit finale | aperta: 22 su 22 con la correzione di DIF-M35-02 (E17), da rifare su `main` |
 | NT-27, ultima nota del seed 102 | **chiusa**, ascolto del titolare, 2026-12-25: l'ultima nota suona naturale. Il finale invece gli sembra leggermente tagliato e non si avverte come finale: SEM-59 |
 | NT-36, programma delle vie d'uscita | parte di M3.5 **fatta**: accetta i seed 1–3 a prova aperta, usato sui tre livelli e sulle sette partite (E13, E14). Parte di M4 aperta: confronto col validatore |
-| NT-25, dati accanto al gioco | con un accento nel percorso il gioco si chiudeva: **DIF-M35-02, MED**, corretto dopo la prova ([gate.md](m3/gate.md) §7.6), da rivedere |
-| NT-37, chiarimento su «senza uscita» | aperta: revisione finale |
+| NT-25, dati accanto al gioco | con un accento nel percorso il gioco si chiudeva: **DIF-M35-02, MED**, corretto dopo la prova ([gate.md](m3/gate.md) §7.6), rivisto da Gemini: OK |
+| NT-37, chiarimento su «senza uscita» | **chiusa**: letto nelle due revisioni finali, coerente con DESIGN §6.2.1 grazie a G-5 e scritto prima di aprire la prova |
 | SEM-48, aperture spesso uguali | guardata: per il titolare cominciano uguali, e i dati lo confermano ([prova](research/experiments/m3_5_playtest/README.md) §6). Resta in M5 |
 | Nota dubbia del seed 100 (L4) | nel pacchetto c'è il brano; nessuna domanda la nomina |
 | Chiusura del seed 102 anche col dash pronto | vera, minuscola, caso di prova per M4: [game.md](m3/game.md) §3.5, SEM-02. Nei tre livelli della prova non se ne è trovata nessuna |
@@ -121,7 +121,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 2. Seconda sessione di Gemini sul finale: sostituita dall'ascolto del titolare, che conferma il taglio.
 3. ~~Vie d'uscita sui livelli 1, 2 e 3~~: eseguite, E13.
 4. CI completa a mano. Debug, `device`, `perf` e avvio con finestra: eseguiti su `m3-core` (E16–E18), da rifare su `main`.
-5. Revisione finale: Gemini **OK**, zero difetti, su `d0ef800`; dopo quel commit è cambiato il codice (DIF-M35-02), quindi serve il suo secondo giro. Quella di Claude non è iniziata. Poi tutte le verifiche finali su `main`.
+5. ~~Le due revisioni finali~~: OK su `dec177f`. Restano tutte le verifiche finali su `main`.
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
 8. ~~Revisione del segno e della riga di log~~: **OK**, 2026-12-25 ([gate.md](m3/gate.md) §7.5).

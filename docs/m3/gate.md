@@ -1,7 +1,7 @@
 # Gate di M3 (M3.5): appunti
 
 - **Branch:** `m3/gate`, base `f8a7ceb`. **Autore:** Claude. **Piano:** [M3_5_Gate_Plan.md](../M3_5_Gate_Plan.md). **Criteri ed esiti:** [M3_5_Dossier.md](../M3_5_Dossier.md).
-- **Stato, 2026-12-25:** passi 1–4 fatti. La prova D-M3-10 passa: §6. Revisione finale: Gemini OK su `d0ef800`; poi corretto DIF-M35-02 (§7.6), da rivedere. DIF-M35-01 e il nuovo finale (P-13) sono rivisti e su `main` con la PR 10. I §1–4 sono stati fatti su `f8a7ceb`: §1 resta valido, §4 tranne la riga «Finale».
+- **Stato, 2026-12-25:** passi 1–4 fatti. La prova D-M3-10 passa: §6. Revisione finale: **due OK su `dec177f`**, di Gemini e di Claude, con DIF-M35-02 corretto (§7.6): [esiti](../M3_5_Closure_Review_Prompt.md). Restano le verifiche finali su `main`. DIF-M35-01 e il nuovo finale (P-13) sono rivisti e su `main` con la PR 10. I §1–4 sono stati fatti su `f8a7ceb`: §1 resta valido, §4 tranne la riga «Finale».
 
 ## 1. Vie d'uscita (NT-36)
 
@@ -266,7 +266,8 @@ Trovato da Claude il 2026-12-25 preparando una copia portable del gioco, mentre 
 - **Causa:** raylib dà la cartella dell'eseguibile nella codifica di sistema di Windows; `data_path.cpp` la leggeva come UTF-8.
 - **Correzione:** `apps/cymatica_game/cymatica_game.manifest` dichiara UTF-8 come codifica del programma. Vale per la cartella, per gli argomenti da riga di comando e per i messaggi che stampano un percorso.
 - **Test:** `game_folder_names` copia il gioco in tre cartelle (senza accenti, `Niccolò è qui`, `日本 – Ελλάδα`), rilegge una partita con un nome uguale e prova anche un pattern rovinato. Prima della correzione falliva nelle ultime due. Gira anche nella CI: non apre finestra né audio.
-- **Limite:** serve Windows 10 versione 1903 o successiva. Prima di quella resta il comportamento vecchio. Non provato su un altro PC.
+- **Limite:** serve Windows 10 versione 1903 o successiva. Prima di quella resta il comportamento vecchio. raylib tiene al massimo 260 caratteri per la cartella del programma: oltre, i dati possono non trovarsi. Non provato su un altro PC.
+- **Revisione di Gemini, giro 2:** OK, zero difetti su `dec177f`.
 
 ## 8. Verifiche video a Gemini (S-M3-12)
 

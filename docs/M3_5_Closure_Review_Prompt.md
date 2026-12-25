@@ -110,3 +110,32 @@ Verifica:
 5. Le quattro osservazioni sono state chiuse bene?
 
 Comandi: quelli del giro 1, tranne `escape_routes`, il cui codice non è cambiato. Formato: commit letto, numeri, esito dei cinque punti, difetti da `DIF-M35-03`, ciò che non hai verificato, verdetto.
+
+## Esito del giro 2, Gemini
+
+**OK**, zero difetti su `dec177f`, 2026-12-25, riportato dal titolare; versione del modello e livello di ragionamento non indicati. Numeri suoi: Release e Debug da zero 539 su 539, `gpu`, `device` e `perf` 39 su 39, avvio con finestra, otto partite identiche, nessun avviso.
+
+| | Osservazione | Esito |
+|---|---|---|
+| 1 | raylib tiene al massimo 260 caratteri per la cartella del programma: oltre, i dati possono non trovarsi | vera, c'era già prima: limite noto, scritto in [gate.md](m3/gate.md) §7.6 |
+| 2 | il manifest vale solo per il gioco, non per i test né per `escape_routes` | voluto: non si distribuiscono |
+
+La prova che non ha potuto fare, il test nuovo sul gioco di `d0ef800`, l'aveva fatta l'autore prima di correggere: falliva nelle due cartelle con accenti e altri alfabeti, passava in quella senza.
+
+## Revisione di Claude, sessione separata
+
+**OK**, zero difetti su `dec177f`, 2026-12-25, riportato dal titolare. Claude Opus 5.6; livello di ragionamento non indicato con certezza. Ha letto il codice scritto da Gemini, le norme e la prova. **Non ha rifatto i test completi**, per scelta del titolare: li aveva appena eseguiti Gemini sullo stesso commit. Ha rifatto il livello 3 e la partita senza dash di quel livello, con uscite identiche a quelle salvate.
+
+Le sette osservazioni, ricontrollate dall'autore:
+
+| | Osservazione | Verifica | Esito |
+|---|---|---|---|
+| 1 | se la melodia d'autore viene rifiutata nessuno se ne accorge: `level_form_m3.cpp:358` e `level_coordinator.cpp:183` non guardano `melodyTableRejected` | vero. Oggi non succede: 0 su 15 360 frasi, misura del revisore, non rifatta | SEM-62, prima di toccare il pianificatore |
+| 2 | due controlli non possono fallire: `test_player_commands.cpp:218-221` e `test_m3_music_bridge.cpp:392` | vero il primo. Il secondo fallirebbe solo se i sorteggi avessero una memoria, che oggi non hanno | SEM-62 |
+| 3 | la sonda musicale rifiuta i seed 1–3 ma non 4–6 | vero. La chiamano solo i test, mai con 4–6 | SEM-62 |
+| 4 | frasi superate in `game.md` | vero | corretta, con la data |
+| 5 | `player.md` cita la capacità 4096, oggi 16 384 | vero | corretta |
+| 6 | AGENTS §1 dice ancora «M3.0» | vero | si aggiorna su `main`, alla chiusura di M3 |
+| 7 | DESIGN §6.2.1 non dice che «nessun pattern richiede il dash» vale per il percorso intero, non da ogni punto | vero | all'ingresso di M4, insieme a S-M3-14, che riguarda la stessa frase |
+
+**I due OK valgono per lo stesso commit, `dec177f`.** Dopo cambiano solo documenti.
