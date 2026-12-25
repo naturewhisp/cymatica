@@ -153,6 +153,10 @@ Gemini è l'**ascoltatore agente**: decide le scelte musicali che può sentire; 
 8. **Audio e video sempre a Gemini Carbon** (titolare, 2026-12-25): qualsiasi analisi di un file audio o video, cioè ciò che si sente, ciò che si vede in movimento e l'insieme dei due, la fa **Gemini Carbon a ragionamento medio**. Il modo dipende dal caso:
    - **Ascolto o visione alla cieca:** una sessione a parte, aperta dal titolare solo sulla cartella del pacchetto, secondo il punto 1.
    - **Analisi durante un altro lavoro**, per esempio una revisione nella cartella del progetto: un subagente, senza che l'agente primario debba essere Gemini Carbon. Riceve i file e le domande, senza la risposta attesa. Non è un ascolto alla cieca e non lo sostituisce.
+   - **Quale scegliere** (titolare, 2026-12-25):
+     - prima alla cieca, poi con il contesto, quando conta ciò che percepisce il giocatore: chi ha già letto il progetto non può più guardare da fuori. Il secondo giro riguarda solo i punti rimasti dubbi: perché succede, se è voluto, quanto conta;
+     - solo alla cieca quando si sceglie fra versioni;
+     - solo con il contesto per le cause di un difetto già trovato e per la verifica di una correzione. Codice e documenti si rivedono sempre con il contesto (§6.2).
    - In entrambi i casi dichiara modello, livello di ragionamento, se ha ascoltato l'audio e, per i video, quanti fotogrammi al secondo ha guardato.
    - Chi ha chiesto l'analisi ricontrolla ogni punto su fotogrammi, misure o codice prima che diventi un difetto. Durate brevi e ritardi si misurano, non si stimano a occhio.
    - Le misure fatte con programmi (livelli, confronto fra campioni, conteggio dei fotogrammi) restano a chi lavora, ma non valgono come ascolto o visione.
