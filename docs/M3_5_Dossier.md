@@ -161,4 +161,5 @@ Misura di Claude sui seed 100–199, `structural`, 31 413 minacce. «Coperto» v
 - Il 2026-12-16 due sessioni di Gemini avevano giudicato «conclusi» i finali di 100, 102 e 104, e naturale l'ultima nota (una sessione «non so» sul 102). Questa dice «concluso, ma troncato». Le domande sul finale erano simili; non ho verificato se gli estratti di allora finissero con lo stesso taglio.
 - **Ascolto del titolare, seed 102, 2026-12-25:** ultima nota naturale; finale «leggermente tagliato, nel senso che non si avverte come un finale».
 - **Causa trovata nel codice:** `LevelCoordinator::feedAudio` manda `Stop` proprio alla fine della forma, e `Stop` spegne in 2 ms tutto, code dell'eco comprese. La chiusura sulla tonica c'è già (P-12).
-- **Si può correggere:** fermare il motore un po' dopo, così ultima nota ed eco si spengono da sole. Non provato. Cambia ciò che si sente: decide il titolare prima dei tre livelli (SEM-59).
+- **Rimedio provato in una copia, non nel gioco:** fermare il motore più tardi **non basta** (coda di 0 ms), perché anche le note si spengono in 2 ms. Serve una dissolvenza più lunga delle sole ultime note, circa 1,4 o 2,7 s. Tutto ciò che viene prima degli ultimi 13 ms resta identico; nessuna saturazione.
+- **Ascolto del titolare su tre versioni del finale 102, con nomi neutri:** in attesa. Decide prima dei tre livelli (SEM-59).
