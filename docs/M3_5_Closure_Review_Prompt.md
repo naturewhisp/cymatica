@@ -9,7 +9,7 @@ Sei un revisore indipendente della **chiusura di M3**. Sola lettura: **non modif
 ### Cosa leggere
 
 - **Cartella e branch:** `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core`, `m3/gate`. **Commit:** l'ultimo del branch, quello che contiene questo prompt. Annotalo con `git rev-parse HEAD`: i due OK devono valere per lo stesso commit.
-- **Il codice è quello della prova.** `git diff 352c5bf..HEAD -- . ':!docs'` dev'essere vuoto. Se non lo è, fermati e dillo.
+- **Il codice è quello della prova, più una correzione.** `git diff --stat 352c5bf..HEAD -- . ':!docs'` deve mostrare solo i sei file di DIF-M35-02, elencati nel Giro 2. Se ne mostra altri, fermati e dillo.
 - **Da dove partire:** [dossier](M3_5_Dossier.md). Poi specifica §32, Milestone 3; DESIGN §6.2.1 e §13; [ADR-0011](adr/0011-m3-entry-decisions.md); [M3_0_Decisions_Proposal.md](M3_0_Decisions_Proposal.md) §5; [note NT](M3_Entry_Proposal.md) §3.2; [semplificazioni](deferred_decisions.md); [appunti del gate](m3/gate.md); [prova D-M3-10](research/experiments/m3_5_playtest/README.md).
 - **Non aprire** `CHIAVE_*`, `NON_APRIRE`, `artifacts/sealed`.
 
@@ -76,7 +76,37 @@ Get-ChildItem docs\research\experiments\m3_5_playtest\level_*.json | ForEach-Obj
 
 1. Commit letto, comandi eseguiti e numeri.
 2. Un esito per ognuno degli otto punti, con `file:riga` riletto. Separa ciò che hai verificato da ciò che deduci.
-3. Difetti: sigla `DIF-M35-NN` **a partire da 02**, gravità (HIGH, MED, LOW), `file:riga`, prova, correzione proposta.
+3. Difetti: sigla `DIF-M35-NN` **a partire da 03**, gravità (HIGH, MED, LOW), `file:riga`, prova, correzione proposta.
 4. Osservazioni non bloccanti, a parte.
 5. Elenco di ciò che non hai verificato.
 6. Verdetto: **OK** solo con zero difetti aperti, altrimenti **NON OK**.
+
+## Esito del giro 1, Gemini
+
+**OK**, zero difetti su `d0ef800`, 2026-12-25, riportato dal titolare; versione del modello e livello di ragionamento non indicati. Le quattro osservazioni sono state verificate e accolte:
+
+| | Osservazione | Esito |
+|---|---|---|
+| 1 | NT-36 «aperta» nella tabella e «fatta» nel dossier | corretta in entrambi: parte di M3.5 fatta, parte di M4 aperta |
+| 2 | 21 test `[gpu]` nel dossier, ora sono 22 | corretta; i numeri definitivi si scrivono su `main` |
+| 3 | un test di troppo nei conteggi di `gate.md` §7.4 | corretta: 537 e 538 |
+| 4 | commento superato in `test_arena_renderer.cpp` | corretta |
+
+## Giro 2, Gemini: DIF-M35-02
+
+Dopo il tuo OK il codice è cambiato: l'autore ha trovato un difetto che nel giro 1 non era emerso ([gate.md](m3/gate.md) §7.6). Rivedi **solo la differenza**, `git diff d0ef800..HEAD`, sull'ultimo commit del branch. Restano validi le regole e i divieti del giro 1.
+
+File cambiati fuori da `docs`:
+
+- `apps/cymatica_game/cymatica_game.manifest` (nuovo), `apps/cymatica_game/CMakeLists.txt`, `apps/cymatica_game/data_path.cpp` (solo un commento);
+- `tests/check_game_folder_names.cmake` (nuovo), `tests/CMakeLists.txt`, `tests/unit/test_arena_renderer.cpp` (solo un commento).
+
+Verifica:
+
+1. La causa è quella descritta? Guarda `GetApplicationDirectory` di raylib (`rcore.c`) e `findPatternsDirectory`.
+2. Il manifest arriva davvero dentro l'eseguibile, e non toglie quello che il linker mette da solo? Ci sono altri punti del gioco in cui un percorso passa da una codifica all'altra?
+3. Il test può fallire per il motivo giusto? Per provarlo senza modificare file: lancia `check_game_folder_names.cmake` su un eseguibile compilato da `d0ef800`, se ne hai uno; altrimenti dillo.
+4. Nient'altro è cambiato: partite, livelli e soglie. Le otto partite restano identiche.
+5. Le quattro osservazioni sono state chiuse bene?
+
+Comandi: quelli del giro 1, tranne `escape_routes`, il cui codice non è cambiato. Formato: commit letto, numeri, esito dei cinque punti, difetti da `DIF-M35-03`, ciò che non hai verificato, verdetto.

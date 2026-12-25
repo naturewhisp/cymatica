@@ -1,7 +1,7 @@
 # M3.5 — Dossier dei criteri
 
-- **Stato, 2026-12-25:** dopo il passo 4 del [piano](M3_5_Gate_Plan.md). La prova D-M3-10 passa (§6). **M3 non è chiusa:** mancano le due revisioni finali e le verifiche finali su `main`.
-- **Codice provato:** `f8a7ceb`, base di `m3/gate`, per E1–E5; `b87e40c`, con la correzione dei preavvisi, per E6–E8; `de82762`, con il nuovo finale, per E9–E11. Fra il primo e l'ultimo cambiano il disegno dei preavvisi, la dissolvenza delle ultime note e i loro test. La prova D-M3-10 e E12–E15 sono su `352c5bf`: dopo `de82762` cambiano ancora il segno sulle barre che si riaccendono (`27793cc`) e l'ultima riga del log (`af4dc3d`), con le prove in [gate.md](m3/gate.md) §7.4 e §7.5.
+- **Stato, 2026-12-25:** dopo il passo 4 del [piano](M3_5_Gate_Plan.md). La prova D-M3-10 passa (§6). Dopo la prova è stato corretto DIF-M35-02, il gioco che si chiudeva con un accento nel percorso ([gate.md](m3/gate.md) §7.6). **M3 non è chiusa:** mancano il secondo giro di Gemini, la revisione di Claude e le verifiche finali su `main`.
+- **Codice provato:** `f8a7ceb`, base di `m3/gate`, per E1–E5; `b87e40c`, con la correzione dei preavvisi, per E6–E8; `de82762`, con il nuovo finale, per E9–E11. Fra il primo e l'ultimo cambiano il disegno dei preavvisi, la dissolvenza delle ultime note e i loro test. La prova D-M3-10 e E12–E15 sono su `352c5bf`: dopo `de82762` cambiano ancora il segno sulle barre che si riaccendono (`27793cc`) e l'ultima riga del log (`af4dc3d`), con le prove in [gate.md](m3/gate.md) §7.4 e §7.5. E16–E18 sono sulla correzione di DIF-M35-02, che non tocca livelli, disegno né suono.
 - **Regola:** «Claude, M3.5» è ciò che ho eseguito io adesso. I risultati di altri, o di fasi precedenti, hanno la loro fonte e non contano come nuova verifica.
 
 ## 1. Comandi eseguiti in M3.5
@@ -23,6 +23,9 @@
 | E13 | `352c5bf`, `escape_routes --reaction --verify` sui seed 1, 2, 3 | uscita 0 su tutti e tre: attraversabili a piedi, mai chiusi col dash pronto | [prova](research/experiments/m3_5_playtest/README.md), `analisi/uscite/` |
 | E14 | `352c5bf`, `escape_routes --reaction` sulle sette partite | uscita 0 su tutte | stessa cartella |
 | E15 | `352c5bf`, conteggi per ondata, griglia fine, cassa | [prova](research/experiments/m3_5_playtest/README.md) §4–§7 | stessa cartella |
+| E16 | correzione di DIF-M35-02, Release e Debug incrementali con avvisi come errori, headless; `--check-replay` sulle otto partite della prova | **539 su 539** in entrambe, nessun avviso; otto su otto identiche | `artifacts/gate_pack/accent_*.log`, non versionato |
+| E17 | stesso codice, Release, `gpu`, `device` e `perf`, uno alla volta | **39 su 39** (22 `gpu`, 2 `device`, 9 `perf`, uno in comune, più 7 `device_probe`) | stessa cartella |
+| E18 | stesso codice, avvio con finestra, `-SmokeSeconds 4`; partita di 2 s giocata, salvata e riletta da una cartella con accenti e caratteri giapponesi | 4,01 s, 60 fps, 0 sospensioni, 0 note perse; partita identica | stessa cartella; seconda uscita non salvata |
 
 ## 2. Criteri di accettazione
 
@@ -101,9 +104,10 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 
 | | Stato dopo il passo 4 |
 |---|---|
-| NT-12, `[gpu]` sul commit finale | aperta: 21 su 21 su `de82762`, da rifare alla fine |
+| NT-12, `[gpu]` sul commit finale | aperta: 22 su 22 con la correzione di DIF-M35-02 (E17), da rifare su `main` |
 | NT-27, ultima nota del seed 102 | **chiusa**, ascolto del titolare, 2026-12-25: l'ultima nota suona naturale. Il finale invece gli sembra leggermente tagliato e non si avverte come finale: SEM-59 |
-| NT-36, programma delle vie d'uscita | **fatta**: accetta i seed 1–3 a prova aperta, usato sui tre livelli e sulle sette partite (E13, E14) |
+| NT-36, programma delle vie d'uscita | parte di M3.5 **fatta**: accetta i seed 1–3 a prova aperta, usato sui tre livelli e sulle sette partite (E13, E14). Parte di M4 aperta: confronto col validatore |
+| NT-25, dati accanto al gioco | con un accento nel percorso il gioco si chiudeva: **DIF-M35-02, MED**, corretto dopo la prova ([gate.md](m3/gate.md) §7.6), da rivedere |
 | NT-37, chiarimento su «senza uscita» | aperta: revisione finale |
 | SEM-48, aperture spesso uguali | guardata: per il titolare cominciano uguali, e i dati lo confermano ([prova](research/experiments/m3_5_playtest/README.md) §6). Resta in M5 |
 | Nota dubbia del seed 100 (L4) | nel pacchetto c'è il brano; nessuna domanda la nomina |
@@ -116,8 +120,8 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 1. ~~Prova del titolare~~: eseguita, passa (§6).
 2. Seconda sessione di Gemini sul finale: sostituita dall'ascolto del titolare, che conferma il taglio.
 3. ~~Vie d'uscita sui livelli 1, 2 e 3~~: eseguite, E13.
-4. Debug, `device`, `perf` e avvio con finestra; CI completa a mano.
-5. Le due revisioni finali, e tutte le verifiche finali su `main`.
+4. CI completa a mano. Debug, `device`, `perf` e avvio con finestra: eseguiti su `m3-core` (E16–E18), da rifare su `main`.
+5. Revisione finale: Gemini **OK**, zero difetti, su `d0ef800`; dopo quel commit è cambiato il codice (DIF-M35-02), quindi serve il suo secondo giro. Quella di Claude non è iniziata. Poi tutte le verifiche finali su `main`.
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
 8. ~~Revisione del segno e della riga di log~~: **OK**, 2026-12-25 ([gate.md](m3/gate.md) §7.5).

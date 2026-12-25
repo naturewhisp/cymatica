@@ -15,7 +15,7 @@ std::optional<std::filesystem::path> findPatternsDirectory(const std::filesystem
 }
 
 std::optional<std::filesystem::path> findPatternsDirectory() {
-    // raylib gives the path of the executable in UTF-8.
+    // raylib gives the path of the executable in the code page of the process: UTF-8, by cymatica_game.manifest.
     const char* folder = GetApplicationDirectory();
     return findPatternsDirectory(std::filesystem::path(reinterpret_cast<const char8_t*>(folder)));
 }

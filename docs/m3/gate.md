@@ -1,7 +1,7 @@
 # Gate di M3 (M3.5): appunti
 
 - **Branch:** `m3/gate`, base `f8a7ceb`. **Autore:** Claude. **Piano:** [M3_5_Gate_Plan.md](../M3_5_Gate_Plan.md). **Criteri ed esiti:** [M3_5_Dossier.md](../M3_5_Dossier.md).
-- **Stato, 2026-12-25:** passi 1–4 fatti. La prova D-M3-10 passa: §6. DIF-M35-01 e il nuovo finale (P-13) sono rivisti e su `main` con la PR 10. I §1–4 sono stati fatti su `f8a7ceb`: §1 resta valido, §4 tranne la riga «Finale».
+- **Stato, 2026-12-25:** passi 1–4 fatti. La prova D-M3-10 passa: §6. Revisione finale: Gemini OK su `d0ef800`; poi corretto DIF-M35-02 (§7.6), da rivedere. DIF-M35-01 e il nuovo finale (P-13) sono rivisti e su `main` con la PR 10. I §1–4 sono stati fatti su `f8a7ceb`: §1 resta valido, §4 tranne la riga «Finale».
 
 ## 1. Vie d'uscita (NT-36)
 
@@ -228,8 +228,9 @@ Scelta dal titolare il 2026-12-25. Copia di prova: **il gioco non cambia**. Stes
 Codice in `27793cc`. Il riempimento del preavviso si vede anche sopra la minaccia accesa, se è la stessa forma nello stesso posto, e si ferma a metà.
 
 - **Uguale alla prova scelta:** 4171 immagini su 4171 identiche sulla partita del titolare; 50 cambiano rispetto a prima, quasi tutte ai tre momenti noti e una sola a 10,9 s.
-- **Test:** i due nuovi controlli fallivano prima della modifica. Release: 538 su 538, più 22 su 22 `[gpu]`. Dieci partite rilette identiche.
-- **Dopo la correzione della riga di log**, `af4dc3d`: 539 su 539, `[gpu]` 22 su 22, lampi uguali, dieci partite identiche.
+- **Test:** i due nuovi controlli fallivano prima della modifica. Release: 537 su 537, più 22 su 22 `[gpu]`. Dieci partite rilette identiche.
+- **Dopo la correzione della riga di log**, `af4dc3d`: 538 su 538, `[gpu]` 22 su 22, lampi uguali, dieci partite identiche.
+- **Conteggi corretti il 2026-12-25:** qui avevo scritto 538 e 539, contando un test di troppo. Trovato da Gemini nella revisione finale.
 - **Lampi (NT-11):** caso peggiore 0,31 % (seed 100), 0,19 % (107), 0,16 % (123), 0,17 % (146); limite 2,08 %.
 - **Non eseguiti:** Debug, finestra vera, giudizio in movimento.
 - **Restano:** forme che coincidono solo in parte hanno il solo contorno; oltre metà preavviso il segno non dice quanto manca (SEM-58).
@@ -256,6 +257,16 @@ Codice in `27793cc`. Il riempimento del preavviso si vede anche sopra la minacci
 | Finale: la musica chiude, l'immagine no | qui manca «FINE»; nel gioco c'è, l'arena resta vuota | già SEM-51 |
 
 **Esito del passo 2 bis: chiuso**, nessun difetto nuovo. Cade la riserva di §7.2 su colpo e Seme. **Quanto fidarsi:** ottimo sugli istanti; ma ha «sentito» un suono che non c'è e «visto» preavvisi inesistenti, con sicurezza alta. Ogni punto va ricontrollato (AGENTS §5.4, punto 8).
+
+### 7.6 DIF-M35-02: il gioco si chiudeva con un accento nel percorso
+
+Trovato da Claude il 2026-12-25 preparando una copia portable del gioco, mentre Gemini faceva la revisione finale su `d0ef800`. **Gravità: MED.** Corretto con il via del titolare.
+
+- **Difetto:** in una cartella come `C:\Users\Niccolò\Desktop` il gioco si chiudeva subito (`0xC0000409`), contro NT-25. Non tocca livelli, partite registrate né la prova D-M3-10.
+- **Causa:** raylib dà la cartella dell'eseguibile nella codifica di sistema di Windows; `data_path.cpp` la leggeva come UTF-8.
+- **Correzione:** `apps/cymatica_game/cymatica_game.manifest` dichiara UTF-8 come codifica del programma. Vale per la cartella, per gli argomenti da riga di comando e per i messaggi che stampano un percorso.
+- **Test:** `game_folder_names` copia il gioco in tre cartelle (senza accenti, `Niccolò è qui`, `日本 – Ελλάδα`), rilegge una partita con un nome uguale e prova anche un pattern rovinato. Prima della correzione falliva nelle ultime due. Gira anche nella CI: non apre finestra né audio.
+- **Limite:** serve Windows 10 versione 1903 o successiva. Prima di quella resta il comportamento vecchio. Non provato su un altro PC.
 
 ## 8. Verifiche video a Gemini (S-M3-12)
 
