@@ -109,7 +109,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
 8. Revisione del nuovo finale ([prompt](M3_5_SEM-59_Review_Prompt.md)).
-9. Lettura dei preavvisi a gioco in movimento: prova del titolare, poi video esaminato da Gemini ([gate.md](m3/gate.md) §7).
+9. Lettura dei preavvisi a gioco in movimento: video esaminati da Gemini ([gate.md](m3/gate.md) §7), poi prova del titolare.
 
 ## 9. Passo 2: controllo di Gemini
 

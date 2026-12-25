@@ -124,12 +124,12 @@ La riga sulle ondate dice che gli attacchi del suono cadono dove li mette il man
 
 ## 7. Video del jukebox e di una partita (S-M3-11)
 
-Idea del titolare, approvata il 2026-12-25: passo 4 bis del [piano](../M3_5_Gate_Plan.md). È un controllo in più: non è un criterio di M3 e non sostituisce la prova D-M3-10. Se trova un difetto vero, si tratta come gli altri.
+Idea del titolare, approvata il 2026-12-25: passo 2 bis del [piano](../M3_5_Gate_Plan.md). È un controllo in più: non è un criterio di M3 e non sostituisce la prova D-M3-10. Se trova un difetto vero, si tratta come gli altri.
 
 **Cosa aggiunge:** il movimento, la finestra vera, il suono mentre il gioco gira e il finale fino a «FINE». Le catture non li danno.
 **Cosa non dà:** ritardi misurati, perché anche OBS può aggiungerne; e non si sa quanti fotogrammi al secondo Gemini guardi davvero.
 
-**Quando:** dopo la prova e prima della revisione finale, sullo stesso codice. Se poi il codice cambia ciò che si vede o si sente, il video si rifà. Non coi livelli 1, 2 e 3.
+**Quando:** prima della prova (titolare, 2026-12-25), così un difetto si corregge a livelli ancora chiusi. Se poi il codice cambia ciò che si vede o si sente, il video si rifà. Non coi livelli 1, 2 e 3.
 
 **Cosa registrare** (titolare, 2026-12-25), con il profilo e la scena «CYMATICA» di OBS, che prendono solo finestra e suono del gioco:
 
@@ -178,3 +178,11 @@ Prima di tutto di' quanti fotogrammi al secondo hai davvero esaminato e se hai a
 5. Il finale: suono e immagine danno insieme il senso di una conclusione?
 Per ogni voce: video, esito, istante, sicurezza alta, media o bassa. Alla fine elenca ciò che non hai potuto verificare.
 ```
+
+## 8. Verifiche video a Gemini (proposta, S-M3-12)
+
+Oggi AGENTS §5.4 dice: «musica a Gemini, grafica a Claude, il resto intercambiabile; ciascuno rivede l'altro». Dei video non parla.
+
+**Testo proposto, da aggiungere lì. In attesa del titolare:**
+
+> **Video:** ciò che si vede in movimento e l'insieme di suono e immagine li esamina Gemini, in una sessione nuova con i soli video e le domande. Dichiara quanti fotogrammi al secondo ha guardato e se ha ascoltato l'audio. Claude ricontrolla ogni punto sui fotogrammi e sulle misure prima che diventi un difetto. Durate brevi e ritardi si misurano, non si stimano dal video. Il giudizio di chi gioca resta al titolare.
