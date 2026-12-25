@@ -184,14 +184,15 @@ Due partite sul seed 100 riprese con OBS, §7. Carbon non sapeva quale fosse sim
 | Fotogrammi doppi, fino a 113 in un video | **Non vengono dal gioco**: rifatta la ripresa annotando ogni immagine, il gioco ne ha disegnate 4080 tutte diverse, a passo regolare; nel video ci sono ripetizioni, in punti che cambiano da una ripresa all'altra | nessuna: limite della ripresa |
 | Arena vuota nel finale e in due pause; barre ferme | Scelte note | SEM-51, SEM-37, SEM-50 |
 
-**Si può sempre uscire?** Programma usa e getta, fuori dal repository: griglia di 2 u, tutte le minacce del livello, collisioni del gioco, ricerca all'indietro dalla fine. Le velocità in diagonale sono arrotondate per difetto, quindi «chiuso» può arrivare un po' presto.
+**Si può sempre uscire?** Rifatto il 2026-12-25 in M3.5 con [`tools/escape_routes`](../../tools/escape_routes/README.md): griglia di 2 u, tutte le minacce, collisioni del gioco, ricerca all'indietro dalla fine del livello. Il programma di prima si fermava a 70 s e faceva scivolare il dash lungo il bordo, dove il gioco lo ferma. I numeri del seed 100 non cambiano. Le velocità in diagonale sono arrotondate per difetto, quindi «chiuso» può arrivare un po' presto.
 
-- **Senza dash:** nei seed 100–109 esiste ogni volta un percorso intero con zero colpi, ricontrollato mossa per mossa. Il dash non è mai obbligatorio, se ci si muove in tempo.
+- **Senza dash:** nei seed 100–109 esiste ogni volta un percorso intero con zero colpi, fino in fondo, ricontrollato mossa per mossa. Il dash non è mai obbligatorio, se ci si muove in tempo.
 - **La chiusura del seed 100:** quattro anelli da un centro spostato, uno ogni 0,8 s, che si allargano veloci quanto il Seme (2 u per tick), col varco che gira di un quarto. A 34,8 s chi va a piedi è già perso nel 91 % dei posti liberi. Il titolare era chiuso, a piedi, da 33,7 a 38,0 s: da prima che comparisse il primo preavviso (34,02 s).
-- **Col dash pronto:** nel seed 100 nessun posto libero è mai perso, in nessun istante. Col dash appena usato lo è al massimo il 14 %. Nella partita del titolare è successo per l'1,7 % del tempo: è il caso che S-M3-06 chiede di escludere.
-- **Per M4:** seed 100, tick 4040–4580, è un caso di prova già pronto.
+- **Col dash pronto:** nel seed 100 nessun posto libero è mai perso, in nessun istante. Col dash appena usato lo è al massimo il 14 %. Nella partita del titolare è successo per l'1,7 % del tempo: è il caso che S-M3-06 chiede di escludere. Lo stesso vale per nove seed su dieci; col dash appena usato il caso peggiore è il 19 % (seed 104).
+- **L'eccezione, seed 102:** a 13,5 s, tick 1618–1621, una zona di circa 8×6 u contro il bordo in alto, a sinistra del centro (x −252..−243, y −380..−374), è chiusa **anche col dash pronto**. È vera: ricontrollata col movimento del gioco e con una ricerca a 0,5 u. Viene dalla coda di `crossfire.grid` sommata a `ring.pulse`. Chi lascia la zona entro il tick 1617 si salva. È lo 0,007 % dei posti liberi per un solo istante; il titolare ha deciso di andare avanti e di lasciarla a M4.
+- **Per M4:** due casi di prova già pronti, seed 100 ai tick 4040–4580 e seed 102 ai tick 1600–1680.
 
-**Limiti:** il dash è stato provato solo sul seed 100; esistere non vuol dire essere trovabile da una persona. I seed 1–3 non sono stati toccati.
+**Limiti:** «mai chiuso» vale per i punti della griglia, una chiusura più piccola di 2 u può sfuggire; esistere non vuol dire essere trovabile da una persona ([tempi di reazione](../research/M3_5_Reaction_Time.md)). I seed 1–3 non sono stati toccati.
 
 ## 4. Sincronia fra immagini e musica
 

@@ -14,7 +14,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | ID | Oggi, in M3 | Da riaprire | Origine | Esito |
 |---|---|---|---|---|
 | SEM-01 | I muri non si attraversano mai col dash | Muri attraversabili («cambiare fase», DESIGN §6.2)? Con quale segno? | D-M3-05 | aperta |
-| SEM-02 | Il dash non è mai obbligatorio | Da quale difficoltà lo diventa? (open question 7). Indicazione del titolare (S-M3-06): una chiusura che si supera solo col dash non è vietata, può entrare alle difficoltà più alte; il validatore deve garantire che si possa sempre superare e che la successiva non arrivi prima che il dash sia di nuovo pronto | D-M3-05 | aperta |
+| SEM-02 | Il dash non è mai obbligatorio | Da quale difficoltà lo diventa? (open question 7). Indicazione del titolare (S-M3-06): una chiusura che si supera solo col dash non è vietata, può entrare alle difficoltà più alte; il validatore deve garantire che si possa sempre superare e che la successiva non arrivi prima che il dash sia di nuovo pronto. Caso già trovato: seed 102, tick 1618–1621, chiuso anche col dash pronto ([game.md](m3/game.md) §3.5) | D-M3-05 | aperta |
 | SEM-03 | Il dash da fermo va nell'ultima direzione | Serve un segno della direzione sul Seme? | D-M3-05 | aperta |
 | SEM-04 | La pressione durante la ricarica si perde | Una memoria breve? Di quanti millisecondi? | D-M3-05 | aperta |
 | SEM-05 | Solo pressione breve, distanza fissa | Anteprima e distanza variabile, anche col mouse: in M4 o in M5? | D-M3-05 | aperta |
@@ -37,6 +37,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-44 | In `NodalCorridor` il centro della piastra è sempre libero | Un giocatore fermo lì non rischia mai con questa famiglia: va bene? | M3.2c | aperta |
 | SEM-45 | Molte barre di `NodalCorridor` stanno lungo il bordo | Quanto contano davvero per chi gioca | M3.2c | aperta |
 | SEM-55 | Una partita registrata non dice la versione del pianificatore musicale. Se cambia, la rilettura può fallire senza dirne il motivo, oppure riuscire con una musica diversa se minacce e giocatore restano uguali. La rilettura ignora anche i campi sconosciuti e non controlla `difficulty_policy`, che oggi è solo un'etichetta | Scriverla nella partita e controllarla prima di rileggere, prima di toccare il pianificatore; decidere se rifiutare i campi sconosciuti e controllare la difficoltà | M3.4, revisione giri 1 e 2 | aperta |
+| SEM-57 | La difficoltà è una sola. Il generatore non controlla quanto tempo resta per reagire: col dash pronto restano sempre almeno 0,54 s, a piedi spesso meno di 0,5 s o niente (seed 100–109) | Una scala larga di difficoltà, con i preset come punti e la possibilità di salire un po' alla volta. Il validatore controlla il tempo di reazione R del livello scelto. Proposta: 11 livelli, R da 2,0 a 0,35 s ([nota](research/M3_5_Reaction_Time.md)). Valori e preset si provano in M5, la velocità di salita in M6. Da vedere con SEM-02 e SEM-12 | M3.5, S-M3-08 | aperta |
 
 ## M5 — quando il gioco prende la sua sensazione
 
