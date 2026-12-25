@@ -122,14 +122,14 @@ La riga sulle ondate dice che gli attacchi del suono cadono dove li mette il man
 3. Tabella dei margini di ogni colpo con `--reaction`, solo informativa. Il «primo cambio di comando» non misura la reazione: non si usa.
 4. Esiti nel dossier, poi `docs/M3_5_Closure_Review_Prompt.md`.
 
-## 7. Video di una partita (proposta, S-M3-11)
+## 7. Video di una partita (S-M3-11)
 
-Idea del titolare. **Non approvata come criterio:** è un controllo in più e non sostituisce la prova D-M3-10.
+Idea del titolare, approvata il 2026-12-25: passo 4 bis del [piano](../M3_5_Gate_Plan.md). È un controllo in più: non è un criterio di M3 e non sostituisce la prova D-M3-10. Se trova un difetto vero, si tratta come gli altri.
 
 **Cosa aggiunge:** il movimento, la finestra vera, il suono del device e il finale fino a «FINE». Le catture non li danno.
 **Cosa non dà:** ritardi misurati, perché anche OBS può aggiungerne; e non si sa quanti fotogrammi al secondo Gemini guardi davvero.
 
-**Quando:** con il codice della revisione finale, quindi dopo la prova. Non coi livelli 1, 2 e 3.
+**Quando:** dopo la prova e prima della revisione finale, sullo stesso codice. Se poi il codice cambia ciò che si vede o si sente, il video si rifà. Non coi livelli 1, 2 e 3.
 
 **Cosa registrare:** la partita del titolare sul seed 100, intera e con 13 colpi, rigiocata dal gioco. Nessuno tocca i comandi. OBS: solo la finestra del gioco, 1280×720, 60 fotogrammi al secondo, audio del computer, microfono spento.
 

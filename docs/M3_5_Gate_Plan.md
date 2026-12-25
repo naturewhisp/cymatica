@@ -12,6 +12,7 @@
 | 2 | **Controllo di suono e immagini** sul pacchetto | Gemini, sessione nuova; Claude sullo stesso materiale | ogni voce ha un esito |
 | 3 | **Prova del titolare** sul checkout principale: finale del seed 102 (NT-27), poi i livelli 1, 2 e 3 | titolare | la [scheda](m3/playtest_d_m3_10.md) è compilata |
 | 4 | **Risultati nel dossier**, calcolo delle vie d'uscita sui tre livelli, correzioni se servono | Claude, stessa chat del passo 1 | nessun criterio senza esito |
+| 4 bis | **Video di una partita** rigiocata dal gioco, sul codice da rivedere (aggiunto dal titolare il 2026-12-25, S-M3-11): istruzioni e domande in [gate.md](m3/gate.md) §7 | titolare registra con OBS; Gemini, sessione nuova, guarda; Claude ricontrolla | ogni punto di Gemini ha un esito. Non sostituisce la prova e non cambia le soglie |
 | 5 | **Revisione finale** (AGENTS §5.1.1) sul branch fermo, a giri | Gemini su tutto; Claude, chat nuova, sulle parti scritte da Gemini | due OK con zero difetti aperti sullo stesso commit |
 | 6 | **Integrazione e verifiche finali** su `main` (§4), poi chiusura | torre di controllo; decide il titolare | «chiudi M3» del titolare |
 
