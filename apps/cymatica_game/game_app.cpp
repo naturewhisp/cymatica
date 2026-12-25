@@ -114,7 +114,7 @@ int play(const Options& options, const generation::PatternCatalog& catalog, cons
 
     // A level closed before its end was not played whole: there is nothing to compare.
     std::string problem = run->level().problem();
-    if (problem.empty() && run->level().stopped()) problem = session::checkPlayedLevel(run->level(), rehearsal);
+    if (problem.empty() && run->level().over()) problem = session::checkPlayedLevel(run->level(), rehearsal);
     printReport("cymatica_game", *run, report, problem);
     replay::PlayRecord record = run->record();
     std::printf("[cymatica_game] hits=%zu dashes=%zu pauses=%u reproducible=%s\n", record.hits.size(), record.dashTicks.size(), run->pauses(),
@@ -143,7 +143,7 @@ int play(const Options& options, const generation::PatternCatalog& catalog, cons
         const std::string why = !report.windowOk || !report.audioOk
                                     ? std::string("finestra o audio non aperti")
                                     : session::whyRepeat({.levelProblem = problem,
-                                                          .finished = run->level().stopped() && record.finished,
+                                                          .finished = run->level().over() && record.finished,
                                                           .suspensions = report.suspensions,
                                                           .planDisturbed = !record.run.runtimeInterventions.empty(),
                                                           .droppedNotes = report.droppedNotes,

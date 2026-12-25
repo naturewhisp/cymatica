@@ -20,6 +20,8 @@ enum class VoiceLane : std::uint8_t {
     Bass    = 1
 };
 inline constexpr std::uint32_t kEventFlagBassLane = 1U;
+// On the NoteOff of the last notes of a piece (ADR-0011 P-13): they fade away instead of taking the usual release.
+inline constexpr std::uint32_t kEventFlagFinalRelease = 2U;
 [[nodiscard]] constexpr std::uint32_t eventFlagsOf(VoiceLane lane) noexcept {
     return lane == VoiceLane::Bass ? kEventFlagBassLane : 0U;
 }

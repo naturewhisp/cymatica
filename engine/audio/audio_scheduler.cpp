@@ -131,6 +131,7 @@ std::size_t AudioScheduler::dispatchDueEvents(std::uint64_t currentRenderCursor,
     auto it = stagedEvents_.begin();
     while (it != stagedEvents_.end()) {
         if (it->sampleFrame <= horizonFrame) {
+            if (it->type == AudioEventType::NoteOff && it->sampleFrame >= finalReleaseFrom_) it->flags |= kEventFlagFinalRelease;
             if (audioEngine.scheduleAudioEvent(*it)) {
                 ++dispatched;
                 ++totalDispatched_;

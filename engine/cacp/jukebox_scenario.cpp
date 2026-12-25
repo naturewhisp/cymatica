@@ -299,7 +299,7 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
     r.rehearsalMilliseconds = rehearsal.milliseconds;
     r.validity = rehearsal.validity;
     if (!rehearsal.valid()) return fail(rehearsal.problem), r;
-    const std::uint64_t lastTick = core::frameToTick(rehearsal.level->endFrame() + kPostStopFrames) - 1;
+    const std::uint64_t lastTick = core::frameToTick(rehearsal.level->stopFrame() + kPostStopFrames) - 1;
     r.slots.assign(rehearsal.level->slots().begin(), rehearsal.level->slots().end());
 
     std::uint64_t centreTick = core::frameToTick(rehearsal.level->music().sections.boundaryB);
@@ -376,7 +376,7 @@ JukeboxResult runJukeboxV1(const JukeboxOptions& options, const JukeboxCapture& 
         tempoOk = tempo[i].sampleFrame == tempoFrames[i] && tempo[i].transportEpoch == run.music().contexts[i == 0 ? 0 : i == 1 ? 3 : 7].transportEpoch;
     }
     if (!tempoOk) fail("tempo changes not applied on the boundaries of the sections");
-    if (!run.stopped() || run.stopAck().sampleFrame != at.endOfFormFrame) fail("stop not applied at the end of the piece");
+    if (!run.stopped() || run.stopAck().sampleFrame != run.stopFrame()) fail("stop not applied after the last notes");
 
     r.capturedFrames = sound->pcm.size() / 2;
     r.droppedEvents = sound->engine.droppedScheduledEvents();

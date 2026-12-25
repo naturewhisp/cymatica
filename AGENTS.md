@@ -119,7 +119,7 @@ Per ogni deliverable o modifica che influisca su audio, grafica, controlli o com
 
 1. **Esecuzione scenari diagnostici:** eseguire il runner locale (`cymatica_game --cacp-run <scenario>`) o il collaudo dal vivo (`scripts/build.ps1 -Run -SmokeSeconds <N>`).
 2. **Convalida quantitativa:** verificare la coerenza del manifest JSON generato (`artifacts/cacp/*_manifest.json`), inclusi tick, epoch, tolleranze di pitch/energia, e assenza di frame persi o sospensioni.
-3. **Ispezione percettiva multimodale diretta:** acquisire ed esaminare direttamente i file binari audio (`.wav` via `AudioProbe`) e i frame grafici (`.png` via `VisualProbe` da M3) tramite gli strumenti multimodali a disposizione (`view_file`), formulando un giudizio qualitativo esplicito (purezza del timbro, assenza di click o distorsione, correttezza delle transizioni e del feedback visivo).
+3. **Ispezione percettiva multimodale diretta:** acquisire ed esaminare direttamente i file binari audio (`.wav` via `AudioProbe`) e i frame grafici (`.png` via `VisualProbe` da M3) tramite gli strumenti multimodali a disposizione (`view_file`), formulando un giudizio qualitativo esplicito (purezza del timbro, assenza di click o distorsione, correttezza delle transizioni e del feedback visivo). Per i file audio e video vale §5.4, punto 8.
 4. **Skill di riferimento:** seguire la procedura operativa codificata nella skill di progetto locale [`.agents/skills/cacp-testing/SKILL.md`](.agents/skills/cacp-testing/SKILL.md), aggiornandola ed estendendola progressivamente al rilascio di nuovi profili diagnostici.
 
 ### 5.2 Task handoff
@@ -150,6 +150,17 @@ Gemini è l'**ascoltatore agente**: decide le scelte musicali che può sentire; 
 5. **Ambito:** forma, frasi, melodia, altezze, armonia, ripetitività, passaggi, come decisioni intermedie e reversibili (`accepted for implementation`, mai `validated`). **Fuori ambito**, all'esperto: stanchezza, groove e interplay ritmico, registro e timbro, cambi di tempo, istanti sotto 1 s, click e transitori, ogni voce dubbia.
 6. **Gate e taratura:** a ogni checkpoint l'esperto ascolta; una sua indicazione contraria riapre la decisione. Sotto l'80 % di concordanza sulle voci chiuse (scale: stesso lato della soglia pre-registrata o, senza soglia, entro 1 punto; voci categoriche: uguali), l'ambito si riduce alle voci concordanti fino al gate successivo.
 7. **Nessuno giudica da solo il proprio lavoro;** mai inviare produzione dell'esperto, chiavi o nomi; dove si chiede evidenza umana, l'ascolto agente non la sostituisce.
+8. **Audio e video sempre a Gemini Carbon** (titolare, 2026-12-25): qualsiasi analisi di un file audio o video, cioè ciò che si sente, ciò che si vede in movimento e l'insieme dei due, la fa **Gemini Carbon a ragionamento medio**. Il modo dipende dal caso:
+   - **Ascolto o visione alla cieca:** una sessione a parte, aperta dal titolare solo sulla cartella del pacchetto, secondo il punto 1.
+   - **Analisi durante un altro lavoro**, per esempio una revisione nella cartella del progetto: un subagente, senza che l'agente primario debba essere Gemini Carbon. Riceve i file e le domande, senza la risposta attesa. Non è un ascolto alla cieca e non lo sostituisce.
+   - **Quale scegliere** (titolare, 2026-12-25):
+     - prima alla cieca, poi con il contesto, quando conta ciò che percepisce il giocatore: chi ha già letto il progetto non può più guardare da fuori. Il secondo giro riguarda solo i punti rimasti dubbi: perché succede, se è voluto, quanto conta;
+     - solo alla cieca quando si sceglie fra versioni;
+     - solo con il contesto per le cause di un difetto già trovato e per la verifica di una correzione. Codice e documenti si rivedono sempre con il contesto (§6.2).
+   - In entrambi i casi dichiara modello, livello di ragionamento, se ha ascoltato l'audio e, per i video, quanti fotogrammi al secondo ha guardato.
+   - Chi ha chiesto l'analisi ricontrolla ogni punto su fotogrammi, misure o codice prima che diventi un difetto. Durate brevi e ritardi si misurano, non si stimano a occhio.
+   - Le misure fatte con programmi (livelli, confronto fra campioni, conteggio dei fotogrammi) restano a chi lavora, ma non valgono come ascolto o visione.
+   - Il giudizio di chi gioca resta al titolare; valgono anche qui le esecuzioni del punto 4 e i limiti del punto 5.
 
 **Da M3:** musica a Gemini, grafica a Claude, il resto intercambiabile; ciascuno rivede l'altro (anche per §5.1.1).
 
