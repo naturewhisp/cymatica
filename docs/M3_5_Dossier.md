@@ -1,7 +1,7 @@
 # M3.5 — Dossier dei criteri
 
-- **Stato, 2026-12-25:** dopo i passi 1 e 2 del [piano](M3_5_Gate_Plan.md). **M3 non è chiusa:** mancano le prove segnate «non eseguito», e il controllo di Gemini ha riaperto un criterio (§9).
-- **Codice provato:** `f8a7ceb`, base di `m3/gate`. Il branch aggiunge solo documenti e un programma di misura fuori dalla build del gioco.
+- **Stato, 2026-12-25:** dopo i passi 1 e 2 del [piano](M3_5_Gate_Plan.md). **M3 non è chiusa:** mancano le prove segnate «non eseguito», e la correzione dei preavvisi coperti (§9) aspetta la revisione.
+- **Codice provato:** `f8a7ceb`, base di `m3/gate`, per E1–E5; `b87e40c`, con la correzione dei preavvisi, per E6–E8. Fra i due cambiano solo il disegno e un test.
 - **Regola:** «Claude, M3.5» è ciò che ho eseguito io adesso. I risultati di altri, o di fasi precedenti, hanno la loro fonte e non contano come nuova verifica.
 
 ## 1. Comandi eseguiti in M3.5
@@ -13,6 +13,9 @@
 | E3 | `play_v1` seed 100; `jukebox_v1` seed 100, 102, 103 | PASS, `complete` vero, `missing_ticks` vuoto, 0 eventi persi o rinviati | pacchetto, [gate.md](m3/gate.md) §2 |
 | E4 | `escape_routes` seed 100–109, prove e rifiuti | [gate.md](m3/gate.md) §1 | `artifacts/escape_routes/`, non versionato |
 | E5 | misure sui WAV, immagini guardate | [gate.md](m3/gate.md) §3 e §4 | pacchetto |
+| E6 | `b87e40c`, Release incrementale con avvisi come errori; headless e `[gpu]` | **534 su 534** e **21 su 21**, nessun avviso | `artifacts/gate_pack/fix/`, non versionato |
+| E7 | `b87e40c`, le tre catture di E3 rifatte e confrontate con quelle di prima | WAV identici; nei manifest cambia solo la versione del programma; cambiano solo pixel | stessa cartella, `c1`, `c2`, `c3` |
+| E8 | `b87e40c`, `--check-replay` sulle nove partite in `artifacts/plays/` | nove su nove identiche | uscita non salvata |
 
 ## 2. Criteri di accettazione
 
@@ -20,11 +23,11 @@
 |---|---|---|
 | Catalogo validato al caricamento | E1: `test_pattern_catalog.cpp`, 9 casi: catalogo vero, una regola rotta alla volta, tutto o niente, impronta | **passato** |
 | Pattern deterministici per chiave | E1: `test_pattern_families.cpp` (1000 seed per famiglia), `test_candidate_generator.cpp` (100 livelli, chiavi distinte), `test_level_session.cpp` (pianificato in corsa uguale a pianificato intero, 100 seed) | **passato** |
-| Nessun pericolo senza preavviso | E1: `test_m3_contracts.cpp` (non si può costruire), `test_plan_scheduler.cpp` (NT-04, NT-19). E3: 169 minacce, tutte con almeno 0,6 s di preavviso nel piano. **Ma non sempre si vede:** l'11 % resta in vista meno di 0,6 s, perché una minaccia accesa lo copre (§9) | **riaperto**: vale nel piano, non sempre sullo schermo |
+| Nessun pericolo senza preavviso | E1: `test_m3_contracts.cpp` (non si può costruire), `test_plan_scheduler.cpp` (NT-04, NT-19). E3: 169 minacce, tutte con almeno 0,6 s di preavviso nel piano. Fino a `f8a7ceb` l'11 % restava in vista meno di 0,6 s, sotto minacce accese (§9). Corretto in `b87e40c`: E6, test «DIF-M35-01», ed E7 | **passato** nei test e nelle immagini; revisione **non eseguita** |
 | Budget delle entità rispettato | E1: `test_plan_scheduler.cpp`, `test_hazard_pool.cpp`, `test_pattern_families.cpp` (D-M3-06), `test_candidate_generator.cpp` (NT-26, 256 e 64) | **passato** |
 | Livello di 60–90 s giocabile con policy fissa | Durata: 69,24–80,53 s sui seed 100–109 (E4). Percorso a piedi senza colpi: dieci su dieci (E4). Prova del titolare, soglie di D-M3-10: **non eseguita** | **aperto** |
 | AC-AO-03 | §4 | **passato** nei test, nelle immagini e nel controllo di Gemini (nove ondate su nove) |
-| Tavola delle invarianti visive anche sui segnaposto | E1: `test_visual_scene.cpp` (NT-08). E2: `test_arena_renderer.cpp` (NT-07, 08, 09, 10). E5: segni distinti; Gemini distingue i segni quando sono separati, non quando un pericolo acceso li copre (§9) | **riaperto** per il preavviso coperto |
+| Tavola delle invarianti visive anche sui segnaposto | E1: `test_visual_scene.cpp` (NT-08). E2: `test_arena_renderer.cpp` (NT-07, 08, 09, 10). E5: segni distinti; per Gemini il preavviso coperto non si vedeva: corretto in `b87e40c` (§9), E6 | **passato** nei test e nelle immagini; revisione **non eseguita** |
 | Deliverable della specifica | §3 | **presenti tutti** |
 | Quattro configurazioni di AGENTS §5.1.1 e `[gpu]` | §5 | **aperto** |
 
@@ -84,7 +87,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 
 | | Stato dopo il passo 1 |
 |---|---|
-| NT-12, `[gpu]` sul commit finale | aperta: 20 su 20 su `f8a7ceb`, da rifare alla fine |
+| NT-12, `[gpu]` sul commit finale | aperta: 21 su 21 su `b87e40c`, da rifare alla fine |
 | NT-27, ultima nota del seed 102 | aperta: per Gemini non è naturale perché è tagliata, non per l'ottava (§9). Decide l'ascolto del titolare |
 | NT-36, programma delle vie d'uscita | pronto e versionato. Manca la prova a seed aperti, passo 4 |
 | NT-37, chiarimento su «senza uscita» | aperta: revisione finale |
@@ -102,6 +105,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 5. Le due revisioni finali, e tutte le verifiche finali su `main`.
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
+8. Revisione della correzione dei preavvisi ([prompt](M3_5_DIF-M35-01_Review_Prompt.md)), e lettura a gioco in movimento.
 
 ## 9. Passo 2: controllo di Gemini
 
@@ -111,7 +115,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 
 | | Punto di Gemini | Verifica di Claude | Esito |
 |---|---|---|---|
-| 1 | Preavvisi nascosti sotto barre ancora accese, in `nodal.breath` | **Vero, e più esteso.** Sotto | **difetto proposto**: decide il titolare prima di toccare il codice |
+| 1 | Preavvisi nascosti sotto barre ancora accese, in `nodal.breath` | **Vero, e più esteso.** Sotto | **DIF-M35-01, MED**: corretto in `b87e40c`, con il via del titolare; da rivedere |
 | 2 | L'ultima nota è tagliata, senza coda, in tutti e tre i brani | **Vero.** Negli ultimi 100 ms il suono resta fra −13 e −19 dBFS di picco, fino a circa 15 ms dalla fine, poi si spegne in circa 10 ms. È voluto dal codice: note chiuse 10 ms prima della fine, poi `Stop` con rampa di 2 ms | all'ascolto del titolare (NT-27) |
 | 3 | Il Seme si perde sopra un pericolo acceso | vero, già noto | SEM-56 |
 | 4 | Il colpo appare un tick dopo quello registrato | vero, ed è la convenzione dichiarata: il colpo avviene **durante** il tick, l'immagine è scattata all'inizio ([game.md](m3/game.md) §3.1) | scartato |
@@ -137,7 +141,20 @@ Misura di Claude sui seed 100–199, `structural`, 31 413 minacce. «Coperto» v
 - **Correzione a quanto avevo scritto al passo 1:** avevo contato la durata nel piano, non ciò che si vede, e guardando i fogli non me n'ero accorto.
 - Contano anche per la domanda 1 della prova («avevi visto arrivare il pericolo?»). D-M3-01 vuole il contorno tratteggiato «sempre».
 
-**Correzione proposta:** disegnare contorno e raggi dei preavvisi **sopra** le minacce accese. Cambia solo il disegno: livelli, musica, collisioni e partite registrate restano uguali. Va fatta **prima** di aprire la prova: dopo, per G-2, bisognerebbe decidere quali livelli rigiocare. Richiede un test che la dimostri, i test `[gpu]`, nuove immagini e una revisione.
+**Correzione** (`b87e40c`, scelta dal titolare il 2026-12-25):
+
+- Contorno e raggi dei preavvisi si disegnano per ultimi, sopra le minacce accese.
+- Fra un tratto e l'altro il contorno è scuro, non più trasparente. Serve perché il bordo di una barra accesa occupa gli stessi 2 u e ha quasi lo stesso colore dei tratti: spostarli e basta non si vedrebbe. Effetto minimo su tutti i preavvisi, anche quelli non coperti.
+- Il riempimento resta sotto, altrimenti una barra accesa sembrerebbe spenta.
+
+![Prima a sinistra, dopo a destra. Sopra: seed 100, tick 2400. Sotto: seed 125, tick 4720](research/experiments/m3_5_agent_check/preavvisi_prima_dopo.png)
+
+**Prova:** il test «DIF-M35-01» falliva prima della correzione, con zero pixel di preavviso, e ora passa a 720p e 1440p. Controlla anche che la barra accesa resti chiara e che senza preavviso la misura non trovi nulla. Passa anche NT-11, i lampi.
+
+**Limiti:**
+- sopra una barra accesa si vede **che** si riaccenderà, non **quanto manca**: il riempimento è coperto (SEM-58);
+- il segno è discreto, 2 pixel a 720p. Nelle immagini ferme lo leggo, anche in bianco e nero; in gioco, con gli occhi sul Seme, lo dirà la prova;
+- il conteggio sui 100 livelli non è stato rifatto: misura quanto le sagome si sovrappongono, e questo non cambia.
 
 ### Finale tagliato
 

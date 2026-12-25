@@ -1,7 +1,7 @@
 # Gate di M3 (M3.5): appunti
 
 - **Branch:** `m3/gate`, base `f8a7ceb`. **Autore:** Claude. **Piano:** [M3_5_Gate_Plan.md](../M3_5_Gate_Plan.md). **Criteri ed esiti:** [M3_5_Dossier.md](../M3_5_Dossier.md).
-- **Stato, 2026-12-25:** passi 1 e 2 fatti; un difetto proposto aspetta il titolare ([dossier](../M3_5_Dossier.md) §9). La prova D-M3-10 è chiusa. Nessun file del gioco è cambiato.
+- **Stato, 2026-12-25:** passi 1 e 2 fatti; DIF-M35-01, i preavvisi coperti, corretto in `b87e40c` e da rivedere ([dossier](../M3_5_Dossier.md) §9). La prova D-M3-10 è chiusa. I §1–4 sono stati fatti su `f8a7ceb`; la correzione cambia solo il disegno, quindi §1 e §4 restano validi.
 
 ## 1. Vie d'uscita (NT-36)
 
@@ -77,6 +77,8 @@ cymatica_game.exe --cacp-run jukebox_v1 --jukebox-seed 103 --jukebox-from-tick 3
 | seed 103 | `be9d3595…a6de71b8` | 72,58 s | −5,12 dBFS |
 | seed 102 | `d183dcfe…93aebb4f` | 75,63 s | −5,62 dBFS |
 
+**Dopo DIF-M35-01** le immagini delle cartelle 1, 2 e 3 sono superate; WAV e dati dei manifest no. Il pacchetto resta com'era, perché è quello che Gemini ha giudicato. Le catture nuove sono in `artifacts/gate_pack/fix/c1`, `c2`, `c3`.
+
 ## 3. Cosa ho visto
 
 Guardati gli otto fogli `sheet_*` e altre 16 immagini, 12 `player` e 4 `debug`, su 1970. Il resto è controllato solo dai manifest.
@@ -88,7 +90,7 @@ Guardati gli otto fogli `sheet_*` e altre 16 immagini, 12 `player` e 4 `debug`, 
 | Osservazione | Dove | Destinazione |
 |---|---|---|
 | Sopra un pericolo acceso il cerchio del Seme sparisce, resta il punto centrale | cartella 1, tick 432 e 436 | già nota: SEM-56 |
-| Un preavviso piccolo passa in parte sotto un anello acceso | cartella 1, tick 436; cartella 3, tick 358 | già nota: SEM-25, S-M3-07 |
+| Un preavviso piccolo passa in parte sotto un anello acceso | cartella 1, tick 436; cartella 3, tick 358 | corretto con DIF-M35-01 |
 | Gli anelli che escono si disegnano anche sopra la cornice, dove il Seme non può andare | cartella 1, tick 560 e 666 | nessuna: non confonde |
 
 ## 4. Cosa ho misurato sul suono
