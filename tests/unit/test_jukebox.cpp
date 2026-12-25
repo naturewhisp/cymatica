@@ -132,6 +132,70 @@ TEST_CASE("Jukebox: pauses stop the time of the piece and lose no note", "[jukeb
     }
 }
 
+TEST_CASE("SEM-59: the last notes of a level fade away instead of being cut", "[jukebox]") {
+    const std::uint64_t seed = GENERATE(100ULL, 102ULL, 103ULL);
+    CAPTURE(seed);
+    LevelCoordinator run({.seed = seed}, catalog());
+    REQUIRE(run.problem().empty());
+    Player player;
+    run.startAudio(player.engine);
+    const std::uint64_t end = run.endFrame();
+    // Loudest sample of each tenth of a second, from one second before the end of the form to five after it.
+    std::vector<float> peaks(60, 0.0f);
+    // Counted here: after the Stop the frames of the engine stand still.
+    for (std::uint64_t first = 0; first + 480 <= end + 5 * 48'000; first += 480) {
+        player.render(run, 480);
+        run.feedAudio(player.frame(), player.engine);
+        run.stepTo(std::min(player.frame(), end) / kTickFrames);
+        for (std::size_t i = 0; i < 480; ++i) {
+            const std::uint64_t at = first + i + 48'000;
+            if (at < end || at >= end + 6 * 48'000) continue;
+            float& peak = peaks[static_cast<std::size_t>(at - end) / 4'800];
+            peak = std::max({peak, std::abs(player.block[2 * i]), std::abs(player.block[2 * i + 1])});
+        }
+    }
+    const float before = peaks[9]; // the last tenth of a second of the form
+    REQUIRE(before > 0.05f);
+    CHECK(peaks[11] > before * 0.5f);           // no cut
+    CHECK(peaks[20] > before * 0.1f);           // a second later it still rings
+    CHECK(peaks[25] < peaks[15]);               // and goes down
+    CHECK(peaks[35] < before * 0.05f);
+    CHECK(*std::max_element(peaks.begin() + 41, peaks.end()) == 0.0f); // then silence
+    CHECK(run.stopped());
+    CHECK(run.stopAck().sampleFrame == run.stopFrame());
+    CHECK(run.rejectedCommands() == 0);
+    CHECK(player.engine.droppedScheduledEvents() == 0);
+}
+
+TEST_CASE("SEM-59: the level is over at the end of its form, while the last notes still fade", "[jukebox]") {
+    LevelCoordinator run({.seed = 100}, catalog());
+    Player player;
+    run.startAudio(player.engine);
+    const auto go = [&](std::uint64_t to) {
+        while (player.frame() < to) {
+            player.render(run, 480);
+            run.feedAudio(player.frame(), player.engine);
+            run.stepTo(std::min(player.frame(), run.endFrame()) / kTickFrames);
+        }
+    };
+    // A pause asked just before the end is answered after it, and can still be taken back.
+    go(run.endFrame() - 480);
+    CHECK_FALSE(run.over());
+    REQUIRE(run.togglePause(player.engine));
+    player.render(run, 480);
+    run.feedAudio(player.frame(), player.engine);
+    REQUIRE(run.paused());
+    REQUIRE(run.togglePause(player.engine));
+    player.render(run, 480);
+    run.feedAudio(player.frame(), player.engine);
+    CHECK_FALSE(run.paused());
+    go(run.endFrame() + 48'000);
+    CHECK(run.over());
+    CHECK_FALSE(run.stopped());
+    CHECK_FALSE(run.togglePause(player.engine)); // nothing left to pause
+    CHECK(session::checkPlayedLevel(run, session::rehearseLevel({.seed = 100}, catalog())).empty());
+}
+
 TEST_CASE("Jukebox: the drawn frame follows the audio, smoothly, without going back or ahead", "[jukebox]") {
     session::PresentationFollower follower;
     audio::AudioTelemetryFrame t;

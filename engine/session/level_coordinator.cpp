@@ -115,6 +115,7 @@ bool LevelCoordinator::layOutForm() {
                        .boundaryAPrime = clock_.frameAtBar(music_.form.sections[2].startBar),
                        .endOfFormFrame = clock_.frameAtBar(audio::kLevelFormM3BarCount)};
     const auto phrases = audio::makeLevelFormM3Phrases(clock_, music_.profile);
+    notes_.setFinalReleaseFrom(endFrame() - std::min(phrases.back().releaseLeadFrames, endFrame()));
     for (std::uint32_t p = phrasesPlanned_; p < kPhrases; ++p) {
         music_.phrases[p] = phrases[p];
         const auto metrics = audio::computePhraseSlotMetrics(clock_, phrases[p].startBar, phrases[p].barCount);
@@ -348,7 +349,7 @@ void LevelCoordinator::feedAudio(std::uint64_t renderCursor, audio::AudioEngine&
         }
     }
     if (allSent && !stopSent_ && due(audio::kLevelFormM3BarCount)) {
-        stopSent_ = engine.sendCommand({.commandId = kStopId, .type = audio::AudioCommandType::Stop, .targetSampleFrame = endFrame()});
+        stopSent_ = engine.sendCommand({.commandId = kStopId, .type = audio::AudioCommandType::Stop, .targetSampleFrame = stopFrame()});
     }
     if (!stopped()) (void)notes_.dispatchDueEvents(renderCursor, engine);
     audio::AudioCommandAck ack{};
@@ -369,7 +370,7 @@ void LevelCoordinator::onAck(const audio::AudioCommandAck& ack) {
 }
 
 bool LevelCoordinator::togglePause(audio::AudioEngine& engine) {
-    if (pausePending_ || stopped()) return false;
+    if (pausePending_ || stopped() || (over() && !paused_)) return false;
     const std::uint64_t id = std::max(nextPauseId_ + 1, kFirstPauseId);
     if (!engine.sendCommand({.commandId = id, .type = paused_ ? audio::AudioCommandType::Resume : audio::AudioCommandType::Pause})) {
         return false;

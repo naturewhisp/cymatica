@@ -43,6 +43,9 @@ public:
     // Explicit NoteOff scheduling for open-pad leases (ADR-0003 D-M2-04 §4, INC3-R01)
     void scheduleNoteOff(std::uint64_t eventId, MusicRole role, std::uint64_t sampleFrame, std::uint64_t transportEpoch = 0);
 
+    // NoteOffs sent from now on, at or after this frame, carry kEventFlagFinalRelease (ADR-0011 P-13). Never by default.
+    void setFinalReleaseFrom(std::uint64_t frame) noexcept { finalReleaseFrom_ = frame; }
+
     // Staging revocation (ADR-0005 D-M2-09, INC4-R01, INC4-R02):
     // Removes staged NoteOn events with sampleFrame >= boundaryFrame and their staged NoteOffs.
     // Preserves staged NoteOff events whose NoteOn was already committed to AudioEngine (sampleFrame < boundaryFrame).
@@ -78,6 +81,7 @@ public:
 private:
     AudioSchedulerConfig config_{};
     std::uint64_t currentEpoch_{1};
+    std::uint64_t finalReleaseFrom_{UINT64_MAX};
     std::vector<ScheduledAudioEvent> stagedEvents_{};
     std::uint64_t totalDispatched_{0};
     std::uint64_t backpressureDrops_{0};

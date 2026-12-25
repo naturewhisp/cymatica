@@ -85,6 +85,7 @@ struct VoiceSlot {
     std::uint32_t decaySamples{480};    // 10 ms @ 48 kHz
     float sustainLevel{0.8f};
     std::uint32_t releaseSamples{96};   // 2 ms @ 48 kHz (ADR-0003 de-click release)
+    bool finalRelease{false};           // the release under way is the one of the last notes: cubic, not linear
 
     // Synthesis phase (C++20 native test synthesis for Inc-1)
     float phase{0.0f};
@@ -133,6 +134,7 @@ struct VoiceSlot {
         releaseStartLevel = 0.0f;
         stageFrame = 0;
         releaseSamples = (declickFrames > 0) ? declickFrames : StealTail::kDefaultTailLength;
+        finalRelease = false;
         phase = 0.0f;
         phaseIncrement = 0.0f;
         osc.reset();
@@ -237,6 +239,9 @@ public:
     // CP-4 K1 (ADR-0009): production release of an ordinary Trama NoteOff, 80 ms (floor(0.080 fs)), chosen by the
     // pre-registered rule of H-03 on the content after CP-3; an offline release experiment still overrides it
     static constexpr float kTramaReleaseSeconds = 0.080f;
+    // Release of the last notes of a piece (ADR-0011 P-13): only a NoteOff with kEventFlagFinalRelease, never the bass
+    static constexpr std::uint32_t kFinalReleaseSeconds = 3;
+    [[nodiscard]] std::uint32_t finalReleaseFrames() const noexcept { return finalReleaseFrames_; }
     [[nodiscard]] std::uint32_t tramaReleaseFrames() const noexcept {
         return noteReleaseOverride_ > 0 ? noteReleaseOverride_ : tramaReleaseFrames_;
     }
@@ -286,6 +291,7 @@ private:
     std::uint32_t orphanNoteRecoveredCount_{0};
     std::uint32_t dspAnomalyCount_{0};
     std::uint32_t noteReleaseOverride_{0};
+    std::uint32_t finalReleaseFrames_{144'000}; // kFinalReleaseSeconds, set in init
     std::uint32_t tramaReleaseFrames_{3840}; // floor(kTramaReleaseSeconds * fs), set in init
     std::uint32_t releaseCutCount_{0};
     std::uint32_t releaseOverlapCount_{0};

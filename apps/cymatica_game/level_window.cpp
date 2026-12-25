@@ -96,7 +96,6 @@ LevelWindowReport playInWindow(session::LevelPlay& play, const LevelWindowOption
     const std::uint32_t suspensionTicks = core::FixedStepConfig{}.overloadThresholdTicks;
     session::PresentationFollower follower;
     WindowInput input;
-    std::uint64_t shown = 0; // the frame drawn last
     const double start = GetTime();
     double previous = start;
     double measuredSeconds = 0.0;
@@ -113,10 +112,7 @@ LevelWindowReport playInWindow(session::LevelPlay& play, const LevelWindowOption
         (void)engine.updateTelemetry();
 
         std::uint64_t frame = follower.advance(engine.telemetry(), delta);
-        if (level.stopped()) { // the time of the audio stands still: the window alone goes on to the rest
-            frame = std::min(shown + static_cast<std::uint64_t>(std::max(delta, 0.0) * 48'000.0), restTick * core::kFramesPerTick);
-        }
-        shown = frame;
+        frame = std::min(frame, restTick * core::kFramesPerTick); // the last notes fade over a plate at rest
         const std::uint64_t before = level.nextTick();
         const std::uint64_t tick = std::max(frame / core::kFramesPerTick, before == 0 ? 0 : before - 1);
         const std::uint64_t ticks = tick + 1 - before;
@@ -168,6 +164,6 @@ void printReport(const char* program, const session::LevelPlay& play, const Leve
                 program, static_cast<unsigned long long>(level.config().seed), mappingName(level.config().mapping), CYMATICA_BUILD_ID,
                 static_cast<unsigned long long>(r.images), r.seconds, r.averageFps, r.worstImageSeconds * 1000.0, r.worstImageAt, r.suspensions,
                 static_cast<unsigned long long>(r.mostTicksPerImage), static_cast<unsigned long long>(r.audioFrames),
-                static_cast<unsigned long long>(level.nextTick()), level.stopped() ? "yes" : "no", static_cast<unsigned long long>(r.droppedNotes),
+                static_cast<unsigned long long>(level.nextTick()), level.over() ? "yes" : "no", static_cast<unsigned long long>(r.droppedNotes),
                 level.threatsWithoutPlace(), late, r.devicePeriodFrames, r.audioOk ? "OK" : "FAIL", levelCheck.empty() ? "OK" : levelCheck.c_str());
 }

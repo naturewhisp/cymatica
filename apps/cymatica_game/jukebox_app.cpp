@@ -112,7 +112,7 @@ int runLive(const Options& options) {
 
     // A level closed before its end was not played whole: there is nothing to compare.
     std::string problem = run->level().problem();
-    if (problem.empty() && run->level().stopped()) problem = session::checkPlayedLevel(run->level(), rehearsal);
+    if (problem.empty() && run->level().over()) problem = session::checkPlayedLevel(run->level(), rehearsal);
     printReport("jukebox", *run, report, problem);
     return report.windowOk && report.audioOk && problem.empty() ? 0 : 1;
 }

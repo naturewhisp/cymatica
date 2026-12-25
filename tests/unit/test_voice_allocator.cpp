@@ -908,3 +908,41 @@ TEST_CASE("Production Trama release is 80 ms; test mode and other roles keep 2 m
     vaHuge.init(60'000'000u);
     CHECK(vaHuge.tramaReleaseFrames() == 4'800'000u);
 }
+
+TEST_CASE("The last notes fade for 3 s, only when their NoteOff says so, and never the bass (ADR-0011 P-13)", "[voice_allocator][release]") {
+    VoiceAllocator va;
+    va.init(48000);
+    REQUIRE(va.finalReleaseFrames() == 144'000);
+    const auto event = [](std::uint64_t id, std::uint64_t frame, AudioEventType type, MusicRole role, std::uint32_t flags) {
+        return ScheduledAudioEvent{.eventId = id, .sampleFrame = frame, .type = type, .role = role, .valueA = 220.0f, .valueB = 0.8f,
+                                   .timbreParam = 0.6f, .flags = flags};
+    };
+    using enum AudioEventType;
+    REQUIRE(va.onNoteOn(event(1, 0, NoteOn, MusicRole::Corpo, kEventFlagBassLane)) == 1);
+    REQUIRE(va.onNoteOn(event(2, 0, NoteOn, MusicRole::Corpo, 0)) == 2);
+    REQUIRE(va.onNoteOn(event(3, 0, NoteOn, MusicRole::Vettore, 0)) == 6);
+    std::vector<float> out(2 * 4'800);
+    va.renderBlock(out.data(), 4'800, 0, false);
+    REQUIRE(va.onNoteOff(event(1, 4'800, NoteOff, MusicRole::Corpo, kEventFlagBassLane | kEventFlagFinalRelease)) == 1);
+    REQUIRE(va.onNoteOff(event(2, 4'800, NoteOff, MusicRole::Corpo, 0)) == 2);
+    REQUIRE(va.onNoteOff(event(3, 4'800, NoteOff, MusicRole::Vettore, kEventFlagFinalRelease)) == 6);
+    CHECK(va.slot(1).releaseSamples == 96);
+    CHECK(va.slot(2).releaseSamples == 96);
+    CHECK(va.slot(6).releaseSamples == 144'000);
+    const float start = va.slot(6).envelopeLevel;
+    REQUIRE(start > 0.1f);
+    float previous = start;
+    for (std::uint64_t block = 1; block <= 30; ++block) {
+        va.renderBlock(out.data(), 4'800, 4'800 * block, false);
+        if (block == 1) CHECK(va.slot(2).state == VoiceState::Idle);
+        CHECK(va.slot(6).envelopeLevel <= previous);
+        previous = va.slot(6).envelopeLevel;
+        if (block == 15) CHECK(std::abs(previous - start / 8.0f) < 0.001f); // cubic: an eighth at half way
+    }
+    va.renderBlock(out.data(), 480, 4'800 * 31, false);
+    CHECK(va.slot(6).state == VoiceState::Idle);
+    // The next note on the same slot has the usual release again.
+    REQUIRE(va.onNoteOn(event(4, 200'000, NoteOn, MusicRole::Vettore, 0)) == 6);
+    CHECK(va.slot(6).releaseSamples == 96);
+    CHECK_FALSE(va.slot(6).finalRelease);
+}

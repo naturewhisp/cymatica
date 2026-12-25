@@ -103,6 +103,12 @@ public:
     // Before the first block, or before the device starts.
     void startAudio(audio::AudioEngine& engine);
     void feedAudio(std::uint64_t renderCursor, audio::AudioEngine& engine);
+    // The engine stops when the last notes have faded away, not at the end of the form (ADR-0011 P-13).
+    [[nodiscard]] std::uint64_t stopFrame() const noexcept {
+        return endFrame() + audio::VoiceAllocator::kFinalReleaseSeconds * static_cast<std::uint64_t>(core::kSampleRate);
+    }
+    // The form has been rendered whole: what still sounds is the fading of its last notes.
+    [[nodiscard]] bool over() const noexcept { return renderCursor_ >= endFrame(); }
     // Pause or resume. Ignored, returning false, until the engine has answered the previous request, and after the end.
     bool togglePause(audio::AudioEngine& engine);
     [[nodiscard]] bool paused() const noexcept { return paused_; }

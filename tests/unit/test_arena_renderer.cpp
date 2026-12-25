@@ -377,6 +377,27 @@ TEST_CASE("DIF-M35-01: a live threat hides neither the outline nor the rays of a
         }
     }
 
+    // The same for the round shapes, a ring announced under a lit one.
+    for (const bool announced : {true, false}) {
+        CAPTURE(announced);
+        Stage stage;
+        stage.add(threat(1, 0, 100, 300, ringOf(80.0f, 10.0f)));
+        if (announced) stage.add(threat(2, 200, 320, 400, ringOf(80.0f, 10.0f)));
+        stage.view.tick = 260;
+        const Shot s = stage.shot();
+        const float px = s.pixel();
+        int outline = 0, dash = 0, gap = 0;
+        s.each(0, 0, 95, [&](float x, float y, float l, Rgb) {
+            if (std::abs(std::abs(std::hypot(x, y) - 80.0f) - 9.0f) >= 1.0f - 0.6f * px) return;
+            ++outline;
+            dash += inside(l, graphics::lightnessOf(Layer::Telegraph));
+            gap += l < graphics::lightnessOf(Layer::Context).max + 0.5f;
+        });
+        REQUIRE(outline > 100);
+        CHECK((announced ? dash > outline * 40 / 100 : dash == 0));
+        CHECK((announced ? gap > outline * 15 / 100 : gap == 0));
+    }
+
     // A small disc announced under a wide lit bar: its outline and its ray cross the core.
     Stage stage;
     stage.add(threat(1, 0, 100, 300, barOf(120.0f, 40.0f)));

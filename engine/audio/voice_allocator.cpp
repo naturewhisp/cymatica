@@ -60,6 +60,8 @@ void VoiceAllocator::init(std::uint32_t sampleRate) noexcept {
     declickFrames_ = std::max<std::uint32_t>(1u, sampleRate_ / 500u);
     // kTramaReleaseSeconds, exact; computed in 64 bits so no sample rate can overflow it (DIF-M256-08, M3.0a)
     tramaReleaseFrames_ = static_cast<std::uint32_t>(std::max<std::uint64_t>(1u, static_cast<std::uint64_t>(sampleRate_) * 80u / 1000u));
+    finalReleaseFrames_ = static_cast<std::uint32_t>(
+        std::min<std::uint64_t>(UINT32_MAX, static_cast<std::uint64_t>(sampleRate_) * kFinalReleaseSeconds));
     const float fs = static_cast<float>(sampleRate_);
     pulsoSweepMul_ = std::exp(-1.0f / (kPulsoSweepTauSeconds * fs));
     pulsoClickFrames_ = std::max<std::uint32_t>(1u, static_cast<std::uint32_t>(kPulsoClickSeconds * fs));
@@ -292,6 +294,7 @@ int VoiceAllocator::onNoteOn(const ScheduledAudioEvent& event) noexcept {
     slot.releaseSamples = bass ? declickFrames_
                         : (slot.role == MusicRole::Trama && slot.timbreParam > 0.0f) ? tramaReleaseFrames() // ADR-0009
                         : noteReleaseFrames();
+    slot.finalRelease = false;
     slot.phase = 0.0f;
     slot.phaseIncrement = (kTwoPi * slot.pitchHz) / static_cast<float>(sampleRate_);
     slot.state = VoiceState::Attack;
@@ -403,6 +406,10 @@ int VoiceAllocator::onNoteOff(const ScheduledAudioEvent& event) noexcept {
         slot.state = VoiceState::Release;
         slot.stageFrame = 0;
         slot.releaseStartLevel = slot.envelopeLevel;
+        if ((event.flags & kEventFlagFinalRelease) != 0 && !bass) {
+            slot.releaseSamples = finalReleaseFrames_;
+            slot.finalRelease = true;
+        }
         logFade(static_cast<std::size_t>(matched), FadeCause::Release, event.sampleFrame, slot.releaseSamples);
         return matched;
     }
@@ -799,7 +806,8 @@ void VoiceAllocator::renderBlock(float* pOut, std::uint32_t frameCount, std::uin
                                 if (slot.releaseSamples > 0 && slot.stageFrame < slot.releaseSamples) {
                                     const float prog = static_cast<float>(slot.stageFrame) /
                                                        static_cast<float>(slot.releaseSamples);
-                                    slot.envelopeLevel = slot.releaseStartLevel * (1.0f - prog);
+                                    const float left = 1.0f - prog;
+                                    slot.envelopeLevel = slot.releaseStartLevel * (slot.finalRelease ? left * left * left : left);
                                 } else {
                                     slot.envelopeLevel = 0.0f;
                                     slot.stageFrame = 0;
