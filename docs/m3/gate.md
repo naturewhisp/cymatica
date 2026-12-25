@@ -1,7 +1,7 @@
 # Gate di M3 (M3.5): appunti
 
 - **Branch:** `m3/gate`, base `f8a7ceb`. **Autore:** Claude. **Piano:** [M3_5_Gate_Plan.md](../M3_5_Gate_Plan.md). **Criteri ed esiti:** [M3_5_Dossier.md](../M3_5_Dossier.md).
-- **Stato, 2026-12-25:** passo 1 fatto. La prova D-M3-10 è chiusa. Nessun file del gioco è cambiato.
+- **Stato, 2026-12-25:** passi 1 e 2 fatti; un difetto proposto aspetta il titolare ([dossier](../M3_5_Dossier.md) §9). La prova D-M3-10 è chiusa. Nessun file del gioco è cambiato.
 
 ## 1. Vie d'uscita (NT-36)
 
@@ -81,7 +81,7 @@ cymatica_game.exe --cacp-run jukebox_v1 --jukebox-seed 103 --jukebox-from-tick 3
 
 Guardati gli otto fogli `sheet_*` e altre 16 immagini, 12 `player` e 4 `debug`, su 1970. Il resto è controllato solo dai manifest.
 
-- **Preavviso:** in tutti gli otto fogli il contorno tratteggiato compare prima, si riempie e diventa pericolo nel tick giusto. Nei manifest, tutte le 169 minacce con preavviso e accensione dentro la finestra hanno un'immagine in tutti e due i tick, almeno 72 tick (0,6 s) l'uno dall'altro.
+- **Preavviso:** in tutti gli otto fogli il contorno tratteggiato compare prima, si riempie e diventa pericolo nel tick giusto. Nei manifest, tutte le 169 minacce con preavviso e accensione dentro la finestra hanno un'immagine in tutti e due i tick, almeno 72 tick (0,6 s) l'uno dall'altro. **Non vuol dire che si veda sempre:** Gemini ha trovato preavvisi coperti da barre accese, che a me erano sfuggiti ([dossier](../M3_5_Dossier.md) §9).
 - **Distinguere:** Seme bianco con anello, preavviso scuro tratteggiato, pericolo acceso chiaro e pieno, bordo blu, linee nodali appena visibili. Non ne ho confuso uno con un altro. Muri: non ce ne sono nei livelli.
 - **Vista `debug`:** le forme di collisione coincidono con i segni.
 
@@ -102,15 +102,16 @@ Guardati gli otto fogli `sheet_*` e altre 16 immagini, 12 `player` e 4 `debug`, 
 | Salti improvvisi, possibili click | nessuno |
 | Controllo del metodo: un click e un buco di 100 ms messi apposta | trovati tutti e due |
 | Energia degli acuti all'inizio di un'ondata, seed 100 e 103 | sale di 5,7 e 5,1 dB (mediana); in momenti a caso 0 dB |
-| Finale | si spegne del tutto |
+| Finale | dopo l'ultima nota c'è silenzio pieno, ma ci arriva in circa 10 ms: è un taglio, non una coda ([dossier](../M3_5_Dossier.md) §9) |
 
-L'ultima riga sulle ondate dice che gli attacchi del suono cadono dove li mette il manifest. Il controllo dei click vede salti di circa −22 dBFS; più deboli possono sfuggire.
+La riga sulle ondate dice che gli attacchi del suono cadono dove li mette il manifest. Il controllo dei click vede salti di circa −22 dBFS; più deboli possono sfuggire.
 
 ## 5. Da conservare, non versionato
 
 - Il pacchetto sul Desktop.
 - `artifacts/plays/` in `m3-core`: le partite del titolare del 2026-12-22, usate nella nota sui tempi di reazione. **Spariscono con la cartella.**
 - `artifacts/escape_routes/` e `artifacts/gate_pack/` in `m3-core`: uscite e catture. Si possono rifare.
+- `artifacts/gate_pack/covered/`: il programma che misura i preavvisi coperti. Serve a ricontrollare una correzione.
 
 ## 6. Passo 4, dopo la prova
 

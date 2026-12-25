@@ -1,6 +1,6 @@
 # M3.5 — Dossier dei criteri
 
-- **Stato, 2026-12-25:** dopo il passo 1 del [piano](M3_5_Gate_Plan.md). **M3 non è chiusa:** mancano le prove segnate «non eseguito».
+- **Stato, 2026-12-25:** dopo i passi 1 e 2 del [piano](M3_5_Gate_Plan.md). **M3 non è chiusa:** mancano le prove segnate «non eseguito», e il controllo di Gemini ha riaperto un criterio (§9).
 - **Codice provato:** `f8a7ceb`, base di `m3/gate`. Il branch aggiunge solo documenti e un programma di misura fuori dalla build del gioco.
 - **Regola:** «Claude, M3.5» è ciò che ho eseguito io adesso. I risultati di altri, o di fasi precedenti, hanno la loro fonte e non contano come nuova verifica.
 
@@ -20,11 +20,11 @@
 |---|---|---|
 | Catalogo validato al caricamento | E1: `test_pattern_catalog.cpp`, 9 casi: catalogo vero, una regola rotta alla volta, tutto o niente, impronta | **passato** |
 | Pattern deterministici per chiave | E1: `test_pattern_families.cpp` (1000 seed per famiglia), `test_candidate_generator.cpp` (100 livelli, chiavi distinte), `test_level_session.cpp` (pianificato in corsa uguale a pianificato intero, 100 seed) | **passato** |
-| Nessun pericolo senza preavviso | E1: `test_m3_contracts.cpp` (non si può costruire), `test_plan_scheduler.cpp` (NT-04, NT-19). E3: 169 minacce, tutte con almeno 0,6 s di preavviso e immagine nei due tick | **passato** nei test e nelle immagini; lettura di Gemini **non eseguita** |
+| Nessun pericolo senza preavviso | E1: `test_m3_contracts.cpp` (non si può costruire), `test_plan_scheduler.cpp` (NT-04, NT-19). E3: 169 minacce, tutte con almeno 0,6 s di preavviso nel piano. **Ma non sempre si vede:** l'11 % resta in vista meno di 0,6 s, perché una minaccia accesa lo copre (§9) | **riaperto**: vale nel piano, non sempre sullo schermo |
 | Budget delle entità rispettato | E1: `test_plan_scheduler.cpp`, `test_hazard_pool.cpp`, `test_pattern_families.cpp` (D-M3-06), `test_candidate_generator.cpp` (NT-26, 256 e 64) | **passato** |
 | Livello di 60–90 s giocabile con policy fissa | Durata: 69,24–80,53 s sui seed 100–109 (E4). Percorso a piedi senza colpi: dieci su dieci (E4). Prova del titolare, soglie di D-M3-10: **non eseguita** | **aperto** |
-| AC-AO-03 | §4 | **passato** nei test e nelle immagini; controllo di Gemini **non eseguito** |
-| Tavola delle invarianti visive anche sui segnaposto | E1: `test_visual_scene.cpp` (NT-08). E2: `test_arena_renderer.cpp` (NT-07, 08, 09, 10). E5: segni distinti; tre osservazioni, nessuna blocca | **passato** nei test e nelle immagini; lettura di Gemini **non eseguita** |
+| AC-AO-03 | §4 | **passato** nei test, nelle immagini e nel controllo di Gemini (nove ondate su nove) |
+| Tavola delle invarianti visive anche sui segnaposto | E1: `test_visual_scene.cpp` (NT-08). E2: `test_arena_renderer.cpp` (NT-07, 08, 09, 10). E5: segni distinti; Gemini distingue i segni quando sono separati, non quando un pericolo acceso li copre (§9) | **riaperto** per il preavviso coperto |
 | Deliverable della specifica | §3 | **presenti tutti** |
 | Quattro configurazioni di AGENTS §5.1.1 e `[gpu]` | §5 | **aperto** |
 
@@ -52,7 +52,7 @@ I test girano in E1; quelli `[gpu]` in E2.
 | Press/release e confini di tick | E1: `test_player_commands.cpp` (tastiera e agente, stesso stato a ogni tick; ordine e rifiuti dei lotti), `test_level_play.cpp` (tastiera, agente e file, livello intero) | passato |
 | Ciclo preavviso/accensione nella sequenza | E3: immagini nei tick esatti di preavviso, accensione e fine; otto fogli guardati | passato |
 | Buchi, scarto e interpolazione dichiarati | E3: `missing_ticks` vuoto, `logical_skew_frames` 0, `interpolation` per ogni immagine. `screen_to_speaker_delay` è dichiarato **`not_measured`** | passato, col ritardo reale non misurato |
-| Immagini, suono e manifest insieme | E5: energia degli acuti alle ondate +5,7 e +5,1 dB, 0 dB in momenti a caso. Ascolto: **non eseguito** | misurato, non ascoltato |
+| Immagini, suono e manifest insieme | E5: energia degli acuti alle ondate +5,7 e +5,1 dB, 0 dB in momenti a caso. Gemini ha ascoltato e confrontato nove ondate: tutte concordi | passato |
 
 ## 5. Configurazioni
 
@@ -85,7 +85,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 | | Stato dopo il passo 1 |
 |---|---|
 | NT-12, `[gpu]` sul commit finale | aperta: 20 su 20 su `f8a7ceb`, da rifare alla fine |
-| NT-27, ultima nota del seed 102 | aperta: il WAV è nel pacchetto; decide l'ascolto del titolare |
+| NT-27, ultima nota del seed 102 | aperta: per Gemini non è naturale perché è tagliata, non per l'ottava (§9). Decide l'ascolto del titolare |
 | NT-36, programma delle vie d'uscita | pronto e versionato. Manca la prova a seed aperti, passo 4 |
 | NT-37, chiarimento su «senza uscita» | aperta: revisione finale |
 | SEM-48, aperture spesso uguali | domanda informativa al titolare |
@@ -96,9 +96,51 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 ## 8. Non eseguito, in breve
 
 1. Prova del titolare: finale del seed 102, tre livelli, scheda.
-2. Ascolto e lettura delle immagini di Gemini sul pacchetto.
+2. Seconda sessione di Gemini sul finale (AGENTS §5.4, regola 4): vedi §9.
 3. Vie d'uscita sui livelli 1, 2 e 3; che il programma li accetti a prova aperta.
 4. Debug, `device`, `perf` e avvio con finestra; CI completa a mano.
 5. Le due revisioni finali, e tutte le verifiche finali su `main`.
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
+
+## 9. Passo 2: controllo di Gemini
+
+[Risposta intera](research/experiments/m3_5_agent_check/risposta_gemini_2026-12-25.md), una sessione, 2026-12-25; versione e livello di ragionamento non indicati. Dichiara di aver ascoltato i quattro WAV e guardato 8 fogli e 40 immagini singole (in un punto scrive 30, ma l'elenco ne conta 40). Ogni punto è stato ricontrollato da Claude.
+
+**Confermato senza riserve:** nessun click, buco o distorsione; parti distinte; nove ondate su nove con immagine, suono e manifest concordi; manifest tutti PASS.
+
+| | Punto di Gemini | Verifica di Claude | Esito |
+|---|---|---|---|
+| 1 | Preavvisi nascosti sotto barre ancora accese, in `nodal.breath` | **Vero, e più esteso.** Sotto | **difetto proposto**: decide il titolare prima di toccare il codice |
+| 2 | L'ultima nota è tagliata, senza coda, in tutti e tre i brani | **Vero.** Negli ultimi 100 ms il suono resta fra −13 e −19 dBFS di picco, fino a circa 15 ms dalla fine, poi si spegne in circa 10 ms. È voluto dal codice: note chiuse 10 ms prima della fine, poi `Stop` con rampa di 2 ms | all'ascolto del titolare (NT-27) |
+| 3 | Il Seme si perde sopra un pericolo acceso | vero, già noto | SEM-56 |
+| 4 | Il colpo appare un tick dopo quello registrato | vero, ed è la convenzione dichiarata: il colpo avviene **durante** il tick, l'immagine è scattata all'inizio ([game.md](m3/game.md) §3.1) | scartato |
+| 5 | Dash e colpi non hanno suono | vero, già noto | SEM-54 |
+| 6 | Al tick 0 le immagini dicono `transport_epoch` 0, il manifest 2 | vero: l'immagine del tick 0 è scattata prima della risposta del motore audio. Solo un'etichetta, solo in quel tick | scartato: nessun effetto su gioco, suono o immagini |
+| 7 | Il riquadro `end` dei fogli mostra la minaccia già sparita | vero: la fine è esclusa per contratto | scartato |
+
+### Preavvisi coperti
+
+Le minacce accese si disegnano sopra i preavvisi (`arena_renderer.cpp`, `ArenaRenderer::draw`). In `nodal.breath` le ondate 1 e 3, e 2 e 4, usano **le stesse barre**: se la prima è ancora accesa quando la seconda si annuncia, il preavviso non si vede.
+
+Misura di Claude sui seed 100–199, `structural`, 31 413 minacce. «Coperto» vuol dire almeno metà della sagoma sotto minacce accese:
+
+| Preavviso in vista per meno di | Minacce |
+|---|---|
+| 0,6 s, il minimo di D-M3-03 | 3575 (11,4 %) |
+| 0,5 s | 2340 (7,4 %) |
+| 0,35 s | 896 (2,9 %) |
+
+- Sotto 0,35 s, 864 su 896 sono barre di `nodal.breath` coperte da altre barre di `nodal.breath`. Succede in almeno 64 livelli su 100, quindi probabilmente anche in quelli della prova.
+- Casi estremi, coperti almeno a metà per **tutto** il preavviso: `crossfire.grid` del seed 125 (tick 4668–4743) e `radial.spiral` del seed 130 (tick 1664–1746), sotto barre del pattern precedente.
+- Il numero di Gemini per il seed 100, 0,200 s ai tick 3963–4035, torna esatto.
+- **Correzione a quanto avevo scritto al passo 1:** avevo contato la durata nel piano, non ciò che si vede, e guardando i fogli non me n'ero accorto.
+- Contano anche per la domanda 1 della prova («avevi visto arrivare il pericolo?»). D-M3-01 vuole il contorno tratteggiato «sempre».
+
+**Correzione proposta:** disegnare contorno e raggi dei preavvisi **sopra** le minacce accese. Cambia solo il disegno: livelli, musica, collisioni e partite registrate restano uguali. Va fatta **prima** di aprire la prova: dopo, per G-2, bisognerebbe decidere quali livelli rigiocare. Richiede un test che la dimostri, i test `[gpu]`, nuove immagini e una revisione.
+
+### Finale tagliato
+
+- Il 2026-12-16 due sessioni di Gemini avevano giudicato «conclusi» i finali di 100, 102 e 104, e naturale l'ultima nota (una sessione «non so» sul 102). Questa dice «concluso, ma troncato». Le domande sul finale erano simili; non ho verificato se gli estratti di allora finissero con lo stesso taglio.
+- AGENTS §5.4 chiede una seconda sessione quando la prima segnala un problema, ma lascia all'esperto tutto ciò che dura meno di un secondo. **Proposta:** niente seconda sessione, decide il titolare al passo 3, dove ascolta già quel finale. In più: «la fine sembra tagliata?»
+- Se la risposta è sì, si può lasciar spegnere l'ultima nota e fermare il motore dopo. Cambia ciò che si sente, quindi va deciso prima dei tre livelli.
