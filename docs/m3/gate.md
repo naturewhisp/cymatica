@@ -165,12 +165,12 @@ Il video è `CYMATICA 2026-12-25 14-51-45.mp4` nella cartella dei video di OBS, 
 
 Partita: `artifacts/plays/play_seed_100_structural_20261225T135807Z.json`. Video: `CYMATICA 2026-12-25 14-56-30.mp4`, SHA-256 `4b01bbb5…`. Non versionati, da tenere.
 
-**A Gemini,** sessione nuova, solo i due video, ritagliati all'inizio e alla fine:
+**A Gemini Carbon,** ragionamento medio, subagente o sessione nuova, solo i due video, ritagliati all'inizio e alla fine:
 
 ```text
 Guarda e ascolta i due video di questa cartella: jukebox.mp4, senza giocatore, e partita.mp4, giocata da una persona. Rispondi in italiano. Non cercare altro fuori da qui.
 Nei primi due o tre secondi di ogni video il suono può mancare: è un limite della registrazione, non segnalarlo.
-Prima di tutto di' quanti fotogrammi al secondo hai davvero esaminato e se hai ascoltato l'audio. Separa ciò che vedi e senti da ciò che deduci. «Non so» è sempre ammesso; non inventare istanti o cause.
+Prima di tutto di' che modello sei, con quale livello di ragionamento, quanti fotogrammi al secondo hai davvero esaminato e se hai ascoltato l'audio. Separa ciò che vedi e senti da ciò che deduci. «Non so» è sempre ammesso; non inventare istanti o cause.
 1. Mentre tutto si muove, si capisce dove sta per comparire un pericolo? Cita i momenti in cui non si capisce.
 2. Quando una forma accesa sta per riaccendersi nello stesso punto, si nota?
 3. Solo in partita.mp4: il punto controllato dal giocatore si segue sempre? E quando viene colpito, si vede?
@@ -179,10 +179,6 @@ Prima di tutto di' quanti fotogrammi al secondo hai davvero esaminato e se hai a
 Per ogni voce: video, esito, istante, sicurezza alta, media o bassa. Alla fine elenca ciò che non hai potuto verificare.
 ```
 
-## 8. Verifiche video a Gemini (proposta, S-M3-12)
+## 8. Verifiche video a Gemini (S-M3-12)
 
-Oggi AGENTS §5.4 dice: «musica a Gemini, grafica a Claude, il resto intercambiabile; ciascuno rivede l'altro». Dei video non parla.
-
-**Testo proposto, da aggiungere lì. In attesa del titolare:**
-
-> **Video:** ciò che si vede in movimento e l'insieme di suono e immagine li esamina Gemini, in una sessione nuova con i soli video e le domande. Dichiara quanti fotogrammi al secondo ha guardato e se ha ascoltato l'audio. Claude ricontrolla ogni punto sui fotogrammi e sulle misure prima che diventi un difetto. Durate brevi e ritardi si misurano, non si stimano dal video. Il giudizio di chi gioca resta al titolare.
+Approvata dal titolare il 2026-12-25 ed estesa a ogni analisi di file audio o video: Gemini Carbon, ragionamento medio, tramite subagente. La regola è in [AGENTS.md](../../AGENTS.md) §5.4, punto 8.
