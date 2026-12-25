@@ -165,7 +165,7 @@ Misura di Claude sui seed 100–199, `structural`, 31 413 minacce. «Coperto» v
 - manca una forma rotonda nel test: **accolta**, anello aggiunto in `bef5949`;
 - nella vista `debug` due etichette nello stesso punto si sovrappongono: **scartata**, succedeva già e il giocatore non la vede.
 
-**In movimento, 2026-12-25:** Gemini Carbon, alla cieca sui video del seed 100, il segno sopra una barra ancora accesa lo vede «quasi per nulla». Trova i tre casi veri (24 delle 32 barre annunciate a barra accesa, 0,20 o 0,40 s di buio prima di riaccendersi; le altre 8, 0,46 s) e ne aggiunge due che non lo sono. La correzione resta valida nei test, ma da sola a velocità normale si nota poco: SEM-58.
+**In movimento, 2026-12-25:** Gemini Carbon, alla cieca sui video del seed 100, il segno sopra una barra ancora accesa lo vede «quasi per nulla». Trova i tre casi veri (24 delle 32 barre annunciate a barra accesa, 0,20 o 0,40 s di buio prima di riaccendersi; le altre 8, 0,46 s) e ne aggiunge due che non lo sono. La correzione resta valida nei test, ma da sola a velocità normale si nota poco: SEM-58. Avvertenza: quei video avevano colori più spenti del gioco ([gate.md](m3/gate.md) §7.2). Due segni più evidenti sono in prova (§7.3); decide il titolare.
 
 ### Finale tagliato
 

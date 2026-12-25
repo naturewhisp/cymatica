@@ -200,6 +200,27 @@ Gemini Carbon, ragionamento medio, sessione alla cieca sui due video, riportata 
 
 **Seconda esecuzione (§5.4, punto 4):** serve, perché la prima segnala un problema. Se il segno cambia, si fa sul video nuovo.
 
+### 7.2 Colori spenti nei video di OBS
+
+- **Trovato il 2026-12-25, dopo il giudizio di §7.1:** nei video di OBS i colori sono più spenti di quelli disegnati dal gioco. Nucleo del pericolo L* 68 invece di 87; il bianco del Seme circa 75 invece di 100; il fondo 6 invece di 2.
+- È già così nei file originali di OBS, anche in uno del 2026-12-22; il ritaglio non c'entra. Causa probabile, non provata: lo schermo è in HDR e OBS converte in SDR.
+- **Conseguenza:** istanti, conteggi e suono di §7.1 restano validi. I giudizi su quanto un segno **si nota** (barre che si riaccendono, colpo, Seme) vengono da immagini con meno contrasto del vero: vanno riguardati su video con i colori giusti. Il titolare, che gioca sullo schermo vero, aveva però già confermato quelli su colpo e Seme (S-M3-05).
+- **D'ora in poi** i video da giudicare per ciò che si vede si disegnano dalla partita registrata, senza OBS: colori esatti e suono dall'inizio. OBS resta buono per fluidità e finestra vera.
+
+### 7.3 Prova di un segno sulle barre che si riaccendono
+
+Scelta dal titolare il 2026-12-25. Copia di prova: **il gioco non cambia**. Stessa partita (seed 100, 12 colpi), tre aspetti; il segno compare solo se la forma annunciata è nello stesso posto di una ancora accesa.
+
+| | Oggi | Segno 1: linea scura | Segno 2: strisce scure |
+|---|---|---|---|
+| Aspetto | solo contorno tratteggiato | il riempimento del preavviso cresce dal centro, sopra la barra accesa, fino a metà | tacche scure di traverso |
+| Barra più scura di L* 60, a 33,17 s | 18 % | 43 % | 45 % |
+| Forma | invariata | resta chiusa e quasi piena | spezzata: può sembrare che fra le tacche si passi |
+| Vale per anelli e archi | sì | sì | no, solo barre |
+| Lampi, 18–36 s, misura di prova | 0,271 % | uguale | uguale |
+
+**Da fare se si sceglie un segno:** codice, test «DIF-M35-01» esteso, NT-11 con il misuratore del progetto, DESIGN §13.3, revisione. **Non eseguito:** giudizio in movimento, altri seed.
+
 ## 8. Verifiche video a Gemini (S-M3-12)
 
 Approvata dal titolare il 2026-12-25 ed estesa a ogni analisi di file audio o video: Gemini Carbon, ragionamento medio. Alla cieca in una sessione a parte; durante un altro lavoro, come una revisione, tramite un subagente. La regola è in [AGENTS.md](../../AGENTS.md) §5.4, punto 8.
