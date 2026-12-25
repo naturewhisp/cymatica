@@ -227,6 +227,7 @@ Codice in `27793cc`. Il riempimento del preavviso si vede anche sopra la minacci
 
 - **Uguale alla prova scelta:** 4171 immagini su 4171 identiche sulla partita del titolare; 50 cambiano rispetto a prima, quasi tutte ai tre momenti noti e una sola a 10,9 s.
 - **Test:** i due nuovi controlli fallivano prima della modifica. Release: 538 su 538, più 22 su 22 `[gpu]`. Dieci partite rilette identiche.
+- **Dopo la correzione della riga di log**, `af4dc3d`: 539 su 539, `[gpu]` 22 su 22, lampi uguali, dieci partite identiche.
 - **Lampi (NT-11):** caso peggiore 0,31 % (seed 100), 0,19 % (107), 0,16 % (123), 0,17 % (146); limite 2,08 %.
 - **Non eseguiti:** Debug, finestra vera, giudizio in movimento.
 - **Restano:** forme che coincidono solo in parte hanno il solo contorno; oltre metà preavviso il segno non dice quanto manca (SEM-58).

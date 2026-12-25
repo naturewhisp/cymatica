@@ -108,7 +108,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 5. Le due revisioni finali, e tutte le verifiche finali su `main`.
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
-8. Le due osservazioni della revisione del nuovo finale (§9), da chiudere con il titolare.
+8. Revisione del segno e della riga di log ([prompt](M3_5_SEM-58_Review_Prompt.md)).
 9. Lettura dei preavvisi a gioco in movimento: video esaminati da Gemini ([gate.md](m3/gate.md) §7.1). Il segno sulle barre che si riaccendono è nel gioco (§7.4): mancano revisione e secondo giro alla cieca.
 
 ## 9. Passo 2: controllo di Gemini
@@ -178,8 +178,8 @@ Misura di Claude sui seed 100–199, `structural`, 31 413 minacce. «Coperto» v
 - **Non cambia:** note, minacce, collisioni, durata della partita, partite registrate. «FINE» appare come prima, mentre il suono sfuma; chiudere la finestra in quel momento non invalida la partita.
 - **Un test cambia, e va detto:** il confronto fra il WAV del gioco e quello della sonda di M3.2e era sull'intero file. Ora è campione per campione fino a dove le ultime note si chiudono, perché da lì il gioco sfuma e la sonda taglia ancora.
 - **Nella finestra vera**, seed 100, registrata con OBS: la dissolvenza c'è, entro 0,1 dB dalla cattura, e la finestra resta ferma fino al silenzio ([gate.md](m3/gate.md) §7).
-- **Revisione di Gemini, 2026-12-25: OK**, zero difetti su `bef5949` e `de82762`, riportata dal titolare; 21 su 21 `[gpu]`, 538 su 538 gli altri, dieci partite identiche. Un numero è del seed sbagliato: la fine della forma che cita per il seed 100 (3 620 571) è del 102; per il 100 è 3 323 344. Non cambia l'esito. Due osservazioni, verificate nel codice, in attesa del titolare:
-  - `onStop` non azzera `finalRelease`: vero, senza effetto, perché la voce si spegne lì e chi la riusa lo azzera. Proposta: **scartare**;
-  - la riga finale può dire `finished=yes` se si chiude la finestra pochi millesimi prima che la partita risulti conclusa: vero, i dati salvati e la validità della prova sono giusti. Proposta: **accogliere**, alla prossima modifica del codice di M3.5.
+- **Revisione di Gemini, 2026-12-25: OK**, zero difetti su `bef5949` e `de82762`, riportata dal titolare; 21 su 21 `[gpu]`, 538 su 538 gli altri, dieci partite identiche. Un numero è del seed sbagliato: la fine della forma che cita per il seed 100 (3 620 571) è del 102; per il 100 è 3 323 344. Non cambia l'esito. Due osservazioni, verificate nel codice:
+  - `onStop` non azzera `finalRelease`: vero, senza effetto, perché la voce si spegne lì e chi la riusa lo azzera. **Scartata** dall'autore, salvo diverso parere del titolare;
+  - la riga finale può dire `finished=yes` se si chiude la finestra pochi millesimi prima che la partita risulti conclusa: vero, i dati salvati e la validità della prova sono giusti. **Accolta** dal titolare, corretta in `af4dc3d` con un test.
 - **Alla cieca sui video**, Gemini Carbon: musica conclusa in tutti e due, accordo tenuto fino a circa 2,4 s dopo la fine della forma.
 - **Non provato:** altri tempi e tonalità, a orecchio. Il titolare ha sentito solo il seed 102.
