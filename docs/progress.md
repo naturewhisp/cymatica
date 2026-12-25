@@ -48,7 +48,7 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); CI ordinaria verde su `60070a1` |
 | 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le cartelle delle piste sono pronte ([messaggi d'avvio](M3_2_Start_Prompts.md)). Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 | 8 | M3.2, cinque lavori | Claude e Gemini, ciascuno rivede l'altro | **su `main`:** M3.2c (PR 2), M3.2e (PR 3), M3.2d (PR 4), M3.2a (PR 5), M3.2b (PR 6). **Tutti integrati** il 2026-12-22 |
-| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | **jukebox, primo tempo, su `main`** (PR 7) il 2026-12-22; **M3.3 su `main`** (PR 8) il 2026-12-22; **M3.4 su `main`** (PR 9) il 2026-12-22; **resta M3.5, il gate** |
+| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | **jukebox, primo tempo, su `main`** (PR 7) il 2026-12-22; **M3.3 su `main`** (PR 8) il 2026-12-22; **M3.4 su `main`** (PR 9) il 2026-12-22; **resta M3.5, il gate** ([piano](M3_5_Gate_Plan.md), approvato) |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4966,3 +4966,5 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Semplificazioni:** nuove `SEM-49..56`.
 - **Non misurato:** ritardo fra schermo e altoparlanti (M5, SEM-20), lampi rossi. I seed `1`, `2` e `3` non sono stati generati; la prova è chiusa.
 - **Prossimo:** M3.5, il gate.
+
+**Piano di M3.5 approvato dal titolare (2026-12-25).** [Piano del gate](M3_5_Gate_Plan.md): sei passi, criteri, prova del titolare, verifiche finali e messaggi per Claude e Gemini. Le regole G-1..G-5 sono approvate prima di aprire la prova D-M3-10, che resta chiusa. Trovato preparandolo: il programma delle vie d'uscita si ferma a 70 s, mentre i livelli durano 69–81 s; il controllo sui seed `100`–`109` di [game.md](m3/game.md) §3.5 va quindi rifatto fino in fondo (NT-36).
