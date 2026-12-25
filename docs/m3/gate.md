@@ -165,7 +165,7 @@ Il video è `CYMATICA 2026-12-25 14-51-45.mp4` nella cartella dei video di OBS, 
 
 Partita: `artifacts/plays/play_seed_100_structural_20261225T135807Z.json`. Video: `CYMATICA 2026-12-25 14-56-30.mp4`, SHA-256 `4b01bbb5…`. Non versionati, da tenere.
 
-**A Gemini Carbon,** ragionamento medio, subagente o sessione nuova, solo i due video, ritagliati all'inizio e alla fine:
+**A Gemini Carbon,** ragionamento medio, alla cieca: sessione nuova aperta dal titolare solo sulla cartella con i due video, ritagliati all'inizio e alla fine:
 
 ```text
 Guarda e ascolta i due video di questa cartella: jukebox.mp4, senza giocatore, e partita.mp4, giocata da una persona. Rispondi in italiano. Non cercare altro fuori da qui.
@@ -181,4 +181,4 @@ Per ogni voce: video, esito, istante, sicurezza alta, media o bassa. Alla fine e
 
 ## 8. Verifiche video a Gemini (S-M3-12)
 
-Approvata dal titolare il 2026-12-25 ed estesa a ogni analisi di file audio o video: Gemini Carbon, ragionamento medio, tramite subagente. La regola è in [AGENTS.md](../../AGENTS.md) §5.4, punto 8.
+Approvata dal titolare il 2026-12-25 ed estesa a ogni analisi di file audio o video: Gemini Carbon, ragionamento medio. Alla cieca in una sessione a parte; durante un altro lavoro, come una revisione, tramite un subagente. La regola è in [AGENTS.md](../../AGENTS.md) §5.4, punto 8.

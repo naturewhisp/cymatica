@@ -62,7 +62,7 @@ Prima di considerare valido qualsiasi artefatto audio generato:
 
 ### Passo 3: Ascolto Multimodale Diretto (AC-AO-01B)
 
-**Audio e video: `AGENTS.md` §5.4, punto 8** (dal 2026-12-25). L'ascolto e la visione li fa un subagente Gemini Carbon a ragionamento medio; i passi seguenti valgono per lui.
+**Audio e video: `AGENTS.md` §5.4, punto 8** (dal 2026-12-25). L'ascolto e la visione li fa Gemini Carbon a ragionamento medio: un subagente durante il lavoro, una sessione a parte se è alla cieca. I passi seguenti valgono per lui.
 
 Verificare preliminarmente se il client/modello in uso dispone della capacità di ingestione multimodale audio (`audio/wav`).
 Qualora l'ambiente o il client non supportino l'ingestione multimodale di audio binario, registrare formalmente lo stato come **`unsupported`** o **`blocked`** (Spec §31.5). L'assenza di tale capacità esterna non blocca il gate semantico mandatory AC-AO-01A (che resta validato quantitativamente dal manifest e dai test Catch2), ma non deve mai essere spacciata per ascolto avvenuto.
