@@ -146,21 +146,30 @@ build\x64-release\apps\cymatica_game\cymatica_game.exe --jukebox 100 --mapping s
 build\x64-release\apps\cymatica_game\cymatica_game.exe --play 100
 ```
 
-**Prova generale, Claude, 2026-12-25,** jukebox seed 100 su `de82762`. Non è il video definitivo:
+**Prova generale, Claude, 2026-12-25,** jukebox seed 100 su `de82762`. Vale come video definitivo solo se fino alla revisione finale non cambia ciò che si vede o si sente:
 
 - livello intero, 60,0 fotogrammi al secondo, il peggiore 17,0 ms, 0 sospensioni, 0 note perse;
 - finale: il suono del video segue quello della cattura entro 0,1 dB fino al silenzio, 2,9 s dopo la fine;
-- **OBS perde il primo 1,2 s di suono**, finché non aggancia il gioco: è un limite della registrazione, e a Gemini va detto;
+- **OBS perde l'inizio del suono**, 1,2 s qui e 2,2 s nella partita, finché non aggancia il gioco: è un limite della registrazione, e a Gemini va detto;
 - nel jukebox «FINE» non compare, ed è voluto: si disegna solo con il giocatore;
 - non l'ho ascoltato: sono misure. OBS prende il suono dal programma, non dalle casse.
 
 Il video è `CYMATICA 2026-12-25 14-51-45.mp4` nella cartella dei video di OBS, SHA-256 `0704258b…`, non versionato.
 
-**A Gemini,** sessione nuova, solo i due video:
+**Partita del titolare, 2026-12-25,** seed 100 su `de82762`, registrata allo stesso modo e alle stesse condizioni:
+
+- livello intero, 12 colpi, 23 dash, nessuna pausa; 60,0 fotogrammi al secondo, il peggiore 17,2 ms, 0 sospensioni, 0 note perse;
+- riletta identica con `--check-replay`; il suono del video coincide con quello del gioco, finale compreso;
+- «FINE» e i colpi appaiono mentre l'ultima nota sfuma;
+- guardando i fotogrammi dei colpi: sopra una forma accesa il Seme si distingue poco, perché ha quasi la stessa luce. È già SEM-56, non un difetto nuovo.
+
+Partita: `artifacts/plays/play_seed_100_structural_20261225T135807Z.json`. Video: `CYMATICA 2026-12-25 14-56-30.mp4`, SHA-256 `4b01bbb5…`. Non versionati, da tenere.
+
+**A Gemini,** sessione nuova, solo i due video, ritagliati all'inizio e alla fine:
 
 ```text
 Guarda e ascolta i due video di questa cartella: jukebox.mp4, senza giocatore, e partita.mp4, giocata da una persona. Rispondi in italiano. Non cercare altro fuori da qui.
-Nel primo secondo circa il suono può mancare: è un limite della registrazione, non segnalarlo.
+Nei primi due o tre secondi di ogni video il suono può mancare: è un limite della registrazione, non segnalarlo.
 Prima di tutto di' quanti fotogrammi al secondo hai davvero esaminato e se hai ascoltato l'audio. Separa ciò che vedi e senti da ciò che deduci. «Non so» è sempre ammesso; non inventare istanti o cause.
 1. Mentre tutto si muove, si capisce dove sta per comparire un pericolo? Cita i momenti in cui non si capisce.
 2. Quando una forma accesa sta per riaccendersi nello stesso punto, si nota?
