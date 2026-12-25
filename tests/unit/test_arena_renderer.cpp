@@ -338,6 +338,33 @@ TEST_CASE("NT-08: a telegraph has a dashed outline in its band and a darker fill
     }
 }
 
+TEST_CASE("SEM-58: a threat about to light again where one is still lit fills in the dark from the middle", "[render][gpu]") {
+    // Dark pixels along the short axis of a lit bar, half thickness 12 u, from the middle outwards.
+    const auto dark = [](std::uint64_t tick, const core::HazardBody& body, const core::HazardMotion& place) {
+        Stage stage;
+        stage.add(threat(1, 0, 100, 300, barOf(90.0f, 12.0f)));
+        stage.add(threat(2, 200, 320, 400, body, place));
+        stage.view.tick = tick;
+        const Shot s = stage.shot(ViewMode::Player, 2560, 1440);
+        float reach = 0.0f;
+        s.each(0, 0, 9, [&](float, float y, float l, Rgb) {
+            if (inside(l, graphics::lightnessOf(graphics::AuxLight::TelegraphFill))) reach = std::max(reach, std::abs(y));
+        });
+        return reach;
+    };
+    // The last whole dark pixel is up to a pixel and a half inside the edge of the filling, which is blended.
+    const auto reaches = [](float u, float edge) { return u <= edge && u > edge - 1.5f * 800.0f / 1440.0f; };
+    const auto bar = barOf(90.0f, 12.0f);
+    CHECK(reaches(dark(230, bar, {}), 3.0f)); // a quarter of the telegraph
+    CHECK(reaches(dark(260, bar, {}), 6.0f)); // half
+    CHECK(reaches(dark(290, bar, {}), 6.0f)); // never more than half: the bar still hurts and must look lit
+    CHECK(reaches(dark(260, bar, {.angle = kPi}), 6.0f)); // the same bar, seen from the other end
+    // Another place, direction or size is another threat: nothing changes on the lit one.
+    CHECK(dark(260, bar, {.x = 4.0f}) == 0.0f);
+    CHECK(dark(260, bar, {.angle = 0.2f}) == 0.0f);
+    CHECK(dark(260, barOf(80.0f, 12.0f), {}) == 0.0f);
+}
+
 TEST_CASE("DIF-M35-01: a live threat hides neither the outline nor the rays of a telegraph", "[render][gpu]") {
     // As in nodal.breath: the same bar announced again while it is still lit. The border of a live bar and the dashes
     // share the same 2 u and nearly the same light, so the dark between the dashes is what tells them apart.
@@ -353,21 +380,26 @@ TEST_CASE("DIF-M35-01: a live threat hides neither the outline nor the rays of a
             stage.view.tick = 260;
             const Shot s = stage.shot(ViewMode::Player, w, h);
             const float px = s.pixel();
-            int outline = 0, dash = 0, gap = 0, core = 0, coreWrong = 0;
+            int outline = 0, dash = 0, gap = 0, core = 0, coreWrong = 0, middle = 0, middleDark = 0;
             s.each(20, -30, 100, [&](float x, float y, float l, Rgb) {
                 const float d = boxDistance(x, y, 20, -30, 0.3f, 90, 12);
                 if (std::abs(d + 1.0f) < 1.0f - 0.6f * px) {
                     ++outline;
                     dash += inside(l, graphics::lightnessOf(Layer::Telegraph));
                     gap += l < graphics::lightnessOf(Layer::Context).max + 0.5f;
-                } else if (d < -2.0f - 0.8f * px) { // the bar still looks lit
+                } else if (d < -2.0f - 0.8f * px && d > -6.0f + 0.8f * px) { // the bar still looks lit
                     ++core;
                     coreWrong += !inside(l, graphics::lightnessOf(Layer::DangerCore));
+                } else if (d < -6.0f - 0.8f * px) { // half filled: the middle is the filling of the telegraph (SEM-58)
+                    ++middle;
+                    middleDark += inside(l, graphics::lightnessOf(graphics::AuxLight::TelegraphFill));
                 }
             });
             REQUIRE(outline > 100);
-            REQUIRE(core > 1000);
+            REQUIRE(core > 500);
+            REQUIRE(middle > 500);
             CHECK(coreWrong == 0);
+            CHECK(middleDark == (announced ? middle : 0));
             if (announced) {
                 CHECK(dash > outline * 40 / 100);
                 CHECK(gap > outline * 15 / 100);
@@ -386,14 +418,21 @@ TEST_CASE("DIF-M35-01: a live threat hides neither the outline nor the rays of a
         stage.view.tick = 260;
         const Shot s = stage.shot();
         const float px = s.pixel();
-        int outline = 0, dash = 0, gap = 0;
+        int outline = 0, dash = 0, gap = 0, middle = 0, middleDark = 0;
         s.each(0, 0, 95, [&](float x, float y, float l, Rgb) {
-            if (std::abs(std::abs(std::hypot(x, y) - 80.0f) - 9.0f) >= 1.0f - 0.6f * px) return;
+            const float across = std::abs(std::hypot(x, y) - 80.0f);
+            if (across < 5.0f - 0.8f * px) {
+                ++middle;
+                middleDark += inside(l, graphics::lightnessOf(graphics::AuxLight::TelegraphFill));
+            }
+            if (std::abs(across - 9.0f) >= 1.0f - 0.6f * px) return;
             ++outline;
             dash += inside(l, graphics::lightnessOf(Layer::Telegraph));
             gap += l < graphics::lightnessOf(Layer::Context).max + 0.5f;
         });
         REQUIRE(outline > 100);
+        REQUIRE(middle > 500);
+        CHECK(middleDark == (announced ? middle : 0));
         CHECK((announced ? dash > outline * 40 / 100 : dash == 0));
         CHECK((announced ? gap > outline * 15 / 100 : gap == 0));
     }

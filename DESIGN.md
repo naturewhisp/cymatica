@@ -911,7 +911,7 @@ Misure, tavola animata e verifiche di `VisualInvariants_v1`: [D-M3-01](docs/M3_D
 | Funzione | Forma | Superficie | Movimento visivo |
 |---|---|---|---|
 | Danger attivo | silhouette chiusa e piena | nucleo chiaro + bordo saturo | coincide col moto autoritativo |
-| Telegraph | stessa silhouette del danger | contorno tratteggiato, sempre, anche sopra un pericolo acceso; grani in migrazione solo in aggiunta | si riempie dal centro verso l'attivazione |
+| Telegraph | stessa silhouette del danger | contorno tratteggiato, sempre, anche sopra un pericolo acceso; grani in migrazione solo in aggiunta | si riempie dal centro verso l'attivazione; sopra un pericolo ancora acceso nello stesso posto il riempimento si vede fino a metà, perché quel pericolo ferisce ancora |
 | Struttura (muro) | massa opaca: blocca, non ferisce (una barriera che ferisce è danger) | compatta, grano finissimo appena percettibile, bordi netti, nessun glow | bassa frequenza |
 | Nodo sicuro | mucchietto ordinato di grani fermi, senza contorno | luminanza media, nessun bordo saturo | pulsazione a metà tempo |
 | Opportunità | rombo aperto agli angoli | colore riservato per archetipo | pulsazione in levare, distinta dal danger |

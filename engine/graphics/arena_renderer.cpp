@@ -165,6 +165,18 @@ Shape shapeOf(const core::HazardBody& body, const core::HazardPose& pose) noexce
     }
 }
 
+// The same drawing, whatever the end it is seen from.
+bool samePlace(const Shape& p, const Shape& q) noexcept {
+    const auto near = [](float u, float v) { return std::abs(u - v) < 0.5f; };
+    if (p.kind != q.kind || !near(p.x, q.x) || !near(p.y, q.y) || !near(p.a, q.a) || !near(p.b, q.b)) return false;
+    if (p.kind == Kind::Disc) return true;
+    if (p.kind == Kind::Sector) {
+        if (p.c >= kPi && q.c >= kPi) return true;
+        if (std::abs(p.c - q.c) > 0.01f) return false;
+    }
+    return std::abs(std::remainder(p.angle - q.angle, p.kind == Kind::Box ? kPi : kTau)) < 0.01f;
+}
+
 bool isRound(core::HazardShape shape) noexcept {
     return shape == core::HazardShape::Ring || shape == core::HazardShape::Arc;
 }
@@ -468,10 +480,18 @@ void ArenaRenderer::draw(const gameplay::SimulationView& view, ViewMode mode, in
         r.put(s, Style::Core, solid(colourOf(Layer::DangerCore)));
     }
     // Over the live threats: what comes next is never hidden by what is lit now (DIF-M35-01). The filling stays under
-    // them, or a lit bar would look dark.
+    // them, except where a threat is about to light again in its own place: there the outline alone is hardly noticed,
+    // so the filling shows too, up to half, because what is lit still hurts and must look lit (SEM-58).
+    constexpr float kFillOverLive = 0.5f;
     for (const ThreatDraw& t : items) {
         if (t.phase != ThreatPhase::Telegraph) continue;
-        r.put(shapeOf(t.hazard.body, t.pose), Style::Dashes, solid(colourOf(Layer::Telegraph)));
+        const Shape s = shapeOf(t.hazard.body, t.pose);
+        if (std::any_of(items.begin(), items.end(), [&s](const ThreatDraw& live) {
+                return live.phase == ThreatPhase::Active && samePlace(s, shapeOf(live.hazard.body, live.pose));
+            })) {
+            r.put(s, Style::Rising, solid(colourOf(AuxLight::TelegraphFill), std::min(t.progress, kFillOverLive)));
+        }
+        r.put(s, Style::Dashes, solid(colourOf(Layer::Telegraph)));
         r.rays(t);
     }
     EndShaderMode();
