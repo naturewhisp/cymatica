@@ -1,7 +1,7 @@
 # Gate di M3 (M3.5): appunti
 
 - **Branch:** `m3/gate`, base `f8a7ceb`. **Autore:** Claude. **Piano:** [M3_5_Gate_Plan.md](../M3_5_Gate_Plan.md). **Criteri ed esiti:** [M3_5_Dossier.md](../M3_5_Dossier.md).
-- **Stato, 2026-12-25:** passi 1 e 2 fatti; DIF-M35-01, i preavvisi coperti, chiuso con la revisione OK di Gemini; nuovo finale (P-13) in `de82762`, da rivedere ([dossier](../M3_5_Dossier.md) §9). La prova D-M3-10 è chiusa. I §1–4 sono stati fatti su `f8a7ceb`; da allora cambiano solo il disegno dei preavvisi e la dissolvenza finale: §1 resta valido, §4 tranne la riga «Finale».
+- **Stato, 2026-12-25:** passi 1–4 fatti. La prova D-M3-10 passa: §6. DIF-M35-01 e il nuovo finale (P-13) sono rivisti e su `main` con la PR 10. I §1–4 sono stati fatti su `f8a7ceb`: §1 resta valido, §4 tranne la riga «Finale».
 
 ## 1. Vie d'uscita (NT-36)
 
@@ -17,7 +17,7 @@ Programma in [`tools/escape_routes`](../../tools/escape_routes/README.md), fuori
 | Errore trovato | il dash scivolava lungo il bordo, il gioco lo ferma: corretto |
 | Aggiunti | `--self-test`, `--verify`, `--reaction` |
 
-**Prove del programma:** sei casi costruiti, sei giuste. Rifiutati i seed 1, 2, 3, 4, 50, un nome a caso e una partita alterata. Cinque partite vere accettate. Con `--until-tick 8400` il seed 100 ridà i numeri vecchi. **Non provato:** che accetti i seed 1–3 a prova aperta, perché la prova è chiusa.
+**Prove del programma:** sei casi costruiti, sei giuste. Rifiutati i seed 1, 2, 3, 4, 50, un nome a caso e una partita alterata. Cinque partite vere accettate. Con `--until-tick 8400` il seed 100 ridà i numeri vecchi. A prova aperta accetta i seed 1–3 (§6).
 
 **Seed 100–109, `structural`, livelli interi.** Posti liberi già persi nell'istante peggiore:
 
@@ -117,10 +117,12 @@ La riga sulle ondate dice che gli attacchi del suono cadono dove li mette il man
 
 ## 6. Passo 4, dopo la prova
 
-1. Partite e scheda del titolare in `docs/research/experiments/m3_5_playtest/` (G-4).
-2. Vie d'uscita sui tre livelli e sui momenti segnalati (G-5), con `--verify` se serve.
-3. Tabella dei margini di ogni colpo con `--reaction`, solo informativa. Il «primo cambio di comando» non misura la reazione: non si usa.
-4. Esiti nel dossier, poi `docs/M3_5_Closure_Review_Prompt.md`.
+Fatto il 2026-12-25 su `352c5bf`. Tutto in [m3_5_playtest](../research/experiments/m3_5_playtest/README.md): scheda, partite con SHA-256, misure, limiti. Verdetto nel [dossier](../M3_5_Dossier.md) §6: **passa**.
+
+- Nessuna modifica al codice. Il programma dei conteggi per ondata è usa e getta ed è conservato accanto alle misure.
+- `--verify` non ha avuto nulla da ricontrollare: nessun posto chiuso col dash pronto.
+- La precisazione su G-5 è arrivata dopo la prova: misurata a parte, registrata per M4 (S-M3-14), fuori dal verdetto.
+- Revisione finale: [M3_5_Closure_Review_Prompt.md](../M3_5_Closure_Review_Prompt.md).
 
 ## 7. Video del jukebox e di una partita (S-M3-11)
 

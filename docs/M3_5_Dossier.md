@@ -1,7 +1,7 @@
 # M3.5 — Dossier dei criteri
 
-- **Stato, 2026-12-25:** dopo i passi 1 e 2 del [piano](M3_5_Gate_Plan.md). **M3 non è chiusa:** mancano le prove segnate «non eseguito», e un segno resta debole in movimento: la barra accesa che si riaccende (§9).
-- **Codice provato:** `f8a7ceb`, base di `m3/gate`, per E1–E5; `b87e40c`, con la correzione dei preavvisi, per E6–E8; `de82762`, con il nuovo finale, per E9–E11. Fra il primo e l'ultimo cambiano il disegno dei preavvisi, la dissolvenza delle ultime note e i loro test.
+- **Stato, 2026-12-25:** dopo il passo 4 del [piano](M3_5_Gate_Plan.md). La prova D-M3-10 passa (§6). **M3 non è chiusa:** mancano le due revisioni finali e le verifiche finali su `main`.
+- **Codice provato:** `f8a7ceb`, base di `m3/gate`, per E1–E5; `b87e40c`, con la correzione dei preavvisi, per E6–E8; `de82762`, con il nuovo finale, per E9–E11. Fra il primo e l'ultimo cambiano il disegno dei preavvisi, la dissolvenza delle ultime note e i loro test. La prova D-M3-10 e E12–E15 sono su `352c5bf`: dopo `de82762` cambiano ancora il segno sulle barre che si riaccendono (`27793cc`) e l'ultima riga del log (`af4dc3d`), con le prove in [gate.md](m3/gate.md) §7.4 e §7.5.
 - **Regola:** «Claude, M3.5» è ciò che ho eseguito io adesso. I risultati di altri, o di fasi precedenti, hanno la loro fonte e non contano come nuova verifica.
 
 ## 1. Comandi eseguiti in M3.5
@@ -19,6 +19,10 @@
 | E9 | `de82762`, Release incrementale con avvisi come errori; headless e `[gpu]` | **537 su 537** e **21 su 21**, nessun avviso | `artifacts/gate_pack/end/`, non versionato |
 | E10 | `de82762`, catture di `play_v1` seed 100 e `jukebox_v1` seed 100, 102, 103 | PASS, 0 eventi persi. Suono identico a prima, campione per campione, fino a 400 campioni (8 ms) dalla fine; poi la dissolvenza, udibile per 2,7 s | stessa cartella |
 | E11 | `de82762`, `--check-replay` sulle nove partite | nove su nove identiche | uscita non salvata |
+| E12 | `352c5bf`, `--check-replay` sul riscaldamento e sulle sette partite della prova | otto su otto identiche | uscita non salvata |
+| E13 | `352c5bf`, `escape_routes --reaction --verify` sui seed 1, 2, 3 | uscita 0 su tutti e tre: attraversabili a piedi, mai chiusi col dash pronto | [prova](research/experiments/m3_5_playtest/README.md), `analisi/uscite/` |
+| E14 | `352c5bf`, `escape_routes --reaction` sulle sette partite | uscita 0 su tutte | stessa cartella |
+| E15 | `352c5bf`, conteggi per ondata, griglia fine, cassa | [prova](research/experiments/m3_5_playtest/README.md) §4–§7 | stessa cartella |
 
 ## 2. Criteri di accettazione
 
@@ -28,7 +32,7 @@
 | Pattern deterministici per chiave | E1: `test_pattern_families.cpp` (1000 seed per famiglia), `test_candidate_generator.cpp` (100 livelli, chiavi distinte), `test_level_session.cpp` (pianificato in corsa uguale a pianificato intero, 100 seed) | **passato** |
 | Nessun pericolo senza preavviso | E1: `test_m3_contracts.cpp` (non si può costruire), `test_plan_scheduler.cpp` (NT-04, NT-19). E3: 169 minacce, tutte con almeno 0,6 s di preavviso nel piano. Fino a `f8a7ceb` l'11 % restava in vista meno di 0,6 s, sotto minacce accese (§9). Corretto in `b87e40c`: E6, test «DIF-M35-01», ed E7 | **passato** nei test, nelle immagini e nella revisione di Gemini |
 | Budget delle entità rispettato | E1: `test_plan_scheduler.cpp`, `test_hazard_pool.cpp`, `test_pattern_families.cpp` (D-M3-06), `test_candidate_generator.cpp` (NT-26, 256 e 64) | **passato** |
-| Livello di 60–90 s giocabile con policy fissa | Durata: 69,24–80,53 s sui seed 100–109 (E4). Percorso a piedi senza colpi: dieci su dieci (E4). Prova del titolare, soglie di D-M3-10: **non eseguita** | **aperto** |
+| Livello di 60–90 s giocabile con policy fissa | Durata: 69,24–80,53 s sui seed 100–109 (E4). Percorso a piedi senza colpi: dieci su dieci (E4). Prova del titolare, soglie di D-M3-10: **passata** su tre livelli nuovi, seed 1–3, con percorso a piedi su tutti e tre (§6) | **passato**, da confermare nella revisione finale |
 | AC-AO-03 | §4 | **passato** nei test, nelle immagini e nel controllo di Gemini (nove ondate su nove) |
 | Tavola delle invarianti visive anche sui segnaposto | E1: `test_visual_scene.cpp` (NT-08). E2: `test_arena_renderer.cpp` (NT-07, 08, 09, 10). E5: segni distinti; per Gemini il preavviso coperto non si vedeva: corretto in `b87e40c` (§9), E6 | **passato** nei test, nelle immagini e nella revisione di Gemini |
 | Deliverable della specifica | §3 | **presenti tutti** |
@@ -77,39 +81,47 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 
 ## 6. Prova D-M3-10
 
-**Non eseguita.** Il file dice `"open": false` e i seed 1, 2 e 3 sono rifiutati da gioco, catture e `escape_routes`.
+**Passa, secondo le soglie scritte.** Giocata dal titolare il 2026-12-25 sulla build `352c5bf`, pad compreso. Scheda, partite con impronte, misure e limiti: [prova](research/experiments/m3_5_playtest/README.md).
 
 | | Livello 1 | Livello 2 | Livello 3 |
 |---|---|---|---|
-| Soglie di D-M3-10 | non eseguito | non eseguito | non eseguito |
-| Percorso intero senza dash e senza colpi (G-5) | non eseguito | non eseguito | non eseguito |
-| Momenti segnalati, ricontrollati col dash pronto | non eseguito | non eseguito | non eseguito |
-| Tempi di reazione, solo informativi | non eseguito | non eseguito | non eseguito |
+| Livello valido: famiglie (≥ 3), presenza (≥ 60 %) | 5; 86,1 % | 5; 92,0 % | 5; 87,8 % |
+| Partite finite, senza crash né sospensioni | sì | sì | sì |
+| Domanda 1 | sempre | sempre | sempre |
+| Domanda 3 | sì | sì | sì |
+| Momenti senza uscita segnalati | sì, una C | sì, le C di fila | sì, le C |
+| **Confermati sulla registrazione, col dash pronto** | **0** | **0** | **0** |
+| Percorso intero senza dash e senza colpi (G-5) | **esiste** | **esiste** | **esiste** |
+
+- **I momenti segnalati** sono chiusi a piedi solo da una parte dei posti: al peggio 58,6, 83,4 e 77,8 %. Col dash pronto non sono mai chiusi. Diventano casi di prova per M4.
+- **Precisazione del titolare arrivata dopo la prova** (S-M3-14): il percorso deve essere raggiungibile da qualunque punto. È misurata, solo informativa, ed è una richiesta per M4. **Non entra nel verdetto e non cambia le soglie.**
+- **Limiti:** un solo giocatore. La partita col pad è stata giocata dopo le altre, a livello già conosciuto, e dopo le risposte: sui comandi col pad non c'è una risposta. «Mai chiuso» vale per i punti di una griglia di 2 u.
 
 ## 7. Note e osservazioni
 
-| | Stato dopo il passo 1 |
+| | Stato dopo il passo 4 |
 |---|---|
 | NT-12, `[gpu]` sul commit finale | aperta: 21 su 21 su `de82762`, da rifare alla fine |
 | NT-27, ultima nota del seed 102 | **chiusa**, ascolto del titolare, 2026-12-25: l'ultima nota suona naturale. Il finale invece gli sembra leggermente tagliato e non si avverte come finale: SEM-59 |
-| NT-36, programma delle vie d'uscita | pronto e versionato. Manca la prova a seed aperti, passo 4 |
+| NT-36, programma delle vie d'uscita | **fatta**: accetta i seed 1–3 a prova aperta, usato sui tre livelli e sulle sette partite (E13, E14) |
 | NT-37, chiarimento su «senza uscita» | aperta: revisione finale |
-| SEM-48, aperture spesso uguali | domanda informativa al titolare |
+| SEM-48, aperture spesso uguali | guardata: per il titolare cominciano uguali, e i dati lo confermano ([prova](research/experiments/m3_5_playtest/README.md) §6). Resta in M5 |
 | Nota dubbia del seed 100 (L4) | nel pacchetto c'è il brano; nessuna domanda la nomina |
-| Chiusura del seed 102 anche col dash pronto | vera, minuscola, caso di prova per M4: [game.md](m3/game.md) §3.5, SEM-02. Dice che una chiusura simile può esistere anche nei livelli della prova: si controlla al passo 4 |
+| Chiusura del seed 102 anche col dash pronto | vera, minuscola, caso di prova per M4: [game.md](m3/game.md) §3.5, SEM-02. Nei tre livelli della prova non se ne è trovata nessuna |
 | Scala di difficoltà e tempo di reazione | proposta per M4: [nota](research/M3_5_Reaction_Time.md), S-M3-08, SEM-57 |
+| Suggerimenti arrivati con la prova | S-M3-14..18 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6; SEM-61 nuova, aggiornate SEM-02, 37, 44, 45, 48, 50, 51, 57 |
 
 ## 8. Non eseguito, in breve
 
-1. Prova del titolare: tre livelli e scheda. Il finale del seed 102 è stato ascoltato.
+1. ~~Prova del titolare~~: eseguita, passa (§6). Non c'è una risposta sui comandi riferita alla partita col pad.
 2. Seconda sessione di Gemini sul finale: sostituita dall'ascolto del titolare, che conferma il taglio.
-3. Vie d'uscita sui livelli 1, 2 e 3; che il programma li accetti a prova aperta.
+3. ~~Vie d'uscita sui livelli 1, 2 e 3~~: eseguite, E13.
 4. Debug, `device`, `perf` e avvio con finestra; CI completa a mano.
 5. Le due revisioni finali, e tutte le verifiche finali su `main`.
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
 8. ~~Revisione del segno e della riga di log~~: **OK**, 2026-12-25 ([gate.md](m3/gate.md) §7.5).
-9. Lettura dei preavvisi a gioco in movimento: video esaminati da Gemini ([gate.md](m3/gate.md) §7.1). Il segno sulle barre che si riaccendono è nel gioco e al secondo giro si vede (§7.5). Resta la prova del titolare.
+9. Lettura dei preavvisi a gioco in movimento: video esaminati da Gemini ([gate.md](m3/gate.md) §7.1). Il segno sulle barre che si riaccendono è nel gioco e al secondo giro si vede (§7.5). Nella prova il titolare dichiara di aver sempre visto arrivare i pericoli e di non aver confuso segni.
 
 ## 9. Passo 2: controllo di Gemini
 

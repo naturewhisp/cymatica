@@ -1,0 +1,20 @@
+== docs/research/experiments/m3_5_playtest/level_3_no_dash_seed_3_structural_20261225T155936Z.json: seed 3, structural, 273 threats, 69.24 s
+   free places already lost, worst instant: on foot 77.8% (35.13 s); dash ready 0.000% (0.00 s); dash just used 5.1% (37.07 s)
+   REACTION signal to hit: n 14557, min 0.60, 1% 0.60, 5% 0.67, median 1.73 s; share below 0.00: 0.00% 0.25: 0.00% 0.35: 0.00% 0.50: 0.00% 0.60: 0.00% 0.70: 7.10% 0.80: 12.67% 1.00: 22.03%
+   REACTION signal to last way out on foot: n 14557, min -5.16, 1% -1.36, 5% -0.36, median 1.13 s; share below 0.00: 7.86% 0.25: 11.06% 0.35: 12.42% 0.50: 14.41% 0.60: 20.41% 0.70: 26.80% 0.80: 34.43% 1.00: 43.88%
+   REACTION signal to last way out, dash ready: n 14557, min 0.54, 1% 0.54, 5% 0.62, median 1.68 s; share below 0.00: 0.00% 0.25: 0.00% 0.35: 0.00% 0.50: 0.00% 0.60: 4.37% 0.70: 9.69% 0.80: 16.18% 1.00: 23.91%
+   route on foot, every move swept: yes, 0 hits, no dash (2428 places tried, reached 69.27 s of 69.27)
+   the player, each 0.1 s: + way out on foot, d with the dash as it was, w only if the dash were ready, x none
+   share of the game: + 94.7% d 5.3%
+   RESPONSE first change, threats on the player: 11 of 11, 10% 0.04, quarter 0.07, median 0.22, three quarters 0.55 s
+   RESPONSE first change, all the other threats: 244 of 262, 10% 0.07, quarter 0.11, median 0.30, three quarters 0.67 s
+   RESPONSE out of danger before the activation: 4 of 11, 10% 0.01, quarter 0.01, median 0.03, three quarters 0.12 s
+   HIT at 3.61 s: announced 1.68 s before; way out on foot until 1.68 s after the signal, with the dash as it was until 1.68 s
+   HIT at 15.90 s: announced 2.15 s before; way out on foot until 2.15 s after the signal, with the dash as it was until 2.15 s
+   HIT at 36.42 s: announced 2.39 s before; way out on foot until 0.40 s after the signal, with the dash as it was until 2.39 s
+   HIT at 37.42 s: announced 2.19 s before; way out on foot until -0.80 s after the signal, with the dash as it was until 2.19 s
+   HIT at 39.38 s: announced 2.15 s before; way out on foot until 2.15 s after the signal, with the dash as it was until 2.15 s
+   HIT at 41.62 s: announced 2.50 s before; way out on foot until 2.50 s after the signal, with the dash as it was until 2.50 s
+   HIT at 42.73 s: announced 1.11 s before; way out on foot until 1.10 s after the signal, with the dash as it was until 1.11 s
+   HIT at 50.02 s: announced 2.49 s before; way out on foot until 2.49 s after the signal, with the dash as it was until 2.49 s
+   HIT at 57.67 s: announced 2.87 s before; way out on foot until 2.87 s after the signal, with the dash as it was until 2.87 s
