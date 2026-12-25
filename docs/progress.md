@@ -11,7 +11,7 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 
 | Campo | Valore |
 |---|---|
-| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, M3.0–M3.4 integrate su `main` (M3.4 il 2026-12-22); resta **M3.5**, il gate (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md); poi M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
+| Milestone attiva | **M3 — Pattern catalog e generatore costruttivo**, M3.0–M3.4 integrate su `main` (M3.4 il 2026-12-22); in corso **M3.5**, il gate: prima parte su `main` il 2026-12-25, manca la prova del titolare (ingresso autorizzato dal titolare il 2026-12-09; [proposta](M3_Entry_Proposal.md) §8.1). Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md); poi M3.1. M2 e la sua ultima sotto-fase M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`); M3.0a (voci ereditate da M2.5) è chiusa in `7d8731e` |
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
 | Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
@@ -48,7 +48,7 @@ Per una chat nuova dedicata a M3. Bastano: la [proposta d'ingresso](M3_Entry_Pro
 | 6 | CI snellita (proposta §5.3): notturna condizionata, `[m2_archive]`, etichette per pista | intercambiabile | **fatto** il 2026-12-10 ([ci.md](ci.md) §1.1 e §1.2); CI ordinaria verde su `60070a1` |
 | 7 | M3.1 contratti in codice; poi le piste parallele di M3.2 nei worktree (§5.2) | Claude per M3.1 | **M3.1 scritta** il 2026-12-10, revisione di Gemini **OK al giro 2** ([prompt](M3_1_Review_Prompt.md)); le cartelle delle piste sono pronte ([messaggi d'avvio](M3_2_Start_Prompts.md)). Ogni sotto-fase chiude le sue **note tecniche** ([proposta](M3_Entry_Proposal.md) §3.2) |
 | 8 | M3.2, cinque lavori | Claude e Gemini, ciascuno rivede l'altro | **su `main`:** M3.2c (PR 2), M3.2e (PR 3), M3.2d (PR 4), M3.2a (PR 5), M3.2b (PR 6). **Tutti integrati** il 2026-12-22 |
-| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | **jukebox, primo tempo, su `main`** (PR 7) il 2026-12-22; **M3.3 su `main`** (PR 8) il 2026-12-22; **M3.4 su `main`** (PR 9) il 2026-12-22; **resta M3.5, il gate** ([piano](M3_5_Gate_Plan.md), approvato) |
+| 9 | Jukebox, primo tempo (ADR-0011, P-03); M3.3; M3.4; M3.5 | [proposta](M3_Entry_Proposal.md) §3 e §4 | **jukebox, primo tempo, su `main`** (PR 7) il 2026-12-22; **M3.3 su `main`** (PR 8) il 2026-12-22; **M3.4 su `main`** (PR 9) il 2026-12-22; **M3.5, il gate, in corso** ([piano](M3_5_Gate_Plan.md)): passi 1, 2 e 2 bis su `main` (PR 10) il 2026-12-25; poi prova del titolare, revisione finale e verifiche |
 
 D-M3-09 (preset Linux): **non ora**, come raccomandato nella proposta.
 
@@ -4968,3 +4968,14 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Prossimo:** M3.5, il gate.
 
 **Piano di M3.5 approvato dal titolare (2026-12-25).** [Piano del gate](M3_5_Gate_Plan.md): sei passi, criteri, prova del titolare, verifiche finali e messaggi per Claude e Gemini. Le regole G-1..G-5 sono approvate prima di aprire la prova D-M3-10, che resta chiusa. Trovato preparandolo: il programma delle vie d'uscita si ferma a 70 s, mentre i livelli durano 69–81 s; il controllo sui seed `100`–`109` di [game.md](m3/game.md) §3.5 va quindi rifatto fino in fondo (NT-36).
+
+**M3.5, prima parte, su `main` (2026-12-25).** Passi 1, 2 e 2 bis del [piano](M3_5_Gate_Plan.md), scritti da Claude: programma delle vie d'uscita, controllo di suono, immagini e video, e tre correzioni a ciò che si vede e si sente ([dossier](M3_5_Dossier.md), [appunti](m3/gate.md)). **M3 resta aperta.**
+- **Perché adesso:** il piano prevedeva una sola unione, alla fine. Il titolare ne ha approvata una in più, così la prova D-M3-10 si gioca dal checkout principale sul gioco corretto. La revisione finale (passo 5) resta dopo la prova.
+- **Correzioni:** preavvisi visibili sopra le minacce accese (DIF-M35-01); segno sulla minaccia che si riaccende nello stesso posto (SEM-58); ultime note che sfumano in 3 s (SEM-59, ADR-0011 P-13); riga finale del log. Revisioni di Gemini: **OK**, zero difetti aperti. Dopo il codice rivisto (`af4dc3d`) sono cambiati solo documenti.
+- **Integrazione:** nessun riallineamento, nessun conflitto con `87cef6e`. PR [naturewhisp/cymatica#10](https://github.com/naturewhisp/cymatica/pull/10) su `526106c`: [Windows CI 51805458872](https://github.com/naturewhisp/cymatica/actions/runs/51805458872), `success`: Release 538/538, Debug rapida 519/519. Unita su via libera del titolare: merge `85132b5`.
+- **Dopo l'unione, su `main`:** albero `4dd9980`, uguale a quello provato dalla CI, quindi niente Debug locale (AGENTS §6.3). Release da zero con `-WarningsAsErrors`, zero warning; tutti i 570 test passati, in tre gruppi: 531 senza `device`, `perf` e `gpu`; `[gpu]` 22/22; `device|perf` 18/18.
+- **Prova D-M3-10:** ancora chiusa; sulla build di `85132b5` i livelli 1, 2 e 3 sono rifiutati.
+- **Note tecniche:** chiusa NT-27, ascolto del titolare. NT-36 pronta, manca la prova sui livelli aperti. Restano NT-12 e NT-37.
+- **Semplificazioni:** nuove `SEM-57..60`.
+- **Da conservare, non versionato:** `artifacts/plays/` in `m3-core`, le partite del titolare.
+- **Prossimo:** prova del titolare (passo 3).

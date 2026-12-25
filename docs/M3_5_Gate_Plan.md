@@ -16,6 +16,8 @@
 | 5 | **Revisione finale** (AGENTS §5.1.1) sul branch fermo, a giri | Gemini su tutto; Claude, chat nuova, sulle parti scritte da Gemini | due OK con zero difetti aperti sullo stesso commit |
 | 6 | **Integrazione e verifiche finali** su `main` (§4), poi chiusura | torre di controllo; decide il titolare | «chiudi M3» del titolare |
 
+**Unione in due tempi (titolare, 2026-12-25):** i passi 1, 2 e 2 bis sono su `main` prima della prova (PR 10), perché le correzioni cambiano ciò che si vede e si sente. Il resto segue al passo 6.
+
 I passi vanno in fila. La prova viene prima delle verifiche finali: se fa emergere una correzione, le build finali si fanno una volta sola. Claude non può ascoltare: sul suono fa solo misure e lo dichiara.
 
 ## 2. Criteri da dimostrare
