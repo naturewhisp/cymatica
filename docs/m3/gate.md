@@ -219,7 +219,21 @@ Scelta dal titolare il 2026-12-25. Copia di prova: **il gioco non cambia**. Stes
 | Vale per anelli e archi | sì | sì | no, solo barre |
 | Lampi, 18–36 s, misura di prova | 0,271 % | uguale | uguale |
 
-**Da fare se si sceglie un segno:** codice, test «DIF-M35-01» esteso, NT-11 con il misuratore del progetto, DESIGN §13.3, revisione. **Non eseguito:** giudizio in movimento, altri seed.
+**Scelta del titolare, 2026-12-25: segno 1.** Esito in §7.4. Era previsto: codice, test «DIF-M35-01» esteso, NT-11 con il misuratore del progetto, DESIGN §13.3, revisione. **Non eseguito:** giudizio in movimento, altri seed.
+
+### 7.4 Segno 1 nel gioco
+
+Codice in `27793cc`. Il riempimento del preavviso si vede anche sopra la minaccia accesa, se è la stessa forma nello stesso posto, e si ferma a metà.
+
+- **Uguale alla prova scelta:** 4171 immagini su 4171 identiche sulla partita del titolare; 50 cambiano rispetto a prima, quasi tutte ai tre momenti noti e una sola a 10,9 s.
+- **Test:** i due nuovi controlli fallivano prima della modifica. Release: 538 su 538, più 22 su 22 `[gpu]`. Dieci partite rilette identiche.
+- **Lampi (NT-11):** caso peggiore 0,31 % (seed 100), 0,19 % (107), 0,16 % (123), 0,17 % (146); limite 2,08 %.
+- **Non eseguiti:** Debug, finestra vera, giudizio in movimento.
+- **Restano:** forme che coincidono solo in parte hanno il solo contorno; oltre metà preavviso il segno non dice quanto manca (SEM-58).
+
+**Secondo giro alla cieca:** `partita.mp4`, stessa partita disegnata dal gioco con i colori giusti e il suono intero, senza la scritta «FINE», che disegna la finestra. SHA-256 `c80eead6…`, non versionato. Domande uguali al primo giro; il jukebox non si rifà, perché il livello è lo stesso.
+
+[Revisione del codice](../M3_5_SEM-58_Review_Prompt.md).
 
 ## 8. Verifiche video a Gemini (S-M3-12)
 
