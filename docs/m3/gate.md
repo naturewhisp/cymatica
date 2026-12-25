@@ -1,7 +1,7 @@
 # Gate di M3 (M3.5): appunti
 
 - **Branch:** `m3/gate`, base `f8a7ceb`. **Autore:** Claude. **Piano:** [M3_5_Gate_Plan.md](../M3_5_Gate_Plan.md). **Criteri ed esiti:** [M3_5_Dossier.md](../M3_5_Dossier.md).
-- **Stato, 2026-12-25:** passi 1 e 2 fatti; DIF-M35-01, i preavvisi coperti, corretto in `b87e40c` e da rivedere ([dossier](../M3_5_Dossier.md) §9). La prova D-M3-10 è chiusa. I §1–4 sono stati fatti su `f8a7ceb`; la correzione cambia solo il disegno, quindi §1 e §4 restano validi.
+- **Stato, 2026-12-25:** passi 1 e 2 fatti; DIF-M35-01, i preavvisi coperti, chiuso con la revisione OK di Gemini; nuovo finale (P-13) in `de82762`, da rivedere ([dossier](../M3_5_Dossier.md) §9). La prova D-M3-10 è chiusa. I §1–4 sono stati fatti su `f8a7ceb`; da allora cambiano solo il disegno dei preavvisi e la dissolvenza finale: §1 resta valido, §4 tranne la riga «Finale».
 
 ## 1. Vie d'uscita (NT-36)
 
@@ -121,3 +121,31 @@ La riga sulle ondate dice che gli attacchi del suono cadono dove li mette il man
 2. Vie d'uscita sui tre livelli e sui momenti segnalati (G-5), con `--verify` se serve.
 3. Tabella dei margini di ogni colpo con `--reaction`, solo informativa. Il «primo cambio di comando» non misura la reazione: non si usa.
 4. Esiti nel dossier, poi `docs/M3_5_Closure_Review_Prompt.md`.
+
+## 7. Video di una partita (proposta, S-M3-11)
+
+Idea del titolare. **Non approvata come criterio:** è un controllo in più e non sostituisce la prova D-M3-10.
+
+**Cosa aggiunge:** il movimento, la finestra vera, il suono del device e il finale fino a «FINE». Le catture non li danno.
+**Cosa non dà:** ritardi misurati, perché anche OBS può aggiungerne; e non si sa quanti fotogrammi al secondo Gemini guardi davvero.
+
+**Quando:** con il codice della revisione finale, quindi dopo la prova. Non coi livelli 1, 2 e 3.
+
+**Cosa registrare:** la partita del titolare sul seed 100, intera e con 13 colpi, rigiocata dal gioco. Nessuno tocca i comandi. OBS: solo la finestra del gioco, 1280×720, 60 fotogrammi al secondo, audio del computer, microfono spento.
+
+```powershell
+build\x64-release\apps\cymatica_game\cymatica_game.exe --replay artifacts/plays/play_seed_100_structural_20261222T193656Z.json
+```
+
+**A Gemini,** sessione nuova, solo il video:
+
+```text
+Guarda e ascolta il video di questa cartella. Rispondi in italiano. Non cercare altro fuori da qui.
+Prima di tutto di' quanti fotogrammi al secondo hai davvero esaminato e se hai ascoltato l'audio. Separa ciò che vedi e senti da ciò che deduci. «Non so» è sempre ammesso; non inventare istanti o cause.
+1. Mentre tutto si muove, si capisce dove sta per comparire un pericolo? Cita i momenti in cui non si capisce.
+2. Quando una forma accesa sta per riaccendersi nello stesso punto, si nota?
+3. Il punto controllato dal giocatore si segue sempre? E quando viene colpito, si vede?
+4. Scatti, immagini ferme, sfarfallii? Suono interrotto o fuori tempo rispetto alle immagini?
+5. Il finale: suono e immagine danno insieme il senso di una conclusione?
+Per ogni voce: esito, istante, sicurezza alta, media o bassa. Alla fine elenca ciò che non hai potuto verificare.
+```
