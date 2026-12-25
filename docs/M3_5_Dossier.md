@@ -1,6 +1,6 @@
 # M3.5 — Dossier dei criteri
 
-- **Stato, 2026-12-25:** dopo i passi 1 e 2 del [piano](M3_5_Gate_Plan.md). **M3 non è chiusa:** mancano le prove segnate «non eseguito», e il nuovo finale (§9) aspetta la revisione.
+- **Stato, 2026-12-25:** dopo i passi 1 e 2 del [piano](M3_5_Gate_Plan.md). **M3 non è chiusa:** mancano le prove segnate «non eseguito», e un segno resta debole in movimento: la barra accesa che si riaccende (§9).
 - **Codice provato:** `f8a7ceb`, base di `m3/gate`, per E1–E5; `b87e40c`, con la correzione dei preavvisi, per E6–E8; `de82762`, con il nuovo finale, per E9–E11. Fra il primo e l'ultimo cambiano il disegno dei preavvisi, la dissolvenza delle ultime note e i loro test.
 - **Regola:** «Claude, M3.5» è ciò che ho eseguito io adesso. I risultati di altri, o di fasi precedenti, hanno la loro fonte e non contano come nuova verifica.
 
@@ -108,8 +108,8 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 5. Le due revisioni finali, e tutte le verifiche finali su `main`.
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
-8. Revisione del nuovo finale ([prompt](M3_5_SEM-59_Review_Prompt.md)).
-9. Lettura dei preavvisi a gioco in movimento: video esaminati da Gemini ([gate.md](m3/gate.md) §7), poi prova del titolare.
+8. Le due osservazioni della revisione del nuovo finale (§9), da chiudere con il titolare.
+9. Lettura dei preavvisi a gioco in movimento: video esaminati da Gemini ([gate.md](m3/gate.md) §7.1). Resta il segno sulle barre che si riaccendono: decide il titolare, prima della prova.
 
 ## 9. Passo 2: controllo di Gemini
 
