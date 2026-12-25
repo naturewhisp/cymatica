@@ -122,30 +122,50 @@ La riga sulle ondate dice che gli attacchi del suono cadono dove li mette il man
 3. Tabella dei margini di ogni colpo con `--reaction`, solo informativa. Il «primo cambio di comando» non misura la reazione: non si usa.
 4. Esiti nel dossier, poi `docs/M3_5_Closure_Review_Prompt.md`.
 
-## 7. Video di una partita (S-M3-11)
+## 7. Video del jukebox e di una partita (S-M3-11)
 
 Idea del titolare, approvata il 2026-12-25: passo 4 bis del [piano](../M3_5_Gate_Plan.md). È un controllo in più: non è un criterio di M3 e non sostituisce la prova D-M3-10. Se trova un difetto vero, si tratta come gli altri.
 
-**Cosa aggiunge:** il movimento, la finestra vera, il suono del device e il finale fino a «FINE». Le catture non li danno.
+**Cosa aggiunge:** il movimento, la finestra vera, il suono mentre il gioco gira e il finale fino a «FINE». Le catture non li danno.
 **Cosa non dà:** ritardi misurati, perché anche OBS può aggiungerne; e non si sa quanti fotogrammi al secondo Gemini guardi davvero.
 
 **Quando:** dopo la prova e prima della revisione finale, sullo stesso codice. Se poi il codice cambia ciò che si vede o si sente, il video si rifà. Non coi livelli 1, 2 e 3.
 
-**Cosa registrare:** la partita del titolare sul seed 100, intera e con 13 colpi, rigiocata dal gioco. Nessuno tocca i comandi. OBS: solo la finestra del gioco, 1280×720, 60 fotogrammi al secondo, audio del computer, microfono spento.
+**Cosa registrare** (titolare, 2026-12-25), con il profilo e la scena «CYMATICA» di OBS, che prendono solo finestra e suono del gioco:
+
+| | Cosa | Chi |
+|---|---|---|
+| `jukebox.mp4` | jukebox, seed 100, intero | Claude: avvia OBS, il gioco va da solo |
+| `partita.mp4` | una partita vera, seed da 100 in su | gioca il titolare |
 
 ```powershell
-build\x64-release\apps\cymatica_game\cymatica_game.exe --replay artifacts/plays/play_seed_100_structural_20261222T193656Z.json
+build\x64-release\apps\cymatica_game\cymatica_game.exe --jukebox 100 --mapping structural --smoke-seconds 78
 ```
 
-**A Gemini,** sessione nuova, solo il video:
+```powershell
+build\x64-release\apps\cymatica_game\cymatica_game.exe --play 100
+```
+
+**Prova generale, Claude, 2026-12-25,** jukebox seed 100 su `de82762`. Non è il video definitivo:
+
+- livello intero, 60,0 fotogrammi al secondo, il peggiore 17,0 ms, 0 sospensioni, 0 note perse;
+- finale: il suono del video segue quello della cattura entro 0,1 dB fino al silenzio, 2,9 s dopo la fine;
+- **OBS perde il primo 1,2 s di suono**, finché non aggancia il gioco: è un limite della registrazione, e a Gemini va detto;
+- nel jukebox «FINE» non compare, ed è voluto: si disegna solo con il giocatore;
+- non l'ho ascoltato: sono misure. OBS prende il suono dal programma, non dalle casse.
+
+Il video è `CYMATICA 2026-12-25 14-51-45.mp4` nella cartella dei video di OBS, SHA-256 `0704258b…`, non versionato.
+
+**A Gemini,** sessione nuova, solo i due video:
 
 ```text
-Guarda e ascolta il video di questa cartella. Rispondi in italiano. Non cercare altro fuori da qui.
+Guarda e ascolta i due video di questa cartella: jukebox.mp4, senza giocatore, e partita.mp4, giocata da una persona. Rispondi in italiano. Non cercare altro fuori da qui.
+Nel primo secondo circa il suono può mancare: è un limite della registrazione, non segnalarlo.
 Prima di tutto di' quanti fotogrammi al secondo hai davvero esaminato e se hai ascoltato l'audio. Separa ciò che vedi e senti da ciò che deduci. «Non so» è sempre ammesso; non inventare istanti o cause.
 1. Mentre tutto si muove, si capisce dove sta per comparire un pericolo? Cita i momenti in cui non si capisce.
 2. Quando una forma accesa sta per riaccendersi nello stesso punto, si nota?
-3. Il punto controllato dal giocatore si segue sempre? E quando viene colpito, si vede?
+3. Solo in partita.mp4: il punto controllato dal giocatore si segue sempre? E quando viene colpito, si vede?
 4. Scatti, immagini ferme, sfarfallii? Suono interrotto o fuori tempo rispetto alle immagini?
 5. Il finale: suono e immagine danno insieme il senso di una conclusione?
-Per ogni voce: esito, istante, sicurezza alta, media o bassa. Alla fine elenca ciò che non hai potuto verificare.
+Per ogni voce: video, esito, istante, sicurezza alta, media o bassa. Alla fine elenca ciò che non hai potuto verificare.
 ```

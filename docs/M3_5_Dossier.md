@@ -108,7 +108,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 5. Le due revisioni finali, e tutte le verifiche finali su `main`.
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
-8. Revisione del nuovo finale ([prompt](M3_5_SEM-59_Review_Prompt.md)); il finale nella finestra vera, sul device.
+8. Revisione del nuovo finale ([prompt](M3_5_SEM-59_Review_Prompt.md)).
 9. Lettura dei preavvisi a gioco in movimento: prova del titolare, poi video esaminato da Gemini ([gate.md](m3/gate.md) §7).
 
 ## 9. Passo 2: controllo di Gemini
@@ -175,4 +175,5 @@ Misura di Claude sui seed 100–199, `structural`, 31 413 minacce. «Coperto» v
 - **Nel gioco da `bef5949`** ([ADR-0011](adr/0011-m3-entry-decisions.md) P-13). Le ultime tre note, due del Corpo e la melodia, sfumano in 3 s. Sui seed 100–199 sono sempre queste tre e finiscono sempre nello stesso istante. Il file prodotto dal gioco coincide con quello ascoltato come B, salvo l'arrotondamento.
 - **Non cambia:** note, minacce, collisioni, durata della partita, partite registrate. «FINE» appare come prima, mentre il suono sfuma; chiudere la finestra in quel momento non invalida la partita.
 - **Un test cambia, e va detto:** il confronto fra il WAV del gioco e quello della sonda di M3.2e era sull'intero file. Ora è campione per campione fino a dove le ultime note si chiudono, perché da lì il gioco sfuma e la sonda taglia ancora.
-- **Non provato:** la finestra vera sul device fino alla fine; altri tempi e tonalità, a orecchio. Il titolare ha sentito solo il seed 102.
+- **Nella finestra vera**, seed 100, registrata con OBS: la dissolvenza c'è, entro 0,1 dB dalla cattura, e la finestra resta ferma fino al silenzio ([gate.md](m3/gate.md) §7).
+- **Non provato:** altri tempi e tonalità, a orecchio. Il titolare ha sentito solo il seed 102.
