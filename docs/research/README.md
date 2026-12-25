@@ -58,6 +58,7 @@ Documenti dedicati alla qualità compositiva, timbrica e audiovisiva di CYMATICA
 | [ADR-0006: ingresso Inc-5](../adr/0006-m2-4-inc5-entry-decisions.md) | D-M2-12..16: catena degli eventi applicati e fingerprint, stem, descrittori, pacchetto di valutazione, calibrazione (`accepted for implementation`, ratificato il 2026-11-03) |
 | [Protocollo di valutazione](M2_4_Evaluation_Protocol.md) | Esperimenti A/B, test di ascolto, metriche separate e profiling realtime |
 | [Roadmap di ricerca futura](../roadmap_music_research_addendum.md) | Conseguenze proposte per M2.4/M2.5 e M3–M13 |
+| [Giocatore simulato per le prove dei livelli (2026-12-25)](M4_Simulated_Player_Research.md) | *Proposed*, per l'ingresso di M4 (SEM-60): cosa c'è già, otto fonti, alternative, prove da superare prima di fidarsi, limiti |
 
 **Gerarchia documentale:** [Specifica](../../CYMATICA_Specifica_Agentica_Sviluppo.md) → [DESIGN](../../DESIGN.md) → [AGENTS](../../AGENTS.md) → [ADR-0003](../adr/0003-m2-decisions-contracts.md) e [ADR-0004 ratificato](../adr/0004-m2-4-audio-renderer-safety-proposal.md) → [piano operativo](../progress.md) → documentazione di ricerca. I documenti di ricerca restano non normativi; l'ADR-0004 **ratificato** è vincolante nei soli punti dichiarati, **non** dimostra implementazione di Inc-2..Inc-5 prima della loro esecuzione.
 
