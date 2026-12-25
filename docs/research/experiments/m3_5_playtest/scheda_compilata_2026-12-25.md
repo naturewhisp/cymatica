@@ -35,10 +35,12 @@ L'ora nel nome del file è UTC; qui è quella locale.
 
 **I livelli cominciano tutti uguali? (SEM-48)** «direi di sì così su due piedi... per una risposta più precisa dovrei iniziare di nuovo i 3 livelli, se vuoi lo faccio.»
 
+**Partita col pad, domanda 3** (chiesta da Claude nella chat del gate, dopo il verdetto, 2026-12-25: «Nella partita col pad, i comandi hanno fatto quello che volevi?»): «sì il pad funziona molto bene». Non è nel file del testo originale, che resta com'era.
+
 ## Limiti
 
 - **Un solo giocatore**, che è anche il titolare del progetto. Il protocollo lo ammette per M3 e chiede di dirlo.
 - **Partita col pad fuori ordine.** La scheda prevedeva col pad la libera del livello 2. Quella delle 16:55 è stata giocata con la tastiera; quella col pad è delle 17:16, dopo tutte le altre e a livello già conosciuto.
-- **Le risposte sono arrivate prima della partita col pad**, «dopo le sei partite». Non risulta una risposta sui comandi riferita al pad.
+- **Le risposte sono arrivate prima della partita col pad**, «dopo le sei partite». Per quella partita c'è solo la risposta sui comandi, data a verdetto già scritto; le altre domande non sono state rifatte.
 - **Ogni livello si gioca due volte**, prima senza dash: la libera è su un livello già visto una volta.
 - Alcune risposte usano parole diverse da quelle proposte («abbastanza»). Riguardano solo le domande 5 e 6, informative.

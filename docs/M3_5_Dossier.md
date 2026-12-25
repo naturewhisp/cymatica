@@ -95,7 +95,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 
 - **I momenti segnalati** sono chiusi a piedi solo da una parte dei posti: al peggio 58,6, 83,4 e 77,8 %. Col dash pronto non sono mai chiusi. Diventano casi di prova per M4.
 - **Precisazione del titolare arrivata dopo la prova** (S-M3-14): il percorso deve essere raggiungibile da qualunque punto. È misurata, solo informativa, ed è una richiesta per M4. **Non entra nel verdetto e non cambia le soglie.**
-- **Limiti:** un solo giocatore. La partita col pad è stata giocata dopo le altre, a livello già conosciuto, e dopo le risposte: sui comandi col pad non c'è una risposta. «Mai chiuso» vale per i punti di una griglia di 2 u.
+- **Limiti:** un solo giocatore. La partita col pad è stata giocata dopo le altre, a livello già conosciuto, e dopo le risposte: per quella partita c'è solo la domanda 3, «sì», chiesta a verdetto già scritto. «Mai chiuso» vale per i punti di una griglia di 2 u.
 
 ## 7. Note e osservazioni
 
@@ -113,7 +113,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 
 ## 8. Non eseguito, in breve
 
-1. ~~Prova del titolare~~: eseguita, passa (§6). Non c'è una risposta sui comandi riferita alla partita col pad.
+1. ~~Prova del titolare~~: eseguita, passa (§6).
 2. Seconda sessione di Gemini sul finale: sostituita dall'ascolto del titolare, che conferma il taglio.
 3. ~~Vie d'uscita sui livelli 1, 2 e 3~~: eseguite, E13.
 4. Debug, `device`, `perf` e avvio con finestra; CI completa a mano.

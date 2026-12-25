@@ -37,7 +37,7 @@ Codice scritto da Gemini:
    - Controlla le impronte (`SHA256SUMS`) e rileggi le otto partite con `--check-replay`.
    - Ricontrolla almeno un livello con `escape_routes --reaction --verify`, e almeno due colpi della tabella dei momenti segnalati.
    - Il verdetto segue le soglie scritte, una per una? Le risposte nella scheda sono quelle dell'originale?
-   - I limiti sono dichiarati tutti? In particolare: la partita col pad è stata giocata dopo le altre, a livello conosciuto, e dopo le risposte.
+   - I limiti sono dichiarati tutti? In particolare: la partita col pad è stata giocata dopo le altre, a livello conosciuto, e dopo le risposte; per quella partita c'è solo la domanda 3, chiesta a verdetto già scritto.
 7. **La precisazione arrivata dopo la prova (S-M3-14).** A partite finite il titolare ha chiesto che il percorso sia raggiungibile da qualunque punto. È registrata come richiesta per il validatore di M4 e misurata solo a titolo informativo. **Controlla che non abbia cambiato le soglie né G-5:**
    - confronta il testo di D-M3-10 §5 e di G-1..G-5 con quello di prima della prova: `git diff 352c5bf..HEAD -- docs/M3_0_Decisions_Proposal.md docs/M3_5_Gate_Plan.md` dev'essere vuoto;
    - il verdetto non la usa, né a favore né contro;
