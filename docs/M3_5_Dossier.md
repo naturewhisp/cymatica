@@ -165,6 +165,8 @@ Misura di Claude sui seed 100–199, `structural`, 31 413 minacce. «Coperto» v
 - manca una forma rotonda nel test: **accolta**, anello aggiunto in `bef5949`;
 - nella vista `debug` due etichette nello stesso punto si sovrappongono: **scartata**, succedeva già e il giocatore non la vede.
 
+**In movimento, 2026-12-25:** Gemini Carbon, alla cieca sui video del seed 100, il segno sopra una barra ancora accesa lo vede «quasi per nulla». Trova i tre casi veri (24 delle 32 barre annunciate a barra accesa, 0,20 o 0,40 s di buio prima di riaccendersi; le altre 8, 0,46 s) e ne aggiunge due che non lo sono. La correzione resta valida nei test, ma da sola a velocità normale si nota poco: SEM-58.
+
 ### Finale tagliato
 
 - Il 2026-12-16 due sessioni di Gemini avevano giudicato «conclusi» i finali di 100, 102 e 104, e naturale l'ultima nota (una sessione «non so» sul 102). Questa dice «concluso, ma troncato». Le domande sul finale erano simili; non ho verificato se gli estratti di allora finissero con lo stesso taglio.
@@ -176,4 +178,8 @@ Misura di Claude sui seed 100–199, `structural`, 31 413 minacce. «Coperto» v
 - **Non cambia:** note, minacce, collisioni, durata della partita, partite registrate. «FINE» appare come prima, mentre il suono sfuma; chiudere la finestra in quel momento non invalida la partita.
 - **Un test cambia, e va detto:** il confronto fra il WAV del gioco e quello della sonda di M3.2e era sull'intero file. Ora è campione per campione fino a dove le ultime note si chiudono, perché da lì il gioco sfuma e la sonda taglia ancora.
 - **Nella finestra vera**, seed 100, registrata con OBS: la dissolvenza c'è, entro 0,1 dB dalla cattura, e la finestra resta ferma fino al silenzio ([gate.md](m3/gate.md) §7).
+- **Revisione di Gemini, 2026-12-25: OK**, zero difetti su `bef5949` e `de82762`, riportata dal titolare; 21 su 21 `[gpu]`, 538 su 538 gli altri, dieci partite identiche. Un numero è del seed sbagliato: la fine della forma che cita per il seed 100 (3 620 571) è del 102; per il 100 è 3 323 344. Non cambia l'esito. Due osservazioni, verificate nel codice, in attesa del titolare:
+  - `onStop` non azzera `finalRelease`: vero, senza effetto, perché la voce si spegne lì e chi la riusa lo azzera. Proposta: **scartare**;
+  - la riga finale può dire `finished=yes` se si chiude la finestra pochi millesimi prima che la partita risulti conclusa: vero, i dati salvati e la validità della prova sono giusti. Proposta: **accogliere**, alla prossima modifica del codice di M3.5.
+- **Alla cieca sui video**, Gemini Carbon: musica conclusa in tutti e due, accordo tenuto fino a circa 2,4 s dopo la fine della forma.
 - **Non provato:** altri tempi e tonalità, a orecchio. Il titolare ha sentito solo il seed 102.

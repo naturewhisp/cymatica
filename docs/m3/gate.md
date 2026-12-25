@@ -179,6 +179,27 @@ Prima di tutto di' che modello sei, con quale livello di ragionamento, quanti fo
 Per ogni voce: video, esito, istante, sicurezza alta, media o bassa. Alla fine elenca ciò che non hai potuto verificare.
 ```
 
+### 7.1 Esito, 2026-12-25
+
+Gemini Carbon, ragionamento medio, sessione alla cieca sui due video, riportata dal titolare. 15 fotogrammi al secondo, audio ascoltato. Claude ha ricontrollato sul piano del livello, sulla partita registrata e sui fotogrammi.
+
+| Cosa dice | Verifica | Esito |
+|---|---|---|
+| Trova i 12 colpi, con gli istanti | tutti e 12, con scarti fra 0,03 e 0,08 s | esatto |
+| Una barra che si riaccende da accesa si nota «quasi per nulla» | tre casi su cinque sono veri; il segno c'è, ma è di 2 pixel | **confermato**, da decidere: SEM-58 |
+| Il colpo si vede molto poco e non ha suono; il Seme sparisce sulle forme piene | il Seme è disegnato sopra, non sotto, ma ha quasi la stessa luce | confermato, già SEM-56 e SEM-54 |
+| Preavvisi che durano 0,13–0,33 s | **no:** sul seed 100 il più corto è 0,600 s. Fra 43 e 46 s il secondo gruppo dura 0,6 s. Altrove due preavvisi si sovrappongono e il secondo compare 0,12 s prima che parta il primo | respinto nella durata; la confusione fra corone sovrapposte è vera |
+| Una corona passa da 8 a 10 punti | sono due corone di 8, ruotate | respinto nel conteggio, giusto l'istante |
+| Preavvisi piccoli sui bordi, archi e anelli che ci passano sopra | visibili nei fotogrammi | già S-M3-07, SEM-25 |
+| L'anello si spezza in 4 trattini | sono 6 | dettaglio sbagliato |
+| Arena vuota: due pause e circa 4 s nel finale | 2,2 s, 2,4 s e 4,0 s nel piano | esatto, già SEM-37 e SEM-51 |
+| Nessuno scatto; suono continuo e a tempo | il gioco dice 60 fotogrammi al secondo e 0 sospensioni | concorda |
+| Finale: musica conclusa; con «FINE» chiude anche l'immagine, nel jukebox no | «FINE» nel jukebox non c'è, ed è voluto | concorda |
+
+**Quanto fidarsi:** ottimo su istanti, colpi e su ciò che si nota o no; da ricontrollare su conteggi e durate brevi. È la regola di AGENTS §5.4, punto 8.
+
+**Seconda esecuzione (§5.4, punto 4):** serve, perché la prima segnala un problema. Se il segno cambia, si fa sul video nuovo.
+
 ## 8. Verifiche video a Gemini (S-M3-12)
 
 Approvata dal titolare il 2026-12-25 ed estesa a ogni analisi di file audio o video: Gemini Carbon, ragionamento medio. Alla cieca in una sessione a parte; durante un altro lavoro, come una revisione, tramite un subagente. La regola è in [AGENTS.md](../../AGENTS.md) §5.4, punto 8.

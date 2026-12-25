@@ -79,7 +79,7 @@ Cambiare il movimento o il dash dopo M4 richiede di rifare le verifiche di M4 (s
 | SEM-23 | Una palette provvisoria per tutto | Le palette degli archetipi, con immagini di stile approvate prima | D-M3-01 | aperta |
 | SEM-24 | Muri lisci, grani e materiali appena accennati | Materiali, luce ed effetti (DESIGN §13.4) | D-M3-01 | aperta |
 | SEM-25 | Seme di circa 5 pixel; tratteggio poco leggibile sui proiettili piccoli | Dimensioni e risoluzione, con occhi che non conoscono i segni. Prima occhiata in M3.2d | D-M3-01 | aperta |
-| SEM-58 | Sopra una minaccia accesa si vede il contorno del preavviso, non il riempimento: si sa che si riaccende, non quando | Un segno del tempo che resta leggibile anche sopra una minaccia accesa, oppure tempi di `nodal.breath` che non fanno coincidere le barre | DIF-M35-01, M3.5 | aperta |
+| SEM-58 | Sopra una minaccia accesa si vede il contorno del preavviso, non il riempimento: si sa che si riaccende, non quando. In movimento il contorno si nota «quasi per nulla» (Gemini Carbon alla cieca, 2026-12-25) | Un segno del tempo che resta leggibile anche sopra una minaccia accesa, oppure tempi di `nodal.breath` che non fanno coincidere le barre | DIF-M35-01, M3.5 | aperta |
 | SEM-26 | Prova di giocabilità con una persona sola | Più persone e dispositivi, secondo DESIGN §23 | D-M3-10 | aperta |
 | SEM-32 | Una figura di Chladni alla volta, senza parametri che si muovono | Fusioni e parametri dinamici (specifica §17.3) | D-M3-03 | aperta |
 | SEM-38 | Una sola tabella musica → pattern (stile Sintetico provvisorio) | Tabelle e pesi per archetipo (Sintetico, Organico e terzo archetipo) e verifica umana della riconoscibilità dei ritorni musicali e spaziali (specifica §16.13, DESIGN §23) | D-M3-04 | aperta |
