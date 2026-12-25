@@ -130,7 +130,7 @@ replay::PlayRecord LevelPlay::record() const {
     r.run = level_.record();
     r.input = script_ ? *script_ : commands_.trace();
     r.playerProfileVersion = kProfile.version;
-    r.finished = level_.nextTick() > core::frameToTick(level_.endFrame());
+    r.finished = reachedEnd();
     r.dashTicks = dashTicks_;
     r.stateDigest = digest_;
     for (const Hit& hit : hits_) {

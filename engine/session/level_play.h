@@ -43,6 +43,8 @@ public:
     void stepTo(std::uint64_t tick) {
         while (level_.nextTick() <= tick) step();
     }
+    // Every tick of the form has been stepped. The sound may have reached the end just before (LevelCoordinator::over).
+    [[nodiscard]] bool reachedEnd() const noexcept { return level_.nextTick() > core::frameToTick(level_.endFrame()); }
     // Closes the recording at the next tick. To be called once, after the last step.
     void finish();
 

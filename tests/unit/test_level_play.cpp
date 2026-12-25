@@ -113,6 +113,18 @@ void submitAsAgent(LevelPlay& play, const core::InputTrace& trace) {
 
 } // namespace
 
+TEST_CASE("a game reaches its end only when the last tick of the form has been stepped", "[session][play]") {
+    session::LevelPlay play({.seed = 100}, catalog());
+    REQUIRE(play.level().problem().empty());
+    const std::uint64_t last = core::frameToTick(play.level().endFrame());
+    play.stepTo(last - 1);
+    CHECK_FALSE(play.reachedEnd());
+    CHECK_FALSE(play.record().finished);
+    play.step();
+    CHECK(play.reachedEnd());
+    CHECK(play.record().finished);
+}
+
 TEST_CASE("AC-AO-03, NT-02: keyboard, agent and file give the same whole level, tick by tick", "[session][play]") {
     const std::uint64_t seed = GENERATE(100ULL, 107ULL, 123ULL, 146ULL, 188ULL);
     const bool tempoChange = GENERATE(false, true); // one nobody planned, beside the two of the piece
