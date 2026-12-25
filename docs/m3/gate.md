@@ -236,6 +236,25 @@ Codice in `27793cc`. Il riempimento del preavviso si vede anche sopra la minacci
 
 [Revisione del codice](../M3_5_SEM-58_Review_Prompt.md).
 
+### 7.5 Esiti: revisione e secondo giro, 2026-12-25
+
+**Revisione del codice, Gemini: OK**, zero difetti su `27793cc` e `af4dc3d`, riportata dal titolare; 22 su 22 `[gpu]`, 91 su 91 disegno e partite, dieci partite identiche. Ricontrollata: a 10,9 s il segno compare per una sola immagine su 215 pixel e lì la luce sale soltanto (0,06, 0,22, 0,73), quindi non è un lampo. Non ricontrollati: i suoi tempi di disegno e i valori dei lampi «prima».
+
+**Secondo giro alla cieca, Gemini Carbon**, ragionamento medio, 24 fotogrammi al secondo, audio ascoltato:
+
+| Cosa dice | Verifica | Esito |
+|---|---|---|
+| 12 colpi, con gli istanti | tutti, entro 0,02 s | esatto |
+| Nei tre momenti veri vede «una striscia centrale scura che si allarga», ma il preavviso netto resta breve: 0,46, 0,42 e 0,21 s | nel piano 0,46, 0,40 e 0,20 s | **confermato:** il segno ora si vede. Il buio breve viene dai tempi di `nodal.breath`: SEM-58 |
+| Barre che si riaccendono senza spegnersi, quasi invisibili, a 4,5–5,2 e 59,2–60,5 s | in quei momenti non c'è nessun preavviso: sono barre accese e basta | **respinto** |
+| Un suono d'impatto a ogni colpo | impossibile: l'audio è quello del livello senza giocatore e il gioco non ha effetti (SEM-54) | **respinto** |
+| Il Seme si perde per 1–3 fotogrammi sopra le forme accese; il colpo si nota poco | confermato sui fotogrammi, **anche con i colori giusti**; il Seme è disegnato sopra, non sotto | già SEM-56 |
+| Preavvisi coperti da altre forme, corone in rapida sequenza, segni piccoli ai bordi | come al primo giro; il contorno resta sopra, il riempimento no | già SEM-25, SEM-58, S-M3-07 |
+| Nessuno scatto, suono a tempo | il video è disegnato immagine per immagine: vale per il suono, non per la fluidità | concorda |
+| Finale: la musica chiude, l'immagine no | qui manca «FINE»; nel gioco c'è, l'arena resta vuota | già SEM-51 |
+
+**Esito del passo 2 bis: chiuso**, nessun difetto nuovo. Cade la riserva di §7.2 su colpo e Seme. **Quanto fidarsi:** ottimo sugli istanti; ma ha «sentito» un suono che non c'è e «visto» preavvisi inesistenti, con sicurezza alta. Ogni punto va ricontrollato (AGENTS §5.4, punto 8).
+
 ## 8. Verifiche video a Gemini (S-M3-12)
 
 Approvata dal titolare il 2026-12-25 ed estesa a ogni analisi di file audio o video: Gemini Carbon, ragionamento medio. Alla cieca in una sessione a parte; durante un altro lavoro, come una revisione, tramite un subagente. La regola è in [AGENTS.md](../../AGENTS.md) §5.4, punto 8.
