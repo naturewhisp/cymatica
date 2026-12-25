@@ -293,13 +293,25 @@ TEST_CASE("jukebox_v1: images, WAV and manifest of one plan, and the WAV of M3.2
     CHECK(r.passed);
     CHECK(static_cast<std::size_t>(images) == r.visual.frames.size());
 
-    // The same music as the probe of M3.2e, sample by sample.
+    // The same music as the probe of M3.2e, sample by sample, up to the NoteOff of the last notes: the probe cuts them
+    // there, the game lets them fade (ADR-0011 P-13).
     const auto probe = cacp::runLevelFormM3Offline(100, (folder.path / "b").string());
     REQUIRE(probe.passed);
-    CHECK(r.wavSha256 == probe.wavSha256);
-
     std::ifstream in(r.manifestPath);
     const auto j = nlohmann::json::parse(in);
+    const auto samples = [](const std::filesystem::path& file, std::uint64_t frames) {
+        std::ifstream wav(file, std::ios::binary);
+        const std::vector<char> bytes{std::istreambuf_iterator<char>(wav), {}};
+        REQUIRE(bytes.size() > frames * 4);
+        return std::vector<char>(bytes.end() - static_cast<std::ptrdiff_t>(frames * 4), bytes.end()); // stereo, 16 bits
+    };
+    const auto game = samples(folder.path / "a" / "jukebox_v1.wav", r.capturedFrames);
+    const auto cut = samples(probe.wavFilePath, probe.totalCapturedFrames);
+    const std::uint64_t release = j.at("end_frame").get<std::uint64_t>() - audio::kFixtureM24V1ReleaseLeadFrames;
+    REQUIRE(cut.size() > release * 4);
+    REQUIRE(game.size() > cut.size());
+    CHECK(static_cast<std::uint64_t>(std::mismatch(cut.begin(), cut.end(), game.begin()).first - cut.begin()) / 4 >= release);
+    CHECK_FALSE(std::equal(cut.begin(), cut.end(), game.begin())); // and there they part
     CHECK(j.at("verdict") == "PASS");
     CHECK(j.at("threat_source") == "candidate_generator");
     CHECK(j.at("mapping_mode") == "structural");
