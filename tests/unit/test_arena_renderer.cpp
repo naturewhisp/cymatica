@@ -338,6 +338,66 @@ TEST_CASE("NT-08: a telegraph has a dashed outline in its band and a darker fill
     }
 }
 
+TEST_CASE("DIF-M35-01: a live threat hides neither the outline nor the rays of a telegraph", "[render][gpu]") {
+    // As in nodal.breath: the same bar announced again while it is still lit. The border of a live bar and the dashes
+    // share the same 2 u and nearly the same light, so the dark between the dashes is what tells them apart.
+    const auto bar = barOf(90.0f, 12.0f);
+    const core::HazardMotion place{.x = 20.0f, .y = -30.0f, .angle = 0.3f};
+    const auto live = threat(1, 0, 100, 300, bar, place);
+    for (const auto& [w, h] : {std::pair{1280, 720}, std::pair{2560, 1440}}) {
+        for (const bool announced : {true, false}) { // without a telegraph the measure must find none
+            CAPTURE(w, h, announced);
+            Stage stage;
+            stage.add(live);
+            if (announced) stage.add(threat(2, 200, 320, 400, bar, place));
+            stage.view.tick = 260;
+            const Shot s = stage.shot(ViewMode::Player, w, h);
+            const float px = s.pixel();
+            int outline = 0, dash = 0, gap = 0, core = 0, coreWrong = 0;
+            s.each(20, -30, 100, [&](float x, float y, float l, Rgb) {
+                const float d = boxDistance(x, y, 20, -30, 0.3f, 90, 12);
+                if (std::abs(d + 1.0f) < 1.0f - 0.6f * px) {
+                    ++outline;
+                    dash += inside(l, graphics::lightnessOf(Layer::Telegraph));
+                    gap += l < graphics::lightnessOf(Layer::Context).max + 0.5f;
+                } else if (d < -2.0f - 0.8f * px) { // the bar still looks lit
+                    ++core;
+                    coreWrong += !inside(l, graphics::lightnessOf(Layer::DangerCore));
+                }
+            });
+            REQUIRE(outline > 100);
+            REQUIRE(core > 1000);
+            CHECK(coreWrong == 0);
+            if (announced) {
+                CHECK(dash > outline * 40 / 100);
+                CHECK(gap > outline * 15 / 100);
+            } else {
+                CHECK(dash + gap == 0);
+            }
+        }
+    }
+
+    // A small disc announced under a wide lit bar: its outline and its ray cross the core.
+    Stage stage;
+    stage.add(threat(1, 0, 100, 300, barOf(120.0f, 40.0f)));
+    stage.view.tick = 260;
+    const auto signs = [&] {
+        int outline = 0, ray = 0;
+        const Shot s = stage.shot();
+        s.each(0, 0, 36, [&](float x, float y, float l, Rgb) {
+            const float d = discDistance(x, y, 0, 0, 10);
+            outline += d > -2.0f && d < 0.0f && l < 65.0f;
+            ray += d > 2.0f && std::abs(y) < 1.5f && x > 0 && l < 75.0f;
+        });
+        return std::pair{outline, ray};
+    };
+    CHECK(signs() == std::pair{0, 0});
+    stage.add(threat(2, 200, 320, 400, discOf(10.0f), {.velocityX = 1.0f}));
+    const auto [outline, ray] = signs();
+    CHECK(outline > 30);
+    CHECK(ray > 8);
+}
+
 TEST_CASE("A telegraph turns into danger, and danger breaks, in the exact tick", "[render][gpu]") {
     Stage stage;
     const auto h = threat(1, 0, 100, 160, discOf(20.0f), {.x = 40.0f, .y = 60.0f});
