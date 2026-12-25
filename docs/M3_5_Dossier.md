@@ -88,7 +88,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 | | Stato dopo il passo 1 |
 |---|---|
 | NT-12, `[gpu]` sul commit finale | aperta: 21 su 21 su `b87e40c`, da rifare alla fine |
-| NT-27, ultima nota del seed 102 | aperta: per Gemini non è naturale perché è tagliata, non per l'ottava (§9). Decide l'ascolto del titolare |
+| NT-27, ultima nota del seed 102 | **chiusa**, ascolto del titolare, 2026-12-25: l'ultima nota suona naturale. Il finale invece gli sembra leggermente tagliato e non si avverte come finale: SEM-59 |
 | NT-36, programma delle vie d'uscita | pronto e versionato. Manca la prova a seed aperti, passo 4 |
 | NT-37, chiarimento su «senza uscita» | aperta: revisione finale |
 | SEM-48, aperture spesso uguali | domanda informativa al titolare |
@@ -98,8 +98,8 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 
 ## 8. Non eseguito, in breve
 
-1. Prova del titolare: finale del seed 102, tre livelli, scheda.
-2. Seconda sessione di Gemini sul finale (AGENTS §5.4, regola 4): vedi §9.
+1. Prova del titolare: tre livelli e scheda. Il finale del seed 102 è stato ascoltato.
+2. Seconda sessione di Gemini sul finale: sostituita dall'ascolto del titolare, che conferma il taglio.
 3. Vie d'uscita sui livelli 1, 2 e 3; che il programma li accetti a prova aperta.
 4. Debug, `device`, `perf` e avvio con finestra; CI completa a mano.
 5. Le due revisioni finali, e tutte le verifiche finali su `main`.
@@ -159,5 +159,6 @@ Misura di Claude sui seed 100–199, `structural`, 31 413 minacce. «Coperto» v
 ### Finale tagliato
 
 - Il 2026-12-16 due sessioni di Gemini avevano giudicato «conclusi» i finali di 100, 102 e 104, e naturale l'ultima nota (una sessione «non so» sul 102). Questa dice «concluso, ma troncato». Le domande sul finale erano simili; non ho verificato se gli estratti di allora finissero con lo stesso taglio.
-- AGENTS §5.4 chiede una seconda sessione quando la prima segnala un problema, ma lascia all'esperto tutto ciò che dura meno di un secondo. **Proposta:** niente seconda sessione, decide il titolare al passo 3, dove ascolta già quel finale. In più: «la fine sembra tagliata?»
-- Se la risposta è sì, si può lasciar spegnere l'ultima nota e fermare il motore dopo. Cambia ciò che si sente, quindi va deciso prima dei tre livelli.
+- **Ascolto del titolare, seed 102, 2026-12-25:** ultima nota naturale; finale «leggermente tagliato, nel senso che non si avverte come un finale».
+- **Causa trovata nel codice:** `LevelCoordinator::feedAudio` manda `Stop` proprio alla fine della forma, e `Stop` spegne in 2 ms tutto, code dell'eco comprese. La chiusura sulla tonica c'è già (P-12).
+- **Si può correggere:** fermare il motore un po' dopo, così ultima nota ed eco si spengono da sole. Non provato. Cambia ciò che si sente: decide il titolare prima dei tre livelli (SEM-59).
