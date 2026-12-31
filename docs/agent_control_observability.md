@@ -242,6 +242,30 @@ Non si adottano stack Rust/wgpu, browser/Three.js/Playwright, SceneDelta per scr
 
 Nell'altra direzione, Dreamforge riprende da qui le vie d'uscita, il tempo di reazione e il protocollo della prova D-M3-10. Voce del registro: S-M3-14 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
 
+### 13.7 Aggiornamento del 2026-12-31: la musica come servizio, e una musica che dà il tempo
+
+Due idee del titolare, nate lavorando a Dreamforge. Sono **proposte da approfondire in questo progetto**: nessun requisito, contratto, dipendenza o criterio cambia, e nessuna riga di codice è stata scritta qui. Se e quando farle lo decide CYMATICA, con le sue milestone; Dreamforge ne sarebbe un cliente e funziona anche senza.
+
+**Generare musica per altri progetti.** Il compositore di M3 diventerebbe un programma da riga di comando: seme e richiesta in ingresso, WAV e scheda in uscita. MCP sarebbe un involucro sottile sopra lo stesso programma. È una cosa **diversa** dal server MCP del §3 e dello [studio CACP v2](research/CACP_Multimodal_Ears_And_Eyes_Gemini_Claude_Study_2026-11-26.md) §5.3, che serve a valutare questo gioco: confini, permessi e dati non sono gli stessi. Tre comandi proposti ([ADR-031 di Dreamforge](https://github.com/naturewhisp/dreamforge-engine/blob/e9c7d0b41a301b322e00ef92c1dd9046bbd37fa3/docs/03_adr_decisioni_architetturali.md)):
+
+| Comando | Che cosa fa |
+|---|---|
+| `compose` | genera un brano da un seme e da un'intenzione: durata, carattere, tensione nel tempo |
+| `describe` | dice tempo, sezioni e momenti forti, per sincronizzare ciò che si vede |
+| `render_stems` | scrive le parti separate, se è il gioco a mescolarle |
+
+La prova di fattibilità è stata fatta **fuori da questo repository** ([ricerca 002](https://github.com/naturewhisp/dreamforge-engine/blob/e9c7d0b41a301b322e00ef92c1dd9046bbd37fa3/docs/ricerche/002_che_cosa_riusare.md)): il motore musicale compila su Linux cambiando tre righe, per una differenza di tipi tra compilatori; scrive un brano di 69 s in 0,8 s; la composizione ha la stessa impronta registrata su Windows (`741e6353448fb369`), il file audio non è identico byte per byte.
+
+**Una musica che dà il tempo ai gesti.** Se la musica scandisce i salti, chi gioca è invogliato ad andare a tempo e trova da sé il ritmo giusto. È l'altra faccia di S-M3-01: là la musica segue ciò che succede, qui lo guida. Che cosa servirebbe:
+
+1. **Ricevere i momenti da sottolineare,** in battiti, oltre al seme. Oggi il compositore sceglie da solo: quattro coppie di tempi (`engine/audio/level_form_m3.cpp`, da 112/132 a 132/150) e il cambio a metà brano.
+2. **Tenere un tempo solo,** se il livello è costruito su un battito. In Dreamforge si corre a 6 m/s: a 120 BPM un battito sono 3 metri.
+3. **Aspettare chi cade o si ferma,** o ripartire dal battito seguente: altrimenti si viene puniti due volte.
+
+Che cosa si sa finora ([ricerca 005](https://github.com/naturewhisp/dreamforge-engine/blob/e9c7d0b41a301b322e00ef92c1dd9046bbd37fa3/docs/ricerche/005_vista_e_ritmo.md)): su sette partite di una persona i salti **non** seguono alcun battito, perché quel livello non è costruito su un ritmo. Prima va costruito il livello a battiti, poi si chiede la musica. La prima prova si fa in Dreamforge con un battito semplice, senza CYMATICA: se non aiuta con la musica a tempo più che con la stessa musica spostata di mezzo battito, l'idea cade e qui non serve niente.
+
+Voce del registro: S-M3-15 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
+
 ## 14. Riferimenti verificati
 
 Consultati il 2026-10-07, come riferimenti e non dipendenze:
