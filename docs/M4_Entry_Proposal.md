@@ -174,3 +174,35 @@ Il livello esatto della scala lo fissa D-M4-03. Pure Seed e Training seguono il 
 - quanto i muri tolgano vie d'uscita **non è misurato**.
 
 **Alternative scartate:** muri in Intenso già in M4 (contenuto nuovo, contro D-M4-04); meno barre e gabbie (toglie ad Assistito e Standard pattern già adatti).
+
+##### Il dash contro i muri (SEM-01) — approfondimento, in attesa della risposta del titolare
+
+**Perché oggi sono solidi.** D-M3-05 scelse la regola più semplice da validare: con i muri attraversabili «ogni muro diventerebbe superabile, con un level design e un validatore più complessi» ([proposta di M3](M3_Entry_Proposal.md) §8.2). Era una semplificazione da riaprire, non una scelta di gioco. DESIGN va nell'altra direzione: il Seme «cambia fase e attraversa determinate strutture» (§6.2) e «può dashare attraverso il punto di rottura» (§21.3).
+
+**Altri giochi** (fonti lette il 2027-01-01; nessuna riguarda un gioco con le stesse regole):
+
+| Gioco | Regola | Fonte e affidabilità |
+|---|---|---|
+| Hades | Il dash attraversa un muro che chiude il passaggio. Alcuni si sono creduti bloccati | [Discussione Steam](https://steamcommunity.com/app/1145360/discussions/0/3124866757508296954): lo sviluppatore lo conferma per quel muro; che valga in tutto il gioco lo dice un giocatore |
+| Celeste | Solo blocchi speciali, scuri, riconoscibili. Se si sbatte contro un muro prima di uscire, si muore; uscendo si riottiene il dash | [Documento di level design](https://liammib.github.io/assets/files/CastleWalls.pdf) di una persona esterna allo studio; non verificato sul gioco |
+| Un progetto Godot | L'autore voleva il passaggio solo se il dash basta ad attraversare tutto il muro | [Forum Godot](https://forum.godotengine.org/t/predicting-ending-location-of-movement/13786): richiesta di uno sviluppatore, non una regola affermata |
+
+Non trovato: cosa succede in Hades se il dash finirebbe dentro il muro; la regola di *Just Shapes & Beats*, Enter the Gungeon, Furi e Hyper Light Drifter.
+
+**Conti sul nostro dash** (96 u, raggio del Seme 3 u; calcolo geometrico, non prova di gioco). Spessore massimo che si attraversa uscendo del tutto:
+
+| Direzione rispetto al muro | Partendo a contatto | Da 20 u | Da 40 u |
+|---|---|---|---|
+| di fronte | 90,0 u | 70,0 u | 50,0 u |
+| a 45° | 61,9 u | 41,9 u | 21,9 u |
+| a 60° | 42,0 u | 22,0 u | 2,0 u |
+
+**Effetti sul validatore** (dedotti dal codice, non misurati):
+- in Assistito e Standard le garanzie non cambiano: lì l'uscita è a piedi (D-M4-02), e a piedi il muro resta solido;
+- in Intenso un muro attraversabile può solo aggiungere uscite col dash;
+- la direzione del dash è fissa dalla partenza (P-06) e i muri sono fermi: se si uscirà dall'altra parte si sa già alla partenza. Con muri mobili (SEM-08) non sarebbe più così.
+
+**Opzioni:**
+- **A. Solo i muri segnati** (consigliata): i muri normali restano solidi; un secondo tipo, con un segno proprio, si attraversa col dash se il dash basta a uscire del tutto. Altrimenti il Seme si ferma al contatto, come oggi. Il bordo resta sempre solido.
+- **B. Tutti i muri**, con la stessa condizione.
+- **C. Nessuno**, come oggi.
