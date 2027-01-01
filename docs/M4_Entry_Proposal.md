@@ -13,7 +13,7 @@
 | D-M4-01 | Uscita da qualunque punto, anche col dash in ricarica | **decisa** dal titolare, 2027-01-01: sì, sempre |
 | D-M4-02 | Da quale difficoltà si può richiedere il dash | **decisa** dal titolare, 2027-01-01: solo sopra Standard |
 | D-M4-03 | Scala di difficoltà e tempo di reazione | **decisa** dal titolare, 2027-01-01: regola per 11 livelli, tre preset in M4 |
-| D-M4-04 | Contenuti nuovi in M4, o solo controllo di quelli di oggi | aperta |
+| D-M4-04 | Contenuti nuovi in M4, o solo controllo di quelli di oggi | **decisa** dal titolare, 2027-01-01: solo varianti gentili dei dieci pattern |
 | D-M4-05 | Muri, barre e gabbie | aperta |
 | D-M4-06 | Giocatore simulato piccolo già in M4 | aperta |
 | D-M4-07 | Cosa si vede e si sente quando il gioco toglie un pattern non sicuro | aperta |
@@ -130,3 +130,30 @@ Il livello esatto della scala lo fissa D-M4-03. Pure Seed e Training seguono il 
 - il preavviso può allungarsi con la difficoltà, mai sotto il minimo di oggi, 0,6 s.
 
 **Verifica:** scene con risposta nota appena sopra e appena sotto R; lo stesso livello mai accettato a un R più grande e rifiutato a uno più piccolo.
+
+#### D-M4-04 — Contenuti nuovi in M4
+
+**Risposta del titolare, 2027-01-01:** «Solo varianti gentili. I dieci pattern di oggi, più versioni adatte ad Assistito e Standard». Origine: SEM-09, SEM-10, SEM-33.
+
+**Cosa entra:** le cinque famiglie e i dieci pattern di M3, con versioni o intervalli di parametri adatti ad Assistito e Standard, soprattutto per le C (D-M4-02). Un pattern per slot, come oggi.
+
+**Cosa non entra, e dove va:**
+
+| Contenuto | Destinazione proposta |
+|---|---|
+| Due pattern di ruoli diversi nello stesso slot (SEM-33) | M5, insieme a barre e gabbie come complicazione di altri pattern (SEM-61) |
+| `VectorPursuit` e pattern orientati sul giocatore (SEM-09) | M5: dipendono da dove si trova il giocatore e si validano in un altro modo |
+| `FractureBurst`, `DriftField`, `PolymetricOverlay` (SEM-10) | M7, con gli archetipi |
+
+**Misura:** i pattern si accavallano già. Nei seed 1–3, in 14 passaggi su 16 per livello il pattern nuovo comincia mentre il precedente è ancora in campo; l'accavallamento medio è 1,63, 1,55 e 1,86 s, il massimo 3,93 s. Calcolato dalle righe `SLOT` di [`onde_*.txt`](research/experiments/m3_5_playtest/analisi/uscite/), preavvisi compresi.
+
+**Perché:** il problema misurato è avere livelli giusti in Assistito e Standard, dove servono situazioni più semplici. Contenuti e regola nuovi insieme renderebbero difficile capire da dove viene un difetto.
+
+**Alternative scartate:** due pattern insieme in Intenso (la leggibilità la giudica solo una persona); famiglie nuove (molto più lavoro).
+
+**Conseguenze:**
+- il validatore controlla comunque la scena composta, code comprese, e si prova su scene costruite con due pattern insieme;
+- supera la destinazione «M4» che la [proposta musicale di M3](M3_0_Music_Decisions_Proposal.md) dava a più pattern nello stesso slot;
+- i livelli continueranno probabilmente a cominciare in modo simile: SEM-48 resta in M5.
+
+**Verifica:** ogni pattern nuovo o cambiato passa i controlli del catalogo e ha un livello di difficoltà minimo misurato, non scritto a mano.
