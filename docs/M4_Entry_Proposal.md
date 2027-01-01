@@ -124,7 +124,7 @@ Il livello esatto della scala lo fissa D-M4-03. Pure Seed e Training seguono il 
 - il generatore deve avere C più gentili per Assistito e Standard: più distanziate, più lente o con un'apertura più larga. Le C di oggi restano per Intenso;
 - nei JSON `requires_dash` resta un'etichetta: se serve il dash lo dice il validatore sulla scena composta, non il file.
 
-**Condizione di riapertura:** si misura quanti pattern restano validi a piedi, **dopo aver allungato il preavviso al minimo che serve al preset**. Un pattern rifiutato solo perché il preavviso è corto si corregge e non riapre la decisione; contano i rifiuti per uscita persa. Se così Standard risulta povero o pieno di pause, si torna dal titolare con i numeri prima di andare avanti, cioè prima di scrivere le varianti gentili. La misura è M4.2f: si fa con il validatore già controllato, non prima (§5.2).
+**Condizione di riapertura:** si misura quanti pattern restano validi a piedi, **dopo aver allungato il preavviso quanto serve, fino a 16 sedicesimi**. Un pattern che così passa aveva solo il preavviso corto: si corregge e non riapre la decisione. Contano i pattern che non passano con nessun preavviso, cioè i rifiuti per uscita persa. Se così Standard risulta povero o pieno di pause, si torna dal titolare con i numeri prima di andare avanti, cioè prima di scrivere le varianti gentili. La misura è M4.2f: si fa con il validatore già controllato, non prima (§5.2).
 
 **Verifica:** su ogni livello Assistito e Standard accettato, zero violazioni con il dash tolto al giocatore.
 
@@ -348,7 +348,7 @@ Per ogni tick `T` in cui compare almeno un segno nuovo:
 | Standard | 85 tick | 92 tick, 0,77 s |
 | Intenso | 60 tick | 67 tick, 0,56 s |
 
-Con il passo di 8 tick, in Intenso `F` sale a 72 tick, cioè proprio al preavviso minimo di 0,6 s: i pattern con quel preavviso sarebbero rifiutati. Con 4 tick `F` è 68 e passano. Conta nella scelta di D-M4-09.
+Con il passo di 8 tick, in Intenso `F` sale a 72 tick, cioè proprio al preavviso minimo di 0,6 s: i pattern con quel preavviso sarebbero rifiutati dal punto 5. Con 4 tick `F` è 68 e il punto 5 è superato, ma non basta per uscire (vedi sotto). Conta nella scelta di D-M4-09.
 
 **Il dash già in corso** al momento del segno non ha uno stato suo: durante i 6 tick non si può essere colpiti, e conta dove e quando si atterra. L'atterraggio cade entro `F`, con 54 tick di ricarica ancora da fare: uno degli stati già controllati.
 
@@ -356,15 +356,27 @@ Con il passo di 8 tick, in Intenso `F` sale a 72 tick, cioè proprio al preavvis
 
 **Un vantaggio:** la regola vale per tutti i punti, quindi il validatore non ha bisogno della posizione del giocatore e il suo esito non scade quando il giocatore si muove.
 
-**Conseguenza per i preavvisi di oggi.** I dieci pattern hanno 6 o 7 sedicesimi, allungati quando serve ad almeno 0,6 s. Il solo punto 5 dà questo esito, sui sette tempi musicali dei livelli (da 112 a 150 BPM):
+**Conseguenza per i preavvisi di oggi.** I dieci pattern hanno 6 o 7 sedicesimi, allungati quando serve ad almeno 0,6 s. Si contano in **tick interi** fra segno e accensione, come fa `frameToTick`: lo stesso preavviso può valere un tick in più o in meno secondo il sedicesimo da cui parte. Il solo punto 5 dà questo esito, sui sette tempi musicali dei livelli (da 112 a 150 BPM):
 
 | Preset | Con il passo di 4 tick | Con il passo di 8 tick |
 |---|---|---|
-| Assistito | nessuno dei dieci passa, a nessun tempo | uguale |
-| Standard | passano 22 coppie pattern-tempo su 70: tutti a 112 BPM, i quattro da 7 sedicesimi fino a 132, nessuno da 140 in su | 18 su 70 |
-| Intenso | passano tutti | 64 su 70: a 150 BPM cadono i sei pattern da 6 sedicesimi, che durano 0,6 s esatti |
+| Assistito | nessuno dei dieci lo supera, a nessun tempo | uguale |
+| Standard | lo superano 22 coppie pattern-tempo su 70: tutti a 112 BPM, i quattro da 7 sedicesimi fino a 132, nessuno da 140 in su | da 12 a 18 su 70, secondo il sedicesimo di partenza |
+| Intenso | lo superano tutti | 64 su 70: a 150 BPM cadono i sei pattern da 6 sedicesimi, che durano 0,6 s esatti |
 
-Conto sui dati dei pattern, non una prova del validatore. Per passare il punto 5, con il passo di 4 tick, servono da 8 a 11 sedicesimi in Assistito e da 6 a 8 in Standard, secondo il tempo: sempre sotto il massimo di 16. Quindi **0,6 s basta in Intenso solo con il passo di 4 tick**.
+Conto sui dati dei pattern, non una prova del validatore. Per passare il punto 5, con il passo di 4 tick, servono da 9 a 11 sedicesimi in Assistito e da 6 a 8 in Standard, secondo il tempo.
+
+**Superare il punto 5 non basta.** Chi a `T + F` è al centro di una minaccia, con il dash in ricarica, deve ancora uscirne a piedi: `2(n − F) > r + 3`, dove `n` è il preavviso in tick e `r` il raggio, o il mezzo spessore. Nei dieci pattern `r` va da 10 a 12 u, quindi servono 13–15 u, cioè almeno **7–8 tick dopo `F`**, più il margine di D-M4-10. Tre pattern (`arc.orbit`, `radial.spiral`, `ring.pulse`) possono anche cambiare grandezza, da 0,75 a 1,25 volte: per loro servono da 6 a 10 tick.
+
+| Dove il minimo che supera `F` non basta (passo di 4 tick) | Tick che restano dopo `F` |
+|---|---|
+| Standard a 112, 132 e 150 BPM | 4, 3 e 4 |
+| Assistito a 150 BPM; a 120 BPM è al limite | 4; 7 |
+| Intenso a 150 BPM, con 6 sedicesimi, cioè 0,6 s; a 144 BPM è al limite | 4; 7 |
+
+Per avere anche 10 tick dopo `F` basta al massimo un sedicesimo in più: fino a 12 in Assistito e 9 in Standard, sotto il massimo di 16. È una condizione necessaria, non sufficiente: le minacce che si muovono e quelle composte possono chiedere di più.
+
+Quindi **0,6 s non basta in nessun preset** ai pattern di oggi: in Intenso, con il passo di 4 tick, a grandezza normale servono almeno 75–76 tick, circa 0,63 s. A 150 BPM i sei pattern da 6 sedicesimi devono salire a 7.
 
 **Alternative:** una volta per pattern (le ondate successive sfuggono); tutto il livello noto, come `escape_routes` (risponde a un'altra domanda: se esiste una strada per chi sa già tutto).
 
@@ -466,7 +478,7 @@ Conti, non misure. Il tempo è **per tutto lo slot**: fino a 4 candidati (D-M4-1
 3. dopo 4 candidati rifiutati (valore iniziale sperimentale) si passa alla scorta (D-M4-15), poi alla pausa;
 4. le versioni gentili sono intervalli di parametri per preset nei dati, non codice. Oggi il catalogo rifiuta ogni campo che non conosce: in **M4.1** lo schema passa alla versione 2, con intervalli per preset e indicazione di scorta, e accetta `requires_dash` vero come semplice etichetta (D-M4-02).
 
-**Prima di scrivere le varianti gentili:** si misura quanti dei dieci pattern passano a piedi con R di Standard, da soli e composti, com'è il preavviso e con il preavviso allungato. È la condizione di riapertura di D-M4-02. Programma, controlli e valore dei numeri sono in §5.2.
+**Prima di scrivere le varianti gentili:** si misura quanti dei dieci pattern passano a piedi con R di Standard, da soli e composti, con il preavviso di oggi e con quello allungato quanto serve. È la condizione di riapertura di D-M4-02. Programma, controlli e valore dei numeri sono in §5.2.
 
 **Ricerca automatica dei parametri** (cricchetto, S-M3-19): si usa solo se i valori scelti a mano non bastano. I vincoli vengono prima del voto, e il risultato si rimisura su seed mai usati nella ricerca.
 
@@ -572,7 +584,7 @@ Secondi, frequenza e quota sono valori iniziali, non misurati. Per confronto: 5 
 | SEM-09 | Pattern che seguono il giocatore | **rinviata a M5** (D-M4-04) | dipendono da dove si trova il giocatore: l'esito non varrebbe più per tutti i punti con una sola scena |
 | SEM-10 | `FractureBurst`, `DriftField`, `PolymetricOverlay` | **rinviata a M7** (D-M4-04) | servono a distinguere gli archetipi |
 | SEM-11 | Inversione e altre trasformazioni | **rinviata a M5** | sono contenuti nuovi, esclusi da D-M4-04 |
-| SEM-12 | Preavviso minimo 0,6 s, massimo 16 sedicesimi | **cambiata** (D-M4-03, D-M4-08) | 0,6 s resta il minimo tecnico e basta solo in Intenso, con il passo di 4 tick; il preavviso che serve davvero lo decide R del livello. Il massimo resta: a tempi musicali molto alti non basta per Assistito (D-M4-03). Valori finali in M5 |
+| SEM-12 | Preavviso minimo 0,6 s, massimo 16 sedicesimi | **cambiata** (D-M4-03, D-M4-08) | 0,6 s resta il minimo tecnico, ma non basta ai pattern di oggi in nessun preset: in Intenso servono almeno circa 0,63 s. Il preavviso che serve davvero lo decidono R del livello e la grandezza della minaccia. Il massimo resta: a tempi musicali molto alti non basta per Assistito (D-M4-03). Valori finali in M5 |
 | SEM-13 | Segno «nodo sicuro» non usato | **rinviata a M5** | il validatore potrà dimostrare un punto sicuro, ma il segno si confonde con la sabbia e va prima ridisegnato, con SEM-21 |
 | SEM-14 | 256 dischi e 64 forme estese insieme | **confermata** | D-M4-04 non aggiunge minacce. M4 misura il costo del validatore con i pool pieni |
 | SEM-15 | Nessuna maschera di collisione | **confermata** (D-M4-16) | bastano i dati del validatore e la vista debug; un'immagine non fa da prova di sicurezza |
@@ -667,7 +679,7 @@ I casi casuali di §4.2 usano un flusso proprio, separato da quello dei livelli.
 | **M4.2c** Giocatore simulato, prova breve | D-M4-06 punto 1 | M4.0 | Gemini | Claude |
 | **M4.2d** Varianti gentili e scorta musicale | dati dei tre preset, D-M4-15; livello minimo di ogni pattern misurato (D-M4-04) | M4.2f e risposta del titolare sui numeri | Gemini | Claude |
 | **M4.2e** Scenari, step, clip | D-M4-16, AC-AO-04 | M4.1 | Claude | Gemini |
-| **M4.2f** Quanti pattern passano oggi | i dieci pattern, da soli e composti, a piedi e col dash, con i tre R, **due volte**: preavviso di oggi e preavviso allungato (§5.2); numeri al titolare (D-M4-02) | M4.2a e M4.2b chiuse | Claude | Gemini |
+| **M4.2f** Quanti pattern passano oggi | i dieci pattern, da soli e composti, a piedi e col dash, con i tre R, **due volte**: preavviso di oggi e preavviso allungato quanto serve (§5.2); numeri al titolare (D-M4-02) | M4.2a e M4.2b chiuse | Claude | Gemini |
 | **M4.3** Integrazione | validatore nel generatore, preset, guard, fallback; margine ricalibrato | M4.2d | Claude | Gemini |
 | **M4.4** Batch e confronti | 1.000 seed per preset; giocatore simulato, punti 2 e 3 di D-M4-06, solo se ha passato la prova | M4.3, M4.2c, M4.2e | Gemini | Claude |
 | **M4.5** Chiusura | dossier, seed riservati, revisione finale, verifiche di §6 | M4.4 | Claude | Gemini le parti di Claude, Claude quelle di Gemini; poi una sessione nuova, che in M4 non ha scritto niente, rivede l'insieme (AGENTS §5.1.1) |
@@ -696,14 +708,17 @@ Le lettere non indicano l'ordine: lo dice la colonna «Dipende da».
 
 **Ogni pattern si misura due volte:**
 1. **com'è oggi;**
-2. **con il solo preavviso allungato** al minimo di sedicesimi che supera `F` del preset, entro 16. Tutto il resto non cambia.
+2. **con il solo preavviso allungato**, un sedicesimo alla volta: si parte dal minimo che supera `F` del preset, in tick interi, e ci si ferma al primo con cui il pattern passa, oppure a 16. Tutto il resto non cambia.
 
-Altrimenti i numeri direbbero poco: il solo preavviso corto rifiuta tutti i pattern in Assistito e 48 coppie pattern-tempo su 70 in Standard (D-M4-08).
+Si fa prima da soli, poi composti partendo dai preavvisi trovati da soli. Nei composti un preavviso più lungo può anche peggiorare, perché il segno si accavalla con altri: per questo si provano tutti i valori e non solo il più lungo.
+
+Altrimenti i numeri direbbero poco: il solo preavviso corto rifiuta tutti i pattern in Assistito e 48 coppie pattern-tempo su 70 in Standard. E fermarsi al minimo che supera `F` lascerebbe in più casi 3 o 4 tick per uscire, quando ne servono almeno 7–8: sembrerebbero uscite perse (D-M4-08).
 
 | Si riporta a parte | A cosa serve |
 |---|---|
-| rifiuti per preavviso corto | lavoro per le varianti di M4.2d. Non riaprono niente |
-| rifiuti per uscita persa, con il preavviso allungato | **solo questi** possono riaprire D-M4-02 |
+| rifiuti per preavviso corto: oggi no, ma passa con un preavviso entro 16 | lavoro per le varianti di M4.2d. Non riaprono niente |
+| preavviso minimo con cui ogni pattern passa, per preset e tempo | dato di partenza per le varianti |
+| rifiuti per uscita persa: non passa con nessun preavviso entro 16 | **solo questi** possono riaprire D-M4-02. Accanto si scrivono i tick rimasti dopo `F` a 16 sedicesimi |
 | segni presenti insieme, prima e dopo l'allungamento: media e massimo | dice se la scena si riempie di segni |
 | pause per livello, prima e dopo | dice se Standard resta vuoto. Conta il numero dopo l'allungamento |
 
@@ -778,7 +793,7 @@ I branch: `m4/contratti`, `m4/validatore`, `m4/casi`, `m4/giocatore-simulato`, `
 | Rischio | Segnale | Risposta |
 |---|---|---|
 | Il validatore costa troppo | prototipo di M4.1, poi misura vera in M4.3 | griglia da 4 u, meno candidati, worker (D-M4-12). Mai una regola più debole |
-| Standard a piedi povero o pieno di pause | rifiuti per uscita persa in M4.2f, con il preavviso allungato; pause per livello | numeri al titolare e D-M4-02 si riapre |
+| Standard a piedi povero o pieno di pause | rifiuti per uscita persa in M4.2f, con ogni preavviso entro 16 sedicesimi; pause per livello | numeri al titolare e D-M4-02 si riapre |
 | I numeri su Standard arrivano tardi | M4.2a o M4.2b in ritardo | M4.2b ha la precedenza per Gemini; intanto Claude fa M4.2e. Non si misura con uno strumento non controllato |
 | In Assistito e Standard i preavvisi lunghi si accavallano e la scena si riempie | segni presenti insieme, contati in M4.2f | pattern più radi; se non basta, numeri al titolare |
 | Il validatore rifiuta scene buone | confronto col riferimento fine; giocatore senza limiti che esce da un punto dato per chiuso | si corregge il margine o la griglia, non la regola |

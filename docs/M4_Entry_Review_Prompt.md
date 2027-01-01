@@ -122,3 +122,32 @@ Sei il revisore indipendente della **proposta d'ingresso di M4** di CYMATICA, te
 7. **Difetti nuovi** portati dalle correzioni, e contraddizioni fra sezioni.
 
 **Risposta:** come nel giro 1. I difetti nuovi partono da `DIF-M40-15`. Verdetto **OK** solo con zero difetti aperti.
+
+## Esito del giro 3
+
+Commit letto: `c7a7309`. Verdetto di Gemini, ragionamento medio: **NON OK**, un solo difetto; i quattro del giro 2 e i punti 2 e 3 della torre sono chiusi.
+
+| Punto | Esito | Verifica dell'autore | Correzione |
+|---|---|---|---|
+| `DIF-M40-15` MED | confermato, e più ampio | rifatto il conto in tick interi, su ogni sedicesimo di partenza: in Standard a 112, 132 e 150 BPM il minimo che supera `F` lascia 4, 3 e 4 tick, in Assistito 4 a 150 BPM. Precisazione: a 112 BPM in Assistito il minimo è 9 sedicesimi, non 8, e lascia 16 tick | §5.2: il preavviso sale un sedicesimo alla volta fino al primo che passa, o a 16. Uscita persa solo se non passa con nessuno. Allineati D-M4-02, D-M4-13, §5.1, §7.1 |
+| Trovato dall'autore nello stesso conto | errore dell'autore | vale anche per Intenso: 0,6 s a 150 BPM lascia 4 tick, cioè 8 u a piedi, contro 13–15 u. «0,6 s basta in Intenso», scritto nel giro 2 anche su richiesta della torre, era falso: con 4 tick si supera solo il punto 5 | D-M4-08 (tabella e minimo di circa 0,63 s), SEM-12 |
+
+**Osservazione sui tick interi:** accolta in D-M4-08 e §5.2.
+
+## Giro 4
+
+Sei il revisore indipendente della **proposta d'ingresso di M4** di CYMATICA, quarto giro. Sola lettura: **non modificare file, niente commit né push, niente build**. Rispondi in italiano, con parole semplici.
+
+- **Cartella e branch:** `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core`, `m4/entry`. Leggi l'ultimo commit del branch e annotalo con `git rev-parse HEAD`.
+- **Cosa è cambiato:** `git diff c7a7309..HEAD`. Devono comparire solo `docs/M4_Entry_Proposal.md` e `docs/M4_Entry_Review_Prompt.md`.
+- Valgono ancora le fonti, i divieti e «Cosa non è in discussione» del giro 1.
+- **Eseguito dall'autore:** conto dei tick dopo `F` per preset, tempo e sedicesimo di partenza; controllo di collegamenti e tabelle. **Non eseguito:** build, test, misure del validatore.
+
+**Cosa verificare:**
+1. **`DIF-M40-15`:** chiuso o aperto, con `file:riga`. Resta un modo in cui D-M4-02 si riapre solo per un preavviso corto?
+2. **Tick dopo `F` (D-M4-08).** Rifai almeno una riga per preset della tabella nuova, e il conto dei 13–15 u sui dati dei pattern.
+3. **Intenso.** È giusto che 0,6 s non basti nemmeno col passo di 4 tick, visto che si controlla ogni valore di ricarica?
+4. **Pattern composti (§5.2).** Partire dai preavvisi trovati da soli e provare tutti i valori fino a 16 è chiaro e fattibile?
+5. **Difetti nuovi** portati dalle correzioni, e contraddizioni fra sezioni.
+
+**Risposta:** come nel giro 1. I difetti nuovi partono da `DIF-M40-16`. Verdetto **OK** solo con zero difetti aperti.
