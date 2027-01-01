@@ -101,7 +101,7 @@ Evoluzione necessaria:
 
 1. **M1 estesa/M2:** clip WAV del cambio tono; eventuale frame di contesto come cattura statica diagnostica opzionale, fuori dal gate del tono e non ancora contratto VisualProbe.
 2. **M3:** sequenza ordinata di frame player/debug, manifest dei tempi e audio correlato; permette di esaminare telegraph → attivazione → attraversamento.
-3. **M4:** buffer circolare nel worker e salvataggio di una finestra pre/post evento; selezione per hit, dash, fallback o intervento tecnico, con limiti di frequenza e quota disco.
+3. **M4:** buffer circolare nel worker e salvataggio di una finestra pre/post evento; selezione per hit, dash, fallback o intervento tecnico, con limiti di frequenza e quota disco. **Cambiato per M4** (D-M4-16, [ADR-0012](adr/0012-m4-entry-decisions.md)): niente buffer durante il gioco. La clip si rifà dalla partita registrata, da 3 s prima a 2 s dopo l'evento, al massimo 8 per partita e 256 MB l'una; i buchi si dichiarano. Non mostra ciò che lo schermo ha mostrato davvero, con ritardi e immagini saltate: la cattura durante il gioco torna in M5 (SEM-63).
 4. **M5:** osservazione live read-only della sessione umana tramite flusso di frame timestampati; registrazione locale con qualità sufficiente per analizzare il timing. Non attendere M7 per il primo live.
 5. **M6–M7:** spike su video/audio continuo a latenza ridotta e successiva valutazione. Codec, container, trasporto e client si scelgono solo dopo il benchmark; un esito negativo conserva sequenze/clip e documenta il limite.
 
@@ -157,7 +157,7 @@ Questi ID identificano le estensioni in specifica §32; i dettagli dei profili s
 | M12 | Portabilità | Nuovo profilo input/capture/device misurato su Android, senza assumere 120 Hz o codec Windows |
 | M13 | Studio | UI del controllo solo se approvata; WebMCP eventualmente adapter dell'editor |
 
-MCP viene valutato dopo il runner locale M2, con obiettivo M3/M4 se il client lo supporta. Il gate riguarda il contratto e un adapter utilizzabile, non impone un vendor o una GUI. `.cymtest` è un nome proposto per scenari da congelare in M4; prima bastano fixture finite versionate. Non duplicare `RunRecord`/decision trace: lo scenario li referenzia e il manifest lega hash e versioni.
+MCP viene valutato dopo il runner locale M2, con obiettivo M3/M4 se il client lo supporta. Il gate riguarda il contratto e un adapter utilizzabile, non impone un vendor o una GUI. `.cymtest` è il formato degli scenari di M4 (D-M4-16); prima bastavano fixture finite versionate. Non duplicare `RunRecord`/decision trace: lo scenario li referenzia e il manifest lega hash e versioni.
 
 ## 11. Evidenze, failure e riservatezza
 
@@ -178,13 +178,13 @@ Sessione osservata opt-in, indicatore visibile e stop immediato; cattura confina
 | D-AO-01: nucleo input comune, runner/IPC, versione e discovery | Prima di AC-AO-01A in M2 | `InputAction`/`ActionState` tono, normalizzazione condivisa SPACE/runner, press/hold/release, ordine/sorgente esclusiva e tempi del test; alternative file runner/named pipe, schema/limiti, idempotenza, timeout/sessione; capability test separato dal gate progetto |
 | D-AO-02: tap e `tone_probe_v0` | Prima del primo task M2 | Capacità in frame/byte, massimo blocco, overflow, lifecycle, rate/channels; RT test e prova tono |
 | D-AO-03: estensione dispatcher e visual capture — **decisa**, D-M3-02 in [ADR-0011](adr/0011-m3-entry-decisions.md) | Prima del nucleo M3 | Estendere il nucleo M2 a movement/dash, scheduling per tick e ordine multi-source; budget readback, FPS/risoluzione; equivalenza input e sequenze |
-| D-AO-04: scenario e retention clip | M4 ingresso | Schema `.cymtest` o alternativa, pre/post in s, quota in byte, gap; replay/overflow |
+| D-AO-04: scenario e retention clip — **decisa**, D-M4-16 in [ADR-0012](adr/0012-m4-entry-decisions.md) | M4 ingresso | Schema `.cymtest` o alternativa, pre/post in s, quota in byte, gap; replay/overflow |
 | D-AO-05: latenza/live preview | M5 ingresso | Soglie in ms, preview FPS/byte/s, qualità clip e hardware; OFF/ON/stall, tastiera/gamepad. **Condizioni d'ingresso proposte (2026-10-21):** ricerche R-M5-1..6 del [dossier sui metodi di valutazione CACP](research/M2_4_CACP_Evaluation_Methods.md) §7.1 (monitor audio live, trasporto verso l'agente, onset per ruolo, affidabilità dei giudizi live, capacità aggiornate dei modelli, loopback/device) |
 | D-AO-06: video continuo | Spike M6, valutazione M7 | Codec/trasporto/client/licenze, p95 età/skew/overhead; alternative sequenze, API native, codec esterno approvato. **Condizioni d'ingresso proposte (2026-10-21):** ricerche R-M6-1..5 del [dossier sui metodi di valutazione CACP](research/M2_4_CACP_Evaluation_Methods.md) §7.2 (streaming verso i modelli, sincronismo A/V, codifica e dipendenze, affidabilità dei modelli video, validazione del critic) |
 
 Il [dossier sui metodi di valutazione CACP](research/M2_4_CACP_Evaluation_Methods.md) (2026-10-21) documenta i limiti misurati e documentati dei metodi d'ascolto e lettura degli agenti (§3). Il titolare ha approvato per Inc-5 (2026-10-21) gerarchia dei metodi, pacchetto di evidenza riproducibile, risultato di valutazione strutturato v0, AC-AO-02 per ruolo, strumenti e calibrazione (§6, R1–R6); R1 è registrata in ADR-0005 D-M2-11. I contratti di R2–R6 per Inc-5 (registro degli eventi applicati, stem per ruolo, descrittori, pacchetto `public/`/`sealed/`, risultato v0, calibrazione) sono in [ADR-0006](adr/0006-m2-4-inc5-entry-decisions.md), `accepted for implementation`, attuati in Inc-5 e ratificati dal titolare il 2026-11-03 ([registro](m2_4_decision_ratification.md)).
 
-Queste scelte sono **deferred**, i valori del tono sono **proposed**. Ogni decision record deve riportare opzione, alternative, motivazione, contratti, parametri con unità, criteri ed esito; solo i principi integrati in specifica sono **accepted for implementation**, nessun parametro nuovo è **validated**. Non si blocca la musica M2 su codec M6 o design M5.
+D-AO-01 e D-AO-02 sono decise in [ADR-0003](adr/0003-m2-decisions-contracts.md), D-AO-03 in ADR-0011 e D-AO-04 in ADR-0012. D-AO-05 e D-AO-06 restano **deferred**. Ogni decision record deve riportare opzione, alternative, motivazione, contratti, parametri con unità, criteri ed esito; i principi integrati in specifica e le decisioni prese qui sopra sono **accepted for implementation**, nessun parametro nuovo è **validated**. Non si blocca la musica M2 su codec M6 o design M5.
 
 Il rischio principale è costruire un'infrastruttura più grande del gioco: ogni incremento serve un caso verificabile della milestone corrente. Seguono costo di readback/codifica, leakage di informazioni privilegiate, falsa precisione temporale, disponibilità del client e conservazione eccessiva di dati. La mitigazione è una baseline finite-run, capacità negoziate, budget espliciti e risultati onesti su prove non eseguibili.
 
@@ -200,6 +200,8 @@ Distinguere **control plane** (discovery, richieste finite, scenario, riferiment
 
 ### 13.2 Structured Evaluation Result e ciclo di correzione
 
+**Deciso in D-M4-16** ([ADR-0012](adr/0012-m4-entry-decisions.md)): in M4 c'è solo il rapporto del validatore; lo schema per i critici si decide in M7, dove si usa.
+
 Evoluzione proposta in M4 (D-AO-04), da usare nel corpus percettivo M7: risultato versionato con evaluation/finding ID, scenario e run/build/profile, criterio/versione, tipo di valutatore (assertion, misurazione, umano, critic agente), esito, severità, evidenze referenziate e informazioni disponibili al valutatore. Gli intervalli tick/sample-frame richiedono epoch, unità e convenzione degli estremi. Registrare viste player/debug effettivamente consumate, gap/skew, versione del modello/prompt se pertinente e breve descrizione del finding. La confidence è opzionale, finita e non calibrata per default: 0.84 non significa probabilità validata di difetto.
 
 Un finding visivo identifica entità tramite ID e generazione quando disponibili; non inventa ID desunti dai pixel. Proposte di correzione sono advisory, mai comandi eseguibili automaticamente. Parser con limiti e validazione dei riferimenti prima di archiviare; testo/schema invalido genera errore di valutazione, non approvazione. L'esito del critic resta distinto dal gate del progetto e dai risultati autoritativi: un giudizio positivo non annulla collisioni, unknown o assertion fallite.
@@ -212,11 +214,15 @@ La verifica dopo una modifica distingue exact replay compatibile dalla riesecuzi
 
 In D-AO-03/M3 valutare un manifest che raggruppa frame player e debug, snapshot autoritativo, eventi, entità/generation ID, coordinate dell'arena, tick/epoch, interpolazione e intervallo PCM correlato. Il bundle è una raccolta di riferimenti con provenienza e skew, non uno snapshot globale atomicamente acquisito.
 
+**Deciso in D-M4-16** ([ADR-0012](adr/0012-m4-entry-decisions.md)): nessuna maschera in M4. Le zone trovate dal validatore sono dati, disegnati nella vista debug.
+
 Semantic ID mask, forme di collisione e fasi del telegraph sono **opzioni proposed** da confrontare con dati strutturati/overlay, con obiettivo di una decisione entro M4 (D-AO-04), non un nuovo mandatory M2 o una promessa di tutte le mask. Distinguere classe semantica dall'ID d'istanza; versionare mapping e trasformazione pixel/coordinate logiche. Una collision mask rasterizzata è diagnostica: non sostituisce primitive, swept transitions o raggiungibilità del validator. Un'area non occupata non è automaticamente una safe region validata. Nessuna importazione di depth/wireframe 3D.
 
 La scelta richiede un caso diagnostico concreto, budget di memoria/readback e confronto OFF/ON; dati mancanti sono dichiarati. La vista privilegiata non influenza una valutazione dichiarata player-only e non diventa input nascosto di un controller percettivo.
 
 ### 13.4 Development Episode offline
+
+**Rinviato a M8** (D-M4-16, [ADR-0012](adr/0012-m4-entry-decisions.md)).
 
 Proposta da definire insieme agli scenari/evidenze M4 e consolidare nel tooling M8: un episodio collega scenario/versione, baseline commit/run, finding, modifica commit o diff identificato, run di verifica e disposizione del finding. Stati proposti: open, resolved, unresolved, inconclusive, dismissed con motivazione; chiusura soltanto con evidenza verificata. Una modifica non committata può essere identificata da hash del diff, senza inventare un commit.
 
@@ -226,7 +232,7 @@ Raccogliere episodi non autorizza training. Un eventuale dataset richiede proven
 
 ### 13.5 Impatto e alternative escluse
 
-M2.1–M2.5, AC-AO-01A/01B e AC-AO-02 restano invariati: parità e separazione dei flussi chiariscono invarianti già necessari, senza nuovi deliverable M2. Bundle/risultato strutturato/episodio sono evoluzioni proposte da decidere in M3/M4 e riusare in M7/M8. Finché tali contratti non sono congelati, non sono gate implementativi aggiuntivi.
+M2.1–M2.5, AC-AO-01A/01B e AC-AO-02 restano invariati: parità e separazione dei flussi chiariscono invarianti già necessari, senza nuovi deliverable M2. Bundle, risultato strutturato ed episodio sono evoluzioni: il bundle è deciso in M3 (D-M3-02); per gli altri due M4 ha deciso il rinvio, a M7 e a M8 (D-M4-16, §13.2 e §13.4). Finché tali contratti non sono congelati, non sono gate implementativi aggiuntivi.
 
 Non si adottano stack Rust/wgpu, browser/Three.js/Playwright, SceneDelta per scrivere stato gameplay, A2A, inferenza locale, LoRA o zero-copy GPU. Il ciclo di correzione opera su codice/policy/asset offline con verifica e contratti di CYMATICA; non corregge posizione, cooldown, RNG o piano accettato durante la run. Nessuna dipendenza o requisito hardware Dreamforge viene introdotto.
 

@@ -1,6 +1,6 @@
 # AGENTS.md — CYMATICA
 
-Operational rules for agents working in this repository. Updated 2026-12-10. Current milestone status, restart point and work order: `docs/progress.md`, section «Punto di ripartenza».
+Operational rules for agents working in this repository. Updated 2027-01-01. Current milestone status, restart point and work order: `docs/progress.md`, section «Punto di ripartenza».
 
 `CYMATICA_Specifica_Agentica_Sviluppo.md` is authoritative for architecture, contracts, roadmap and technical decisions. `DESIGN.md` is authoritative for gameplay, audio-visual language, UX and accessibility. Do not duplicate either document here. If requirements conflict, resolve the conflict in both documents; examples are not executable schemas, benchmark results or approved tuning values.
 
@@ -14,7 +14,7 @@ Before changing files:
 4. identify the active milestone and its acceptance criteria;
 5. read the «Punto di ripartenza» in `docs/progress.md`: it lists the next steps in order and the open findings.
 
-The project began at **Milestone 0**; the current milestone is recorded in `docs/progress.md` (at this revision M3 is complete, closed on 2027-01-01, with the decisions D-M3-01..11 recorded in ADR-0011; M4 entry is not authorized yet). Documentation changes do not advance implementation status. The minimal player contract `PlayerProfile_v1` was frozen in M1 (`docs/player_contract_m1.md`) for the dependent M3/M4 work; its empirical tuning and player-feel validation remain for M5/M7. An unresolved choice blocks only the work depending on it. Do not implement later-milestone work unless the user changes scope or the repository records that decision.
+The project began at **Milestone 0**; the current milestone is recorded in `docs/progress.md` (at this revision M3 is complete, closed on 2027-01-01, with the decisions D-M3-01..11 recorded in ADR-0011; M4 entry was approved on 2027-01-01, with D-M4-01..18 in ADR-0012, and M4.1 starts only once M4.0 is on `main`). Documentation changes do not advance implementation status. The minimal player contract `PlayerProfile_v1` was frozen in M1 (`docs/player_contract_m1.md`) for the dependent M3/M4 work; its empirical tuning and player-feel validation remain for M5/M7. An unresolved choice blocks only the work depending on it. Do not implement later-milestone work unless the user changes scope or the repository records that decision.
 
 Prefer the smallest reversible change. Report unresolved ambiguity instead of inventing a permanent decision.
 
@@ -89,6 +89,7 @@ Run relevant builds and tests after implementation changes. For documentation-on
 
 - **per una correzione** bastano la build incrementale e i test che la riguardano, con quelli che dimostrano che il resto non cambia (per esempio `--check-replay`);
 - **il giro completo** si fa una volta alla chiusura della milestone, su `main` (§5.1.1), oppure quando cambia codice con effetti ampi. Restano le regole d'integrazione di §6.3;
+- **la chiusura si fa sul PC, senza aspettare la CI completa di GitHub** (titolare, 2027-01-01). Quella gira di notte e aggiunge solo i test lunghi in Debug, già eseguiti sul PC. Se fallisce è un difetto da correggere, anche a milestone chiusa;
 - **i revisori** non ripetono i test già eseguiti sullo stesso commit. Il prompt dice cosa è stato eseguito, da chi e su quale commit; il revisore scrive «non eseguito» e non riporta quei numeri come suoi. Può sempre lanciare un test per dimostrare o escludere un sospetto.
 
 ### 5.1 Milestone completion
@@ -143,7 +144,7 @@ Risks or follow-up
 
 ### 5.3 Suggerimenti degli esperti
 
-Non perdere i consigli degli ascoltatori esperti nella documentazione. Ogni suggerimento entra subito come voce nominata nell'ADR della milestone attiva (da M3 ADR-0011 §6; le voci precedenti restano in ADR-0007 §8.1), con una destinazione verificabile. Ogni checkpoint riesamina le voci con quella scadenza e registra l'esito: adottata, rinviata con nuova destinazione, o scartata con motivo. Un suggerimento non è una decisione finché non viene verificato.
+Non perdere i consigli degli ascoltatori esperti nella documentazione. Ogni suggerimento entra subito come voce nominata nell'ADR della milestone attiva (da M4 ADR-0012 §6; le voci precedenti restano in ADR-0011 §6 e ADR-0007 §8.1), con una destinazione verificabile. Ogni checkpoint riesamina le voci con quella scadenza e registra l'esito: adottata, rinviata con nuova destinazione, o scartata con motivo. Un suggerimento non è una decisione finché non viene verificato.
 
 ### 5.4 Ascoltatore agente (D-M2-55)
 
@@ -227,8 +228,8 @@ Il revisore non modifica file. Nessuno approva da solo il proprio lavoro (§5.4)
   - la build Debug locale si salta se la CI della PR ha provato lo stesso codice, cioè se l'albero del merge è uguale a quello provato dalla CI (titolare, 2026-12-21). Altrimenti si fa anche quella;
   - poi la registrazione in `progress.md`.
 
-  A fine milestone valgono sempre tutte le configurazioni di §5.1.1.
-- **File condivisi** (per esempio `CMakeLists.txt` della radice e `apps/cymatica_game/main.cpp`): un solo owner per ciascuno, dichiarato nel piano. Le altre piste chiedono le modifiche all'owner.
+  A fine milestone valgono sempre tutte le configurazioni di §5.1.1, eseguite sul PC (§5).
+- **File condivisi** (per esempio `CMakeLists.txt` della radice e `apps/cymatica_game/main.cpp`): un solo owner per ciascuno, dichiarato nel piano. Le altre piste chiedono le modifiche all'owner. **Eccezione:** `tests/CMakeLists.txt` e i `CMakeLists.txt` dei moduli non hanno un owner unico. Ognuno aggiunge solo i propri file e i conflitti li risolve la torre di controllo, cioè la sessione sul checkout principale che integra (ADR-0012, proposta di M4 §5.3).
 - **`docs/progress.md`** si aggiorna solo sul checkout principale, all'integrazione. Sui branch, le note di lavoro stanno in un file del lavoro o della pista (`docs/<milestone>/<nome>.md`), uno per autore.
 
 ### 6.4 Regole pratiche
