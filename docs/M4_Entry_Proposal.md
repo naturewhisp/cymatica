@@ -16,7 +16,7 @@
 | D-M4-04 | Contenuti nuovi in M4, o solo controllo di quelli di oggi | **decisa** dal titolare, 2027-01-01: solo varianti gentili dei dieci pattern |
 | D-M4-05 | Muri, barre e gabbie | **decisa** dal titolare, 2027-01-01: pronti ma non usati nei livelli. Il dash attraverserà solo i muri segnati, da M5 |
 | D-M4-06 | Giocatore simulato piccolo già in M4 | **decisa** dal titolare, 2027-01-01: prova breve, poi si vede |
-| D-M4-07 | Cosa si vede e si sente quando il gioco toglie un pattern non sicuro | aperta |
+| D-M4-07 | Cosa si vede e si sente quando il gioco toglie un pattern non sicuro | **decisa** dal titolare, 2027-01-01: un pattern più semplice; pausa solo come ultima scelta |
 
 #### D-M4-01 — Uscita da qualunque punto, anche col dash in ricarica
 
@@ -230,6 +230,8 @@ Non trovato: cosa succede in Hades se il dash finirebbe dentro il muro; la regol
 
 **Risposta del titolare, 2027-01-01:** «Propendo per A, se analizzando più a fondo DreamForge noti qualcosa che posta la decisione fammi sapere». L'opzione A era: un solo profilo a inizio M4, gli altri due dopo il validatore e solo se supera le prove. L'analisi non sposta la scelta. Origine: SEM-60, S-M3-21.
 
+**Precisazione del titolare, 2027-01-01:** «è utile in questa fase soprattutto per valutare una meccanica e scovare difetti o problemi da risolvere, un giocatore umano ci metterebbe troppo tempo a testare migliaia di possibili alternative». Lo scopo principale in M4 è quindi provare in fretta meccaniche e alternative e trovare difetti; la stima della difficoltà per le persone viene dopo, in M5.
+
 **Letto in Dreamforge** (commit `406566c`, sola lettura: [ricerca 006](https://github.com/naturewhisp/dreamforge-engine/blob/406566c/docs/ricerche/006_un_giocatore_che_vede.md), [ricerca 003](https://github.com/naturewhisp/dreamforge-engine/blob/406566c/docs/ricerche/003_il_metodo_alla_prova.md), ADR-044, codice e prove del giocatore):
 
 | Fatto | Che cosa ne ricaviamo |
@@ -251,3 +253,20 @@ Non trovato: cosa succede in Hades se il dash finirebbe dentro il muro; la regol
 **Regole:** programma separato dal gioco; sa solo ciò che è già comparso; limiti contati in passi; caso con un proprio flusso; nessuna decisione sul gioco presa solo con i suoi numeri. Si riprende il metodo, non il codice.
 
 **Alternative scartate:** tre profili già promessi (impegno prima di sapere se qui funziona); niente in M4 (i preset si confronterebbero solo con le vie d'uscita e le partite del titolare).
+
+#### D-M4-07 — Al posto di un pattern non sicuro
+
+**Risposta del titolare, 2027-01-01:** «Scelgo A», cioè un pattern più semplice nello stesso momento musicale; pausa solo se nemmeno quello è sicuro. Origine: specifica §12.5, §14.5 e §14.6.
+
+**Regola:**
+1. il controllo avviene prima che il segno compaia: il pattern scartato non si vede mai e la musica continua;
+2. al suo posto, un pattern da una piccola scorta di pattern semplici, sugli stessi accenti musicali, **ricontrollato nella scena vera**: essere nella scorta non basta;
+3. se nessuno passa, una pausa senza minacce nuove;
+4. a segno già comparso, solo per un guasto tecnico: la minaccia si dissolve in modo visibile e non ferisce (specifica §12.5). Mai perché il giocatore sta per essere colpito;
+5. ogni caso si registra con il motivo.
+
+**Perché:** nei seed 1–3 ci sono già tre pause per livello (righe `SLOT … pause` di [`onde_*.txt`](research/experiments/m3_5_playtest/analisi/uscite/)), e l'arena vuota mentre la musica va avanti era già stata segnalata nella revisione dei video (S-M3-07).
+
+**Alternative scartate:** sempre una pausa (l'arena si svuota); pausa con un segno proprio (grafica e suono nuovi, più adatti a M5 o M7).
+
+**Verifica:** scene in cui il pattern scelto è rifiutato apposta; la scorta entra sugli stessi accenti; con anche la scorta rifiutata arriva la pausa; il ciclo di gioco e l'audio non si fermano; ascolto e visione secondo AGENTS §5.4.
