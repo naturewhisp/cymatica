@@ -136,6 +136,8 @@ Su richiesta del titolare lo schema del §5 è stato scritto e provato in Dreamf
 | P3 | livello reso più facile: 0,75 cadute invece di 1,40 | serve a confrontare |
 | P4 | su sette partite di **una** persona, tempo e cadute somigliano (55 s e 1,40 contro 49 s e 1,33 sul livello più difficile); dove si cade: 1,8 a 1 a favore, troppo poco per dirlo | P4 si può preparare anche con poche partite, se di ogni passaggio si misura **quanto** è andato bene, e non solo se è riuscito |
 
+**P4 non è una prova indipendente:** i limiti del giocatore simulato sono stati tarati su quelle stesse sette partite, come dichiara la ricerca 006; la conferma arriverà con partite nuove. Inoltre quel giocatore conosce la strada, cioè sa qual è la prossima meta, e il profilo «principiante» è inventato, non misurato.
+
 Le stesse P1, P2 e P3 passano su un piccolo gioco di schivate con preavvisi, scritto solo per le prove. **Non è CYMATICA:** niente musica, dash, forme o generatore, e i suoi numeri non parlano di questo gioco.
 
 **Che cosa si è imparato scrivendolo**
