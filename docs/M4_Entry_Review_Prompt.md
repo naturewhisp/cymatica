@@ -160,4 +160,4 @@ Commit letto: `6268902`. Verdetto di Gemini, ragionamento medio: **OK**, zero di
 |---|---|
 | Nei composti, un pattern che non passa da solo nemmeno a 16 sedicesimi non ha un preavviso di partenza | accolta, da applicare in **M4.2f**: resta contato come uscita persa già da solo e non entra nella misura dei composti. M4.2f non si chiude senza averlo verificato |
 
-La revisione della proposta è finita. M4 comincia solo con l'approvazione del titolare.
+La revisione della proposta è finita. **Il titolare l'ha approvata il 2027-01-01**, nel testo di `6268902`. L'osservazione qui sopra è ora in [ADR-0012](adr/0012-m4-entry-decisions.md), P-14.

@@ -1,7 +1,7 @@
 # CYMATICA — Specifica tecnica per sviluppo agentico e generazione adattiva
 
 **Documento:** specifica tecnica-operativa per prototipo e sviluppo incrementale  
-**Versione:** 0.8.5 — transizione di M2 nel contenuto e cambio di metro qualificato da scenario tecnico (2026-11-16); 0.8.4 eccezione diagnostica circoscritta all'unico owner audio (2026-11-10); 0.8.3 integrazione controllo agentico e osservazione audiovisiva richiesta il 2026-10-07 (baseline 0.8.1/0.8.2 accettata)
+**Versione:** 0.8.6 — decisioni d'ingresso di M4 (2027-01-01); 0.8.5 transizione di M2 nel contenuto e cambio di metro qualificato da scenario tecnico (2026-11-16); 0.8.4 eccezione diagnostica circoscritta all'unico owner audio (2026-11-10); 0.8.3 integrazione controllo agentico e osservazione audiovisiva richiesta il 2026-10-07 (baseline 0.8.1/0.8.2 accettata)
 **Data:** 2026-10-07
 **Baseline revisionata:** 0.8 su commit `4aa2d5271aea11ad8aa088932c5afad8d6aaeec7`, integrata in `ac1ac59`; 0.8.1 su `ac1ac59`  
 **Target primario:** Windows x64  
@@ -15,6 +15,17 @@
 ---
 
 ## 0. Changelog
+
+### 0.8.6 — 2027-01-01
+
+Decisioni d'ingresso di M4, D-M4-01..18, approvate dal titolare ([ADR-0012](docs/adr/0012-m4-entry-decisions.md)): `accepted for implementation`, nessun valore `validated`. Nessun codice, nessun cambio di stack o di numerazione delle milestone.
+
+- §11.1: `min_safe_area` diventa una misura del validatore, non un campo dei pattern.
+- §12.3–§12.6: modello, griglia, margini, profili di controllo, soglie del guard e metriche scelti per M4. I principi del capitolo non cambiano.
+- §14.5: in M4 una sola scorta, per lo stile provvisorio di M3.
+- §27.1: budget proprio per il validatore. I limiti del planner restano al generatore.
+- §31.6 e §32 M4: D-AO-04 decisa; prova breve del giocatore simulato anticipata da M8.
+- §36: risposte di M4 alle domande 5, 6 e 7.
 
 ### 0.8.5 — 2026-11-16
 
@@ -991,6 +1002,8 @@ Esempio concettuale:
 }
 ```
 
+Da M4 (D-M4-17, D-M4-02, [ADR-0012](docs/adr/0012-m4-entry-decisions.md)) `min_safe_area` non è un campo dei pattern: lo misura il validatore sulla scena composta. `requires_dash` resta un'etichetta: se serve il dash lo dice il validatore, non il file.
+
 ### 11.2 Registro nativo dei generatori
 
 Il campo `generator` risolve una funzione C++ registrata in modo esplicito:
@@ -1225,6 +1238,14 @@ Se lo snapshot di accettazione è cambiato, rivalidare rispetto allo stato effet
 
 Regressioni minime: proiettile che attraversa una cella tra campioni; diagonale che taglia un angolo; due dash richiesti prima del recharge; pattern singolarmente validi ma invalidi insieme; chunk valido isolato ma senza uscita alla fine; snapshot scaduto. Misurare falsi positivi contro un oracle più preciso su fixture piccole.
 
+**Scelte di M4** (D-M4-01, D-M4-08..11, [ADR-0012](docs/adr/0012-m4-entry-decisions.md); `accepted for implementation`, valori sperimentali):
+
+- **Regola:** a ogni segno nuovo, ogni stato che aveva un'uscita con le minacce già annunciate deve averla ancora. Uno stato è posizione più ricarica del dash, e ogni valore di ricarica si controlla per conto suo. Il controllo copre il tempo di reazione del preset più 7 tick.
+- **Direzione:** la ricerca va all'indietro, dalla fine della scena, perché la regola riguarda tutti i punti. Resta la ricostruzione di un percorso testimone in avanti (punto 6).
+- **Griglia:** 2 o 4 u, a passi di 4 o 8 tick; scelta a fine M4.2a contro un riferimento a 0,5 u e 1 tick.
+- **Punto 4, tempo:** le minacce si controllano a ogni tick con la posizione vera, quindi non si allargano nel tempo. L'incertezza temporale è un margine della garanzia.
+- **Garanzia:** vale per le uscite che reggono ai margini di spazio e di tempo di D-M4-10. Le perdite fuori garanzia si contano e si dichiarano: non diventano accettazioni silenziose.
+
 ### 12.4 Modelli di controllo
 
 Per evitare che un solo bot determini la fairness, validare almeno contro envelope distinti:
@@ -1236,6 +1257,16 @@ Per evitare che un solo bot determini la fairness, validare almeno contro envelo
 - cooldown-aware dash envelope.
 
 Un pattern può dichiarare il profilo minimo richiesto, ma deve essere selezionato solo se compatibile con modalità e player model.
+
+**In M4** (D-M4-02, D-M4-03, [ADR-0012](docs/adr/0012-m4-entry-decisions.md)) i primi tre profili sono i tre preset, che cambiano tempo di reazione e uso del dash:
+
+| Preset | Tempo di reazione | Uscita |
+|---|---|---|
+| Assistito | 1,00 s | senza dash |
+| Standard | 0,71 s | senza dash |
+| Intenso | 0,50 s | a piedi o col dash, con la ricarica vera |
+
+Le mosse considerate sono solo quelle possibili anche da tastiera. Il livello minimo di un pattern si misura, non si dichiara a mano (D-M4-04).
 
 ### 12.5 Runtime safety guard
 
@@ -1249,6 +1280,11 @@ Politiche:
 - Se manca una continuazione certificata, sospendere nuovi spawn; se anche lo stato già impegnato è tecnicamente incoerente, usare una pausa controllata o neutralizzazione esplicita. Mai aggiungere un fallback letale non validato.
 
 Le eccezioni tecniche interrompono l'idoneità al confronto Pure Seed della run; il giocatore può continuare come sessione non confrontabile. Il replay registra evento, motivo, tick e modifica. Safety ha precedenza sul beat e nessun controllo complesso viene trasferito alla callback.
+
+**Scelte di M4** (D-M4-07, D-M4-14, [ADR-0012](docs/adr/0012-m4-entry-decisions.md); soglie sperimentali):
+
+- **al posto di un pattern non sicuro** un pattern di scorta più semplice, ricontrollato nella scena vera; la pausa solo se nessuno passa;
+- **ritardo stimato della prima immagine del segno:** fino a 2 tick è già nella regola; da 3 a 15 si registra e la partita continua; da 16 è un guasto e la minaccia si dissolve. La misura del ritardo vero resta a M5.
 
 ### 12.6 Fairness metrica
 
@@ -1266,7 +1302,7 @@ struct FairnessMetrics {
 };
 ```
 
-`unavoidableRisk` è un indicatore di violazione nel modello, non una probabilità scientificamente calibrata. Per contenuto standard sono ammessi solo esiti accepted senza violazioni; zero non dimostra assenza universale di rischio. Timeout e assunzioni mancanti sono unknown, non zero.
+`unavoidableRisk` è un indicatore di violazione nel modello, non una probabilità scientificamente calibrata. Per contenuto standard sono ammessi solo esiti accepted senza violazioni; zero non dimostra assenza universale di rischio. Timeout e assunzioni mancanti sono unknown, non zero. Con esito `unknown` l'indicatore è quindi assente. Ogni rifiuto riporta regola, tick del segno, punto peggiore, quota di stati persi e minacce coinvolte (D-M4-17, [ADR-0012](docs/adr/0012-m4-entry-decisions.md)).
 
 ---
 
@@ -1428,6 +1464,8 @@ I fallback:
 - rispettano il Music Intent;
 - possono essere parametrizzati soltanto entro range sicuri;
 - non devono risultare come freeze o errore evidente.
+
+In M4 c'è una sola scorta, per lo stile provvisorio di M3: copre i cinque ruoli qui sopra e si aggancia a un ruolo musicale adatto in quel momento (D-M4-15, [ADR-0012](docs/adr/0012-m4-entry-decisions.md)). Le scorte per archetipo arrivano in M7.
 
 ### 14.6 Late planner policy
 
@@ -2837,10 +2875,14 @@ Il livello `FULL_CANDIDATES` non è adatto a release normale e deve essere bound
 | Sim tick p95 | < 4 ms |
 | Planner medio per decision point | < 4 ms worker time |
 | Planner hard budget iniziale | 8 ms, configurabile |
+| Validatore di fairness (M4) | 0,5 ms per tick, sul thread che pianifica; il limite si conta in operazioni |
+| Validatore, totale per slot di 2 battute in 4/4 | 720 ms a 40 BPM, 192 ms a 150 BPM, 96 ms a 300 BPM |
 | Audio allocation | 0 dopo init |
 | Planner deadline miss | < 0,1% in soak test |
 | Runtime safety interventions | prossime a zero su catalogo validato |
 | Audio underrun | 0 in test nominale |
+
+**Validatore di fairness** (D-M4-12, [ADR-0012](docs/adr/0012-m4-entry-decisions.md)): le due righe del planner valgono per il generatore. Una decisione del validatore può costare molto più di 8 ms, ma è divisa su molti tick e deve stare dentro il p95 del tick. I totali per slot sono conti, non misure, e coprono tutti i candidati più la scorta: si confermano in M4.1 e M4.3. Limite raggiunto = `unknown` = rifiutato. Le frasi pianificate prima che la partita cominci stanno fuori dal limite per tick.
 
 I numeri sono budget iniziali da validare, non garanzie già dimostrate. Prima del gate M7 fissare CPU, GPU, RAM, OS, build Release, risoluzione, qualità, sample rate, buffer audio e scena/seed di carico. Riportare p50/p95/p99 e massimi, non soltanto media. A 120 Hz il tick dispone di circa 8,33 ms e a 60 FPS possono essere necessari due tick più rendering: sommare i costi del main thread. Documentare warmup, durata e denominatore dei deadline miss; zero underrun in un test finito non è garanzia universale.
 
@@ -3127,7 +3169,7 @@ Prima dei task dipendenti registrare D-AO-01–06 descritti nell'analisi: nucleo
 
 **Invarianti accepted for implementation:** Agent UI Parity incrementale sulle capacità della milestone, con stessa semantica e capacità non disponibili esplicite; separazione control plane (richieste/discovery/scenari) e data plane (artefatti/flussi bounded), senza MCP nel percorso ad alta frequenza. Runtime indipendente dagli agenti; CACP è un'interfaccia di sviluppo e il critic esterno non è il CIE né un'autorità di gameplay. Nessun nuovo deliverable o criterio M2.
 
-**Evoluzioni proposed, da congelare prima del lavoro dipendente:** in D-AO-03/M3 valutare Diagnostic Observation Bundle e alternative mask/dati strutturati; in D-AO-04/M4 decidere bundle minimo, Structured Evaluation Result e Development Episode offline con riferimenti a run/finding/modifica/verifica. Semantic/collision/telegraph mask restano opzioni, non nuovi gate mandatory; nessuna vista raster diventa autorità collisione o prova di sicurezza. Riutilizzo del report percettivo in M7 e degli episodi nel tooling M8; decisioni/schema/limiti/evidenze nel record pertinente prima dell'implementazione, nessun formato nuovo già congelato.
+**Evoluzioni proposed, da congelare prima del lavoro dipendente:** in D-AO-03/M3 valutare Diagnostic Observation Bundle e alternative mask/dati strutturati; in D-AO-04/M4 decidere bundle minimo, Structured Evaluation Result e Development Episode offline con riferimenti a run/finding/modifica/verifica. Semantic/collision/telegraph mask restano opzioni, non nuovi gate mandatory; nessuna vista raster diventa autorità collisione o prova di sicurezza. Riutilizzo del report percettivo in M7 e degli episodi nel tooling M8; decisioni/schema/limiti/evidenze nel record pertinente prima dell'implementazione, nessun formato nuovo già congelato. **D-AO-04 è decisa** (D-M4-16, [ADR-0012](docs/adr/0012-m4-entry-decisions.md)): in M4 scenari `.cymtest`, clip rifatte dalla partita registrata e rapporto del validatore; nessuna maschera; risultati per i critici in M7, episodi in M8.
 
 Il critic produce finding supplementari versionati con provenienza, evidenze, informazioni disponibili e limiti; le correzioni sono advisory/offline e vengono verificate mediante replay compatibile o scenario rerun dichiarato. Conservare fallimenti/falsi positivi entro retention e privacy; dati raccolti non sono automaticamente dataset approvato. Rimangono i gate §31.5, validator, hardware, playtest e review indipendente AGENTS. Nessuna adozione dello stack, dello storage, del training o della federazione Dreamforge.
 
@@ -3275,7 +3317,11 @@ Accettazione:
 
 ### Milestone 4 — Fairness validator e headless simulation
 
-**Semplificazioni da riaprire:** all'ingresso, riesaminare le voci M4 di [`docs/deferred_decisions.md`](docs/deferred_decisions.md) e registrarne l'esito (AGENTS §1.2).
+**Decisioni d'ingresso:** D-M4-01..18 in [ADR-0012](docs/adr/0012-m4-entry-decisions.md); fa fede la [proposta approvata](docs/M4_Entry_Proposal.md), con sotto-fasi, casi di prova e criteri A-1..A-10.
+
+**Semplificazioni da riaprire:** le 27 voci M4 di [`docs/deferred_decisions.md`](docs/deferred_decisions.md) sono state riesaminate all'ingresso, il 2027-01-01, e hanno un esito (AGENTS §1.2).
+
+**Anticipato da M8:** una prova breve del giocatore simulato (§18.5, D-M4-06). Prosegue solo se supera le sue prove; non sostituisce il validatore né le persone.
 
 **Obiettivo:** rifiutare violazioni di raggiungibilità nel modello dichiarato e misurare i suoi limiti.
 
@@ -3298,7 +3344,7 @@ Accettazione:
 - fallback attivabile e musicale;
 - batch di almeno 1.000 seed senza crash.
 
-**Estensione agentica (§31.5, AC-AO-04):** step/run-until solo offline, scenari versionati (nome `.cymtest` proposto), replay e clip pre/post evento. Accettazione: hash coerenti su input/decisioni effettivi, rigetto late/epoch/capacity, confronto capture OFF/ON e incompletezza clip segnalata; il validator continua a valutare composizione/swept transitions e rifiutare unknown. Congelare D-AO-04.
+**Estensione agentica (§31.5, AC-AO-04):** step/run-until solo offline, scenari versionati (`.cymtest`), replay e clip pre/post evento. Accettazione: hash coerenti su input/decisioni effettivi, rigetto late/epoch/capacity, confronto capture OFF/ON e incompletezza clip segnalata; il validator continua a valutare composizione/swept transitions e rifiutare unknown. D-AO-04 è decisa in D-M4-16.
 
 ### Milestone 5 — Player loop completo
 
@@ -3659,9 +3705,9 @@ Le seguenti decisioni non bloccano M0, ma vanno risolte prima della milestone in
 2. ~~Quale parser/schema JSON adottare? — M0/M1.~~ Risolta: `nlohmann/json` v3.11.3, ADR-0002 (D-M0-05 / D-M1-04).
 3. Confermare il profilo 120 Hz iniziale e i criteri di compatibilità per eventuali profili 60 Hz. — M1 (120 Hz validato in ADR-0002 D-M1-01); rivalidazione M5.
 4. ~~Quale algoritmo stable random interno usare? — M1.~~ Risolta: Stafford Mix 13 (SplitMix64 finalizer, `rng_version=1`), ADR-0002 (D-M1-02).
-5. Quanto deve durare il commit horizon per BPM estremi? — valori iniziali in ADR-0011 (D-M3-07); verifica M4.
-6. Quale discretizzazione reachability offre il miglior compromesso? — M4.
-7. Congelare regola del dash, disponibilità e obbligatorietà per preset. — regola e disponibilità in ADR-0011 (D-M3-05), mai obbligatorio in M3; obbligatorietà per preset M4; tuning M5.
+5. Quanto deve durare il commit horizon per BPM estremi? — valori iniziali in ADR-0011 (D-M3-07); in M4 l'anticipo resta e il margine si ricalibra in M4.3 col costo misurato (ADR-0012, D-M4-12).
+6. Quale discretizzazione reachability offre il miglior compromesso? — candidate in ADR-0012 (D-M4-09): 2 o 4 u, 4 o 8 tick; scelta a fine M4.2a.
+7. Congelare regola del dash, disponibilità e obbligatorietà per preset. — regola e disponibilità in ADR-0011 (D-M3-05), mai obbligatorio in M3; da M4 può servire solo sopra Standard (ADR-0012, D-M4-02); tuning M5.
 8. Quale metrica definisce pressione osservata? — M6.
 9. Quanto adattamento è comunicato esplicitamente al giocatore? — M6/DESIGN.
 10. Quali coppie di archetipi possono fondersi entro il contratto a policy primaria unica di §17.6? — M7.

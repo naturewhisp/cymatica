@@ -1,7 +1,8 @@
 # M4 — Proposta d'ingresso: fairness validator e headless simulation
 
-- **Data:** 2027-01-01. **Stato:** completa, **da rivedere e da approvare**. Le sette decisioni del titolare sono registrate in §2.1; le decisioni tecniche di §2.2 sono proposte. M4 non è autorizzata: comincia quando il titolare approva.
-- **Autore:** Claude. **Revisore:** Gemini, con il [prompt di revisione](M4_Entry_Review_Prompt.md) (AGENTS §6.2).
+- **Data:** 2027-01-01. **Stato:** **approvata dal titolare il 2027-01-01**, nel testo del commit `6268902`. D-M4-08..18 sono `accepted for implementation`, con i limiti dichiarati; nessun valore è `validated`. Le sette decisioni del titolare sono in §2.1.
+- **Dopo l'approvazione** cambia solo questa intestazione. Dove il testo dice «proposta», «da approvare» o «in M4.0», descrive il momento in cui è stato scritto. Riassunto, precisazioni e limiti approvati: [ADR-0012](adr/0012-m4-entry-decisions.md).
+- **Autore:** Claude. **Revisore:** Gemini, **OK al giro 4** ([prompt ed esiti](M4_Entry_Review_Prompt.md), AGENTS §6.2).
 - **Regola sui numeri:** ogni numero ha una misura o una fonte. Ciò che non è misurato è dichiarato. I valori iniziali sono sperimentali, non `validated`.
 
 ## 1. Cosa chiede M4

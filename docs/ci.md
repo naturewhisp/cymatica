@@ -1,7 +1,7 @@
 # CYMATICA — Continuous Integration (CI)
 
 Documento normativo e guida alla pipeline CI di CYMATICA (`spec §28.1`, `AGENTS §2–§3`, `docs/progress.md` D-M0-06).
-Ultimo aggiornamento: 2026-12-10 (notturna solo se `main` è cambiato; etichette di M3).
+Ultimo aggiornamento: 2027-01-01 (le fasi si chiudono col giro completo sul PC, senza aspettare la CI completa).
 
 ---
 
@@ -41,7 +41,9 @@ Prima di integrare si lancia comunque la suite intera (AGENTS §6.3).
 
 ### 1.2 Notturna condizionata
 
-La CI completa notturna confronta il commit di `main` con quello della sua ultima esecuzione conclusa. Se è lo stesso ed era riuscita, salta la suite e lo scrive nel riepilogo. Se il confronto non riesce, la suite gira. L'avvio manuale non salta mai, ed è **obbligatorio prima di chiudere una fase**. Decisione del titolare del 2026-12-09 ([proposta d'ingresso di M3](M3_Entry_Proposal.md) §5.3).
+La CI completa notturna confronta il commit di `main` con quello della sua ultima esecuzione conclusa. Se è lo stesso ed era riuscita, salta la suite e lo scrive nel riepilogo. Se il confronto non riesce, la suite gira. L'avvio manuale non salta mai. Decisione del titolare del 2026-12-09 ([proposta d'ingresso di M3](M3_Entry_Proposal.md) §5.3).
+
+**Chiusura di una fase** (titolare, 2027-01-01; [proposta d'ingresso di M4](M4_Entry_Proposal.md) §6.2): si fa col giro completo sul PC, **senza avviare né aspettare la CI completa**. Motivo: la CI completa aggiunge solo i test lunghi in Debug, già eseguiti sul PC. Gira comunque di notte, e **se fallisce è un difetto da correggere**. Sostituisce la regola del 2026-12-09, che chiedeva l'avvio manuale prima di chiudere.
 
 Limite: se `main` resta fermo a lungo, un aggiornamento della macchina di GitHub si scopre solo al commit seguente.
 

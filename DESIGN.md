@@ -1,8 +1,8 @@
 # CYMATICA — Game, Audio and Visual Design
 
 **Documento:** design bible operativa  
-**Versione:** 0.3.4 — regole del giocatore per M3 (D-M3-05)
-**Data:** 2026-12-10
+**Versione:** 0.3.5 — uscita garantita e preset di difficoltà per M4 (D-M4-01..03)
+**Data:** 2027-01-01
 **Stato:** pre-produzione / vertical slice  
 **Specifica tecnica correlata:** `CYMATICA_Specifica_Agentica_Sviluppo.md`  
 **Regole agentiche:** `AGENTS.md`
@@ -37,6 +37,8 @@ Il repository di partenza è documentale. Questa versione mantiene identità, ar
 Il termine cimatica indica qui ispirazione artistica a figure nodali, non simulazione fisica sperimentalmente validata. Fairness significa minacce leggibili e una risposta praticabile entro il profilo dichiarato; non salvataggio automatico da ogni errore del giocatore.
 
 **0.3 (2026-10-06):** aggiunta l'identità visiva trasversale (§13.0), la grammatica funzionale delle forme, la gerarchia di luminanza e le palette funzionali (§13.3), il Seme invariante (§17.2) e i relativi gate (§23). Tesi, firme invarianti, bianco riservato al Seme e regola "il campo non mente" sono *accepted for implementation*. Valori di luminanza, palette e grammatica delle forme sono *proposed* fino alla validazione M7.
+
+**0.3.5 (2027-01-01):** D-M4-01..05 e D-M4-07, del titolare ([ADR-0012](docs/adr/0012-m4-entry-decisions.md)): §6.2.1 registra l'uscita garantita, i tre preset e cosa succede al posto di un pattern non sicuro; §6.2 dice che i muri attraversabili col dash arrivano in M5 e saranno segnati.
 
 **0.3.4 (2026-12-10):** D-M3-05, approvata dal titolare: §6.2.1 registra le regole del giocatore per M3, con i valori in `PlayerProfile_v1`; §6.2 dice quali comandi restano a M4 e M5; §24 Q3 è risolta.
 
@@ -212,7 +214,7 @@ Regole percettive:
 - oltre raggio: clamp alla distanza massima;
 - stessi costi e rischio del gamepad.
 
-I mapping sopra sono direzione di design, non contratto. In M3 vale §6.2.1: solo pressione breve a distanza fissa, muri solidi anche col dash, nessun aiuto all'atterraggio. Hold, anteprima, mouse e attraversamento dei muri si riaprono in M4 e M5 (`docs/deferred_decisions.md`).
+I mapping sopra sono direzione di design, non contratto. In M3 e M4 vale §6.2.1: solo pressione breve a distanza fissa, muri solidi anche col dash, nessun aiuto all'atterraggio. Hold, anteprima e mouse si riaprono in M5 (`docs/deferred_decisions.md`). Da M5 il dash attraverserà **solo i muri segnati**, riconoscibili senza il colore, e solo se basta a uscirne del tutto; gli altri muri e il bordo restano solidi (D-M4-05).
 
 ### 6.2.1 Contratto da congelare prima di M3/M4
 
@@ -237,7 +239,22 @@ Prima della giocabilità M3 scegliere un unico profilo player implementabile e u
 - durante la ricarica la pressione è rifiutata e non memorizzata;
 - **nessun pattern di M3 richiede il dash.**
 
-Accento musicale, preview separata e obbligatorietà per preset si decidono in M4 e M5.
+Accento musicale e preview separata si decidono in M5.
+
+**Deciso per M4** (D-M4-01..03 e D-M4-07, titolare, 2027-01-01; [ADR-0012](docs/adr/0012-m4-entry-decisions.md)):
+
+«Nessun pattern di M3 richiede il dash» vuol dire che in ogni livello esiste un percorso intero a piedi, non che si esca a piedi da ogni punto. Da M4 vale D-M4-01: un segno nuovo non toglie mai l'ultima uscita a chi ne aveva ancora una, anche mentre il dash si ricarica. In Assistito e Standard quell'uscita è sempre a piedi (D-M4-02).
+
+| Preset | Tempo per reagire al segno | Uscita |
+|---|---|---|
+| Assistito | 1,00 s | a piedi |
+| Standard | 0,71 s | a piedi |
+| Intenso | 0,50 s | a piedi o col dash, con la ricarica vera |
+
+- I tempi sono valori iniziali sperimentali: si provano con persone in M5.
+- **Chi è già davanti a una minaccia annunciata può non avere scampo:** è una conseguenza delle sue scelte, non del segno nuovo.
+- **Limite dichiarato:** la regola non copre chi può salvarsi solo in un passaggio strettissimo, con un tempismo quasi perfetto o con un dash che finisce contro il bordo o lo sfiora. Le misure sono in D-M4-10.
+- **Un pattern scartato dal controllo non si vede mai:** al suo posto ne arriva uno più semplice, sugli stessi accenti quando la musica lo permette, o una pausa se nessuno è sicuro. Solo per un guasto tecnico una minaccia già annunciata si dissolve, in modo visibile, e non ferisce.
 
 ### 6.3 Graze
 
