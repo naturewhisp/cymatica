@@ -14,7 +14,7 @@
 | D-M4-02 | Da quale difficoltà si può richiedere il dash | **decisa** dal titolare, 2027-01-01: solo sopra Standard |
 | D-M4-03 | Scala di difficoltà e tempo di reazione | **decisa** dal titolare, 2027-01-01: regola per 11 livelli, tre preset in M4 |
 | D-M4-04 | Contenuti nuovi in M4, o solo controllo di quelli di oggi | **decisa** dal titolare, 2027-01-01: solo varianti gentili dei dieci pattern |
-| D-M4-05 | Muri, barre e gabbie | aperta |
+| D-M4-05 | Muri, barre e gabbie | **decisa** dal titolare, 2027-01-01: pronti ma non usati nei livelli. Regola del dash contro i muri: **in approfondimento** |
 | D-M4-06 | Giocatore simulato piccolo già in M4 | aperta |
 | D-M4-07 | Cosa si vede e si sente quando il gioco toglie un pattern non sicuro | aperta |
 
@@ -157,3 +157,20 @@ Il livello esatto della scala lo fissa D-M4-03. Pure Seed e Training seguono il 
 - i livelli continueranno probabilmente a cominciare in modo simile: SEM-48 resta in M5.
 
 **Verifica:** ogni pattern nuovo o cambiato passa i controlli del catalogo e ha un livello di difficoltà minimo misurato, non scritto a mano.
+
+#### D-M4-05 — Muri, barre e gabbie
+
+**Risposta del titolare, 2027-01-01:** «opzione A, però approfondiamo il fatto che i muri non siano attraversabili dal dash e valutiamo se cambiare la regola, se necessario facciamo un ricerca». L'opzione A era: «Muri controllati solo nei test; barre e gabbie restano come oggi fino a M5». Origine: SEM-40, SEM-44, SEM-45, SEM-61; la regola del dash è SEM-01.
+
+**Cosa vale in M4:**
+- **Muri:** il validatore li sa controllare e si prova su scene costruite. I livelli generati non ne hanno.
+- **Minacce e muri:** nei test le minacce attraversano i muri, come oggi. La regola definitiva si sceglie quando i muri entrano nei livelli, da M5.
+- **Barre e gabbie:** `nodal.*` restano come oggi. In M5 si dà un motivo per avvicinarsi (SEM-61).
+
+**Misure e fatti:**
+- nella prova D-M3-10 `nodal.*` ha fatto 0 colpi su 48 ([prova](research/experiments/m3_5_playtest/README.md) §7);
+- nei seed 1–3, al segno di 29 ondate `nodal.*` su 34, a piedi è perso al massimo l'1 % dei posti. Il caso peggiore, 15,9 %, è con una C in campo (livello 2, 22,15 s);
+- le partite registrate non salvano i muri (`engine/replay/play_record.h`): va aggiunto prima di usarli in un livello;
+- quanto i muri tolgano vie d'uscita **non è misurato**.
+
+**Alternative scartate:** muri in Intenso già in M4 (contenuto nuovo, contro D-M4-04); meno barre e gabbie (toglie ad Assistito e Standard pattern già adatti).
