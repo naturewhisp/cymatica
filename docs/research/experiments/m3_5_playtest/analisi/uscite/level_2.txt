@@ -1,0 +1,6 @@
+== 2: seed 2, structural, 342 threats, 72.38 s
+   free places already lost, worst instant: on foot 83.4% (50.57 s); dash ready 0.000% (0.00 s); dash just used 6.2% (53.30 s)
+   REACTION signal to hit: n 17388, min 0.62, 1% 0.62, 5% 0.69, median 1.85 s; share below 0.00: 0.00% 0.25: 0.00% 0.35: 0.00% 0.50: 0.00% 0.60: 0.00% 0.70: 5.11% 0.80: 10.84% 1.00: 19.39%
+   REACTION signal to last way out on foot: n 17388, min -1.53, 1% -0.78, 5% -0.23, median 1.10 s; share below 0.00: 8.01% 0.25: 12.01% 0.35: 13.57% 0.50: 15.84% 0.60: 21.85% 0.70: 28.65% 0.80: 35.10% 1.00: 44.38%
+   REACTION signal to last way out, dash ready: n 17388, min 0.57, 1% 0.57, 5% 0.64, median 1.80 s; share below 0.00: 0.00% 0.25: 0.00% 0.35: 0.00% 0.50: 0.00% 0.60: 4.19% 0.70: 9.27% 0.80: 13.69% 1.00: 20.75%
+   route on foot, every move swept: yes, 0 hits, no dash (2173 places tried, reached 72.40 s of 72.40)

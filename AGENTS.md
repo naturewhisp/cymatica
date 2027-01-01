@@ -85,6 +85,12 @@ Do not commit generated build output, caches, large binaries, credentials, priva
 
 Run relevant builds and tests after implementation changes. For documentation-only changes, check links, examples, internal consistency and baseline provenance; report build/tests as not applicable when no build exists. Add focused tests for deterministic math, state transitions, data formats, pools, thread exchange, seed isolation and procedural constraints when applicable.
 
+**Giro completo solo quando serve** (titolare, 2026-12-25). Il giro completo è Release e Debug da zero, headless, `gpu`, `device`, `perf` e avvio con finestra:
+
+- **per una correzione** bastano la build incrementale e i test che la riguardano, con quelli che dimostrano che il resto non cambia (per esempio `--check-replay`);
+- **il giro completo** si fa una volta alla chiusura della milestone, su `main` (§5.1.1), oppure quando cambia codice con effetti ampi. Restano le regole d'integrazione di §6.3;
+- **i revisori** non ripetono i test già eseguiti sullo stesso commit. Il prompt dice cosa è stato eseguito, da chi e su quale commit; il revisore scrive «non eseguito» e non riporta quei numeri come suoi. Può sempre lanciare un test per dimostrare o escludere un sospetto.
+
 ### 5.1 Milestone completion
 
 Do not declare a milestone complete merely because its files exist or its implementation compiles. Check every mandatory acceptance criterion against recorded evidence:

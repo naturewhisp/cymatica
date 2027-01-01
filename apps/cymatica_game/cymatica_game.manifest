@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Narrow strings of Windows are UTF-8 in this program: the folder of the executable that raylib gives, the arguments,
+     std::filesystem and fopen. Without it a path with an accent closed the game at once (DIF-M35-02). Windows 10, version
+     1903 and later; before that the old behaviour stays. -->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </windowsSettings>
+  </application>
+</assembly>

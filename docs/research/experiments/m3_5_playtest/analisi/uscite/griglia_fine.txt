@@ -1,0 +1,10 @@
+LEVEL 1: 72.38 s, validity: Valid level: families=5 covered=7476/8686 activeSlots=17 pauseSlots=3
+FINE 1 u, 35.5-41 s: worst lost on foot 38.0% at 37.60 s
+LEVEL 1: 72.38 s, validity: Valid level: families=5 covered=7476/8686 activeSlots=17 pauseSlots=3
+FINE 1 u, 48.8-53.8 s: worst lost on foot 57.2% at 50.83 s
+LEVEL 2: 72.38 s, validity: Valid level: families=5 covered=7995/8686 activeSlots=17 pauseSlots=3
+FINE 1 u, 48.9-55.9 s: worst lost on foot 82.0% at 50.63 s
+LEVEL 3: 69.24 s, validity: Valid level: families=5 covered=7296/8309 activeSlots=17 pauseSlots=3
+FINE 1 u, 34.0-40.5 s: worst lost on foot 76.9% at 35.13 s
+LEVEL 3: 69.24 s, validity: Valid level: families=5 covered=7296/8309 activeSlots=17 pauseSlots=3
+FINE 1 u, 46.7-52.0 s: worst lost on foot 45.5% at 49.13 s

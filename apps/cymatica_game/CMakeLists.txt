@@ -1,5 +1,6 @@
 add_executable(cymatica_game
     main.cpp
+    cymatica_game.manifest
     data_path.cpp
     data_path.h
     game_app.cpp

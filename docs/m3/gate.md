@@ -1,7 +1,7 @@
 # Gate di M3 (M3.5): appunti
 
 - **Branch:** `m3/gate`, base `f8a7ceb`. **Autore:** Claude. **Piano:** [M3_5_Gate_Plan.md](../M3_5_Gate_Plan.md). **Criteri ed esiti:** [M3_5_Dossier.md](../M3_5_Dossier.md).
-- **Stato, 2026-12-25:** passi 1 e 2 fatti; DIF-M35-01, i preavvisi coperti, chiuso con la revisione OK di Gemini; nuovo finale (P-13) in `de82762`, da rivedere ([dossier](../M3_5_Dossier.md) §9). La prova D-M3-10 è chiusa. I §1–4 sono stati fatti su `f8a7ceb`; da allora cambiano solo il disegno dei preavvisi e la dissolvenza finale: §1 resta valido, §4 tranne la riga «Finale».
+- **Stato, 2026-12-25:** passi 1–4 fatti. La prova D-M3-10 passa: §6. Revisione finale: **due OK su `dec177f`**, di Gemini e di Claude, con DIF-M35-02 corretto (§7.6): [esiti](../M3_5_Closure_Review_Prompt.md). Restano le verifiche finali su `main`. DIF-M35-01 e il nuovo finale (P-13) sono rivisti e su `main` con la PR 10. I §1–4 sono stati fatti su `f8a7ceb`: §1 resta valido, §4 tranne la riga «Finale».
 
 ## 1. Vie d'uscita (NT-36)
 
@@ -17,7 +17,7 @@ Programma in [`tools/escape_routes`](../../tools/escape_routes/README.md), fuori
 | Errore trovato | il dash scivolava lungo il bordo, il gioco lo ferma: corretto |
 | Aggiunti | `--self-test`, `--verify`, `--reaction` |
 
-**Prove del programma:** sei casi costruiti, sei giuste. Rifiutati i seed 1, 2, 3, 4, 50, un nome a caso e una partita alterata. Cinque partite vere accettate. Con `--until-tick 8400` il seed 100 ridà i numeri vecchi. **Non provato:** che accetti i seed 1–3 a prova aperta, perché la prova è chiusa.
+**Prove del programma:** sei casi costruiti, sei giuste. Rifiutati i seed 1, 2, 3, 4, 50, un nome a caso e una partita alterata. Cinque partite vere accettate. Con `--until-tick 8400` il seed 100 ridà i numeri vecchi. A prova aperta accetta i seed 1–3 (§6).
 
 **Seed 100–109, `structural`, livelli interi.** Posti liberi già persi nell'istante peggiore:
 
@@ -117,10 +117,12 @@ La riga sulle ondate dice che gli attacchi del suono cadono dove li mette il man
 
 ## 6. Passo 4, dopo la prova
 
-1. Partite e scheda del titolare in `docs/research/experiments/m3_5_playtest/` (G-4).
-2. Vie d'uscita sui tre livelli e sui momenti segnalati (G-5), con `--verify` se serve.
-3. Tabella dei margini di ogni colpo con `--reaction`, solo informativa. Il «primo cambio di comando» non misura la reazione: non si usa.
-4. Esiti nel dossier, poi `docs/M3_5_Closure_Review_Prompt.md`.
+Fatto il 2026-12-25 su `352c5bf`. Tutto in [m3_5_playtest](../research/experiments/m3_5_playtest/README.md): scheda, partite con SHA-256, misure, limiti. Verdetto nel [dossier](../M3_5_Dossier.md) §6: **passa**.
+
+- Nessuna modifica al codice. Il programma dei conteggi per ondata è usa e getta ed è conservato accanto alle misure.
+- `--verify` non ha avuto nulla da ricontrollare: nessun posto chiuso col dash pronto.
+- La precisazione su G-5 è arrivata dopo la prova: misurata a parte, registrata per M4 (S-M3-14), fuori dal verdetto.
+- Revisione finale: [M3_5_Closure_Review_Prompt.md](../M3_5_Closure_Review_Prompt.md).
 
 ## 7. Video del jukebox e di una partita (S-M3-11)
 
@@ -226,8 +228,9 @@ Scelta dal titolare il 2026-12-25. Copia di prova: **il gioco non cambia**. Stes
 Codice in `27793cc`. Il riempimento del preavviso si vede anche sopra la minaccia accesa, se è la stessa forma nello stesso posto, e si ferma a metà.
 
 - **Uguale alla prova scelta:** 4171 immagini su 4171 identiche sulla partita del titolare; 50 cambiano rispetto a prima, quasi tutte ai tre momenti noti e una sola a 10,9 s.
-- **Test:** i due nuovi controlli fallivano prima della modifica. Release: 538 su 538, più 22 su 22 `[gpu]`. Dieci partite rilette identiche.
-- **Dopo la correzione della riga di log**, `af4dc3d`: 539 su 539, `[gpu]` 22 su 22, lampi uguali, dieci partite identiche.
+- **Test:** i due nuovi controlli fallivano prima della modifica. Release: 537 su 537, più 22 su 22 `[gpu]`. Dieci partite rilette identiche.
+- **Dopo la correzione della riga di log**, `af4dc3d`: 538 su 538, `[gpu]` 22 su 22, lampi uguali, dieci partite identiche.
+- **Conteggi corretti il 2026-12-25:** qui avevo scritto 538 e 539, contando un test di troppo. Trovato da Gemini nella revisione finale.
 - **Lampi (NT-11):** caso peggiore 0,31 % (seed 100), 0,19 % (107), 0,16 % (123), 0,17 % (146); limite 2,08 %.
 - **Non eseguiti:** Debug, finestra vera, giudizio in movimento.
 - **Restano:** forme che coincidono solo in parte hanno il solo contorno; oltre metà preavviso il segno non dice quanto manca (SEM-58).
@@ -254,6 +257,17 @@ Codice in `27793cc`. Il riempimento del preavviso si vede anche sopra la minacci
 | Finale: la musica chiude, l'immagine no | qui manca «FINE»; nel gioco c'è, l'arena resta vuota | già SEM-51 |
 
 **Esito del passo 2 bis: chiuso**, nessun difetto nuovo. Cade la riserva di §7.2 su colpo e Seme. **Quanto fidarsi:** ottimo sugli istanti; ma ha «sentito» un suono che non c'è e «visto» preavvisi inesistenti, con sicurezza alta. Ogni punto va ricontrollato (AGENTS §5.4, punto 8).
+
+### 7.6 DIF-M35-02: il gioco si chiudeva con un accento nel percorso
+
+Trovato da Claude il 2026-12-25 preparando una copia portable del gioco, mentre Gemini faceva la revisione finale su `d0ef800`. **Gravità: MED.** Corretto con il via del titolare.
+
+- **Difetto:** in una cartella come `C:\Users\Niccolò\Desktop` il gioco si chiudeva subito (`0xC0000409`), contro NT-25. Non tocca livelli, partite registrate né la prova D-M3-10.
+- **Causa:** raylib dà la cartella dell'eseguibile nella codifica di sistema di Windows; `data_path.cpp` la leggeva come UTF-8.
+- **Correzione:** `apps/cymatica_game/cymatica_game.manifest` dichiara UTF-8 come codifica del programma. Vale per la cartella, per gli argomenti da riga di comando e per i messaggi che stampano un percorso.
+- **Test:** `game_folder_names` copia il gioco in tre cartelle (senza accenti, `Niccolò è qui`, `日本 – Ελλάδα`), rilegge una partita con un nome uguale e prova anche un pattern rovinato. Prima della correzione falliva nelle ultime due. Gira anche nella CI: non apre finestra né audio.
+- **Limite:** serve Windows 10 versione 1903 o successiva. Prima di quella resta il comportamento vecchio. raylib tiene al massimo 260 caratteri per la cartella del programma: oltre, i dati possono non trovarsi. Non provato su un altro PC.
+- **Revisione di Gemini, giro 2:** OK, zero difetti su `dec177f`.
 
 ## 8. Verifiche video a Gemini (S-M3-12)
 

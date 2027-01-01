@@ -19,7 +19,7 @@
 | `engine/cacp/jukebox.h`, `jukebox_scenario.cpp` | Lo scenario usa il coordinatore. Manifest `jukebox_v1` alla versione 2: `slots`, `mapping_mode`, `level_check` |
 | `engine/cacp/jukebox.h`, `jukebox_scenario.cpp`, scenario `play_v1` | Le catture del gioco: lo stesso giro di `jukebox_v1`, con dentro una partita registrata |
 | `engine/cacp/flash_meter.*` | Conta i lampi secondo W3C (NT-11) |
-| `engine/session/playtest.*`, `data/playtest/d_m3_10.json` | La prova D-M3-10 e la chiave dei seed 1, 2 e 3. Il file oggi dice chiusa |
+| `engine/session/playtest.*`, `data/playtest/d_m3_10.json` | La prova D-M3-10 e la chiave dei seed 1, 2 e 3. In M3.4 il file diceva chiusa; il titolare l'ha aperta il 2026-12-25 |
 | `engine/cacp/scartato_jukebox_run.cpp` | Il vecchio `JukeboxRun` con le minacce di prova. Non si compila |
 | `apps/cymatica_game/jukebox_app.cpp`, `data_path.*` | `--mapping`, prova generale, controllo finale; ricerca di `data/patterns` (NT-25). Dal passo 3 la finestra è quella comune |
 | `engine/core/player_command_stream.cpp` | Traccia iniziale da 4096 a 16384 posti (approvato) |
@@ -192,7 +192,7 @@ Due partite sul seed 100 riprese con OBS, §7. Carbon non sapeva quale fosse sim
 - **L'eccezione, seed 102:** a 13,5 s, tick 1618–1621, una zona di circa 8×6 u contro il bordo in alto, a sinistra del centro (x −252..−243, y −380..−374), è chiusa **anche col dash pronto**. È vera: ricontrollata col movimento del gioco e con una ricerca a 0,5 u. Viene dalla coda di `crossfire.grid` sommata a `ring.pulse`. Chi lascia la zona entro il tick 1617 si salva. È lo 0,007 % dei posti liberi per un solo istante; il titolare ha deciso di andare avanti e di lasciarla a M4.
 - **Per M4:** due casi di prova già pronti, seed 100 ai tick 4040–4580 e seed 102 ai tick 1600–1680.
 
-**Limiti:** «mai chiuso» vale per i punti della griglia, una chiusura più piccola di 2 u può sfuggire; esistere non vuol dire essere trovabile da una persona ([tempi di reazione](../research/M3_5_Reaction_Time.md)). I seed 1–3 non sono stati toccati.
+**Limiti:** «mai chiuso» vale per i punti della griglia, una chiusura più piccola di 2 u può sfuggire; esistere non vuol dire essere trovabile da una persona ([tempi di reazione](../research/M3_5_Reaction_Time.md)). In M3.4 i seed 1–3 non sono stati toccati; in M3.5, a prova aperta, sì ([prova](../research/experiments/m3_5_playtest/README.md)).
 
 ## 4. Sincronia fra immagini e musica
 
@@ -284,4 +284,4 @@ OBS non pesa nemmeno sul gioco: nella prova di M3.5 si può usare.
 
 **Non misurato:** ritardo fra schermo e altoparlanti; lampi rossi; la prova con i seed 1–3, che è di M3.5.
 
-**File fuori dal versionamento da conservare:** `artifacts/m3_4_vie_di_uscita/`, il programma usa e getta di §3.5: serve in M3.5 se un momento senza uscita è dubbio, e a M4 per confronto. Rifiuta i seed sotto 100: per la prova va adattato. Le partite in `artifacts/plays/` sono di collaudo; quelle della prova di M3.5, in `artifacts/playtest/D-M3-10/`, andranno conservate.
+**File fuori dal versionamento da conservare:** `artifacts/m3_4_vie_di_uscita/`, il programma usa e getta di §3.5: serve in M3.5 se un momento senza uscita è dubbio, e a M4 per confronto. Rifiuta i seed sotto 100: per la prova è stato adattato in [`tools/escape_routes`](../../tools/escape_routes/README.md) (2026-12-25). Le partite in `artifacts/plays/` sono di collaudo; quelle della prova di M3.5, in `artifacts/playtest/D-M3-10/`, andranno conservate.
