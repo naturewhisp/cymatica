@@ -1,8 +1,42 @@
 # M4 — Proposta d'ingresso: fairness validator e headless simulation
 
-- **Data:** 2027-01-01. **Stato:** **in lavorazione**. Le decisioni del titolare si registrano qui una alla volta (§2.1). M4 non è autorizzata: comincia quando il titolare approva la proposta completa.
-- **Autore:** Claude. **Revisore:** Gemini (AGENTS §6.2), a proposta completa.
+- **Data:** 2027-01-01. **Stato:** completa, **da rivedere e da approvare**. Le sette decisioni del titolare sono registrate in §2.1; le decisioni tecniche di §2.2 sono proposte. M4 non è autorizzata: comincia quando il titolare approva.
+- **Autore:** Claude. **Revisore:** Gemini, con il [prompt di revisione](M4_Entry_Review_Prompt.md) (AGENTS §6.2).
 - **Regola sui numeri:** ogni numero ha una misura o una fonte. Ciò che non è misurato è dichiarato. I valori iniziali sono sperimentali, non `validated`.
+
+## 1. Cosa chiede M4
+
+Fonte: specifica §32, Milestone 4, e §12. Obiettivo: «rifiutare violazioni di raggiungibilità nel modello dichiarato e misurare i suoi limiti».
+
+### 1.1 Deliverable
+
+| Deliverable | C'è già | Manca | Come si verifica |
+|---|---|---|---|
+| Occupancy forecast | `PlannedHazard` e `poseAt` danno la posizione di ogni minaccia in ogni tick, in forma chiusa. `PlanScheduler::occupancy()` conta i posti, non lo spazio | quali punti dell'arena sono pericolosi, tick per tick, con tutte le minacce insieme | confronto punto per punto con `touchesPlayer` |
+| Reachability grid | solo fuori dal gioco: [`escape_routes`](../tools/escape_routes/README.md), circa un minuto e 12 thread per livello, conosce tutto il livello | una versione nel motore, con le sole minacce annunciate e un costo limitato | scene con risposta nota (§4.2) e confronto con `escape_routes` |
+| Movement/dash envelope | `stepPlayer`, `touchesPlayer`, `PlayerProfile_v1` | i profili di controllo di §12.4: a piedi, col dash, con la ricarica, solo tastiera | percorsi testimone rigiocati con `stepPlayer` |
+| Hard constraint gate | il generatore controlla budget e capacità. `validateGeneratedLevel` conta famiglie, copertura e muri: **non controlla se si schiva** | esito `accepted`, `rejected` o `unknown` per ogni candidato, col motivo | ogni esito `unknown` iniettato è rifiutato |
+| Fairness metrics | niente | `FairnessMetrics` (§12.6) | valori noti su scene semplici |
+| Runtime safety guard | la gestione del pattern in ritardo (`planner_deadline_miss`, pausa) | controllo prima del segno; neutralizzazione visibile dopo un guasto | guasti iniettati |
+| Headless simulation | `LevelPlay` e `LevelRehearsal` giocano un livello senza finestra né audio | batch di 1.000 seed con rapporto; step e run-until; scenari | batch e AC-AO-04 |
+| Property tests | test unitari di M3 | casi casuali con risposta nota (S-M3-19) | §4.2 |
+
+### 1.2 Criteri di accettazione
+
+| ID | Criterio (specifica §32) | Prova prevista |
+|---|---|---|
+| A-1 | Zero violazioni nelle fixture approvate e nei test del modello, inclusi movimento fra campioni e composizione | fixture di §4.1, casi di §4.2 e regressioni minime di §12.3. Zero livelli accettati che violano D-M4-01..03 |
+| A-2 | Candidati invalidi spiegati | ogni rifiuto riporta regola, istante, zona e minaccia che l'ha causato; un test rilegge il motivo su scene costruite |
+| A-3 | Il safety guard non blocca il frame | tempo per tick nella build Release con guard attivo e guasti iniettati: p95 sotto 4 ms (§27.1), zero attese |
+| A-4 | Fallback attivabile e musicale | attivazione forzata (D-M4-07); misura degli accenti; ascolto e visione secondo AGENTS §5.4 |
+| A-5 | Almeno 1.000 seed senza crash | 1.000 seed per ognuno dei tre preset, in Release |
+| A-6 | AC-AO-04: hash coerenti | la stessa partita, riletta e a passi, dà gli stessi hash a parità di input e decisioni accettate |
+| A-7 | AC-AO-04: comandi in ritardo, di un'altra epoch o oltre la capacità rifiutati | un test per ciascuno |
+| A-8 | AC-AO-04: cattura spenta e accesa a confronto; clip incompleta segnalata | stessi hash di gioco; un buco iniettato compare nel manifest |
+| A-9 | `unknown` non passa mai | tempo di calcolo finito, previsione incompleta e limiti assenti: tre test |
+| A-10 | D-AO-04 congelata | D-M4-16 approvata prima del lavoro che ne dipende |
+
+I criteri A-1 e A-5 non dimostrano che un livello sia divertente o che una persona lo superi: «una via esistente non garantisce che un essere umano la legga» (§12.3).
 
 ## 2. Decisioni
 
@@ -48,12 +82,12 @@
 
 **Conseguenze:**
 - il validatore tiene insieme posizione e ricarica del dash, senza attribuire a un posto la ricarica migliore (specifica §12.3, punto 2);
-- un candidato che viola la regola è scartato. Il seed 102, com'è oggi, non passerebbe;
+- un candidato che viola la regola è scartato. Il seed 102, com'è oggi, probabilmente non passerebbe: è una previsione, perché la misura di allora conosceva tutto il livello;
 - il tempo di reazione e la ricarica scorrono insieme: con almeno 0,5 s di reazione la ricarica non dovrebbe aggiungere quasi nulla. Da misurare.
 
 **Testo proposto per DESIGN §6.2.1**, da inserire dopo l'approvazione:
 
-> «Nessun pattern di M3 richiede il dash» vuol dire che in ogni livello esiste un percorso intero a piedi, non che si esca a piedi da ogni punto. Da M4 vale D-M4-01: un segno nuovo non toglie mai l'ultima uscita a chi ne aveva ancora una, anche mentre il dash si ricarica.
+> «Nessun pattern di M3 richiede il dash» vuol dire che in ogni livello esiste un percorso intero a piedi, non che si esca a piedi da ogni punto. Da M4 vale D-M4-01: un segno nuovo non toglie mai l'ultima uscita a chi ne aveva ancora una, anche mentre il dash si ricarica. In Assistito e Standard quell'uscita è sempre a piedi (D-M4-02).
 
 **Verifica:** scene costruite con risposta nota, con il dash pronto e in ricarica; due chiusure consecutive prima e dopo la ricarica; seed 102, tick 1600–1680.
 
@@ -270,3 +304,356 @@ Non trovato: cosa succede in Hades se il dash finirebbe dentro il muro; la regol
 **Alternative scartate:** sempre una pausa (l'arena si svuota); pausa con un segno proprio (grafica e suono nuovi, più adatti a M5 o M7).
 
 **Verifica:** scene in cui il pattern scelto è rifiutato apposta; la scorta entra sugli stessi accenti; con anche la scorta rifiutata arriva la pausa; il ciclo di gioco e l'audio non si fermano; ascolto e visione secondo AGENTS §5.4.
+
+### 2.2 Decisioni tecniche
+
+Proposte di Claude, reversibili. Con l'approvazione del titolare e la revisione di Gemini diventano `accepted for implementation`; nessuna è `validated`. Dove serve una misura, la decisione dice quale e quando.
+
+| ID | Decisione | Serve da |
+|---|---|---|
+| D-M4-08 | Modello: la regola applicata a ogni segno | M4.1 |
+| D-M4-09 | Griglia e passo di tempo (open question 6) | M4.1, con misura |
+| D-M4-10 | Movimento fra i campioni e margini | M4.1 |
+| D-M4-11 | Composizione delle minacce | M4.1 |
+| D-M4-12 | Costo, anticipo e dove gira il calcolo (open question 5, SEM-34) | M4.1, con misura |
+| D-M4-13 | Dal generatore al preset | M4.3 |
+| D-M4-14 | Runtime safety guard | M4.3 |
+| D-M4-15 | Scorta di pattern semplici | M4.2 |
+| D-M4-16 | D-AO-04: scenari, clip, risultati | M4.1 |
+| D-M4-17 | Metriche e spiegazioni | M4.2 |
+| D-M4-18 | Versioni e partite registrate | M4.1 |
+
+#### D-M4-08 — Modello: la regola applicata a ogni segno
+
+**Scelta:** la regola di D-M4-01 si controlla **a ogni segno, non una volta per pattern**. Un pattern ha più ondate, ognuna col suo segno: nei seed 1–3 sono 159 ondate per 51 pattern (stesse uscite di D-M4-02).
+
+Per ogni tick `T` in cui compare almeno un segno nuovo:
+1. **prima** = minacce con il segno comparso prima di `T`; **dopo** = le stesse più quelle annunciate in `T`;
+2. uno stato è una posizione più il tempo che manca al dash. Ha un'uscita se esiste un percorso senza colpi fino alla fine dell'ultima minaccia di quell'insieme: oltre, l'arena è libera e la continuazione è sicura;
+3. per ogni istante da `T` a `T + R`, ogni stato che ha un'uscita **prima** deve averla **dopo**;
+4. ricarica del dash: in `T` il caso peggiore è chi l'ha appena usato, e da lì la ricarica scorre. In Assistito e Standard si contano solo le uscite a piedi (D-M4-02).
+
+**Perché «ogni istante fino a `T + R`»** e non «il giocatore resta fermo per R»: chi sta fermo può essere colpito da una minaccia già annunciata, e il caso resterebbe senza risposta. Così la regola copre qualunque cosa il giocatore stesse facendo. Ne segue che un livello accettato con un R lo è anche con ogni R più piccolo.
+
+**Un vantaggio:** la regola vale per tutti i punti, quindi il validatore non ha bisogno della posizione del giocatore e il suo esito non scade quando il giocatore si muove.
+
+**Conseguenza dedotta, da misurare:** in Assistito una minaccia che si accende meno di 1,00 s dopo il segno, in un punto che era libero, viola sempre la regola. Il minimo di oggi, 0,6 s, lì non basta.
+
+**Alternative:** una volta per pattern (le ondate successive sfuggono); tutto il livello noto, come `escape_routes` (risponde a un'altra domanda: se esiste una strada per chi sa già tutto).
+
+#### D-M4-09 — Griglia e passo di tempo
+
+**Scelta:** ricerca all'indietro su una griglia, con un bit per stato, da scegliere fra 2 u e 4 u e fra 4 e 8 tick con una **prova breve in M4.1**.
+
+| Griglia | Punti | Stati con 16 livelli di ricarica, per passo |
+|---|---|---|
+| 2 u (come `escape_routes`) | 381 × 381 = 145.161 | 290 kB |
+| 4 u | 191 × 191 = 36.481 | 73 kB |
+
+Conti geometrici, non misure. 8 u è esclusa: non cade sul bordo, a ±380 u.
+
+**Criterio di scelta, in quest'ordine:** zero livelli accettati per errore rispetto al riferimento fine; costo; meno rifiuti sbagliati. **Riferimento:** ricerca a 0,5 u sulle scene piccole, come `escape_routes --verify`.
+
+**Direzione della ricerca:** §12.3 la descrive in avanti, da dove si trova il giocatore. All'indietro, dalla fine, una sola ricerca risponde per tutti i punti, che è ciò che chiede D-M4-01.
+
+**Alternative:** 64 × 36 celle a 10–30 campioni al secondo, che la specifica ammette solo come prova di costo; tentativi a caso, veloci ma incapaci di dire qualcosa di «ogni punto»; il programma `escape_routes` così com'è, troppo lento.
+
+**Rischio principale di M4:** `escape_routes` usa circa un minuto e 12 thread per livello; il budget della specifica è 4 ms in media per decisione. Nessuna misura dice ancora che ci si arrivi: per questo la prova viene per prima, e D-M4-12 prevede un'alternativa.
+
+#### D-M4-10 — Movimento fra i campioni e margini
+
+**Scelta:**
+1. ogni spostamento si controlla su **tutto il tratto e tutto l'intervallo**, con `touchesPlayer` o con un limite che non sbaglia mai a favore;
+2. le minacce si allargano di mezza diagonale di cella: 1,42 u sulla griglia da 2 u, 2,83 u su quella da 4 u. È quanto un punto qualsiasi può distare dal più vicino della griglia, non un margine scelto a occhio;
+3. le mosse della griglia sono solo mosse che il gioco permette, anche con la tastiera;
+4. per ogni candidato accettato si conserva almeno un percorso testimone, rigiocato tick per tick con `stepPlayer`;
+5. **prima** e **dopo** usano lo stesso margine.
+
+**Che cosa si garantisce:** chi aveva un'uscita *con quel margine* continua ad averla. Chi passava in uno spazio più stretto del margine non è coperto. Quanti casi siano si misura col riferimento a 0,5 u e si dichiara nel rapporto.
+
+**Alternativa scartata:** margini diversi, largo «prima» e stretto «dopo». Sembra più prudente, ma lungo il bordo di ogni minaccia già in campo segnalerebbe violazioni anche quando il segno nuovo non c'entra.
+
+#### D-M4-11 — Composizione delle minacce
+
+**Scelta:** si controlla sempre la scena intera: minacce accese, annunciate, già pianificate e del candidato, code comprese. Aggiungere un candidato obbliga a ricontrollare **tutti i segni dal suo primo in poi**, anche quelli di pattern già pianificati, perché il candidato cambia ciò che si sa in quel momento.
+
+**Perché:** nei seed 1–3 in 14 passaggi su 16 due pattern si accavallano (D-M4-04). L'unica chiusura trovata anche col dash pronto, nel seed 102, nasce dalla coda di `crossfire.grid` sommata a `ring.pulse` ([appunti](m3/game.md) §3.5).
+
+**Alternativa scartata:** certificare ogni pattern da solo. Non basta (AGENTS §3); può servire solo per scartare presto un candidato che fallisce già da solo.
+
+#### D-M4-12 — Costo, anticipo e dove gira il calcolo
+
+**Scelta:** il validatore lavora **a porzioni sul thread che già pianifica**, lo stesso del gioco, un po' a ogni tick. La specifica (§27.1) parla di tempo di un worker: è una differenza voluta per cominciare, da confermare con la misura. Il limite è in **operazioni contate, non in millisecondi**: stesso seed, stesso esito su ogni PC. Limite raggiunto = `unknown` = candidato rifiutato.
+
+| Valore iniziale, sperimentale | Da dove viene |
+|---|---|
+| al massimo 0,5 ms per tick | scelta prudente contro i 4 ms di p95 per tick di §27.1 |
+| almeno 120 tick di piano ancora revocabile | D-M3-07: 48.000 frame, 1 s |
+| quindi almeno 60 ms per slot | conto sui due valori sopra |
+
+- **Il margine di 200 ms (SEM-34)** resta com'è finché non c'è la misura; si ricalibra in M4.3.
+- **Da misurare:** p50, p95, p99 e massimo per decisione e per tick, a 40, 150 e 300 BPM, con i pool pieni.
+- **Se non basta:** prima la griglia da 4 u, poi meno candidati per slot, poi un worker separato. Il worker aggiunge uno scambio fra thread e si decide solo con i numeri. Si riduce il numero di candidati, mai il preavviso o la regola.
+
+**Alternative:** worker subito (più complesso, senza sapere se serve); validare i livelli prima di giocarli (più semplice, ma M6 genera mentre si gioca).
+
+#### D-M4-13 — Dal generatore al preset
+
+**Scelta:**
+1. il livello della scala entra nella configurazione e nella partita registrata, con i tre preset di D-M4-03;
+2. il generatore costruisce i candidati come oggi, li ordina per punteggio e li fa validare in quell'ordine: vince il **primo accettato**;
+3. dopo 4 candidati rifiutati (valore iniziale sperimentale) si passa alla scorta (D-M4-15), poi alla pausa;
+4. le versioni gentili sono intervalli di parametri per preset nei dati, non codice.
+
+**All'inizio di M4, prima di tutto questo:** si misura quanti dei dieci pattern passano a piedi con R di Standard, da soli e composti. È la condizione di riapertura di D-M4-02.
+
+**Ricerca automatica dei parametri** (cricchetto, S-M3-19): si usa solo se i valori scelti a mano non bastano. I vincoli vengono prima del voto, e il risultato si rimisura su seed mai usati nella ricerca.
+
+#### D-M4-14 — Runtime safety guard
+
+**Scelta:** subito prima di ogni segno, un controllo breve: epoch e revisione giuste, capacità, scena identica a quella certificata (impronta delle minacce), segno non in ritardo.
+
+| Momento | Cosa succede se qualcosa non torna |
+|---|---|
+| Prima del segno | il pattern si toglie e si passa a D-M4-07 |
+| Dopo il segno, solo per guasto tecnico | la minaccia si dissolve, non ferisce più e si registra `SafetyIntervention` |
+| Nessuna continuazione certificata | nessuna minaccia nuova |
+
+Il guard non rifà la ricerca sulla griglia: confronta un'impronta, quindi il suo lavoro è limitato. Dopo un intervento la partita non è più confrontabile come Pure Seed (§12.5). L'aspetto della dissolvenza lo disegna Claude e si prova su immagini e video.
+
+#### D-M4-15 — Scorta di pattern semplici
+
+**Scelta:** la scorta usa le famiglie di oggi, con parametri ridotti, e copre i cinque ruoli di §14.5:
+
+| Ruolo (§14.5) | Proposta |
+|---|---|
+| Neutral sustain | nessuna minaccia: l'ultima scelta di D-M4-07 |
+| Safe pulse | `radial.*` leggero |
+| Recovery corridor | `nodal.*` |
+| Low-density transition | `crossfire.*` con poche minacce |
+| Resolution pattern | `ring.*` lento, con apertura larga |
+
+Una sola scorta, per lo stile provvisorio di M3: quelle per archetipo arrivano in M7. La scelta del ruolo dalla musica e gli accenti li propone Gemini. I numeri dei parametri si fissano dopo la prima misura (D-M4-13).
+
+#### D-M4-16 — D-AO-04: scenari, clip e risultati
+
+| Voce | Scelta iniziale |
+|---|---|
+| Scenario | file JSON versionato `.cymtest`: seed o elenco di minacce, livello, comandi, tick finale, esito atteso. Campi sconosciuti rifiutati |
+| Step e run-until | solo senza finestra e senza audio dal vivo |
+| Clip | rifatta **dalla partita registrata**, non catturata mentre si gioca: da 3 s prima a 2 s dopo l'evento |
+| Quota | 256 MB per clip. Oltre, la clip si ferma e si dichiara incompleta |
+| Buchi | elencati nel manifest con inizio, fine e motivo; mai riempiti |
+| Replay e overflow | una partita non rileggibile non produce clip; coda piena = errore dichiarato |
+| Maschere di collisione (SEM-15) | **no.** Al loro posto, le zone trovate dal validatore come dati e disegnate nella vista debug |
+| Risultato di valutazione | solo il rapporto del validatore in M4; lo schema per i critici si decide in M7, dove si usa |
+| Episodi di sviluppo | rinviati a M8 |
+
+Secondi e quota sono valori iniziali, non misurati. Per confronto: 5 s di audio stereo a 48 kHz in virgola mobile a 32 bit occupano 1,92 MB (conto); quanto occupino le immagini non è misurato.
+
+#### D-M4-17 — Metriche e spiegazioni
+
+- **`FairnessMetrics`** (§12.6): area minima e media con un'uscita, larghezza minima del passaggio, tempo minimo di reazione, quota di stati che escono solo col dash, numero minimo di uscite separate. Il rischio inevitabile vale zero solo per un esito `accepted`; per `unknown` è assente, non zero.
+- **Spiegazione di un rifiuto:** regola violata, tick del segno, punto peggiore, quota di stati persi, minacce coinvolte.
+- **`min_safe_area`** (SEM-43) diventa una misura del validatore sulla scena, non un campo scritto a mano nei pattern.
+- Le metriche descrivono e aiutano a scegliere fra candidati già accettati. Non fanno passare un rifiutato.
+
+#### D-M4-18 — Versioni e partite registrate
+
+**Scelta, prima di toccare generatore o pianificatore musicale:**
+1. la partita registrata porta versione del pianificatore musicale, del validatore e livello di difficoltà. Alla rilettura una versione diversa o un campo sconosciuto fanno rifiutare la partita, con il motivo (SEM-55);
+2. le minacce dei casi di §4.1 si salvano come scenari con il programma di oggi: dopo, gli stessi seed daranno livelli diversi;
+3. le partite di M3 si rileggono con la build di M3 (`e659a9b`). Nella build nuova sono rifiutate col motivo, e il test che oggi ne usa una passa a una partita nuova;
+4. si chiudono i tre punti di SEM-62.
+
+**Alternativa scartata:** tenere nel gioco anche il generatore di M3 per rileggere le vecchie partite: due generatori da mantenere per otto partite di prova.
+
+## 3. Esito proposto per le 27 voci M4 di `deferred_decisions.md`
+
+`deferred_decisions.md` non è ancora modificato: questi esiti vi entrano in M4.0, dopo l'approvazione.
+
+### 3.1 Dinamiche del giocatore, una per una (promemoria del titolare, 2026-12-09)
+
+| ID | Oggi | Esito proposto | Motivo |
+|---|---|---|---|
+| SEM-01 | I muri non si attraversano col dash | **cambiata** (D-M4-05) | si attraverseranno solo i muri segnati; si costruisce in M5 con i muri nei livelli. In M4 il gioco non cambia |
+| SEM-02 | Dash mai obbligatorio | **cambiata** (D-M4-01, D-M4-02) | può servire solo sopra Standard; l'uscita vale da ogni punto e anche in ricarica |
+| SEM-03 | Da fermo, dash nell'ultima direzione; nessun segno | **rinviata a M5** | un segno sul Seme riguarda la leggibilità, non il validatore, che considera ogni direzione |
+| SEM-04 | Pressione persa durante la ricarica | **rinviata a M5** | è sensazione di gioco, da provare con i suoni del dash (SEM-54). Cambia quando parte il dash: servirà rifare le regressioni del validatore |
+| SEM-05 | Solo pressione breve a distanza fissa | **rinviata a M5** | anteprima, distanza variabile e mouse richiedono la revisione di `PlayerProfile_v1`. Validare ora un dash che cambierà sarebbe lavoro perso |
+| SEM-06 | Nessun aiuto all'atterraggio | **rinviata a M5** | sposterebbe il punto d'arrivo; senza aiuto il validatore è più severo, non meno |
+| SEM-07 | Nessuna inerzia | **confermata per M4, rinviata a M7** | il movimento per archetipo ha senso quando ci sono gli archetipi. Con l'inerzia il validatore avrà bisogno anche della velocità nello stato |
+
+### 3.2 Le altre venti
+
+| ID | Tema | Esito proposto | Motivo |
+|---|---|---|---|
+| SEM-08 | Muri che compaiono o si muovono | **rinviata a M7** | i muri fissi entrano nei livelli da M5; quelli mobili dopo, con gli archetipi |
+| SEM-09 | Pattern che seguono il giocatore | **rinviata a M5** (D-M4-04) | dipendono da dove si trova il giocatore: l'esito non varrebbe più per tutti i punti con una sola scena |
+| SEM-10 | `FractureBurst`, `DriftField`, `PolymetricOverlay` | **rinviata a M7** (D-M4-04) | servono a distinguere gli archetipi |
+| SEM-11 | Inversione e altre trasformazioni | **rinviata a M5** | sono contenuti nuovi, esclusi da D-M4-04 |
+| SEM-12 | Preavviso minimo 0,6 s, massimo 16 sedicesimi | **cambiata** (D-M4-03, D-M4-08) | 0,6 s resta il minimo tecnico; il preavviso che serve davvero lo decide R del livello. Il massimo resta; valori finali in M5 |
+| SEM-13 | Segno «nodo sicuro» non usato | **rinviata a M5** | il validatore potrà dimostrare un punto sicuro, ma il segno si confonde con la sabbia e va prima ridisegnato, con SEM-21 |
+| SEM-14 | 256 dischi e 64 forme estese insieme | **confermata** | D-M4-04 non aggiunge minacce. M4 misura il costo del validatore con i pool pieni |
+| SEM-15 | Nessuna maschera di collisione | **confermata** (D-M4-16) | bastano i dati del validatore e la vista debug; un'immagine non fa da prova di sicurezza |
+| SEM-29 | Solo griglia dei sedicesimi | **rinviata a M6** | terzine e poliritmi vanno con la forma aperta e i metri nuovi (SEM-36) |
+| SEM-30 | Ricarica dalla partenza; invulnerabile contro un muro per 6 tick | **confermata** | il modello le usa come sono nel gioco. L'effetto contro i muri si riprova in M5, quando ci saranno |
+| SEM-33 | Un pattern per slot | **confermata per M4, rinviata a M5** (D-M4-04) | il validatore si prova comunque su due pattern insieme |
+| SEM-34 | 40–300 BPM e margine di 200 ms | **cambiata** (D-M4-12) | i limiti di tempo restano; il margine si ricalibra in M4.3 col costo misurato. Il valore nuovo si scrive lì |
+| SEM-40 | Nessun muro nei livelli | **confermata per M4, rinviata a M5** (D-M4-05) | tolgono spazio di fuga; prima i livelli devono rispettare la regola senza |
+| SEM-43 | `min_safe_area` fuori dallo schema | **cambiata** (D-M4-17) | diventa una misura del validatore, non un campo dei pattern |
+| SEM-44 | Centro sempre libero in `NodalCorridor` | **confermata per M4, rinviata a M5** | si decide con il motivo per avvicinarsi (SEM-61) |
+| SEM-45 | Barre lungo il bordo | **confermata per M4, rinviata a M5** | come SEM-44 |
+| SEM-55 | La partita non dice la versione del pianificatore musicale | **cambiata** (D-M4-18) | si fa in M4.1, prima di toccare generatore e pianificatore |
+| SEM-57 | Una sola difficoltà | **cambiata** (D-M4-03) | regola per 11 livelli, tre preset in M4; valori in M5, salita in M6 |
+| SEM-60 | I livelli li prova solo una persona | **cambiata** (D-M4-06) | prova breve a inizio M4; il resto solo se passa |
+| SEM-62 | Tre punti della revisione finale di M3 | **cambiata** (D-M4-18) | si correggono in M4.1, prima di toccare il pianificatore |
+
+**Conteggio: 27 voci su 27.**
+
+| Esito | Quante | Voci SEM |
+|---|---|---|
+| cambiata | 9 | 01, 02, 12, 34, 43, 55, 57, 60, 62 |
+| confermata | 3 | 14, 15, 30 |
+| confermata per M4, poi rinviata | 5 | 07, 33, 40, 44, 45 |
+| rinviata | 10 | 03, 04, 05, 06, 08, 09, 10, 11, 13, 29 |
+
+## 4. Casi di prova
+
+### 4.1 Scene vere, con risposta già misurata
+
+Si salvano come scenari con il programma di oggi, prima di cambiare il generatore (D-M4-18).
+
+| Caso | Cosa si sa già | Cosa deve dire il validatore |
+|---|---|---|
+| Seed 100, tick 4040–4580 | quattro anelli, uno ogni 0,8 s. A piedi è perso fino al 91 % dei posti liberi; col dash pronto nessuno; col dash appena usato al massimo il 14 % ([appunti](m3/game.md) §3.5) | rifiutata in Assistito e Standard. In Intenso lo decide la regola: **esito non ancora noto** |
+| Seed 102, tick 1600–1680 | ai tick 1618–1621 una zona di circa 8 × 6 u è chiusa anche col dash pronto: 0,007 % dei posti | quella zona va trovata. Se il segno che la chiude viola la regola lo dirà il validatore: **esito non ancora noto**, perché la misura vecchia conosceva tutto il livello |
+| Le C della prova D-M3-10, seed 1, 2 e 3 | a piedi è perso fino al 58,6, 83,4 e 77,8 % ([prova](research/experiments/m3_5_playtest/README.md) §4); col dash pronto mai | rifiutate in Assistito e Standard |
+| Barre e gabbie, seed 1–3 | 29 ondate `nodal.*` su 34 tolgono al massimo l'1 % dei posti a piedi (D-M4-05) | buona parte dovrebbe passare anche a piedi: **previsione, non misura** |
+
+**Confronto con `escape_routes` (NT-36).** Le due domande sono diverse: il programma conosce tutto il livello, il validatore solo ciò che è annunciato. Si confrontano quindi sulla **stessa domanda**: date le stesse minacce, quali posti hanno un'uscita. Ogni differenza oltre il margine di D-M4-10 si spiega o è un difetto. `escape_routes` non fa da giudice: davanti a una differenza decide il riferimento a 0,5 u.
+
+### 4.2 Casi casuali con risposta nota (S-M3-19)
+
+| Tipo | Come si costruisce | Risposta nota perché |
+|---|---|---|
+| Disco attorno al giocatore, a piedi | raggio `r`, si accende dopo `n` tick, lontano dai bordi | dal centro si esce solo se `2 u × n ≥ r + 3 u` |
+| Lo stesso, col dash | come sopra, con la ricarica a valori diversi | distanza a piedi più 96 u, solo se il dash è pronto in tempo |
+| Arena coperta | tutta coperta per `n` tick, una o due volte | si passa solo entro i 6 tick del dash, e la seconda volta solo a ricarica finita |
+| Strada garantita | prima un percorso fatto con `stepPlayer`, poi minacce casuali che non lo toccano mai | quel percorso esiste. **Dimostra un solo punto di partenza**, non la regola intera |
+| Strada chiusa | una scena con uscita, più una minaccia che copre tutto il raggiungibile | nessuna uscita da quei punti |
+| Trasformazioni | specchio, rotazione di 90°, spostamento nel tempo | la risposta non cambia |
+| Aggiunte | una minaccia in più, oppure un R più grande | un'uscita non può comparire; un rifiutato non può diventare accettato |
+
+Si provano i valori appena sopra e appena sotto ogni soglia. **Chi scrive questi casi non scrive il validatore.**
+
+A questi si aggiungono le regressioni minime di §12.3: minaccia che attraversa una cella fra due campioni; diagonale che taglia un angolo; due dash prima della ricarica; pattern validi da soli ma non insieme; pezzo valido senza uscita alla fine; scena scaduta. E i muri: fermi, solidi, sulle scene costruite (D-M4-05).
+
+### 4.3 Seed
+
+| Seed | Uso |
+|---|---|
+| 1, 2, 3 | solo per rileggere la prova D-M3-10 e salvarne le scene |
+| 4, 5, 6 | **mai**: tenuti per un'eventuale ripetizione della prova |
+| 100–199 | sviluppo, tarature, regressioni; 100–109 per la prova breve del giocatore simulato |
+| 200–299 | controllo del giocatore simulato: non si usano per tararlo |
+| 1000–1999 | il batch di 1.000 seed, per ognuno dei tre preset |
+| 2000–2099 | **riservati** alla chiusura: si aprono una volta sola, a codice fermo |
+
+I casi casuali di §4.2 usano un flusso proprio, separato da quello dei livelli. Se un seed riservato trova un difetto, lo si corregge e il controllo si ripete su altri cento seed mai usati.
+
+## 5. Sotto-fasi, dipendenze e ruoli
+
+### 5.1 Sotto-fasi
+
+| Sotto-fase | Contenuto | Dipende da | Scrive | Rivede |
+|---|---|---|---|---|
+| **M4.0** Ingresso | ADR-0012 con D-M4-01..18; specifica, DESIGN §6.2.1, AGENTS §5 e §6.3, `deferred_decisions.md` | approvazione | Claude | Gemini |
+| **M4.1a** Contratti e prova di costo | interfacce del validatore e degli scenari; salvataggio delle scene di §4.1; versioni nelle partite (SEM-55); SEM-62; scelta della griglia con misure (D-M4-09, D-M4-12) | M4.0 | Claude | Gemini |
+| **M4.1b** Quanti pattern passano oggi | misura dei dieci pattern a piedi e col dash con i tre R; numeri al titolare (D-M4-02) | scene e contratti di M4.1a | Claude | Gemini |
+| **M4.2a** Validatore | D-M4-08..11, D-M4-17 | M4.1a | Claude | Gemini |
+| **M4.2b** Casi con risposta nota e riferimento fine | §4.2, ricerca a 0,5 u, confronto con `escape_routes` | M4.1a | Gemini | Claude |
+| **M4.2c** Giocatore simulato, prova breve | D-M4-06 punto 1 | M4.0 | Gemini | Claude |
+| **M4.2d** Varianti gentili e scorta musicale | dati dei tre preset, D-M4-15 | M4.1b | Gemini | Claude |
+| **M4.2e** Scenari, step, clip | D-M4-16, AC-AO-04 | M4.1a | Claude | Gemini |
+| **M4.3** Integrazione | validatore nel generatore, preset, guard, fallback; margine ricalibrato | M4.2a, M4.2b, M4.2d | Claude | Gemini |
+| **M4.4** Batch e confronti | 1.000 seed per preset; giocatore simulato, punti 2 e 3 di D-M4-06, solo se ha passato la prova | M4.3, M4.2c, M4.2e | Gemini | Claude |
+| **M4.5** Chiusura | dossier, seed riservati, revisione finale, verifiche di §6 | M4.4 | Claude | Gemini, poi un secondo revisore che non ha scritto il codice |
+
+- **Percorso critico:** M4.0 → M4.1a → M4.1b → M4.2d → M4.3 → M4.4 → M4.5, con M4.2a e M4.2b da finire prima di M4.3.
+- **Due punti di controllo col titolare:** dopo M4.1a, se il costo non ci sta; dopo M4.1b, con i numeri su Standard.
+- **Regola di §5.4:** chi scrive il validatore non scrive i casi che lo giudicano.
+- **Mai più di un lavoro aperto per persona,** salvo una terza cartella quando serve davvero. L'ordine proposto: Claude M4.1a, M4.1b, M4.2a, M4.2e; Gemini M4.2c, M4.2b, M4.2d.
+
+### 5.2 File condivisi
+
+| File | Owner |
+|---|---|
+| `CMakeLists.txt` della radice, `tests/CMakeLists.txt` | Claude |
+| `engine/generation/candidate_generator.*`, `engine/session/*`, `apps/cymatica_game/main.cpp` | Claude |
+| `engine/fairness/` (modulo nuovo, dipende da `core` e `gameplay`) | Claude |
+| `data/patterns/`, `engine/audio/` | Gemini |
+| `tools/simulated_player/`, casi casuali e riferimento fine | Gemini |
+| `docs/progress.md` | torre di controllo, sul checkout principale |
+
+Il generatore oggi non dipende da `gameplay` e deve restare così: riceve il controllo da fuori, attraverso un'interfaccia. Gli appunti stanno in `docs/m4/<lavoro>.md`.
+
+### 5.3 Cartelle
+
+Le cartelle hanno ancora i nomi delle piste di M3, ma dal 2026-12-16 la regola è una cartella per sviluppatore. Proposta:
+
+| Oggi | Nome nuovo | Uso |
+|---|---|---|
+| `cymatica-wt\m3-core` | `cymatica-wt\claude` | lavori di Claude |
+| `cymatica-wt\m3-music` | `cymatica-wt\gemini` | lavori di Gemini |
+| `cymatica-wt\m3-visual` | `cymatica-wt\terza` | vuota di lavoro; solo se serve una terza cartella |
+
+I nomi non cambieranno a ogni milestone. Si rinomina con `git worktree move`, a cartelle ferme e senza sessioni aperte. Le cartelle `build/` vanno rifatte, perché CMake ci scrive i percorsi completi. `artifacts/plays/` e gli altri file non versionati si spostano con la cartella: **prima si controlla che ci siano tutti, poi si lavora**. Lo fa il titolare, o un agente con la sua autorizzazione.
+
+I branch: `m4/contratti`, `m4/validatore`, `m4/casi`, `m4/giocatore-simulato`, `m4/varianti`, `m4/scenari`, `m4/integrazione`, `m4/batch`, `m4/chiusura`.
+
+## 6. Verifiche
+
+### 6.1 A ogni PR
+- La CI normale di GitHub, verde, e la revisione incrociata OK.
+- Dopo il merge, su `main`: build Release da zero con tutti i test, `[gpu]` compresi (AGENTS §6.3). Debug locale solo se l'albero è diverso da quello provato dalla CI.
+
+### 6.2 Alla chiusura
+**Regola del titolare, 2027-01-01:** il giro completo si fa **sul PC**, senza aspettare la CI completa di GitHub. Quella gira di notte; **se fallisce è un difetto da correggere**. Motivo: aggiunge solo i test lunghi in Debug, già eseguiti sul PC. In M4.0 la regola entra in AGENTS §5 e §6.3.
+
+| # | Verifica |
+|---|---|
+| 1 | Release e Debug da zero, headless, zero avvisi |
+| 2 | `gpu`, `device`, `perf` e avvio con finestra |
+| 3 | Criteri A-1..A-10 (§1.2), ognuno con commit, comando, numeri e dove sta la prova |
+| 4 | Batch: 1.000 seed per preset, poi i 100 riservati una volta sola |
+| 5 | Zero violazioni sui livelli accettati, ricontrollati dal riferimento fine su un campione dichiarato prima |
+| 6 | Ascolto e visione di scorta e dissolvenza (AGENTS §5.4) |
+| 7 | Il titolare gioca almeno un livello per preset: informativo, non un criterio di §32. I tempi R restano sperimentali |
+| 8 | Esito di ogni voce destinata a M4 e di ogni suggerimento con questa scadenza |
+| 9 | Revisione finale indipendente, OK con zero difetti (AGENTS §5.1.1) |
+
+## 7. Rischi e limiti
+
+### 7.1 Rischi
+
+| Rischio | Segnale | Risposta |
+|---|---|---|
+| Il validatore costa troppo | misura di M4.1a | griglia da 4 u, meno candidati, worker (D-M4-12). Mai una regola più debole |
+| Standard a piedi povero o pieno di pause | misura di M4.1b; pause per livello | numeri al titolare e D-M4-02 si riapre |
+| In Assistito i preavvisi lunghi si accavallano e la scena si riempie | segni presenti insieme | pattern più radi; se non basta, numeri al titolare |
+| Il validatore rifiuta scene buone | confronto col riferimento fine; giocatore senza limiti che esce da un punto dato per chiuso | si corregge il margine o la griglia, non la regola |
+| Il validatore accetta scene cattive | casi con risposta nota; riferimento fine | blocca la chiusura |
+| Livelli tutti simili, perché passano sempre gli stessi pattern | famiglie e aperture per livello, confrontate con M3 | si registra per SEM-48; nessuna regola più debole |
+| Si tara il gioco sul giocatore simulato | decisioni motivate solo dai suoi numeri | vietato da D-M4-06; seed di controllo separati |
+| Le partite di M3 non si rileggono più nella build nuova | previsto (D-M4-18) | scene salvate prima; build di M3 per rileggerle |
+| Rinominando le cartelle si perdono file non versionati | elenco prima e dopo | si controlla prima di lavorare |
+
+### 7.2 Cosa M4 non farà
+- Muri nei livelli, muri attraversabili, pattern che seguono il giocatore, famiglie nuove, due pattern nello stesso slot.
+- Cambi al movimento o al dash: `PlayerProfile_v1` resta com'è.
+- Difficoltà che cambia durante la partita (M6) e livelli della scala diversi dai tre preset.
+- Valori `validated`: R, preset e parametri restano sperimentali fino a M5.
+- Dire che un livello è divertente, leggibile o superabile da una persona.
+- Suoni, effetti e materiali nuovi, salvo la dissolvenza di D-M4-14.
+- Dipendenze nuove, reti addestrate, build Linux.
