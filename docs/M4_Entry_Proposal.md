@@ -15,7 +15,7 @@
 | D-M4-03 | Scala di difficoltà e tempo di reazione | **decisa** dal titolare, 2027-01-01: regola per 11 livelli, tre preset in M4 |
 | D-M4-04 | Contenuti nuovi in M4, o solo controllo di quelli di oggi | **decisa** dal titolare, 2027-01-01: solo varianti gentili dei dieci pattern |
 | D-M4-05 | Muri, barre e gabbie | **decisa** dal titolare, 2027-01-01: pronti ma non usati nei livelli. Il dash attraverserà solo i muri segnati, da M5 |
-| D-M4-06 | Giocatore simulato piccolo già in M4 | aperta |
+| D-M4-06 | Giocatore simulato piccolo già in M4 | **decisa** dal titolare, 2027-01-01: prova breve, poi si vede |
 | D-M4-07 | Cosa si vede e si sente quando il gioco toglie un pattern non sicuro | aperta |
 
 #### D-M4-01 — Uscita da qualunque punto, anche col dash in ricarica
@@ -225,3 +225,29 @@ Non trovato: cosa succede in Hades se il dash finirebbe dentro il muro; la regol
 **Da definire in M5:** più muri vicini sullo stesso dash; muri mobili (SEM-08); se le minacce si fermano contro i muri.
 
 **Verifica in M5:** muro appena più sottile e appena più spesso del limite, di fronte e in diagonale; due muri in fila; muro vicino al bordo; mai il Seme dentro un muro a fine dash.
+
+#### D-M4-06 — Giocatore simulato
+
+**Risposta del titolare, 2027-01-01:** «Propendo per A, se analizzando più a fondo DreamForge noti qualcosa che posta la decisione fammi sapere». L'opzione A era: un solo profilo a inizio M4, gli altri due dopo il validatore e solo se supera le prove. L'analisi non sposta la scelta. Origine: SEM-60, S-M3-21.
+
+**Letto in Dreamforge** (commit `406566c`, sola lettura: [ricerca 006](https://github.com/naturewhisp/dreamforge-engine/blob/406566c/docs/ricerche/006_un_giocatore_che_vede.md), [ricerca 003](https://github.com/naturewhisp/dreamforge-engine/blob/406566c/docs/ricerche/003_il_metodo_alla_prova.md), ADR-044, codice e prove del giocatore):
+
+| Fatto | Che cosa ne ricaviamo |
+|---|---|
+| Il loro primo giocatore simulato valeva il 30 % del voto di un livello, poi le partite vere l'hanno smentito: su dove si cade, 1.013 a 1 contro. Era un programma diverso, che conosceva già tutto | il giocatore simulato non entra mai nel punteggio del generatore né nel validatore |
+| Il nuovo, che è la nostra alternativa C, è 1,8 a 1 a favore con otto cadute: non confermato | conferma di provare prima di impegnarsi; il confronto con persone resta a M5 |
+| Senza limiti ha finito quattro livelli su quattro che il loro verificatore aveva scartato per errore | usarlo anche per cercare rifiuti sbagliati del nostro validatore |
+| Nella prova P3 ogni abilità usa un livello che la mette in difficoltà: chi non viene mai colpito non può migliorare | P3 si fa su scene dove il profilo medio viene colpito, scelte prima |
+
+**Costo:** le prove già scritte del loro gioco di schivate, rieseguite il 2027-01-01 su questo PC (Node 22.23.2, 8 su 8 passate), richiedono circa 15–40 ms per una partita di 31 s. I circa 5 s per partita della ricerca 006 riguardano il gioco di salti. CYMATICA ha più minacce, forme diverse e il doppio dei tick al secondo: **il costo qui resta non misurato**.
+
+**Cosa si fa in M4:**
+1. **Prova breve, a inizio M4,** seed 100–109: lo stesso programma senza limiti e con i limiti del profilo medio, più il paragone che scappa senza immaginare. Si misura il costo. Prove P1 e P3 della [ricerca](research/M4_Simulated_Player_Research.md) §6, con soglie scritte prima di vedere i risultati.
+2. **Se passa, dopo il validatore:** gli altri due profili e P2; confronti fra versioni e fra i tre preset.
+3. **Controllo incrociato col validatore:** se il validatore dice «da questo punto non si esce» e il giocatore senza limiti esce, la partita registrata dimostra l'errore. Il contrario non vale: se non esce, non dimostra niente. Una partita prova un solo punto di partenza, non la regola di D-M4-01.
+
+**Se non passa,** ci si ferma e resta per M8. Il validatore ha sempre la precedenza.
+
+**Regole:** programma separato dal gioco; sa solo ciò che è già comparso; limiti contati in passi; caso con un proprio flusso; nessuna decisione sul gioco presa solo con i suoi numeri. Si riprende il metodo, non il codice.
+
+**Alternative scartate:** tre profili già promessi (impegno prima di sapere se qui funziona); niente in M4 (i preset si confronterebbero solo con le vie d'uscita e le partite del titolare).
