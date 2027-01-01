@@ -151,3 +151,13 @@ Sei il revisore indipendente della **proposta d'ingresso di M4** di CYMATICA, qu
 5. **Difetti nuovi** portati dalle correzioni, e contraddizioni fra sezioni.
 
 **Risposta:** come nel giro 1. I difetti nuovi partono da `DIF-M40-16`. Verdetto **OK** solo con zero difetti aperti.
+
+## Esito del giro 4
+
+Commit letto: `6268902`. Verdetto di Gemini, ragionamento medio: **OK**, zero difetti aperti. Chiusi tutti i difetti dei giri 1–3, `DIF-M40-01..15`, e i tre punti della torre di controllo. La proposta non è cambiata dopo questo verdetto.
+
+| Osservazione non bloccante | Esito |
+|---|---|
+| Nei composti, un pattern che non passa da solo nemmeno a 16 sedicesimi non ha un preavviso di partenza | accolta, da applicare in **M4.2f**: resta contato come uscita persa già da solo e non entra nella misura dei composti. M4.2f non si chiude senza averlo verificato |
+
+La revisione della proposta è finita. M4 comincia solo con l'approvazione del titolare.
