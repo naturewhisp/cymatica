@@ -1,7 +1,7 @@
 # Gate di M3 (M3.5): appunti
 
 - **Branch:** `m3/gate`, base `f8a7ceb`. **Autore:** Claude. **Piano:** [M3_5_Gate_Plan.md](../M3_5_Gate_Plan.md). **Criteri ed esiti:** [M3_5_Dossier.md](../M3_5_Dossier.md).
-- **Stato, 2026-12-25:** passi 1–4 fatti. La prova D-M3-10 passa: §6. Revisione finale: **due OK su `dec177f`**, di Gemini e di Claude, con DIF-M35-02 corretto (§7.6): [esiti](../M3_5_Closure_Review_Prompt.md). Restano le verifiche finali su `main`. DIF-M35-01 e il nuovo finale (P-13) sono rivisti e su `main` con la PR 10. I §1–4 sono stati fatti su `f8a7ceb`: §1 resta valido, §4 tranne la riga «Finale».
+- **Stato, 2026-12-25:** passi 1–4 fatti. La prova D-M3-10 passa: §6. Revisione finale: **due OK su `dec177f`**, di Gemini e di Claude, con DIF-M35-02 corretto (§7.6): [esiti](../M3_5_Closure_Review_Prompt.md). Verifiche finali su `main` passate e M3 chiusa dal titolare il 2027-01-01 ([dossier](../M3_5_Dossier.md) §5). DIF-M35-01 e il nuovo finale (P-13) sono rivisti e su `main` con la PR 10. I §1–4 sono stati fatti su `f8a7ceb`: §1 resta valido, §4 tranne la riga «Finale».
 
 ## 1. Vie d'uscita (NT-36)
 

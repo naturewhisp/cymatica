@@ -1,6 +1,6 @@
 # M3.5 — Dossier dei criteri
 
-- **Stato, 2026-12-25:** dopo il passo 4 del [piano](M3_5_Gate_Plan.md). La prova D-M3-10 passa (§6). Dopo la prova è stato corretto DIF-M35-02, il gioco che si chiudeva con un accento nel percorso ([gate.md](m3/gate.md) §7.6). Le due revisioni finali, di Gemini e di Claude, sono **OK su `dec177f`** ([esiti](M3_5_Closure_Review_Prompt.md)). **M3 non è chiusa:** mancano le verifiche finali su `main` e il via del titolare.
+- **Stato, 2026-12-25:** dopo il passo 4 del [piano](M3_5_Gate_Plan.md). La prova D-M3-10 passa (§6). Dopo la prova è stato corretto DIF-M35-02, il gioco che si chiudeva con un accento nel percorso ([gate.md](m3/gate.md) §7.6). Le due revisioni finali, di Gemini e di Claude, sono **OK su `dec177f`** ([esiti](M3_5_Closure_Review_Prompt.md)). Le verifiche finali su `main` sono passate (§5). **M3 è chiusa** dal titolare il 2027-01-01 («Chiudi M3 se verde»).
 - **Codice provato:** `f8a7ceb`, base di `m3/gate`, per E1–E5; `b87e40c`, con la correzione dei preavvisi, per E6–E8; `de82762`, con il nuovo finale, per E9–E11. Fra il primo e l'ultimo cambiano il disegno dei preavvisi, la dissolvenza delle ultime note e i loro test. La prova D-M3-10 e E12–E15 sono su `352c5bf`: dopo `de82762` cambiano ancora il segno sulle barre che si riaccendono (`27793cc`) e l'ultima riga del log (`af4dc3d`), con le prove in [gate.md](m3/gate.md) §7.4 e §7.5. E16–E18 sono sulla correzione di DIF-M35-02, che non tocca livelli, disegno né suono.
 - **Regola:** «Claude, M3.5» è ciò che ho eseguito io adesso. I risultati di altri, o di fasi precedenti, hanno la loro fonte e non contano come nuova verifica.
 
@@ -26,6 +26,11 @@
 | E16 | correzione di DIF-M35-02, Release e Debug incrementali con avvisi come errori, headless; `--check-replay` sulle otto partite della prova | **539 su 539** in entrambe, nessun avviso; otto su otto identiche | `artifacts/gate_pack/accent_*.log`, non versionato |
 | E17 | stesso codice, Release, `gpu`, `device` e `perf`, uno alla volta | **39 su 39** (22 `gpu`, 2 `device`, 9 `perf`, uno in comune, più 7 `device_probe`) | stessa cartella |
 | E18 | stesso codice, avvio con finestra, `-SmokeSeconds 4`; partita di 2 s giocata, salvata e riletta da una cartella con accenti e caratteri giapponesi | 4,01 s, 60 fps, 0 sospensioni, 0 note perse; partita identica | stessa cartella; seconda uscita non salvata |
+| E19 | `e659a9b`, `main` dopo la PR 11: Release e Debug da zero, headless, avvisi come errori | **539 su 539** in entrambe, nessun avviso | `artifacts/final_m3_e659a9b/` del checkout principale, non versionato, come le righe sotto |
+| E20 | stesso commit, `gpu`; poi `device` e `perf` da soli | **22 su 22** e **18 su 18**. Con E19 sono tutti i 571 test | `release_gpu.log`, `release_device_perf.log` |
+| E21 | stesso commit, avvio con finestra, `-SmokeSeconds 4` | 4,01 s, 60,0 fps, immagine peggiore 17,0 ms, 0 sospensioni, 0 note perse, `audio=OK`, `level=OK` | `smoke.log` |
+| E22 | stesso commit, `play_v1` e `jukebox_v1`, seed 100 | PASS, `complete` vero, `missing_ticks` vuoto, 0 eventi persi o rinviati. Suono identico a E10 (SHA-256 `f69684f7…`); le 645 immagini di `play_v1` identiche a quelle di E10; un foglio guardato | `artifacts/cacp/` nella stessa cartella |
+| E23 | stesso commit, `--check-replay` sulle otto partite della prova | otto su otto identiche | `summary.txt` |
 
 ## 2. Criteri di accettazione
 
@@ -39,7 +44,7 @@
 | AC-AO-03 | §4 | **passato** nei test, nelle immagini e nel controllo di Gemini (nove ondate su nove) |
 | Tavola delle invarianti visive anche sui segnaposto | E1: `test_visual_scene.cpp` (NT-08). E2: `test_arena_renderer.cpp` (NT-07, 08, 09, 10). E5: segni distinti; per Gemini il preavviso coperto non si vedeva: corretto in `b87e40c` (§9), E6 | **passato** nei test, nelle immagini e nella revisione di Gemini |
 | Deliverable della specifica | §3 | **presenti tutti** |
-| Quattro configurazioni di AGENTS §5.1.1 e `[gpu]` | §5 | **aperto** |
+| Quattro configurazioni di AGENTS §5.1.1 e `[gpu]` | §5; E19–E21 | **passato** su `main`, `e659a9b` |
 
 ## 3. Deliverable della specifica (§32, Milestone 3)
 
@@ -69,18 +74,18 @@ I test girano in E1; quelli `[gpu]` in E2.
 
 ## 5. Configurazioni
 
-Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definitivo.
+Le verifiche che chiudono M3 sono fatte il 2027-01-01 su `main`, `e659a9b`, il merge della PR 11. Dopo cambiano solo documenti.
 
-| Configurazione | Claude, M3.5, `f8a7ceb` | Finale su `main` | Risultati precedenti, di altri o di altre fasi |
+| Configurazione | Claude, M3.5, `f8a7ceb` | Finale su `main`, `e659a9b` | Risultati precedenti, di altri o di altre fasi |
 |---|---|---|---|
-| Release da zero, headless | 534 su 534 | non eseguito | [game.md](m3/game.md) §3 |
-| Debug da zero, headless | **non eseguito** | non eseguito | [game.md](m3/game.md) §3 |
-| `[gpu]` (NT-12) | 20 su 20 | non eseguito | [game.md](m3/game.md) §3 |
-| `device` | **non eseguito** | non eseguito | [game.md](m3/game.md) §3: `device` e `perf` insieme, 11 su 11 |
-| `perf` | **non eseguito** come gruppo | non eseguito | come sopra |
-| Avvio con finestra, `-SmokeSeconds 4` | **non eseguito** | non eseguito | |
-| CI Windows | su `f8a7ceb` è verde (corsa 51775180680): l'ha eseguita GitHub | non eseguito | |
-| CI completa, avviata a mano | **non eseguito** | non eseguito | l'ultima automatica riguarda `bc9c14e` |
+| Release da zero, headless | 534 su 534 | **539 su 539**, nessun avviso | [game.md](m3/game.md) §3 |
+| Debug da zero, headless | **non eseguito** | **539 su 539**, nessun avviso | [game.md](m3/game.md) §3 |
+| `[gpu]` (NT-12) | 20 su 20 | **22 su 22** | [game.md](m3/game.md) §3 |
+| `device` | **non eseguito** | passato, con `perf`: **18 su 18** (filtro `device\|perf`) | [game.md](m3/game.md) §3: `device` e `perf` insieme, 11 su 11 |
+| `perf` | **non eseguito** come gruppo | come sopra | come sopra |
+| Avvio con finestra, `-SmokeSeconds 4` | **non eseguito** | passato, 60,0 fps (E21) | |
+| CI Windows | su `f8a7ceb` è verde (corsa 51775180680): l'ha eseguita GitHub | `success` ([53132351990](https://github.com/naturewhisp/cymatica/actions/runs/53132351990)) | |
+| CI completa, avviata a mano | **non eseguito** | `success` ([53132422882](https://github.com/naturewhisp/cymatica/actions/runs/53132422882)), Release e Debug | l'ultima automatica riguarda `bc9c14e` |
 
 ## 6. Prova D-M3-10
 
@@ -104,7 +109,7 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 
 | | Stato dopo il passo 4 |
 |---|---|
-| NT-12, `[gpu]` sul commit finale | aperta: 22 su 22 con la correzione di DIF-M35-02 (E17), da rifare su `main` |
+| NT-12, `[gpu]` sul commit finale | **chiusa**: 22 su 22 su `main`, `e659a9b` (E20) |
 | NT-27, ultima nota del seed 102 | **chiusa**, ascolto del titolare, 2026-12-25: l'ultima nota suona naturale. Il finale invece gli sembra leggermente tagliato e non si avverte come finale: SEM-59 |
 | NT-36, programma delle vie d'uscita | parte di M3.5 **fatta**: accetta i seed 1–3 a prova aperta, usato sui tre livelli e sulle sette partite (E13, E14). Parte di M4 aperta: confronto col validatore |
 | NT-25, dati accanto al gioco | con un accento nel percorso il gioco si chiudeva: **DIF-M35-02, MED**, corretto dopo la prova ([gate.md](m3/gate.md) §7.6), rivisto da Gemini: OK |
@@ -120,8 +125,8 @@ Le verifiche che chiudono M3 si fanno al passo 6, su `main`, sul commit definiti
 1. ~~Prova del titolare~~: eseguita, passa (§6).
 2. Seconda sessione di Gemini sul finale: sostituita dall'ascolto del titolare, che conferma il taglio.
 3. ~~Vie d'uscita sui livelli 1, 2 e 3~~: eseguite, E13.
-4. CI completa a mano. Debug, `device`, `perf` e avvio con finestra: eseguiti su `m3-core` (E16–E18), da rifare su `main`.
-5. ~~Le due revisioni finali~~: OK su `dec177f`. Restano tutte le verifiche finali su `main`.
+4. ~~CI completa a mano, Debug, `device`, `perf` e avvio con finestra~~: eseguiti su `main` (§5).
+5. ~~Le due revisioni finali~~: OK su `dec177f`. ~~Verifiche finali su `main`~~: eseguite, E19–E23.
 6. Ritardo reale fra schermo e altoparlanti, e fra comando e schermo.
 7. Un vero tempo di reazione del titolare: dalle partite non si ricava.
 8. ~~Revisione del segno e della riga di log~~: **OK**, 2026-12-25 ([gate.md](m3/gate.md) §7.5).
