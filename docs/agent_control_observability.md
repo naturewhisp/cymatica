@@ -184,7 +184,7 @@ Sessione osservata opt-in, indicatore visibile e stop immediato; cattura confina
 
 Il [dossier sui metodi di valutazione CACP](research/M2_4_CACP_Evaluation_Methods.md) (2026-10-21) documenta i limiti misurati e documentati dei metodi d'ascolto e lettura degli agenti (§3). Il titolare ha approvato per Inc-5 (2026-10-21) gerarchia dei metodi, pacchetto di evidenza riproducibile, risultato di valutazione strutturato v0, AC-AO-02 per ruolo, strumenti e calibrazione (§6, R1–R6); R1 è registrata in ADR-0005 D-M2-11. I contratti di R2–R6 per Inc-5 (registro degli eventi applicati, stem per ruolo, descrittori, pacchetto `public/`/`sealed/`, risultato v0, calibrazione) sono in [ADR-0006](adr/0006-m2-4-inc5-entry-decisions.md), `accepted for implementation`, attuati in Inc-5 e ratificati dal titolare il 2026-11-03 ([registro](m2_4_decision_ratification.md)).
 
-Queste scelte sono **deferred**, i valori del tono sono **proposed**. Ogni decision record deve riportare opzione, alternative, motivazione, contratti, parametri con unità, criteri ed esito; solo i principi integrati in specifica sono **accepted for implementation**, nessun parametro nuovo è **validated**. Non si blocca la musica M2 su codec M6 o design M5.
+D-AO-01 e D-AO-02 sono decise in [ADR-0003](adr/0003-m2-decisions-contracts.md), D-AO-03 in ADR-0011 e D-AO-04 in ADR-0012. D-AO-05 e D-AO-06 restano **deferred**. Ogni decision record deve riportare opzione, alternative, motivazione, contratti, parametri con unità, criteri ed esito; i principi integrati in specifica e le decisioni prese qui sopra sono **accepted for implementation**, nessun parametro nuovo è **validated**. Non si blocca la musica M2 su codec M6 o design M5.
 
 Il rischio principale è costruire un'infrastruttura più grande del gioco: ogni incremento serve un caso verificabile della milestone corrente. Seguono costo di readback/codifica, leakage di informazioni privilegiate, falsa precisione temporale, disponibilità del client e conservazione eccessiva di dati. La mitigazione è una baseline finite-run, capacità negoziate, budget espliciti e risultati onesti su prove non eseguibili.
 
@@ -232,7 +232,7 @@ Raccogliere episodi non autorizza training. Un eventuale dataset richiede proven
 
 ### 13.5 Impatto e alternative escluse
 
-M2.1–M2.5, AC-AO-01A/01B e AC-AO-02 restano invariati: parità e separazione dei flussi chiariscono invarianti già necessari, senza nuovi deliverable M2. Bundle/risultato strutturato/episodio sono evoluzioni proposte da decidere in M3/M4 e riusare in M7/M8. Finché tali contratti non sono congelati, non sono gate implementativi aggiuntivi.
+M2.1–M2.5, AC-AO-01A/01B e AC-AO-02 restano invariati: parità e separazione dei flussi chiariscono invarianti già necessari, senza nuovi deliverable M2. Bundle, risultato strutturato ed episodio sono evoluzioni: il bundle è deciso in M3 (D-M3-02); per gli altri due M4 ha deciso il rinvio, a M7 e a M8 (D-M4-16, §13.2 e §13.4). Finché tali contratti non sono congelati, non sono gate implementativi aggiuntivi.
 
 Non si adottano stack Rust/wgpu, browser/Three.js/Playwright, SceneDelta per scrivere stato gameplay, A2A, inferenza locale, LoRA o zero-copy GPU. Il ciclo di correzione opera su codice/policy/asset offline con verifica e contratti di CYMATICA; non corregge posizione, cooldown, RNG o piano accettato durante la run. Nessuna dipendenza o requisito hardware Dreamforge viene introdotto.
 

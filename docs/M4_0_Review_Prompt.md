@@ -35,3 +35,32 @@ Sei il revisore indipendente di **M4.0** di CYMATICA: i documenti che registrano
 - difetti con sigla `DIF-M40D-NN`, gravità (HIGH, MED, LOW), `file:riga`, prova e correzione proposta;
 - osservazioni non bloccanti a parte;
 - verdetto **OK** solo con zero difetti aperti, altrimenti **NON OK**.
+
+## Esito del giro 1
+
+Commit letto: `cc6fadd`. Verdetto di Gemini, ragionamento medio: **NON OK**, un difetto. Gli altri otto punti sono OK.
+
+| Voce | Esito | Cosa è cambiato |
+|---|---|---|
+| `DIF-M40D-01` (MED) | **confermato** | ADR-0012, riga D-M4-10: «mezza diagonale di cella», come nella proposta. Con mezza cella non tornerebbero nemmeno gli 11,7 u di §3. L'errore era solo lì |
+| Osservazione 1, changelog di DESIGN | accolta | D-M4-04 tolta dall'elenco: DESIGN non la cita |
+| Osservazione 2, limiti in ADR-0012 §3 | accolta | punto 4: ritardo del segno e clip, con il rimando a SEM-64 e SEM-63. SEM-65 riguarda il punto 1 |
+| Osservazione 3, controllo agente §12 e §13.5 | accolta | le due frasi dicono ora cosa è deciso, dove, e cosa resta rinviato |
+| Osservazione 4, tabella di M5 | accolta | la colonna si chiama «Oggi» |
+
+## Giro 2
+
+Sei il revisore indipendente di **M4.0** di CYMATICA, secondo giro. Sola lettura: **non modificare file, niente commit né push, niente build**. Rispondi in italiano, con parole semplici.
+
+- **Cartella e branch:** `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core`, `m4/entry`. Leggi l'ultimo commit del branch e annotalo con `git rev-parse HEAD`.
+- **Cosa è cambiato:** `git diff cc6fadd..HEAD`. Devono comparire solo ADR-0012, `DESIGN.md`, il [controllo agente](agent_control_observability.md), [`deferred_decisions.md`](deferred_decisions.md) e questo prompt.
+- Valgono ancora la fonte, i divieti e «Non è in discussione» del giro 1.
+- **Eseguito dall'autore:** controllo di collegamenti, tabelle e conteggio delle voci. **Non eseguito:** build e test, non applicabili.
+
+**Cosa verificare:**
+1. **`DIF-M40D-01`:** chiuso o aperto, con `file:riga`.
+2. **Le quattro osservazioni:** sono scritte come le intendevi?
+3. **Controllo agente §12:** ora dice che D-AO-01 e D-AO-02 sono decise in ADR-0003. È vero? È stata tolta la frase «i valori del tono sono proposed», e le decisioni prese sono dette `accepted for implementation`: è giusto?
+4. **Difetti nuovi** portati dalle correzioni.
+
+**Risposta:** come nel giro 1. I difetti nuovi partono da `DIF-M40D-02`. Verdetto **OK** solo con zero difetti aperti.

@@ -50,7 +50,7 @@ Riesaminate all'ingresso di M4, 2027-01-01: 9 cambiate, 3 confermate, 5 conferma
 - rinviate: SEM-03, SEM-04, SEM-05, SEM-06, SEM-09, SEM-11, SEM-13, SEM-33, SEM-40, SEM-44, SEM-45;
 - da completare o riprovare: SEM-01 (muri segnati), SEM-12 (preavvisi), SEM-30 (ricarica e invulnerabilità contro i muri), SEM-57 (valori di R e posizione dei preset).
 
-| ID | Oggi, in M3 | Da riaprire | Origine | Esito |
+| ID | Oggi | Da riaprire | Origine | Esito |
 |---|---|---|---|---|
 | SEM-16 | I colpi si contano e non si perde mai | Danno, invulnerabilità dopo il colpo, sconfitta e ripartenza (DESIGN §24 Q14) | D-M3-10 | aperta |
 | SEM-17 | Spazio per il dash, tasti fissi | Tasti a scelta (DESIGN §19.6) | D-M3-02 | aperta |

@@ -38,7 +38,7 @@ Il termine cimatica indica qui ispirazione artistica a figure nodali, non simula
 
 **0.3 (2026-10-06):** aggiunta l'identità visiva trasversale (§13.0), la grammatica funzionale delle forme, la gerarchia di luminanza e le palette funzionali (§13.3), il Seme invariante (§17.2) e i relativi gate (§23). Tesi, firme invarianti, bianco riservato al Seme e regola "il campo non mente" sono *accepted for implementation*. Valori di luminanza, palette e grammatica delle forme sono *proposed* fino alla validazione M7.
 
-**0.3.5 (2027-01-01):** D-M4-01..05 e D-M4-07, del titolare ([ADR-0012](docs/adr/0012-m4-entry-decisions.md)): §6.2.1 registra l'uscita garantita, i tre preset e cosa succede al posto di un pattern non sicuro; §6.2 dice che i muri attraversabili col dash arrivano in M5 e saranno segnati.
+**0.3.5 (2027-01-01):** D-M4-01..03, D-M4-05 e D-M4-07, del titolare ([ADR-0012](docs/adr/0012-m4-entry-decisions.md)): §6.2.1 registra l'uscita garantita, i tre preset e cosa succede al posto di un pattern non sicuro; §6.2 dice che i muri attraversabili col dash arrivano in M5 e saranno segnati.
 
 **0.3.4 (2026-12-10):** D-M3-05, approvata dal titolare: §6.2.1 registra le regole del giocatore per M3, con i valori in `PlayerProfile_v1`; §6.2 dice quali comandi restano a M4 e M5; §24 Q3 è risolta.
 

@@ -34,7 +34,7 @@
 |---|---|---|
 | **D-M4-08** | La regola si controlla a ogni segno, per ogni valore di ricarica, fino a `F = R + 7 tick`. Chi si accende entro `F` dal proprio segno è rifiutato | Ogni ondata ha il suo segno; chi ha appena usato il dash non è sempre il caso peggiore |
 | **D-M4-09** | Ricerca all'indietro su griglia da 2 o 4 u, a passi di 4 o 8 tick. In M4.1 si misura il costo, a fine M4.2a si sceglie | Una sola ricerca risponde per tutti i punti |
-| **D-M4-10** | Spostamenti controllati su tutto il tratto, minacce allargate di mezza cella, garanzia con margini dichiarati di spazio e di tempo | Ciò che la griglia non vede va dichiarato e contato |
+| **D-M4-10** | Spostamenti controllati su tutto il tratto, minacce allargate di mezza diagonale di cella, garanzia con margini dichiarati di spazio e di tempo | Ciò che la griglia non vede va dichiarato e contato |
 | **D-M4-11** | Si controlla la scena intera, e si ricontrollano tutti i segni dal primo del candidato in poi | Due pattern validi da soli possono non esserlo insieme |
 | **D-M4-12** | Lavoro a porzioni sul thread che già pianifica: 0,5 ms per tick, contati in operazioni. Limite raggiunto = `unknown` = rifiutato | Stesso seed, stesso esito su ogni PC |
 | **D-M4-13** | Vince il primo candidato accettato; dopo 4 rifiuti la scorta, poi la pausa. Catalogo con schema 2, a intervalli per preset | Il punteggio non fa mai passare un rifiutato |
@@ -88,7 +88,9 @@ Sono parte dell'approvazione: chi lavora a M4 li dichiara nei risultati e non li
    Questi casi si contano a parte e si portano al titolare.
 2. **Il costo non è misurato.** 0,5 ms per tick e i totali per slot sono conti. Superano i limiti del generatore in §27.1, per scelta.
 3. **I preavvisi di oggi sono spesso troppo corti:** tutti in Assistito, la maggior parte in Standard, alcuni in Intenso ai tempi più veloci.
-4. **Sono sperimentali** R, i margini, le soglie di ritardo del segno, i limiti delle clip, i 4 candidati per slot.
+4. **Sono sperimentali** R, i margini, le soglie di ritardo del segno, i limiti delle clip, i 4 candidati per slot. Due conseguenze pratiche:
+   - un segno in ritardo fino a 15 tick non ferma la partita, e in Intenso toglie fino a un quarto del tempo di reazione (D-M4-14, SEM-64);
+   - le clip rifatte dalla partita registrata non mostrano i ritardi e le immagini saltate dello schermo (D-M4-16, SEM-63).
 5. **Un livello accettato non è per questo leggibile o divertente:** lo giudica chi gioca.
 
 **Si torna dal titolare:** dopo M4.1, se il costo non ci sta; alla fine di M4.2a, se serve la griglia da 4 u; **sempre** dopo M4.2f, con i numeri su Standard. M4.2d non comincia prima della sua risposta. D-M4-02 si riapre solo per le uscite perse, mai per un preavviso corto.
