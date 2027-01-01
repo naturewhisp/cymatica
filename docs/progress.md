@@ -3,7 +3,9 @@
 Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa resta nella specifica (§32); questo file registra solo stato, decisioni ed evidenze.
 
 
-> **Stato attuale (2027-01-01):** **M3 è completa**, chiusa dal titolare («Chiudi M3 se verde»). Ogni criterio è passato sulla build finale, `e659a9b` ([dossier](M3_5_Dossier.md)); la prova D-M3-10 passa; la revisione finale (AGENTS §5.1.1) è OK, due revisori sullo stesso commit, senza difetti aperti. **L'ingresso di M4 non è ancora autorizzato:** vedi «Punto di ripartenza di M4».
+> **Stato attuale (2027-01-01):** **M4 è iniziata.** Il titolare ha approvato la [proposta d'ingresso](M4_Entry_Proposal.md) e **M4.0 è su `main`** (`07c63ad`, PR 13): decisioni D-M4-01..18 in [ADR-0012](adr/0012-m4-entry-decisions.md). Finora solo documenti, nessun codice di M4. Prossimi lavori: M4.1 e M4.2c, vedi «Punto di ripartenza di M4».
+
+> **Chiusura di M3 (2027-01-01):** **M3 è completa**, chiusa dal titolare («Chiudi M3 se verde»). Ogni criterio è passato sulla build finale, `e659a9b` ([dossier](M3_5_Dossier.md)); la prova D-M3-10 passa; la revisione finale (AGENTS §5.1.1) è OK, due revisori sullo stesso commit, senza difetti aperti.
 
 > **Stato al 2026-12-09, storico:** **M2 è completa.** M2.4 è chiusa il 2026-11-03; **M2.5 è chiusa il 2026-12-09** dal titolare («Sì, chiudi M2.5»), «chiudibile sul piano tecnico» secondo la riga 3 di D-M2-20. Il livello 1 è PASS su ogni criterio, sulla build finale con runtime `6ac2a11` ([dossier di qualità](M2_5_6_Quality_Dossier.md)); la review indipendente di chiusura (AGENTS §5.1.1) è OK al round 2 su `365f955`, senza difetti aperti. Limiti artistici registrati e pianificati: lead faticose (M7), cambi di tempo bruschi (M6). **L'ingresso di M3 è autorizzato dal 2026-12-09:** M3 è alla sotto-fase M3.0; vedi «Punto di ripartenza di M3». Lo stato storico di M2.4 è nelle voci datate qui sotto.
 
@@ -13,33 +15,40 @@ Record di esecuzione richiesto da `AGENTS.md` §5.1. La roadmap autoritativa res
 
 | Campo | Valore |
 |---|---|
-| Milestone attiva | **Nessuna: M3 è chiusa dal 2027-01-01**, M3.0–M3.5 su `main` (`e659a9b`, [dossier](M3_5_Dossier.md)). La prossima è **M4 — Fairness validator e headless simulation**, ingresso **non ancora autorizzato**. Le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md). M2 e M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`) |
+| Milestone attiva | **M4 — Fairness validator e headless simulation**, ingresso approvato dal titolare il 2027-01-01. **M4.0 su `main`** (`07c63ad`); M4.1 e M4.2c da avviare. Decisioni D-M4-01..18 in [ADR-0012](adr/0012-m4-entry-decisions.md), `accepted for implementation`. M3 è chiusa dal 2027-01-01 (`e659a9b`, [dossier](M3_5_Dossier.md)); le decisioni D-M3-01..11 sono in [ADR-0011](adr/0011-m3-entry-decisions.md). M2 e M2.5 sono chiuse dal 2026-12-09 (`9c0aacf`) |
 | Stato M0 | **Completata (tutti i criteri di accettazione verificati con evidenze)** |
 | Stato M1 | **Completata: review indipendente OK, zero difetti residui, gate round 3 passati** |
-| Specifica | Versione **0.8.5** (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
-| Design | 0.3.4 (baseline identità 0.3 approvata il 2026-10-06; osservazione agentica documentata il 2026-10-07; tavola delle firme visive, D-M3-01, il 2026-12-09; regole del giocatore per M3, D-M3-05, il 2026-12-10) |
+| Specifica | Versione **0.8.6** (decisioni d'ingresso di M4, 2027-01-01); 0.8.5 (transizione nel contenuto e cambio di metro da scenario tecnico, D-M2-21), con l'emendamento del 2026-12-01 sui motivi di quattro battute (D-M2-56, checkpoint di M6). Contratti di M2.5 in [ADR-0007](adr/0007-m2-5-entry-decisions.md), [ADR-0008](adr/0008-m2-5-cp3-adoptions.md), [ADR-0009](adr/0009-m2-5-cp4-decisions.md) e [ADR-0010](adr/0010-m2-5-cp5-decisions.md) |
+| Design | 0.3.5 (uscita garantita e preset per M4, D-M4-01..03, il 2027-01-01; baseline identità 0.3 approvata il 2026-10-06; osservazione agentica documentata il 2026-10-07; tavola delle firme visive, D-M3-01, il 2026-12-09; regole del giocatore per M3, D-M3-05, il 2026-12-10) |
 | Evidenza storica M1 | `b39bddb46449ee0b203c7234746185ba241d9a42`; Release 41/41, Debug 41/41, Headless 40/40, smoke exit 0, `/W4` zero warning; [evidenze](m1_review_round3.md). Questi risultati appartengono al gate M1. |
-| Ultima CI verificata | [`e659a9b`](https://github.com/naturewhisp/cymatica/commit/e659a9b): [Windows CI 53132351990](https://github.com/naturewhisp/cymatica/actions/runs/53132351990) e [Windows CI (full) 53132422882](https://github.com/naturewhisp/cymatica/actions/runs/53132422882), `success`. Prima: [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
+| Ultima CI verificata | PR 13 su `33ec884`, stesso albero di `main` a `07c63ad`: [Windows CI 53157939490](https://github.com/naturewhisp/cymatica/actions/runs/53157939490), `success`. Prima: [`e659a9b`](https://github.com/naturewhisp/cymatica/commit/e659a9b): [Windows CI 53132351990](https://github.com/naturewhisp/cymatica/actions/runs/53132351990) e [Windows CI (full) 53132422882](https://github.com/naturewhisp/cymatica/actions/runs/53132422882), `success`. Prima: [`cfbde87`](https://github.com/naturewhisp/cymatica/commit/cfbde87): [Windows CI 48364233331](https://github.com/naturewhisp/cymatica/actions/runs/48364233331), `success`. Runtime finale [`6ac2a11`](https://github.com/naturewhisp/cymatica/commit/6ac2a11): [Windows CI 47209355976](https://github.com/naturewhisp/cymatica/actions/runs/47209355976); CI completa su `37223a6`: [Windows CI (full) 48333215869](https://github.com/naturewhisp/cymatica/actions/runs/48333215869), `success` |
 | Integrazione documentale M2.4 | Contratti D-M2-04..07 (ADR-0003); AUD-D-01..04 ed emendamento §4.3 (ADR-0004); D-M2-08..11 d'ingresso Inc-4 (ADR-0005); D-M2-12..16 d'ingresso Inc-5 (ADR-0006); ADR-0005 e ADR-0006 ratificati dal titolare il 2026-11-03 ([registro di ratifica](m2_4_decision_ratification.md)); tutti `accepted for implementation`; nessun profilo sperimentale `validated`. |
 | Target prodotti | `cymatica_audio` (static lib), `cymatica_audio_diag` (static lib, solo diagnostica: cattura loopback di `device_probe_v1`), `cymatica_core` (static lib), `cymatica_replay` (static lib), `cymatica_cacp` (static lib), `cymatica_game` (app), `cymatica_tests` (test runner) |
-| Ultimo aggiornamento | 2027-01-01: M3.5 integrata su `main` con le PR 10 e 11, verifiche finali passate, M3 chiusa dal titolare. 2026-12-22: M3.4 (livello giocabile) integrata su `main` con la PR 9, dopo jukebox (PR 7) e M3.3 (PR 8). 2026-12-22: M3.2b (pool e coda) integrata su `main` con la PR 6: i cinque lavori di M3.2 sono tutti su `main`. 2026-12-21: M3.2a (giocatore) integrata su `main` con la PR 5. 2026-12-16: M3.2d (grafica) e M3.2e (musica) integrate su `main` con le PR 4 e 3. 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
+| Ultimo aggiornamento | 2027-01-01: ingresso di M4 approvato, M4.0 integrata su `main` con la PR 13. 2027-01-01: M3.5 integrata su `main` con le PR 10 e 11, verifiche finali passate, M3 chiusa dal titolare. 2026-12-22: M3.4 (livello giocabile) integrata su `main` con la PR 9, dopo jukebox (PR 7) e M3.3 (PR 8). 2026-12-22: M3.2b (pool e coda) integrata su `main` con la PR 6: i cinque lavori di M3.2 sono tutti su `main`. 2026-12-21: M3.2a (giocatore) integrata su `main` con la PR 5. 2026-12-16: M3.2d (grafica) e M3.2e (musica) integrate su `main` con le PR 4 e 3. 2026-12-14: M3.2c (pattern) integrata su `main` con la PR 2. 2026-12-10: ADR-0011 scritta e rivista, OK al giro 2. 2026-12-09: M2.5 e M2 chiuse dal titolare dopo la review di chiusura OK al round 2 su `365f955`; poi M3.0a, in revisione. Le voci precedenti sono nella cronologia qui sotto |
 
 ## Punto di ripartenza di M4 (2027-01-01)
 
-M3 è chiusa. **M4 non è autorizzata:** serve il via del titolare. Per prepararla bastano la specifica §32, Milestone 4, e i documenti qui sotto.
+L'ingresso è approvato e M4.0 è su `main`. Per una chat nuova bastano [ADR-0012](adr/0012-m4-entry-decisions.md), la [proposta approvata](M4_Entry_Proposal.md) (sotto-fasi §5, casi di prova §4, criteri §1.2) e AGENTS §5 e §6.
 
-| Ordine | Lavoro | Stato |
-|---|---|---|
-| 1 | Branch `m3/rimandi-dreamforge`, solo documenti: sigle S-M3-14..16 rinumerate in S-M3-19..21, perché già assegnate | **fatto**, su `main` (PR 12) il 2027-01-01 |
-| 2 | Proposta d'ingresso di M4 (AGENTS §1.1): deliverable, criteri, decisioni, sotto-fasi | da autorizzare |
-| 3 | Esito di ogni voce della tabella M4 in [`deferred_decisions.md`](deferred_decisions.md) (AGENTS §1.2), con il promemoria sulle dinamiche del giocatore qui sotto | all'ingresso |
+| Ordine | Lavoro | Chi scrive | Chi rivede | Stato |
+|---|---|---|---|---|
+| 1 | **M4.0** Ingresso, solo documenti | Claude | Gemini | **su `main`** (PR 13) il 2027-01-01 |
+| 2 | **M4.1** Contratti e prova di costo | Claude | Gemini | da avviare |
+| 2 | **M4.2c** Giocatore simulato, prova breve | Gemini | Claude | da avviare, insieme a M4.1 |
+| 3 | **M4.2a** Validatore | Claude | Gemini | dopo M4.1; per finire serve M4.2b |
+| 3 | **M4.2b** Casi con risposta nota e riferimento fine | Gemini | Claude | dopo M4.1 |
+| — | **M4.2e** Scenari, step, clip | Claude | Gemini | dopo M4.1; serve a M4.4 |
+| 4 | **M4.2f** Quanti pattern passano oggi | Claude | Gemini | dopo M4.2a e M4.2b |
+| 5 | **M4.2d** Varianti gentili e scorta musicale | Gemini | Claude | dopo M4.2f e la risposta del titolare |
+| 6 | **M4.3** Integrazione | Claude | Gemini | dopo M4.2d |
+| 7 | **M4.4** Batch e confronti | Gemini | Claude | dopo M4.3, M4.2c e M4.2e |
+| 8 | **M4.5** Chiusura | Claude | entrambi, poi una sessione nuova | dopo M4.4 |
 
-Da portare all'ingresso:
-- **richiesta del titolare per il validatore** (S-M3-14, SEM-57, SEM-02): un'uscita raggiungibile da qualunque punto libero, non solo lungo un percorso; va chiarito anche il testo di DESIGN §6.2.1, come osservato nella revisione finale;
-- **difficoltà** (S-M3-15 e S-M3-16, [tempi di reazione](research/M3_5_Reaction_Time.md)) e **giocatore simulato** (SEM-60, [ricerca](research/M4_Simulated_Player_Research.md)): proposte, non decise;
-- **casi di prova per il validatore:** seed 102, tick 1618–1621, e le C della [prova D-M3-10](research/experiments/m3_5_playtest/README.md); confronto con `escape_routes` (NT-36);
-- **da Dreamforge** (S-M3-19..21, [ADR-0011](adr/0011-m3-entry-decisions.md) §6): casi casuali con risposta nota per il validatore, ricerca offline dei parametri, giocatore simulato già provato là. Proposte, non decise; il confronto con una persona non è indipendente ([ricerca](research/M4_Simulated_Player_Research.md) §10);
-- **verifiche di chiusura** (titolare, 2027-01-01: da mettere nella proposta di M4): a ogni PR la CI di GitHub, come oggi; alla chiusura il giro completo sul PC, senza aspettare la CI completa, che gira già ogni notte se `main` è cambiato. Se fallisce, è un difetto da correggere. Motivo: rispetto alla CI della PR aggiunge solo i test lunghi in Debug, già eseguiti sul PC. Fino ad allora valgono le regole attuali.
+**Si torna dal titolare:** dopo M4.1, se il costo non ci sta; alla fine di M4.2a, se serve la griglia da 4 u; **sempre** dopo M4.2f, con i numeri su Standard.
+
+**Ancora da fare prima di M4.1 e M4.2c:** i messaggi d'avvio e, con il via libera del titolare, il nuovo nome delle cartelle di lavoro (proposta §5.4).
+
+**Da non dimenticare:** il costo del validatore non è misurato ed è il rischio principale; i valori di M4 sono sperimentali; i seed 4, 5 e 6 non si generano mai e 2000–2099 si aprono solo alla chiusura.
 
 ## Punto di ripartenza (2026-12-09)
 
@@ -5015,3 +5024,12 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 **Rimandi a Dreamforge su `main` (2027-01-01).** Solo documenti: tre metodi da studiare per M4 (S-M3-19), due idee del titolare sulla musica (S-M3-20), esiti del giocatore simulato provato in Dreamforge (S-M3-21). Nessun contratto, criterio o codice cambia.
 - **Integrazione:** PR [naturewhisp/cymatica#12](https://github.com/naturewhisp/cymatica/pull/12) su `68585b1`: [Windows CI 53140258302](https://github.com/naturewhisp/cymatica/actions/runs/53140258302), `success`. Unita su via libera del titolare: merge `6f0587e`, albero uguale a quello provato dalla CI.
 - **Controllato:** numeri principali e file citati, sui commit di Dreamforge indicati. Revisione incrociata non richiesta (AGENTS §6.1, soli documenti). Build e test sul PC non rifatti: il codice è quello di `e659a9b`.
+
+**Ingresso di M4 e M4.0 su `main` (2027-01-01).** Solo documenti: proposta d'ingresso, [ADR-0012](adr/0012-m4-entry-decisions.md) con D-M4-01..18, specifica 0.8.6, DESIGN 0.3.5, AGENTS, [ci.md](ci.md), controllo agente, ADR-0011 §6.
+- **Approvazione del titolare:** «Approvo», 2027-01-01, sul testo della [proposta](M4_Entry_Proposal.md) a `6268902`, con i limiti dichiarati (ADR-0012 §3). Sue le decisioni D-M4-01..07; D-M4-08..18 sono `accepted for implementation`, nessun valore è `validated`.
+- **Revisioni di Gemini:** proposta **OK al giro 4**, `DIF-M40-01..15` chiusi ([prompt](M4_Entry_Review_Prompt.md)); documenti di M4.0 **OK al giro 2** su `36a742b`, `DIF-M40D-01` chiuso ([prompt](M4_0_Review_Prompt.md)). Dopo ogni verdetto è cambiato solo il prompt con l'esito.
+- **Semplificazioni:** le 27 voci destinate a M4 hanno un esito; nuove `SEM-63..65`, tutte per M5 ([elenco](deferred_decisions.md)).
+- **Regole nuove:** la chiusura di una milestone si fa col giro completo sul PC, senza aspettare la CI completa (AGENTS §5); `tests/CMakeLists.txt` e quelli dei moduli non hanno un owner unico (AGENTS §6.3).
+- **Integrazione:** nessun riallineamento, nessun conflitto. PR [naturewhisp/cymatica#13](https://github.com/naturewhisp/cymatica/pull/13) su `33ec884`: [Windows CI 53157939490](https://github.com/naturewhisp/cymatica/actions/runs/53157939490), `success`: Release 539/539, Debug rapida 520/520. Unita su via libera del titolare: merge `07c63ad`, albero `afe23f8`, uguale a quello provato dalla CI. Build e test sul PC non rifatti: cambiano solo documenti.
+- **Non misurato:** costo del validatore (M4.1) e quanti pattern passano in Standard (M4.2f).
+- **Prossimo:** M4.1 (Claude) e M4.2c (Gemini), insieme.
