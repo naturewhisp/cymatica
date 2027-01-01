@@ -124,3 +124,29 @@ Il passo 1 non dipende dal validatore. Il passo 2 non deve ritardarlo: se il tem
 - Ricerca mirata del 2026-12-25: otto fonti, alcune lette solo nelle parti che servono (§3). Restano fuori due lavori su reti addestrate a giocare bullet hell, visti solo nei risultati di ricerca.
 - Il costo delle decisioni e la qualità del giocatore simulato non sono misurati: li dirà il passo 1.
 - I tempi di reazione vengono da compiti semplici in laboratorio o dal browser, non da questo gioco.
+
+## 10. Aggiornamento del 2026-12-31: l'alternativa C provata in Dreamforge
+
+Su richiesta del titolare lo schema del §5 è stato scritto e provato in Dreamforge, su un gioco di salti ([ricerca 006](https://github.com/naturewhisp/dreamforge-engine/blob/21eab4705b79483366603f2a3e2a1d2f14e5ea94/docs/ricerche/006_un_giocatore_che_vede.md), [codice](https://github.com/naturewhisp/dreamforge-engine/blob/21eab4705b79483366603f2a3e2a1d2f14e5ea94/engine-core/web/src/play/player.ts)). **Qui non cambia niente:** la proposta resta per l'ingresso di M4 (SEM-60) e la decide il titolare. Si riprende il metodo, non il codice, che è in TypeScript.
+
+| Prova | Esito in Dreamforge | Che cosa dice per CYMATICA |
+|---|---|---|
+| P1 | senza limiti finisce ogni livello senza cadere | la ricerca breve basta, senza addestrare niente |
+| P2 | 0 / 0,21 / 1,21 / 28,8 cadute a partita, da perfetto a principiante | le manopole del §5 misurano l'abilità |
+| P3 | livello reso più facile: 0,75 cadute invece di 1,40 | serve a confrontare |
+| P4 | su sette partite di **una** persona, tempo e cadute somigliano (55 s e 1,40 contro 49 s e 1,33 sul livello più difficile); dove si cade: 1,8 a 1 a favore, troppo poco per dirlo | P4 si può preparare anche con poche partite, se di ogni passaggio si misura **quanto** è andato bene, e non solo se è riuscito |
+
+**P4 non è una prova indipendente:** i limiti del giocatore simulato sono stati tarati su quelle stesse sette partite, come dichiara la ricerca 006; la conferma arriverà con partite nuove. Inoltre quel giocatore conosce la strada, cioè sa qual è la prossima meta, e il profilo «principiante» è inventato, non misurato.
+
+Le stesse P1, P2 e P3 passano su un piccolo gioco di schivate con preavvisi, scritto solo per le prove. **Non è CYMATICA:** niente musica, dash, forme o generatore, e i suoi numeri non parlano di questo gioco.
+
+**Che cosa si è imparato scrivendolo**
+
+1. **La prudenza ha un prezzo.** Chi si tiene lontano da ogni minaccia si fa chiudere in un angolo: senza errori conviene azzerarla.
+2. **Ogni piano, anche stare fermi, va immaginato almeno fino al ripensamento successivo.** Altrimenti sembra gratis e il giocatore si blocca.
+3. **Dopo un colpo che cambia la situazione, ciò che si era visto prima non vale più.** Altrimenti si ripetono le stesse mosse.
+4. **Chi esita troppo deve prima o poi rischiare, ma solo se c'è qualcosa da guadagnare.** Dove si tratta di sopravvivere, no.
+5. **L'immaginazione può essere approssimata,** se a decidere com'è andata è il gioco vero: là è settanta volte più veloce della simulazione. Qui il tick costa molto meno (§2) e forse non serve.
+6. **Trova difetti che le persone non trovano.** Il primo giorno: una morte senza fine e quattro livelli scartati per errore dal verificatore.
+
+**Costo misurato là:** circa 5 s di calcolo per 45 s di partita. Il costo qui resta da misurare al passo 1.

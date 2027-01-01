@@ -190,7 +190,7 @@ Il rischio principale è costruire un'infrastruttura più grande del gioco: ogni
 
 ## 13. Contributo Dreamforge: valutazione ed evoluzione
 
-Riferimento consultato tramite GitHub il 2026-10-07: [Dreamforge, commit 71210140df8861745d210e9ee84d726355d143ea](https://github.com/naturewhisp/dreamforge-engine/tree/71210140df8861745d210e9ee84d726355d143ea). L'albero consultato contiene AGENTS e documentazione; non attesta un motore implementato o risultati sperimentali. La [specifica Dreamforge](https://github.com/naturewhisp/dreamforge-engine/blob/71210140df8861745d210e9ee84d726355d143ea/docs/01_specifica_tecnica_agent_native_graphics_engine.md) §3, §5.6, §6.2, §7 e §8 offre pattern utili per parità delle API, diagnosi, critic e separazione dei flussi. Il testo allegato dal titolare propone la loro adattazione a CYMATICA; gli esempi che seguono sono analisi progettuale, non schemi già accettati o implementati.
+Riferimento consultato tramite GitHub il 2026-10-07: [Dreamforge, commit 71210140df8861745d210e9ee84d726355d143ea](https://github.com/naturewhisp/dreamforge-engine/tree/71210140df8861745d210e9ee84d726355d143ea). L'albero consultato contiene AGENTS e documentazione; non attesta un motore implementato o risultati sperimentali. Stato più recente in §13.6. La [specifica Dreamforge](https://github.com/naturewhisp/dreamforge-engine/blob/71210140df8861745d210e9ee84d726355d143ea/docs/01_specifica_tecnica_agent_native_graphics_engine.md) §3, §5.6, §6.2, §7 e §8 offre pattern utili per parità delle API, diagnosi, critic e separazione dei flussi. Il testo allegato dal titolare propone la loro adattazione a CYMATICA; gli esempi che seguono sono analisi progettuale, non schemi già accettati o implementati.
 
 ### 13.1 Agent UI Parity e separazione dei flussi
 
@@ -229,6 +229,42 @@ Raccogliere episodi non autorizza training. Un eventuale dataset richiede proven
 M2.1–M2.5, AC-AO-01A/01B e AC-AO-02 restano invariati: parità e separazione dei flussi chiariscono invarianti già necessari, senza nuovi deliverable M2. Bundle/risultato strutturato/episodio sono evoluzioni proposte da decidere in M3/M4 e riusare in M7/M8. Finché tali contratti non sono congelati, non sono gate implementativi aggiuntivi.
 
 Non si adottano stack Rust/wgpu, browser/Three.js/Playwright, SceneDelta per scrivere stato gameplay, A2A, inferenza locale, LoRA o zero-copy GPU. Il ciclo di correzione opera su codice/policy/asset offline con verifica e contratti di CYMATICA; non corregge posizione, cooldown, RNG o piano accettato durante la run. Nessuna dipendenza o requisito hardware Dreamforge viene introdotto.
+
+### 13.6 Aggiornamento del 2026-12-27: Dreamforge ora ha codice e misure
+
+§13.1–13.5 descrivono Dreamforge quando conteneva solo documenti. Al commit [`5141a6b`](https://github.com/naturewhisp/dreamforge-engine/tree/5141a6becbe769e5b21d24ed425f6d06624a47b9) contiene un verificatore, un piccolo gioco 3D, un giocatore simulato e un ciclo di miglioramento. Tre metodi possono servire qui. Sono **proposte da approfondire in questo progetto**: nessun requisito, dipendenza o criterio cambia. Si riprende il metodo, non il codice, che è in TypeScript.
+
+| Metodo | Dove può servire | Risultato in Dreamforge | Da approfondire qui |
+|---|---|---|---|
+| **Casi casuali con risposta nota per costruzione** ([codice](https://github.com/naturewhisp/dreamforge-engine/blob/5141a6becbe769e5b21d24ed425f6d06624a47b9/tools/conformance/random.ts), [risultati](https://github.com/naturewhisp/dreamforge-engine/blob/5141a6becbe769e5b21d24ed425f6d06624a47b9/docs/06_risultati_m0.md) §2–3) | Validatore di M4, accanto alle fixture approvate e ai sei casi di `escape_routes --self-test` | La prima esecuzione trovò 984 falsi allarmi e un difetto mancato su 72.000 oggetti, sfuggiti ai casi scritti a mano. Dopo le correzioni, zero errori su 6.000 stanze, con 108.448 difetti inseriti | Come costruire scene di minacce in cui la via d'uscita c'è, o manca, per costruzione. In Dreamforge le stanze sono ferme; qui conta anche il tempo |
+| **Miglioramento a cricchetto** ([codice](https://github.com/naturewhisp/dreamforge-engine/blob/5141a6becbe769e5b21d24ed425f6d06624a47b9/agent-runtime/src/ratchet.ts), [risultati](https://github.com/naturewhisp/dreamforge-engine/blob/5141a6becbe769e5b21d24ed425f6d06624a47b9/docs/07_risultati_m1a.md) §2–3): si tiene una modifica solo se rispetta i vincoli, alza il voto totale e non peggiora altri aspetti | Ricerca offline dei parametri dei pattern per le difficoltà basse (SEM-57): oggi a piedi nessun livello provato rispetta la regola proposta ([nota](research/M3_5_Reaction_Time.md) §3) | Voto di un livello da 34 a 89 su 100 in 320 tentativi | Quali aspetti misurare e con quali seed riservati. Il voto del ciclo è ottimistico: 0,913 contro 0,887 rimisurato. I vincoli di fairness vengono sempre prima del voto |
+| **Giocatore simulato con errori separati** ([codice](https://github.com/naturewhisp/dreamforge-engine/blob/5141a6becbe769e5b21d24ed425f6d06624a47b9/engine-core/web/src/game/playtest.ts)) | SEM-60 e la sua [ricerca](research/M4_Simulated_Player_Research.md) | Misura la quota di tentativi riusciti per ogni passaggio, con errori di tempo, direzione e spinta | Solo esempio di struttura: conosce tutto il livello, non reagisce in ritardo e **non è stato confrontato con persone**. Non soddisfa le prove del §6 di quella ricerca |
+
+Nell'altra direzione, Dreamforge riprende da qui le vie d'uscita, il tempo di reazione e il protocollo della prova D-M3-10. Voce del registro: S-M3-19 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
+
+### 13.7 Aggiornamento del 2026-12-31: la musica come servizio, e una musica che dà il tempo
+
+Due idee del titolare, nate lavorando a Dreamforge. Sono **proposte da approfondire in questo progetto**: nessun requisito, contratto, dipendenza o criterio cambia, e nessuna riga di codice è stata scritta qui. Se e quando farle lo decide CYMATICA, con le sue milestone; Dreamforge ne sarebbe un cliente e funziona anche senza.
+
+**Generare musica per altri progetti.** Il compositore di M3 diventerebbe un programma da riga di comando: seme e richiesta in ingresso, WAV e scheda in uscita. MCP sarebbe un involucro sottile sopra lo stesso programma. È una cosa **diversa** dal server MCP del §3 e dello [studio CACP v2](research/CACP_Multimodal_Ears_And_Eyes_Gemini_Claude_Study_2026-11-26.md) §5.3, che serve a valutare questo gioco: confini, permessi e dati non sono gli stessi. Tre comandi proposti ([ADR-031 di Dreamforge](https://github.com/naturewhisp/dreamforge-engine/blob/e9c7d0b41a301b322e00ef92c1dd9046bbd37fa3/docs/03_adr_decisioni_architetturali.md)):
+
+| Comando | Che cosa fa |
+|---|---|
+| `compose` | genera un brano da un seme e da un'intenzione: durata, carattere, tensione nel tempo |
+| `describe` | dice tempo, sezioni e momenti forti, per sincronizzare ciò che si vede |
+| `render_stems` | scrive le parti separate, se è il gioco a mescolarle |
+
+La prova di fattibilità è stata fatta **fuori da questo repository** ([ricerca 002](https://github.com/naturewhisp/dreamforge-engine/blob/e9c7d0b41a301b322e00ef92c1dd9046bbd37fa3/docs/ricerche/002_che_cosa_riusare.md)): il motore musicale compila su Linux cambiando tre righe, per una differenza di tipi tra compilatori; scrive un brano di 69 s in 0,8 s; la composizione ha la stessa impronta registrata su Windows (`741e6353448fb369`), il file audio non è identico byte per byte.
+
+**Una musica che dà il tempo ai gesti.** Se la musica scandisce i salti, chi gioca è invogliato ad andare a tempo e trova da sé il ritmo giusto. È l'altra faccia di S-M3-01: là la musica segue ciò che succede, qui lo guida. Che cosa servirebbe:
+
+1. **Ricevere i momenti da sottolineare,** in battiti, oltre al seme. Oggi il compositore sceglie da solo: quattro coppie di tempi (`engine/audio/level_form_m3.cpp`, da 112/132 a 132/150) e il cambio a metà brano.
+2. **Tenere un tempo solo,** se il livello è costruito su un battito. In Dreamforge si corre a 6 m/s: a 120 BPM un battito sono 3 metri.
+3. **Aspettare chi cade o si ferma,** o ripartire dal battito seguente: altrimenti si viene puniti due volte.
+
+Che cosa si sa finora ([ricerca 005](https://github.com/naturewhisp/dreamforge-engine/blob/e9c7d0b41a301b322e00ef92c1dd9046bbd37fa3/docs/ricerche/005_vista_e_ritmo.md)): su sette partite di una persona i salti **non** seguono alcun battito, perché quel livello non è costruito su un ritmo. Prima va costruito il livello a battiti, poi si chiede la musica. La prima prova si fa in Dreamforge con un battito semplice, senza CYMATICA: se non aiuta con la musica a tempo più che con la stessa musica spostata di mezzo battito, l'idea cade e qui non serve niente.
+
+Voce del registro: S-M3-20 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
 
 ## 14. Riferimenti verificati
 
