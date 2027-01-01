@@ -86,3 +86,39 @@ Sei il revisore indipendente della **proposta d'ingresso di M4** di CYMATICA, se
 8. **Difetti nuovi** portati dalle correzioni, e contraddizioni fra sezioni.
 
 **Risposta:** come nel giro 1. I difetti nuovi partono da `DIF-M40-11`. Verdetto **OK** solo con zero difetti aperti.
+
+## Esito del giro 2
+
+Commit letto: `5c28d7e`. Verdetto di Gemini, ragionamento medio: **NON OK**, quattro difetti nuovi; i dieci del giro 1 sono chiusi, e il respingimento di `DIF-M40-08` (b) è confermato. Nello stesso giro la torre di controllo ha segnalato tre punti.
+
+| Punto | Esito | Verifica dell'autore | Correzione |
+|---|---|---|---|
+| `DIF-M40-11` HIGH | confermato | il controesempio viola la regola com'è scritta: il dash scavalca gli istanti 64 e 68. Nota: quello stato, con il dash pronto al tick 61, non sembra raggiungibile giocando, perché al tick 60 quel punto è coperto; ma la regola vale per ogni stato | scelta la correzione 1. D-M4-10: tolta la frase sbagliata, margine di tempo di 2 passi in «prima», limite detto al titolare. La correzione 2 porterebbe `F` oltre 0,6 s e toglierebbe a Intenso i pattern a 0,6 s. La scena entra in §4.2 |
+| `DIF-M40-12` MED | confermato | la simulazione del giro 1 provava un solo dash. Rifatta con dash ripetuti: 292 casi attorno alle soglie, nessuna differenza | §4.2, tre casi in ordine e formula con i dash in più |
+| `DIF-M40-13` LOW | confermato | la garanzia dimenticava i muri | D-M4-10 |
+| `DIF-M40-14` LOW | confermato | attacco ritardato nelle frasi 3 e 7, Pulso spostato nella 4, ripiego sulla griglia in `beginWave` | D-M4-15: ordine in quattro passi; l'ordine musicale lo scrive Gemini entro M4.1 |
+| Torre 1, misura dei pattern | confermato, con una precisazione | col passo di 4 tick, il solo punto 5 rifiuta tutto in Assistito. In Standard rifiuta 48 coppie pattern-tempo su 70: fino a 132 BPM i quattro pattern da 7 sedicesimi passano | D-M4-02, D-M4-13, §5.1, §5.2 e §7.1: ogni pattern misurato due volte, rifiuti separati, segni presenti insieme |
+| Torre 2, 0,6 s in Intenso | confermato | con 8 tick cadono a 150 BPM i sei pattern da 6 sedicesimi | D-M4-08 e SEM-12 |
+| Torre 3, larghezza | confermato | `6 + 4m`: 11,7 e 17,3 u | D-M4-10 in parole semplici; con la griglia da 4 u si torna dal titolare (D-M4-09, §5.1) |
+
+**Osservazioni:** tutte e quattro accolte: tabella di `F` (1) e soglia di 225 BPM (4) in D-M4-08 e D-M4-03, coda a porzioni in M4.3 (2), fascia 3–15 tick in D-M4-14 (3).
+
+## Giro 3
+
+Sei il revisore indipendente della **proposta d'ingresso di M4** di CYMATICA, terzo giro. Sola lettura: **non modificare file, niente commit né push, niente build**. Rispondi in italiano, con parole semplici.
+
+- **Cartella e branch:** `C:\Users\dendo\Documents\GitHub\cymatica-wt\m3-core`, `m4/entry`. Leggi l'ultimo commit del branch e annotalo con `git rev-parse HEAD`.
+- **Cosa è cambiato:** `git diff 5c28d7e..HEAD`. Devono comparire solo `docs/M4_Entry_Proposal.md` e `docs/M4_Entry_Review_Prompt.md`.
+- Valgono ancora le fonti, i divieti e «Cosa non è in discussione» del giro 1.
+- **Eseguito dall'autore:** simulazione della formula del disco, conteggio dei preavvisi dai file dei pattern, controllo di collegamenti e tabelle. **Non eseguito:** build, test, misure del validatore.
+
+**Cosa verificare:**
+1. **I quattro difetti e i tre punti della torre:** per ognuno, chiuso o aperto, con `file:riga`.
+2. **Margine di tempo (D-M4-10).** Con le minacce valide anche nei 2 passi prima e dopo, il tuo controesempio esce dalla garanzia? Ne trovi un altro che vi resta dentro e che la griglia accetta? I due margini sono dichiarati sperimentali: basta che il controllo possa fallire, non serve che siano dimostrati.
+3. **Preavvisi (D-M4-08).** Rifai almeno quattro coppie pattern-tempo della tabella.
+4. **Misura doppia (§5.2).** Separa davvero i rifiuti per preavviso corto da quelli per uscita persa? Resta un modo in cui D-M4-02 si riapre per il motivo sbagliato?
+5. **Casi (§4.2).** Rifai la riga del disco col dash, con almeno due dash.
+6. **Musica (D-M4-15).** I quattro passi bastano?
+7. **Difetti nuovi** portati dalle correzioni, e contraddizioni fra sezioni.
+
+**Risposta:** come nel giro 1. I difetti nuovi partono da `DIF-M40-15`. Verdetto **OK** solo con zero difetti aperti.
