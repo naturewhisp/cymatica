@@ -46,7 +46,7 @@ L'ingresso è approvato e M4.0 è su `main`. Per una chat nuova bastano [ADR-001
 
 **Si torna dal titolare:** dopo M4.1, se il costo non ci sta; alla fine di M4.2a, se serve la griglia da 4 u; **sempre** dopo M4.2f, con i numeri su Standard.
 
-**Ancora da fare prima di M4.1 e M4.2c:** i messaggi d'avvio e, con il via libera del titolare, il nuovo nome delle cartelle di lavoro (proposta §5.4).
+**Messaggi d'avvio** di M4.1 e M4.2c: [M4_Start_Prompts.md](M4_Start_Prompts.md). **Cartelle di lavoro**, dal 2027-01-01: `cymatica-wt\claude`, `cymatica-wt\gemini` e `cymatica-wt\terza` (proposta §5.4).
 
 **Da non dimenticare:** il costo del validatore non è misurato ed è il rischio principale; i valori di M4 sono sperimentali; i seed 4, 5 e 6 non si generano mai e 2000–2099 si aprono solo alla chiusura.
 
@@ -5033,3 +5033,8 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Integrazione:** nessun riallineamento, nessun conflitto. PR [naturewhisp/cymatica#13](https://github.com/naturewhisp/cymatica/pull/13) su `33ec884`: [Windows CI 53157939490](https://github.com/naturewhisp/cymatica/actions/runs/53157939490), `success`: Release 539/539, Debug rapida 520/520. Unita su via libera del titolare: merge `07c63ad`, albero `afe23f8`, uguale a quello provato dalla CI. Build e test sul PC non rifatti: cambiano solo documenti.
 - **Non misurato:** costo del validatore (M4.1) e quanti pattern passano in Standard (M4.2f).
 - **Prossimo:** M4.1 (Claude) e M4.2c (Gemini), insieme.
+
+**Cartelle rinominate e messaggi d'avvio (2027-01-01).** Su via libera del titolare: `m3-core` è ora `claude`, `m3-music` è `gemini`, `m3-visual` è `terza`, con `git worktree move`.
+- **File non versionati:** `artifacts/` uguale prima e dopo nelle tre cartelle, per nome e dimensione (24.794, 208 e 207 file). Le 14 partite che stavano solo in `m3-core` sono anche in `artifacts/plays` del checkout principale, controllate con SHA-256.
+- **Da sapere:** le cartelle `build/` di prima non valgono più, la prima build si fa con `-Clean`. I documenti di M3 citano ancora i nomi vecchi.
+- **Messaggi d'avvio** di M4.1 e M4.2c: [M4_Start_Prompts.md](M4_Start_Prompts.md).
