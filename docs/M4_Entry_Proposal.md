@@ -11,7 +11,7 @@
 | ID | Decisione | Stato |
 |---|---|---|
 | D-M4-01 | Uscita da qualunque punto, anche col dash in ricarica | **decisa** dal titolare, 2027-01-01: sì, sempre |
-| D-M4-02 | Da quale difficoltà si può richiedere il dash | aperta |
+| D-M4-02 | Da quale difficoltà si può richiedere il dash | **decisa** dal titolare, 2027-01-01: solo sopra Standard |
 | D-M4-03 | Scala di difficoltà e tempo di reazione | aperta |
 | D-M4-04 | Contenuti nuovi in M4, o solo controllo di quelli di oggi | aperta |
 | D-M4-05 | Muri, barre e gabbie | aperta |
@@ -56,3 +56,40 @@
 > «Nessun pattern di M3 richiede il dash» vuol dire che in ogni livello esiste un percorso intero a piedi, non che si esca a piedi da ogni punto. Da M4 vale D-M4-01: un segno nuovo non toglie mai l'ultima uscita a chi ne aveva ancora una, anche mentre il dash si ricarica.
 
 **Verifica:** scene costruite con risposta nota, con il dash pronto e in ricarica; due chiusure consecutive prima e dopo la ricarica; seed 102, tick 1600–1680.
+
+#### D-M4-02 — Da quale difficoltà si può richiedere il dash
+
+**Risposta del titolare, 2027-01-01:** «Solo sopra Standard. In Assistito e Standard si esce sempre a piedi; il dash serve da Intenso». Origine: S-M3-06, S-M3-15, SEM-02; risponde alla open question 7 della specifica per la parte di M4.
+
+**Regola:**
+
+| Preset | L'uscita di D-M4-01 |
+|---|---|
+| Assistito, Standard | a piedi, sempre. Il dash aiuta, ma non è mai indispensabile |
+| Intenso | a piedi o col dash, con la ricarica vera |
+
+Il livello esatto della scala lo fissa D-M4-03. Pure Seed e Training seguono il livello su cui sono fissati.
+
+**Misure**, seed 1–3, ricontate dalle uscite già salvate in [`analisi/uscite/onde_*.txt`](research/experiments/m3_5_playtest/analisi/uscite/). Posti già persi a piedi nell'istante in cui compare il segno di un'ondata:
+
+| Ondate | Quante | Con più dell'1 % dei posti persi | Caso peggiore |
+|---|---|---|---|
+| C, cioè anelli con un'apertura (`ring.*`) | 23 | 23 | 82,3 % (livello 2, 50,72 s) |
+| Altre, con una C in campo | 33 | 23 | 67,8 % (livello 3, 37,23 s) |
+| Altre, senza C in campo | 103 | 4 | 11,9 % (livello 3, 32,83 s), 1,2 s prima del segno di una C |
+
+- **Il problema a piedi è quasi tutto delle C**, soprattutto se ravvicinate. All'inizio dei tre livelli, al segno della prima è perso l'1,4–2,2 % dei posti; al segno della seconda, circa 0,9 s dopo, il 21,4–30,0 %.
+- **Limiti:** tre livelli; il calcolo conosce tutto il livello e non conta il tempo di reazione. Con il tempo di reazione la regola è più severa.
+
+**Alternative scartate:**
+- *da Standard in su:* meno lavoro, ma chi non padroneggia il dash dovrebbe scendere ad Assistito;
+- *mai:* toglie situazioni che al titolare piacciono (S-M3-15).
+
+**Conseguenze:**
+- i livelli di oggi non sono Standard: a piedi nessuno dei 13 misurati rispetta la regola;
+- il generatore deve avere C più gentili per Assistito e Standard: più distanziate, più lente o con un'apertura più larga. Le C di oggi restano per Intenso;
+- nei JSON `requires_dash` resta un'etichetta: se serve il dash lo dice il validatore sulla scena composta, non il file.
+
+**Condizione di riapertura:** all'inizio di M4 si misura quanti pattern restano validi a piedi. Se Standard risulta povero o pieno di pause, si torna dal titolare con i numeri prima di andare avanti.
+
+**Verifica:** su ogni livello Assistito e Standard accettato, zero violazioni con il dash tolto al giocatore.
