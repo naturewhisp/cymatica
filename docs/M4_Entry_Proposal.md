@@ -12,7 +12,7 @@
 |---|---|---|
 | D-M4-01 | Uscita da qualunque punto, anche col dash in ricarica | **decisa** dal titolare, 2027-01-01: sì, sempre |
 | D-M4-02 | Da quale difficoltà si può richiedere il dash | **decisa** dal titolare, 2027-01-01: solo sopra Standard |
-| D-M4-03 | Scala di difficoltà e tempo di reazione | aperta |
+| D-M4-03 | Scala di difficoltà e tempo di reazione | **decisa** dal titolare, 2027-01-01: regola per 11 livelli, tre preset in M4 |
 | D-M4-04 | Contenuti nuovi in M4, o solo controllo di quelli di oggi | aperta |
 | D-M4-05 | Muri, barre e gabbie | aperta |
 | D-M4-06 | Giocatore simulato piccolo già in M4 | aperta |
@@ -93,3 +93,40 @@ Il livello esatto della scala lo fissa D-M4-03. Pure Seed e Training seguono il 
 **Condizione di riapertura:** all'inizio di M4 si misura quanti pattern restano validi a piedi. Se Standard risulta povero o pieno di pause, si torna dal titolare con i numeri prima di andare avanti.
 
 **Verifica:** su ogni livello Assistito e Standard accettato, zero violazioni con il dash tolto al giocatore.
+
+#### D-M4-03 — Scala di difficoltà e tempo di reazione
+
+**Risposta del titolare, 2027-01-01:** «Scala e tre preset. Regola per 11 livelli; in M4 genero e provo solo i tre preset». Origine: S-M3-08, S-M3-16, SEM-57, SEM-12.
+
+**Regola:** dal segno, l'uscita di D-M4-01 deve restare aperta per almeno **R** secondi, da ogni punto in cui c'era. Il movimento per uscire è già dentro l'uscita, non dentro R.
+
+`R = 2 s × 2^(−livello / 4)`, livelli da 0 a 10 ([nota](research/M3_5_Reaction_Time.md) §5). Valori iniziali **sperimentali**, `accepted for implementation` con l'approvazione di questa proposta, mai `validated` prima di M5.
+
+| Preset | Livello | R | Uscita | I 13 livelli di oggi |
+|---|---|---|---|---|
+| Assistito | 4 | 1,00 s | a piedi | casi con meno di 1,0 s: 30,3–51,3 % |
+| Standard | 6 | 0,71 s | a piedi | casi con meno di 0,7 s: 10,6–35,9 % |
+| Intenso | 8 | 0,50 s | a piedi o col dash | casi con meno di 0,5 s: 0 col dash pronto; minimo 0,54 s |
+
+**Misure:** `escape_routes --reaction`, seed 100–109 ([nota](research/M3_5_Reaction_Time.md) §3) e 1–3 ([`level_*.txt`](research/experiments/m3_5_playtest/analisi/uscite/)). Un «caso» è un punto, uno ogni 16 u, e una minaccia che colpirebbe chi resta fermo. Le misure conoscono tutto il livello; la regola usa le sole minacce già annunciate: i numeri vanno rifatti col validatore.
+
+**Gli estremi:**
+- livelli 9 e 10, 0,42 e 0,35 s: sotto il tempo medio di una scelta fra due risposte, 0,55 s in laboratorio ([nota](research/M3_5_Reaction_Time.md) §2). Anche Intenso sta appena sotto;
+- livelli 0 e 1, 2,00 e 1,68 s: il preavviso massimo è di 16 sedicesimi, cioè 1,6 s a 150 BPM. A quel tempo la regola non si può rispettare per una minaccia che colpisce appena si accende.
+
+**Divisione fra le milestone:**
+
+| M4 | M5 | M6 |
+|---|---|---|
+| la regola nel validatore, con il livello come parametro; il generatore sui tre preset; il livello scritto nella partita e controllato alla rilettura (con SEM-55) | tempi provati con persone; posizione dei preset; livelli 0–3, 9 e 10 | quanto in fretta la difficoltà può salire |
+
+**Alternative scartate:**
+- *solo tre tempi fissi:* la scala chiesta in S-M3-08 costringerebbe a ritoccare il validatore in M5;
+- *generare tutti gli 11 livelli in M4:* molto lavoro su valori che nessuno ha provato.
+
+**Conseguenze:**
+- con R di almeno 0,5 s il tempo di reazione copre la ricarica del dash, che dura 0,5 s (D-M4-01);
+- le meccaniche che si imparano rigiocando (S-M3-16) restano possibili nei livelli fissi, ma dentro D-M4-01;
+- il preavviso può allungarsi con la difficoltà, mai sotto il minimo di oggi, 0,6 s.
+
+**Verifica:** scene con risposta nota appena sopra e appena sotto R; lo stesso livello mai accettato a un R più grande e rifiutato a uno più piccolo.
