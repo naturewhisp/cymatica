@@ -29,14 +29,14 @@ Le risposte del titolare in §2.1 (D-M4-01..07) sono decise. Puoi dire se sono *
 1. **Completezza.** Ogni deliverable e ogni criterio di §32 e di AC-AO-04 ha un modo di essere verificato che possa anche fallire? Le open question 5, 6 e 7 hanno una risposta o una data?
 2. **Le 27 voci.** Confronta §3 con la tabella M4 di `deferred_decisions.md`, una per una: nessuna saltata, esito e motivo sensati, destinazione esistente. SEM-01..07 hanno ciascuna il proprio esito?
 3. **Il modello (D-M4-08).** È la traduzione giusta di D-M4-01, 02 e 03? Cerca un controesempio: una scena che la regola accetta e che lascia senza uscita chi ce l'aveva, oppure una scena buona che rifiuta sempre. Guarda in particolare ricarica, ondate successive, dash in corso al momento del segno, e fine delle minacce.
-4. **Griglia e margini (D-M4-09, D-M4-10).** I conti tornano? Il margine di mezza diagonale basta davvero per tutti i punti fra quelli della griglia, anche vicino al bordo, dove il dash si ferma? Usare lo stesso margine «prima» e «dopo» può nascondere una perdita vera?
+4. **Griglia e margini (D-M4-09, D-M4-10).** I conti tornano? Il margine di mezza diagonale basta davvero per tutti i punti fra quelli della griglia, anche vicino al bordo, dove il dash si ferma? Usare lo stesso margine «prima» e «dopo» può nascondere una perdita vera? La scelta in due tempi, prima il costo e poi la correttezza, regge?
 5. **Composizione (D-M4-11).** Ricontrollare i segni dal primo del candidato in poi basta, o serve altro?
 6. **Costo (D-M4-12).** Il piano regge se la misura va male? I 60 ms per slot sono un conto corretto, anche a 300 BPM e dopo un cambio di tempo?
 7. **Guard e scorta (D-M4-14, D-M4-15).** Rispettano §12.5 e §14.5? **Parte musicale, tua competenza:** la scelta dei pattern semplici sugli stessi accenti è fattibile con i segnali di oggi? I ruoli proposti hanno senso?
 8. **Scenari e partite registrate (D-M4-16, D-M4-18).** C'è tutto ciò che D-AO-04 chiede? Rifiutare le partite di M3 nella build nuova è accettabile, dato che si rileggono con `e659a9b`?
 9. **Casi di prova (§4).** Le risposte note lo sono davvero? Rifai a mano almeno due casi di §4.2. Gli esiti dichiarati ignoti lo sono?
 10. **Numeri.** Scegline almeno dieci, sparsi nel documento, e risali alla fonte: misura, conto o valore iniziale. Un numero senza fonte è un difetto.
-11. **Ruoli e sotto-fasi (§5).** Dipendenze giuste, nessun file con due owner, nessuno che giudica il proprio lavoro. Ciò che è assegnato a te è fattibile?
+11. **Ruoli e sotto-fasi (§5).** Dipendenze giuste, nessuno che giudica il proprio lavoro, file condivisi con una regola chiara. La misura dei pattern (§5.2) viene da uno strumento davvero controllato prima, e i limiti dei numeri per il titolare sono detti tutti? Ciò che è assegnato a te è fattibile?
 12. **Chiusura (§6).** La regola del titolare del 2027-01-01 è riportata giusta? Contraddice AGENTS in punti che M4.0 non elenca?
 
 ### Formato della risposta

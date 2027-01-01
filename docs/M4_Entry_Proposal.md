@@ -124,7 +124,7 @@ Il livello esatto della scala lo fissa D-M4-03. Pure Seed e Training seguono il 
 - il generatore deve avere C più gentili per Assistito e Standard: più distanziate, più lente o con un'apertura più larga. Le C di oggi restano per Intenso;
 - nei JSON `requires_dash` resta un'etichetta: se serve il dash lo dice il validatore sulla scena composta, non il file.
 
-**Condizione di riapertura:** all'inizio di M4 si misura quanti pattern restano validi a piedi. Se Standard risulta povero o pieno di pause, si torna dal titolare con i numeri prima di andare avanti.
+**Condizione di riapertura:** si misura quanti pattern restano validi a piedi. Se Standard risulta povero o pieno di pause, si torna dal titolare con i numeri prima di andare avanti, cioè prima di scrivere le varianti gentili. La misura è M4.2f: si fa con il validatore già controllato, non prima (§5.2).
 
 **Verifica:** su ogni livello Assistito e Standard accettato, zero violazioni con il dash tolto al giocatore.
 
@@ -190,7 +190,7 @@ Il livello esatto della scala lo fissa D-M4-03. Pure Seed e Training seguono il 
 - supera la destinazione «M4» che la [proposta musicale di M3](M3_0_Music_Decisions_Proposal.md) dava a più pattern nello stesso slot;
 - i livelli continueranno probabilmente a cominciare in modo simile: SEM-48 resta in M5.
 
-**Verifica:** ogni pattern nuovo o cambiato passa i controlli del catalogo e ha un livello di difficoltà minimo misurato, non scritto a mano.
+**Verifica:** ogni pattern nuovo o cambiato passa i controlli del catalogo e ha un livello di difficoltà minimo misurato, non scritto a mano. In M4 è il più basso dei tre preset in cui il pattern passa; si misura con lo stesso programma di M4.2f (§5.2).
 
 #### D-M4-05 — Muri, barre e gabbie
 
@@ -312,7 +312,7 @@ Proposte di Claude, reversibili. Con l'approvazione del titolare e la revisione 
 | ID | Decisione | Serve da |
 |---|---|---|
 | D-M4-08 | Modello: la regola applicata a ogni segno | M4.1 |
-| D-M4-09 | Griglia e passo di tempo (open question 6) | M4.1, con misura |
+| D-M4-09 | Griglia e passo di tempo (open question 6) | M4.1 per il costo, M4.2a per la scelta |
 | D-M4-10 | Movimento fra i campioni e margini | M4.1 |
 | D-M4-11 | Composizione delle minacce | M4.1 |
 | D-M4-12 | Costo, anticipo e dove gira il calcolo (open question 5, SEM-34) | M4.1, con misura |
@@ -343,7 +343,9 @@ Per ogni tick `T` in cui compare almeno un segno nuovo:
 
 #### D-M4-09 — Griglia e passo di tempo
 
-**Scelta:** ricerca all'indietro su una griglia, con un bit per stato, da scegliere fra 2 u e 4 u e fra 4 e 8 tick con una **prova breve in M4.1**.
+**Scelta:** ricerca all'indietro su una griglia, con un bit per stato, da scegliere fra 2 u e 4 u e fra 4 e 8 tick, **in due tempi**:
+1. **M4.1, solo il costo:** un prototipo misura il tempo delle quattro combinazioni sulle scene salvate. Non è ancora controllato, quindi i suoi esiti «passa» o «non passa» non si usano e non si portano al titolare;
+2. **fine di M4.2a, la scelta:** il validatore si confronta con i casi e con il riferimento fine di M4.2b.
 
 | Griglia | Punti | Stati con 16 livelli di ricarica, per passo |
 |---|---|---|
@@ -352,7 +354,7 @@ Per ogni tick `T` in cui compare almeno un segno nuovo:
 
 Conti geometrici, non misure. 8 u è esclusa: non cade sul bordo, a ±380 u.
 
-**Criterio di scelta, in quest'ordine:** zero livelli accettati per errore rispetto al riferimento fine; costo; meno rifiuti sbagliati. **Riferimento:** ricerca a 0,5 u sulle scene piccole, come `escape_routes --verify`.
+**Criterio di scelta, in quest'ordine:** zero livelli accettati per errore rispetto al riferimento fine; costo; meno rifiuti sbagliati. **Riferimento:** ricerca a 0,5 u sulle scene piccole, con la stessa regola di D-M4-08 e scritta da chi non scrive il validatore (M4.2b). `escape_routes --verify` usa lo stesso passo, ma conosce tutto il livello.
 
 **Direzione della ricerca:** §12.3 la descrive in avanti, da dove si trova il giocatore. All'indietro, dalla fine, una sola ricerca risponde per tutti i punti, che è ciò che chiede D-M4-01.
 
@@ -392,7 +394,7 @@ Conti geometrici, non misure. 8 u è esclusa: non cade sul bordo, a ±380 u.
 | quindi almeno 60 ms per slot | conto sui due valori sopra |
 
 - **Il margine di 200 ms (SEM-34)** resta com'è finché non c'è la misura; si ricalibra in M4.3.
-- **Da misurare:** p50, p95, p99 e massimo per decisione e per tick, a 40, 150 e 300 BPM, con i pool pieni.
+- **Da misurare:** p50, p95, p99 e massimo per decisione e per tick, a 40, 150 e 300 BPM, con i pool pieni. In M4.1 col prototipo, per sapere se la strada è possibile; in M4.3 col validatore vero, ed è questa la misura che vale.
 - **Se non basta:** prima la griglia da 4 u, poi meno candidati per slot, poi un worker separato. Il worker aggiunge uno scambio fra thread e si decide solo con i numeri. Si riduce il numero di candidati, mai il preavviso o la regola.
 
 **Alternative:** worker subito (più complesso, senza sapere se serve); validare i livelli prima di giocarli (più semplice, ma M6 genera mentre si gioca).
@@ -405,7 +407,7 @@ Conti geometrici, non misure. 8 u è esclusa: non cade sul bordo, a ±380 u.
 3. dopo 4 candidati rifiutati (valore iniziale sperimentale) si passa alla scorta (D-M4-15), poi alla pausa;
 4. le versioni gentili sono intervalli di parametri per preset nei dati, non codice.
 
-**All'inizio di M4, prima di tutto questo:** si misura quanti dei dieci pattern passano a piedi con R di Standard, da soli e composti. È la condizione di riapertura di D-M4-02.
+**Prima di scrivere le varianti gentili:** si misura quanti dei dieci pattern passano a piedi con R di Standard, da soli e composti. È la condizione di riapertura di D-M4-02. Programma, controlli e valore dei numeri sono in §5.2.
 
 **Ricerca automatica dei parametri** (cricchetto, S-M3-19): si usa solo se i valori scelti a mano non bastano. I vincoli vengono prima del voto, e il risultato si rimisura su seed mai usati nella ricerca.
 
@@ -569,27 +571,58 @@ I casi casuali di §4.2 usano un flusso proprio, separato da quello dei livelli.
 | Sotto-fase | Contenuto | Dipende da | Scrive | Rivede |
 |---|---|---|---|---|
 | **M4.0** Ingresso | ADR-0012 con D-M4-01..18; specifica, DESIGN §6.2.1, AGENTS §5 e §6.3, `deferred_decisions.md` | approvazione | Claude | Gemini |
-| **M4.1a** Contratti e prova di costo | interfacce del validatore e degli scenari; salvataggio delle scene di §4.1; versioni nelle partite (SEM-55); SEM-62; scelta della griglia con misure (D-M4-09, D-M4-12) | M4.0 | Claude | Gemini |
-| **M4.1b** Quanti pattern passano oggi | misura dei dieci pattern a piedi e col dash con i tre R; numeri al titolare (D-M4-02) | scene e contratti di M4.1a | Claude | Gemini |
-| **M4.2a** Validatore | D-M4-08..11, D-M4-17 | M4.1a | Claude | Gemini |
-| **M4.2b** Casi con risposta nota e riferimento fine | §4.2, ricerca a 0,5 u, confronto con `escape_routes` | M4.1a | Gemini | Claude |
+| **M4.1** Contratti e prova di costo | interfacce del validatore e degli scenari; salvataggio delle scene di §4.1; versioni nelle partite (SEM-55); SEM-62; costo delle griglie con un prototipo (D-M4-09, D-M4-12) | M4.0 | Claude | Gemini |
+| **M4.2a** Validatore | D-M4-08..11, D-M4-17; un programma che lo usa fuori dal gioco; scelta della griglia, a casi di M4.2b pronti | M4.1; per finire, M4.2b | Claude | Gemini |
+| **M4.2b** Casi con risposta nota e riferimento fine | §4.2, ricerca a 0,5 u, confronto con `escape_routes` | M4.1 | Gemini | Claude |
 | **M4.2c** Giocatore simulato, prova breve | D-M4-06 punto 1 | M4.0 | Gemini | Claude |
-| **M4.2d** Varianti gentili e scorta musicale | dati dei tre preset, D-M4-15 | M4.1b | Gemini | Claude |
-| **M4.2e** Scenari, step, clip | D-M4-16, AC-AO-04 | M4.1a | Claude | Gemini |
-| **M4.3** Integrazione | validatore nel generatore, preset, guard, fallback; margine ricalibrato | M4.2a, M4.2b, M4.2d | Claude | Gemini |
+| **M4.2d** Varianti gentili e scorta musicale | dati dei tre preset, D-M4-15; livello minimo di ogni pattern misurato (D-M4-04) | M4.2f e risposta del titolare sui numeri | Gemini | Claude |
+| **M4.2e** Scenari, step, clip | D-M4-16, AC-AO-04 | M4.1 | Claude | Gemini |
+| **M4.2f** Quanti pattern passano oggi | i dieci pattern, da soli e composti, a piedi e col dash, con i tre R; numeri al titolare (D-M4-02) | M4.2a e M4.2b chiuse | Claude | Gemini |
+| **M4.3** Integrazione | validatore nel generatore, preset, guard, fallback; margine ricalibrato | M4.2d | Claude | Gemini |
 | **M4.4** Batch e confronti | 1.000 seed per preset; giocatore simulato, punti 2 e 3 di D-M4-06, solo se ha passato la prova | M4.3, M4.2c, M4.2e | Gemini | Claude |
 | **M4.5** Chiusura | dossier, seed riservati, revisione finale, verifiche di §6 | M4.4 | Claude | Gemini, poi un secondo revisore che non ha scritto il codice |
 
-- **Percorso critico:** M4.0 → M4.1a → M4.1b → M4.2d → M4.3 → M4.4 → M4.5, con M4.2a e M4.2b da finire prima di M4.3.
-- **Due punti di controllo col titolare:** dopo M4.1a, se il costo non ci sta; dopo M4.1b, con i numeri su Standard.
-- **Regola di §5.4:** chi scrive il validatore non scrive i casi che lo giudicano.
-- **Mai più di un lavoro aperto per persona,** salvo una terza cartella quando serve davvero. L'ordine proposto: Claude M4.1a, M4.1b, M4.2a, M4.2e; Gemini M4.2c, M4.2b, M4.2d.
+Le lettere non indicano l'ordine: lo dice la colonna «Dipende da».
 
-### 5.2 File condivisi
+- **Percorso critico:** M4.0 → M4.1 → M4.2a e M4.2b insieme → M4.2f → M4.2d → M4.3 → M4.4 → M4.5. M4.2c e M4.2e stanno fuori: servono solo a M4.4.
+- **Due punti di controllo col titolare:** dopo M4.1, se il costo non ci sta; dopo M4.2f, sempre, con i numeri su Standard. M4.2d non comincia prima della risposta.
+- **Regola di AGENTS §5.4:** chi scrive il validatore non scrive i casi che lo giudicano. Claude rivede i casi di Gemini, ma un caso non si cambia perché il validatore lo sbaglia: serve la prova che la risposta nota era sbagliata.
+- **Mai più di un lavoro aperto per persona,** salvo una terza cartella quando serve davvero. L'ordine proposto:
+  - **Claude:** M4.1, M4.2a, M4.2f, M4.2e, M4.3. Se i casi di Gemini non sono pronti, o mentre si aspetta la risposta su Standard, si anticipa M4.2e;
+  - **Gemini:** M4.2c mentre Claude fa M4.1, poi M4.2b, M4.2d, M4.4. Quando M4.1 è chiusa, M4.2b ha la precedenza su ciò che resta di M4.2c.
+
+### 5.2 Con quale programma si misurano i pattern
+
+**Scelta:** la misura dei pattern (M4.2f) viene **dopo** il validatore e i suoi casi, e usa quel validatore fuori dal gioco. Lo stesso programma misura il livello minimo delle varianti in M4.2d.
+
+**Motivo:**
+- il validatore e i casi servono qualunque sia il risultato, perché la regola a piedi e quella col dash ci vogliono entrambe. Solo le varianti, i preset e l'integrazione dipendono dai numeri, e vengono dopo;
+- quei numeri possono riaprire una decisione del titolare: devono venire da uno strumento già controllato;
+- uno strumento solo evita di rifare la misura e di spiegare le differenze fra due programmi.
+
+**Alternativa scartata:** un prototipo della regola in M4.1, controllato su alcuni casi. Darebbe i numeri prima, ma controllati meno, e andrebbero rifatti col validatore vero. `escape_routes` non è adatto: conosce tutto il livello.
+
+**Prezzo:** i numeri su Standard arrivano più tardi, dopo M4.2a e M4.2b.
+
+**Controlli da superare prima di M4.2f:**
+
+| Cosa | Chi lo scrive | Soglia |
+|---|---|---|
+| Casi con risposta nota e regressioni minime (§4.2) | Gemini | nessun errore |
+| Riferimento a 0,5 u sulle scene piccole | Gemini | zero scene accettate per errore; i rifiuti sbagliati si contano |
+| Scene di §4.1 con risposta nota, stessa domanda di `escape_routes` | Gemini | ogni differenza oltre il margine è spiegata |
+
+**Quanto valgono i numeri portati al titolare:**
+- bastano per decidere se riaprire D-M4-02, ma valgono per il modello dichiarato, per i seed 100–199 e per i tre R sperimentali. Non dicono se una persona ce la fa o si diverte;
+- il validatore può rifiutare scene buone per via del margine. Accanto a «quanti passano» si scrive quindi quanti rifiuti il riferimento fine giudica sbagliati, su un campione scelto prima di vedere i risultati;
+- superare i casi non dimostra che il validatore sia senza errori. Se dopo M4.2f cambiano la griglia, il margine o la regola, la misura si ripete.
+
+### 5.3 File condivisi
 
 | File | Owner |
 |---|---|
-| `CMakeLists.txt` della radice, `tests/CMakeLists.txt` | Claude |
+| `CMakeLists.txt` della radice | Claude |
+| `tests/CMakeLists.txt` e i `CMakeLists.txt` dei moduli | **nessun owner unico:** ognuno aggiunge solo i propri file, come in M3; i conflitti li risolve la torre di controllo |
 | `engine/generation/candidate_generator.*`, `engine/session/*`, `apps/cymatica_game/main.cpp` | Claude |
 | `engine/fairness/` (modulo nuovo, dipende da `core` e `gameplay`) | Claude |
 | `data/patterns/`, `engine/audio/` | Gemini |
@@ -598,7 +631,7 @@ I casi casuali di §4.2 usano un flusso proprio, separato da quello dei livelli.
 
 Il generatore oggi non dipende da `gameplay` e deve restare così: riceve il controllo da fuori, attraverso un'interfaccia. Gli appunti stanno in `docs/m4/<lavoro>.md`.
 
-### 5.3 Cartelle
+### 5.4 Cartelle
 
 Le cartelle hanno ancora i nomi delle piste di M3, ma dal 2026-12-16 la regola è una cartella per sviluppatore. Proposta:
 
@@ -639,8 +672,9 @@ I branch: `m4/contratti`, `m4/validatore`, `m4/casi`, `m4/giocatore-simulato`, `
 
 | Rischio | Segnale | Risposta |
 |---|---|---|
-| Il validatore costa troppo | misura di M4.1a | griglia da 4 u, meno candidati, worker (D-M4-12). Mai una regola più debole |
-| Standard a piedi povero o pieno di pause | misura di M4.1b; pause per livello | numeri al titolare e D-M4-02 si riapre |
+| Il validatore costa troppo | prototipo di M4.1, poi misura vera in M4.3 | griglia da 4 u, meno candidati, worker (D-M4-12). Mai una regola più debole |
+| Standard a piedi povero o pieno di pause | misura di M4.2f; pause per livello | numeri al titolare e D-M4-02 si riapre |
+| I numeri su Standard arrivano tardi | M4.2a o M4.2b in ritardo | M4.2b ha la precedenza per Gemini; intanto Claude fa M4.2e. Non si misura con uno strumento non controllato |
 | In Assistito i preavvisi lunghi si accavallano e la scena si riempie | segni presenti insieme | pattern più radi; se non basta, numeri al titolare |
 | Il validatore rifiuta scene buone | confronto col riferimento fine; giocatore senza limiti che esce da un punto dato per chiuso | si corregge il margine o la griglia, non la regola |
 | Il validatore accetta scene cattive | casi con risposta nota; riferimento fine | blocca la chiusura |
