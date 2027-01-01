@@ -14,7 +14,7 @@
 | D-M4-02 | Da quale difficoltà si può richiedere il dash | **decisa** dal titolare, 2027-01-01: solo sopra Standard |
 | D-M4-03 | Scala di difficoltà e tempo di reazione | **decisa** dal titolare, 2027-01-01: regola per 11 livelli, tre preset in M4 |
 | D-M4-04 | Contenuti nuovi in M4, o solo controllo di quelli di oggi | **decisa** dal titolare, 2027-01-01: solo varianti gentili dei dieci pattern |
-| D-M4-05 | Muri, barre e gabbie | **decisa** dal titolare, 2027-01-01: pronti ma non usati nei livelli. Regola del dash contro i muri: **in approfondimento** |
+| D-M4-05 | Muri, barre e gabbie | **decisa** dal titolare, 2027-01-01: pronti ma non usati nei livelli. Il dash attraverserà solo i muri segnati, da M5 |
 | D-M4-06 | Giocatore simulato piccolo già in M4 | aperta |
 | D-M4-07 | Cosa si vede e si sente quando il gioco toglie un pattern non sicuro | aperta |
 
@@ -175,7 +175,7 @@ Il livello esatto della scala lo fissa D-M4-03. Pure Seed e Training seguono il 
 
 **Alternative scartate:** muri in Intenso già in M4 (contenuto nuovo, contro D-M4-04); meno barre e gabbie (toglie ad Assistito e Standard pattern già adatti).
 
-##### Il dash contro i muri (SEM-01) — approfondimento, in attesa della risposta del titolare
+##### Il dash contro i muri (SEM-01)
 
 **Perché oggi sono solidi.** D-M3-05 scelse la regola più semplice da validare: con i muri attraversabili «ogni muro diventerebbe superabile, con un level design e un validatore più complessi» ([proposta di M3](M3_Entry_Proposal.md) §8.2). Era una semplificazione da riaprire, non una scelta di gioco. DESIGN va nell'altra direzione: il Seme «cambia fase e attraversa determinate strutture» (§6.2) e «può dashare attraverso il punto di rottura» (§21.3).
 
@@ -206,3 +206,22 @@ Non trovato: cosa succede in Hades se il dash finirebbe dentro il muro; la regol
 - **A. Solo i muri segnati** (consigliata): i muri normali restano solidi; un secondo tipo, con un segno proprio, si attraversa col dash se il dash basta a uscire del tutto. Altrimenti il Seme si ferma al contatto, come oggi. Il bordo resta sempre solido.
 - **B. Tutti i muri**, con la stessa condizione.
 - **C. Nessuno**, come oggi.
+
+**Risposta del titolare, 2027-01-01:** «mi piace A, tenere la versatilità di scegliere muri attraversabili o meno ci tiene aperta la possibilità di creare scenari particolari e percorsi alternativi».
+
+**Regola decisa**, da costruire in M5 insieme ai muri nei livelli:
+1. ogni muro è **solido** oppure **attraversabile**; di base è solido. Il bordo è sempre solido;
+2. a piedi, entrambi bloccano;
+3. il dash attraversa un muro attraversabile solo se alla fine dei 6 tick il Seme ne è uscito del tutto. Lo si decide alla partenza; altrimenti si ferma al contatto, come oggi;
+4. i due tipi hanno segni diversi, riconoscibili senza il colore.
+
+**Alternative scartate:** tutti i muri (contano meno per chi ha il dash pronto); nessuno (rinuncia al cambio di fase del DESIGN).
+
+**Conseguenze:**
+- **in M4 non cambia nulla nel gioco:** `PlayerProfile_v1` §6 resta com'è e i muri dei test sono solidi. Il validatore usa il movimento del gioco, non una copia, così la regola nuova non va scritta due volte;
+- **in M5:** revisione del profilo, `dash_passable` nel muro (P-11), muri nelle partite registrate, regressioni del validatore, segno provato con il titolare;
+- un percorso alternativo che richiede il dash è un di più in Assistito e Standard, dove l'uscita a piedi deve esserci comunque (D-M4-02).
+
+**Da definire in M5:** più muri vicini sullo stesso dash; muri mobili (SEM-08); se le minacce si fermano contro i muri.
+
+**Verifica in M5:** muro appena più sottile e appena più spesso del limite, di fronte e in diagonale; due muri in fila; muro vicino al bordo; mai il Seme dentro un muro a fine dash.
