@@ -1,0 +1,195 @@
+LEVEL 3: 69.24 s, validity: Valid level: families=5 covered=7296/8309 activeSlots=17 pauseSlots=3
+SLOT 0 phrase 0 first 1.02 end 6.89 ring.echo
+SLOT 1 phrase 0 first 2.96 end 7.96 arc.orbit
+SLOT 2 phrase 1 first 6.59 end 12.29 crossfire.weave
+SLOT 3 phrase 1 first 10.12 end 14.09 nodal.lattice
+SLOT 4 phrase 2 first 13.75 end 21.13 radial.bloom
+SLOT 5 phrase 2 first 17.50 end 22.50 arc.orbit
+SLOT 6 phrase 3 first 21.02 end 24.43 nodal.lattice
+SLOT 7 phrase 3 first 0.00 end 0.00 pause
+SLOT 8 phrase 4 first 27.93 end 34.34 radial.bloom
+SLOT 9 phrase 4 first 30.82 end 35.02 arc.orbit
+SLOT 10 phrase 5 first 34.02 end 40.42 ring.pulse
+SLOT 11 phrase 5 first 37.23 end 42.52 crossfire.grid
+SLOT 12 phrase 6 first 40.42 end 44.62 arc.orbit
+SLOT 13 phrase 6 first 43.62 end 47.12 nodal.breath
+SLOT 14 phrase 7 first 46.73 end 51.96 ring.echo
+SLOT 15 phrase 7 first 50.27 end 54.24 arc.sweep
+SLOT 16 phrase 8 first 54.02 end 59.83 crossfire.weave
+SLOT 17 phrase 8 first 0.00 end 0.00 pause
+SLOT 18 phrase 9 first 61.28 end 66.78 radial.spiral
+SLOT 19 phrase 9 first 0.00 end 0.00 pause
+WAVE ring.echo        telegraph 1.02 lit 1.82 end 5.98 n 1 shape 2 radial 1.13 | lost on foot: at the telegraph 2599 of 145161 (1.79%), when lit 17.57%, worst 47.06% at 3.40 | dash ready: worst 0 places (0.00)
+WAVE ring.echo        telegraph 1.93 lit 2.73 end 6.89 n 1 shape 2 radial 1.13 | lost on foot: at the telegraph 30394 of 142285 (21.36%), when lit 39.80%, worst 47.06% at 3.40 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 2.96 lit 3.64 end 5.68 n 2 shape 3 radial 0.75 | lost on foot: at the telegraph 58460 of 132605 (44.09%), when lit 46.39%, worst 47.06% at 3.40 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 4.33 lit 5.00 end 7.05 n 2 shape 3 radial 0.75 | lost on foot: at the telegraph 43615 of 122058 (35.73%), when lit 22.51%, worst 35.73% at 4.33 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 5.23 lit 5.92 end 7.96 n 2 shape 3 radial 0.75 | lost on foot: at the telegraph 20900 of 127974 (16.33%), when lit 4.04%, worst 16.33% at 5.23 | dash ready: worst 0 places (0.00)
+WAVE crossfire.weave  telegraph 6.59 lit 7.28 end 11.27 n 5 shape 0 radial 0.00 | lost on foot: at the telegraph 12 of 139643 (0.01%), when lit 0.00%, worst 3.66% at 10.87 | dash ready: worst 0 places (0.00)
+WAVE crossfire.weave  telegraph 7.17 lit 7.84 end 11.83 n 5 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 142691 (0.00%), when lit 0.00%, worst 4.00% at 11.53 | dash ready: worst 0 places (0.00)
+WAVE crossfire.weave  telegraph 7.62 lit 8.30 end 12.29 n 5 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 141048 (0.00%), when lit 0.00%, worst 4.00% at 11.53 | dash ready: worst 0 places (0.00)
+WAVE nodal.lattice    telegraph 10.12 lit 10.92 end 13.42 n 16 shape 1 radial 0.00 | lost on foot: at the telegraph 0 of 141776 (0.00%), when lit 0.00%, worst 4.00% at 11.53 | dash ready: worst 0 places (0.00)
+WAVE nodal.lattice    telegraph 10.80 lit 11.59 end 14.09 n 16 shape 1 radial 0.00 | lost on foot: at the telegraph 0 of 141776 (0.00%), when lit 0.00%, worst 4.00% at 11.53 | dash ready: worst 0 places (0.00)
+WAVE radial.bloom     telegraph 13.75 lit 14.55 end 20.23 n 10 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 133701 (0.00%), when lit 0.00%, worst 0.44% at 19.50 | dash ready: worst 0 places (0.00)
+WAVE radial.bloom     telegraph 14.67 lit 15.46 end 21.13 n 10 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 143601 (0.00%), when lit 0.00%, worst 0.44% at 19.50 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 17.50 lit 18.18 end 20.23 n 2 shape 3 radial 0.87 | lost on foot: at the telegraph 0 of 143403 (0.00%), when lit 0.00%, worst 0.44% at 19.50 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 18.87 lit 19.55 end 21.59 n 2 shape 3 radial 0.87 | lost on foot: at the telegraph 0 of 141027 (0.00%), when lit 0.00%, worst 0.44% at 19.50 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 19.77 lit 20.46 end 22.50 n 2 shape 3 radial 0.87 | lost on foot: at the telegraph 4 of 137485 (0.00%), when lit 0.00%, worst 4.07% at 22.37 | dash ready: worst 0 places (0.00)
+WAVE nodal.lattice    telegraph 21.02 lit 21.82 end 23.82 n 16 shape 1 radial 0.00 | lost on foot: at the telegraph 0 of 137489 (0.00%), when lit 0.00%, worst 4.07% at 22.37 | dash ready: worst 0 places (0.00)
+WAVE nodal.lattice    telegraph 21.71 lit 22.43 end 24.43 n 16 shape 1 radial 0.00 | lost on foot: at the telegraph 840 of 140795 (0.60%), when lit 0.01%, worst 4.07% at 22.37 | dash ready: worst 0 places (0.00)
+WAVE radial.bloom     telegraph 27.93 lit 28.62 end 34.30 n 10 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 145161 (0.00%), when lit 0.00%, worst 59.93% at 34.30 | dash ready: worst 0 places (0.00)
+WAVE radial.bloom     telegraph 28.52 lit 29.23 end 34.34 n 10 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 145161 (0.00%), when lit 0.00%, worst 61.06% at 34.33 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 30.82 lit 31.43 end 33.02 n 2 shape 3 radial 0.87 | lost on foot: at the telegraph 0 of 142924 (0.00%), when lit 0.00%, worst 17.63% at 33.00 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 31.82 lit 32.42 end 34.02 n 2 shape 3 radial 0.87 | lost on foot: at the telegraph 20 of 140825 (0.01%), when lit 3.07%, worst 49.10% at 34.00 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 32.83 lit 33.42 end 35.02 n 2 shape 3 radial 0.87 | lost on foot: at the telegraph 16161 of 136227 (11.86%), when lit 29.89%, worst 76.67% at 35.00 | dash ready: worst 0 places (0.00)
+WAVE ring.pulse       telegraph 34.02 lit 34.62 end 38.42 n 1 shape 2 radial 1.50 | lost on foot: at the telegraph 71200 of 141657 (50.26%), when lit 69.81%, worst 77.79% at 35.13 | dash ready: worst 0 places (0.00)
+WAVE ring.pulse       telegraph 35.23 lit 35.83 end 39.62 n 1 shape 2 radial 1.50 | lost on foot: at the telegraph 108769 of 140419 (77.46%), when lit 77.06%, worst 77.46% at 35.23 | dash ready: worst 0 places (0.00)
+WAVE ring.pulse       telegraph 36.02 lit 36.62 end 40.42 n 1 shape 2 radial 1.50 | lost on foot: at the telegraph 102704 of 135189 (75.97%), when lit 73.83%, worst 75.97% at 36.03 | dash ready: worst 0 places (0.00)
+WAVE crossfire.grid   telegraph 37.23 lit 37.83 end 40.22 n 6 shape 0 radial 0.00 | lost on foot: at the telegraph 85380 of 125894 (67.82%), when lit 44.58%, worst 67.82% at 37.23 | dash ready: worst 0 places (0.00)
+WAVE crossfire.grid   telegraph 37.73 lit 38.33 end 40.72 n 6 shape 0 radial 0.00 | lost on foot: at the telegraph 62268 of 127969 (48.66%), when lit 21.20%, worst 48.66% at 37.73 | dash ready: worst 0 places (0.00)
+WAVE crossfire.grid   telegraph 38.23 lit 38.83 end 41.22 n 6 shape 0 radial 0.00 | lost on foot: at the telegraph 31003 of 130426 (23.77%), when lit 9.21%, worst 23.77% at 38.23 | dash ready: worst 0 places (0.00)
+WAVE crossfire.grid   telegraph 38.62 lit 39.23 end 41.62 n 6 shape 0 radial 0.00 | lost on foot: at the telegraph 16783 of 135133 (12.42%), when lit 1.80%, worst 12.42% at 38.63 | dash ready: worst 0 places (0.00)
+WAVE crossfire.grid   telegraph 39.12 lit 39.73 end 42.12 n 6 shape 0 radial 0.00 | lost on foot: at the telegraph 3594 of 136024 (2.64%), when lit 0.26%, worst 2.64% at 39.13 | dash ready: worst 0 places (0.00)
+WAVE crossfire.grid   telegraph 39.52 lit 40.12 end 42.52 n 6 shape 0 radial 0.00 | lost on foot: at the telegraph 383 of 139007 (0.28%), when lit 0.21%, worst 1.22% at 40.97 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 40.42 lit 41.02 end 42.62 n 3 shape 3 radial 0.98 | lost on foot: at the telegraph 246 of 139977 (0.18%), when lit 0.16%, worst 1.22% at 40.97 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 41.62 lit 42.23 end 43.83 n 3 shape 3 radial 0.98 | lost on foot: at the telegraph 80 of 136824 (0.06%), when lit 0.04%, worst 1.14% at 42.17 | dash ready: worst 0 places (0.00)
+WAVE arc.orbit        telegraph 42.42 lit 43.02 end 44.62 n 3 shape 3 radial 0.98 | lost on foot: at the telegraph 26 of 130646 (0.02%), when lit 0.00%, worst 4.10% at 44.17 | dash ready: worst 0 places (0.00)
+WAVE nodal.breath     telegraph 43.62 lit 44.23 end 45.02 n 8 shape 1 radial 0.00 | lost on foot: at the telegraph 26 of 129962 (0.02%), when lit 0.00%, worst 4.15% at 44.87 | dash ready: worst 0 places (0.00)
+WAVE nodal.breath     telegraph 44.33 lit 44.92 end 45.73 n 8 shape 1 radial 0.00 | lost on foot: at the telegraph 22 of 126463 (0.02%), when lit 0.00%, worst 4.15% at 44.87 | dash ready: worst 0 places (0.00)
+WAVE nodal.breath     telegraph 45.23 lit 45.83 end 46.62 n 8 shape 1 radial 0.00 | lost on foot: at the telegraph 0 of 135309 (0.00%), when lit 0.00%, worst 4.15% at 46.27 | dash ready: worst 0 places (0.00)
+WAVE nodal.breath     telegraph 45.73 lit 46.33 end 47.12 n 8 shape 1 radial 0.00 | lost on foot: at the telegraph 2170 of 145161 (1.49%), when lit 0.00%, worst 16.27% at 47.10 | dash ready: worst 0 places (0.00)
+WAVE ring.echo        telegraph 46.73 lit 47.42 end 51.05 n 1 shape 2 radial 1.30 | lost on foot: at the telegraph 6888 of 135309 (5.09%), when lit 27.27%, worst 47.03% at 48.90 | dash ready: worst 0 places (0.00)
+WAVE ring.echo        telegraph 47.53 lit 48.33 end 51.96 n 1 shape 2 radial 1.30 | lost on foot: at the telegraph 44461 of 142473 (31.21%), when lit 43.82%, worst 47.03% at 48.90 | dash ready: worst 0 places (0.00)
+WAVE arc.sweep        telegraph 50.27 lit 51.06 end 53.33 n 2 shape 3 radial 0.53 | lost on foot: at the telegraph 34115 of 129761 (26.29%), when lit 4.88%, worst 26.29% at 50.27 | dash ready: worst 0 places (0.00)
+WAVE arc.sweep        telegraph 51.17 lit 51.97 end 54.24 n 2 shape 3 radial 0.53 | lost on foot: at the telegraph 3732 of 139262 (2.68%), when lit 0.00%, worst 2.68% at 51.20 | dash ready: worst 0 places (0.00)
+WAVE crossfire.weave  telegraph 54.02 lit 54.69 end 58.68 n 5 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 141027 (0.00%), when lit 0.00%, worst 0.26% at 55.80 | dash ready: worst 0 places (0.00)
+WAVE crossfire.weave  telegraph 54.35 lit 55.03 end 59.02 n 5 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 145161 (0.00%), when lit 0.00%, worst 0.26% at 55.80 | dash ready: worst 0 places (0.00)
+WAVE crossfire.weave  telegraph 54.81 lit 55.49 end 59.48 n 5 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 144031 (0.00%), when lit 0.00%, worst 0.26% at 55.80 | dash ready: worst 0 places (0.00)
+WAVE crossfire.weave  telegraph 55.15 lit 55.83 end 59.83 n 5 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 142911 (0.00%), when lit 0.00%, worst 0.26% at 55.80 | dash ready: worst 0 places (0.00)
+WAVE radial.spiral    telegraph 61.28 lit 61.97 end 63.79 n 7 shape 0 radial 0.00 | lost on foot: at the telegraph 0 of 145161 (0.00%), when lit 0.04%, worst 0.45% at 62.83 | dash ready: worst 0 places (0.00)
+WAVE radial.spiral    telegraph 62.19 lit 62.88 end 64.57 n 7 shape 0 radial 0.00 | lost on foot: at the telegraph 61 of 143297 (0.04%), when lit 0.09%, worst 0.45% at 62.83 | dash ready: worst 0 places (0.00)
+WAVE radial.spiral    telegraph 63.10 lit 63.78 end 65.57 n 7 shape 0 radial 0.00 | lost on foot: at the telegraph 85 of 142512 (0.06%), when lit 0.06%, worst 0.37% at 63.73 | dash ready: worst 0 places (0.00)
+WAVE radial.spiral    telegraph 64.02 lit 64.69 end 66.78 n 7 shape 0 radial 0.00 | lost on foot: at the telegraph 96 of 142236 (0.07%), when lit 0.06%, worst 0.31% at 64.63 | dash ready: worst 0 places (0.00)
+WINDOW 33.9-40.5
+  33.90 s: free 136788, lost on foot 61803 (45.2%), with the dash ready 0, dash just used 0.0%
+  34.00 s: free 136527, lost on foot 67038 (49.1%), with the dash ready 0, dash just used 0.0%
+  34.10 s: free 141553, lost on foot 74891 (52.9%), with the dash ready 0, dash just used 0.0%
+  34.20 s: free 141449, lost on foot 79958 (56.5%), with the dash ready 0, dash just used 0.0%
+  34.30 s: free 141351, lost on foot 84717 (59.9%), with the dash ready 0, dash just used 0.0%
+  34.40 s: free 141123, lost on foot 89294 (63.3%), with the dash ready 0, dash just used 0.0%
+  34.50 s: free 140903, lost on foot 93727 (66.5%), with the dash ready 0, dash just used 0.0%
+  34.60 s: free 139685, lost on foot 97510 (69.8%), with the dash ready 0, dash just used 0.0%
+  34.70 s: free 138743, lost on foot 100161 (72.2%), with the dash ready 0, dash just used 0.0%
+  34.80 s: free 137963, lost on foot 102199 (74.1%), with the dash ready 0, dash just used 0.0%
+  34.90 s: free 137353, lost on foot 103825 (75.6%), with the dash ready 0, dash just used 0.0%
+  35.00 s: free 136918, lost on foot 104972 (76.7%), with the dash ready 0, dash just used 0.0%
+  35.10 s: free 141169, lost on foot 109784 (77.8%), with the dash ready 0, dash just used 0.0%
+  35.20 s: free 140599, lost on foot 109141 (77.6%), with the dash ready 0, dash just used 0.0%
+  35.30 s: free 140023, lost on foot 107864 (77.0%), with the dash ready 0, dash just used 0.0%
+  35.40 s: free 139479, lost on foot 106924 (76.7%), with the dash ready 0, dash just used 0.0%
+  35.50 s: free 138889, lost on foot 106354 (76.6%), with the dash ready 0, dash just used 0.5%
+  35.60 s: free 138341, lost on foot 106007 (76.6%), with the dash ready 0, dash just used 0.8%
+  35.70 s: free 137759, lost on foot 105693 (76.7%), with the dash ready 0, dash just used 0.8%
+  35.80 s: free 136213, lost on foot 104971 (77.1%), with the dash ready 0, dash just used 0.4%
+  35.90 s: free 135662, lost on foot 104060 (76.7%), with the dash ready 0, dash just used 0.2%
+  36.00 s: free 135383, lost on foot 103071 (76.1%), with the dash ready 0, dash just used 0.1%
+  36.10 s: free 134831, lost on foot 102057 (75.7%), with the dash ready 0, dash just used 0.0%
+  36.20 s: free 134191, lost on foot 100833 (75.1%), with the dash ready 0, dash just used 0.0%
+  36.30 s: free 133529, lost on foot 99071 (74.2%), with the dash ready 0, dash just used 0.0%
+  36.40 s: free 132826, lost on foot 97682 (73.5%), with the dash ready 0, dash just used 0.0%
+  36.50 s: free 132150, lost on foot 96901 (73.3%), with the dash ready 0, dash just used 0.0%
+  36.60 s: free 130447, lost on foot 96311 (73.8%), with the dash ready 0, dash just used 0.0%
+  36.70 s: free 129042, lost on foot 95216 (73.8%), with the dash ready 0, dash just used 0.5%
+  36.80 s: free 127746, lost on foot 93662 (73.3%), with the dash ready 0, dash just used 3.0%
+  36.90 s: free 126413, lost on foot 91660 (72.5%), with the dash ready 0, dash just used 4.4%
+  37.00 s: free 125138, lost on foot 89324 (71.4%), with the dash ready 0, dash just used 3.8%
+  37.10 s: free 124540, lost on foot 87214 (70.0%), with the dash ready 0, dash just used 4.1%
+  37.20 s: free 125319, lost on foot 85740 (68.4%), with the dash ready 0, dash just used 2.0%
+  37.30 s: free 127120, lost on foot 84440 (66.4%), with the dash ready 0, dash just used 0.9%
+  37.40 s: free 127973, lost on foot 81327 (63.6%), with the dash ready 0, dash just used 0.4%
+  37.50 s: free 128417, lost on foot 76958 (59.9%), with the dash ready 0, dash just used 1.3%
+  37.60 s: free 128437, lost on foot 71314 (55.5%), with the dash ready 0, dash just used 1.9%
+  37.70 s: free 128106, lost on foot 64639 (50.5%), with the dash ready 0, dash just used 1.7%
+  37.80 s: free 126930, lost on foot 56583 (44.6%), with the dash ready 0, dash just used 0.9%
+  37.90 s: free 127747, lost on foot 49952 (39.1%), with the dash ready 0, dash just used 1.3%
+  38.00 s: free 129159, lost on foot 44135 (34.2%), with the dash ready 0, dash just used 3.7%
+  38.10 s: free 129840, lost on foot 38677 (29.8%), with the dash ready 0, dash just used 4.3%
+  38.20 s: free 130213, lost on foot 32770 (25.2%), with the dash ready 0, dash just used 3.7%
+  38.30 s: free 130121, lost on foot 27580 (21.2%), with the dash ready 0, dash just used 3.9%
+  38.40 s: free 131273, lost on foot 23393 (17.8%), with the dash ready 0, dash just used 1.9%
+  38.50 s: free 133500, lost on foot 20653 (15.5%), with the dash ready 0, dash just used 0.9%
+  38.60 s: free 134717, lost on foot 17698 (13.1%), with the dash ready 0, dash just used 0.4%
+  38.70 s: free 135786, lost on foot 15026 (11.1%), with the dash ready 0, dash just used 0.3%
+  38.80 s: free 135708, lost on foot 12499 (9.2%), with the dash ready 0, dash just used 1.3%
+  38.90 s: free 135543, lost on foot 9811 (7.2%), with the dash ready 0, dash just used 1.9%
+  39.00 s: free 135683, lost on foot 7111 (5.2%), with the dash ready 0, dash just used 1.8%
+  39.10 s: free 135887, lost on foot 4447 (3.3%), with the dash ready 0, dash just used 2.8%
+  39.20 s: free 136009, lost on foot 2449 (1.8%), with the dash ready 0, dash just used 1.5%
+  39.30 s: free 136912, lost on foot 1315 (1.0%), with the dash ready 0, dash just used 0.8%
+  39.40 s: free 138060, lost on foot 688 (0.5%), with the dash ready 0, dash just used 0.4%
+  39.50 s: free 139217, lost on foot 451 (0.3%), with the dash ready 0, dash just used 0.3%
+  39.60 s: free 139337, lost on foot 355 (0.3%), with the dash ready 0, dash just used 0.2%
+  39.70 s: free 138600, lost on foot 361 (0.3%), with the dash ready 0, dash just used 0.2%
+  39.80 s: free 138470, lost on foot 309 (0.2%), with the dash ready 0, dash just used 0.2%
+  39.90 s: free 139172, lost on foot 190 (0.1%), with the dash ready 0, dash just used 0.1%
+  40.00 s: free 138605, lost on foot 281 (0.2%), with the dash ready 0, dash just used 0.2%
+  40.10 s: free 137907, lost on foot 296 (0.2%), with the dash ready 0, dash just used 0.2%
+  40.20 s: free 138793, lost on foot 279 (0.2%), with the dash ready 0, dash just used 0.2%
+  40.30 s: free 139122, lost on foot 270 (0.2%), with the dash ready 0, dash just used 0.2%
+  40.40 s: free 139728, lost on foot 162 (0.1%), with the dash ready 0, dash just used 0.1%
+  40.50 s: free 139089, lost on foot 258 (0.2%), with the dash ready 0, dash just used 0.2%
+WINDOW 46.6-52.0
+  46.60 s: free 125457, lost on foot 2350 (1.9%), with the dash ready 0, dash just used 0.0%
+  46.70 s: free 135309, lost on foot 5928 (4.4%), with the dash ready 0, dash just used 0.0%
+  46.80 s: free 135309, lost on foot 9027 (6.7%), with the dash ready 0, dash just used 0.0%
+  46.90 s: free 135309, lost on foot 13021 (9.6%), with the dash ready 0, dash just used 0.0%
+  47.00 s: free 135309, lost on foot 17601 (13.0%), with the dash ready 0, dash just used 0.0%
+  47.10 s: free 135309, lost on foot 22014 (16.3%), with the dash ready 0, dash just used 0.0%
+  47.20 s: free 145161, lost on foot 29337 (20.2%), with the dash ready 0, dash just used 0.0%
+  47.30 s: free 145161, lost on foot 34343 (23.7%), with the dash ready 0, dash just used 0.0%
+  47.40 s: free 143445, lost on foot 39123 (27.3%), with the dash ready 0, dash just used 0.0%
+  47.50 s: free 142702, lost on foot 43234 (30.3%), with the dash ready 0, dash just used 0.0%
+  47.60 s: free 142112, lost on foot 46737 (32.9%), with the dash ready 0, dash just used 0.0%
+  47.70 s: free 141469, lost on foot 49660 (35.1%), with the dash ready 0, dash just used 0.0%
+  47.80 s: free 140869, lost on foot 52026 (36.9%), with the dash ready 0, dash just used 0.0%
+  47.90 s: free 140287, lost on foot 53860 (38.4%), with the dash ready 0, dash just used 0.0%
+  48.00 s: free 139688, lost on foot 55155 (39.5%), with the dash ready 0, dash just used 0.0%
+  48.10 s: free 139090, lost on foot 56068 (40.3%), with the dash ready 0, dash just used 0.0%
+  48.20 s: free 138463, lost on foot 57486 (41.5%), with the dash ready 0, dash just used 0.0%
+  48.30 s: free 137871, lost on foot 60152 (43.6%), with the dash ready 0, dash just used 0.8%
+  48.40 s: free 134828, lost on foot 60081 (44.6%), with the dash ready 0, dash just used 0.0%
+  48.50 s: free 133677, lost on foot 60795 (45.5%), with the dash ready 0, dash just used 0.0%
+  48.60 s: free 132431, lost on foot 61153 (46.2%), with the dash ready 0, dash just used 0.2%
+  48.70 s: free 131181, lost on foot 61231 (46.7%), with the dash ready 0, dash just used 0.7%
+  48.80 s: free 130013, lost on foot 61072 (47.0%), with the dash ready 0, dash just used 0.7%
+  48.90 s: free 128808, lost on foot 60579 (47.0%), with the dash ready 0, dash just used 0.4%
+  49.00 s: free 128040, lost on foot 60211 (47.0%), with the dash ready 0, dash just used 0.2%
+  49.10 s: free 127752, lost on foot 60004 (47.0%), with the dash ready 0, dash just used 0.3%
+  49.20 s: free 127479, lost on foot 59490 (46.7%), with the dash ready 0, dash just used 0.9%
+  49.30 s: free 126930, lost on foot 58695 (46.2%), with the dash ready 0, dash just used 1.0%
+  49.40 s: free 126386, lost on foot 57573 (45.6%), with the dash ready 0, dash just used 0.6%
+  49.50 s: free 126040, lost on foot 56173 (44.6%), with the dash ready 0, dash just used 0.3%
+  49.60 s: free 126228, lost on foot 54766 (43.4%), with the dash ready 0, dash just used 0.5%
+  49.70 s: free 126494, lost on foot 52840 (41.8%), with the dash ready 0, dash just used 2.3%
+  49.80 s: free 126367, lost on foot 49922 (39.5%), with the dash ready 0, dash just used 1.9%
+  49.90 s: free 126361, lost on foot 46479 (36.8%), with the dash ready 0, dash just used 1.1%
+  50.00 s: free 126876, lost on foot 43067 (33.9%), with the dash ready 0, dash just used 0.7%
+  50.10 s: free 128006, lost on foot 39949 (31.2%), with the dash ready 0, dash just used 1.1%
+  50.20 s: free 129268, lost on foot 36748 (28.4%), with the dash ready 0, dash just used 1.1%
+  50.30 s: free 129885, lost on foot 32666 (25.1%), with the dash ready 0, dash just used 0.7%
+  50.40 s: free 130544, lost on foot 28270 (21.7%), with the dash ready 0, dash just used 0.4%
+  50.50 s: free 131735, lost on foot 24104 (18.3%), with the dash ready 0, dash just used 0.9%
+  50.60 s: free 133289, lost on foot 20222 (15.2%), with the dash ready 0, dash just used 2.2%
+  50.70 s: free 134528, lost on foot 16569 (12.3%), with the dash ready 0, dash just used 1.7%
+  50.80 s: free 135565, lost on foot 13073 (9.6%), with the dash ready 0, dash just used 1.1%
+  50.90 s: free 136597, lost on foot 9870 (7.2%), with the dash ready 0, dash just used 0.5%
+  51.00 s: free 138082, lost on foot 7968 (5.8%), with the dash ready 0, dash just used 0.6%
+  51.10 s: free 138277, lost on foot 5384 (3.9%), with the dash ready 0, dash just used 0.1%
+  51.20 s: free 139262, lost on foot 3732 (2.7%), with the dash ready 0, dash just used 0.1%
+  51.30 s: free 139967, lost on foot 2414 (1.7%), with the dash ready 0, dash just used 0.0%
+  51.40 s: free 140561, lost on foot 1402 (1.0%), with the dash ready 0, dash just used 1.0%
+  51.50 s: free 141105, lost on foot 672 (0.5%), with the dash ready 0, dash just used 0.5%
+  51.60 s: free 141611, lost on foot 212 (0.1%), with the dash ready 0, dash just used 0.1%
+  51.70 s: free 142071, lost on foot 12 (0.0%), with the dash ready 0, dash just used 0.0%
+  51.80 s: free 142457, lost on foot 0 (0.0%), with the dash ready 0, dash just used 0.0%
+  51.90 s: free 142585, lost on foot 98 (0.1%), with the dash ready 0, dash just used 0.1%
+  52.00 s: free 141045, lost on foot 0 (0.0%), with the dash ready 0, dash just used 0.0%

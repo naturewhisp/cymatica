@@ -1,0 +1,95 @@
+LEVEL 1: 72.38 s, validity: Valid level: families=5 covered=7476/8686 activeSlots=17 pauseSlots=3
+SLOT 0 phrase 0 first 1.07 end 7.02 ring.echo
+SLOT 1 phrase 0 first 3.10 end 8.34 arc.orbit
+SLOT 2 phrase 1 first 6.91 end 12.68 crossfire.weave
+SLOT 3 phrase 1 first 10.72 end 15.36 nodal.breath
+SLOT 4 phrase 2 first 14.53 end 20.90 radial.spiral
+SLOT 5 phrase 2 first 18.33 end 23.57 arc.orbit
+SLOT 6 phrase 3 first 22.15 end 25.88 nodal.breath
+SLOT 7 phrase 3 first 0.00 end 0.00 pause
+SLOT 8 phrase 4 first 29.11 end 35.70 radial.bloom
+SLOT 9 phrase 4 first 32.13 end 35.77 arc.sweep
+SLOT 10 phrase 5 first 35.47 end 40.65 ring.echo
+SLOT 11 phrase 5 first 38.90 end 44.32 crossfire.grid
+SLOT 12 phrase 6 first 42.23 end 46.61 arc.orbit
+SLOT 13 phrase 6 first 45.47 end 49.11 nodal.lattice
+SLOT 14 phrase 7 first 48.80 end 53.73 ring.echo
+SLOT 15 phrase 7 first 0.00 end 0.00 pause
+SLOT 16 phrase 8 first 56.43 end 61.43 arc.orbit
+SLOT 17 phrase 8 first 60.12 end 64.29 nodal.lattice
+SLOT 18 phrase 9 first 64.05 end 69.31 radial.spiral
+SLOT 19 phrase 9 first 0.00 end 0.00 pause
+KICKS 176
+KICK arc.orbit        10 of 12 waves
+KICK arc.sweep        2 of 2 waves
+KICK crossfire.grid   1 of 6 waves
+KICK crossfire.weave  1 of 4 waves
+KICK nodal.breath     3 of 8 waves
+KICK nodal.lattice    2 of 4 waves
+KICK radial.bloom     1 of 2 waves
+KICK radial.spiral    8 of 9 waves
+KICK ring.echo        6 of 6 waves
+LEVEL 2: 72.38 s, validity: Valid level: families=5 covered=7995/8686 activeSlots=17 pauseSlots=3
+SLOT 0 phrase 0 first 1.07 end 7.02 ring.echo
+SLOT 1 phrase 0 first 3.10 end 9.77 radial.spiral
+SLOT 2 phrase 1 first 6.91 end 12.68 crossfire.weave
+SLOT 3 phrase 1 first 10.60 end 14.53 nodal.lattice
+SLOT 4 phrase 2 first 14.41 end 18.57 arc.sweep
+SLOT 5 phrase 2 first 18.22 end 23.62 ring.echo
+SLOT 6 phrase 3 first 22.15 end 26.09 nodal.breath
+SLOT 7 phrase 3 first 0.00 end 0.00 pause
+SLOT 8 phrase 4 first 29.52 end 34.62 radial.spiral
+SLOT 9 phrase 4 first 32.23 end 37.02 arc.orbit
+SLOT 10 phrase 5 first 35.47 end 40.65 ring.echo
+SLOT 11 phrase 5 first 38.90 end 44.42 crossfire.grid
+SLOT 12 phrase 6 first 42.23 end 46.40 arc.orbit
+SLOT 13 phrase 6 first 45.57 end 49.63 nodal.breath
+SLOT 14 phrase 7 first 48.90 end 55.74 ring.pulse
+SLOT 15 phrase 7 first 0.00 end 0.00 pause
+SLOT 16 phrase 8 first 56.43 end 61.19 arc.orbit
+SLOT 17 phrase 8 first 60.24 end 64.41 nodal.breath
+SLOT 18 phrase 9 first 63.93 end 71.83 radial.bloom
+SLOT 19 phrase 9 first 0.00 end 0.00 pause
+KICKS 172
+KICK arc.orbit        6 of 9 waves
+KICK arc.sweep        2 of 2 waves
+KICK crossfire.grid   5 of 7 waves
+KICK crossfire.weave  1 of 3 waves
+KICK nodal.breath     5 of 12 waves
+KICK nodal.lattice    1 of 2 waves
+KICK radial.bloom     2 of 2 waves
+KICK radial.spiral    8 of 9 waves
+KICK ring.echo        6 of 6 waves
+KICK ring.pulse       4 of 4 waves
+LEVEL 3: 69.24 s, validity: Valid level: families=5 covered=7296/8309 activeSlots=17 pauseSlots=3
+SLOT 0 phrase 0 first 1.02 end 6.89 ring.echo
+SLOT 1 phrase 0 first 2.96 end 7.96 arc.orbit
+SLOT 2 phrase 1 first 6.59 end 12.29 crossfire.weave
+SLOT 3 phrase 1 first 10.12 end 14.09 nodal.lattice
+SLOT 4 phrase 2 first 13.75 end 21.13 radial.bloom
+SLOT 5 phrase 2 first 17.50 end 22.50 arc.orbit
+SLOT 6 phrase 3 first 21.02 end 24.43 nodal.lattice
+SLOT 7 phrase 3 first 0.00 end 0.00 pause
+SLOT 8 phrase 4 first 27.93 end 34.34 radial.bloom
+SLOT 9 phrase 4 first 30.82 end 35.02 arc.orbit
+SLOT 10 phrase 5 first 34.02 end 40.42 ring.pulse
+SLOT 11 phrase 5 first 37.23 end 42.52 crossfire.grid
+SLOT 12 phrase 6 first 40.42 end 44.62 arc.orbit
+SLOT 13 phrase 6 first 43.62 end 47.12 nodal.breath
+SLOT 14 phrase 7 first 46.73 end 51.96 ring.echo
+SLOT 15 phrase 7 first 50.27 end 54.24 arc.sweep
+SLOT 16 phrase 8 first 54.02 end 59.83 crossfire.weave
+SLOT 17 phrase 8 first 0.00 end 0.00 pause
+SLOT 18 phrase 9 first 61.28 end 66.78 radial.spiral
+SLOT 19 phrase 9 first 0.00 end 0.00 pause
+KICKS 156
+KICK arc.orbit        7 of 12 waves
+KICK arc.sweep        2 of 2 waves
+KICK crossfire.grid   1 of 6 waves
+KICK crossfire.weave  1 of 7 waves
+KICK nodal.breath     2 of 4 waves
+KICK nodal.lattice    2 of 4 waves
+KICK radial.bloom     2 of 4 waves
+KICK radial.spiral    4 of 4 waves
+KICK ring.echo        4 of 4 waves
+KICK ring.pulse       3 of 3 waves

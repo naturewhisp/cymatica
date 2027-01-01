@@ -92,3 +92,9 @@ catch_discover_tests(cymatica_tests ADD_TAGS_AS_LABELS
 # Source-level check, no device needed: the engine library has one device owner (CONS-01).
 add_test(NAME single_audio_owner
     COMMAND ${CMAKE_COMMAND} -DROOT=${PROJECT_SOURCE_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_single_audio_owner.cmake)
+
+if(TARGET cymatica_game)
+    add_test(NAME game_folder_names
+        COMMAND ${CMAKE_COMMAND} -DGAME=$<TARGET_FILE:cymatica_game> -DROOT=${PROJECT_SOURCE_DIR} -DWORK=${CMAKE_BINARY_DIR}/test_tmp
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check_game_folder_names.cmake)
+endif()

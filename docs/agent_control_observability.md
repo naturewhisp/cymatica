@@ -240,7 +240,7 @@ Non si adottano stack Rust/wgpu, browser/Three.js/Playwright, SceneDelta per scr
 | **Miglioramento a cricchetto** ([codice](https://github.com/naturewhisp/dreamforge-engine/blob/5141a6becbe769e5b21d24ed425f6d06624a47b9/agent-runtime/src/ratchet.ts), [risultati](https://github.com/naturewhisp/dreamforge-engine/blob/5141a6becbe769e5b21d24ed425f6d06624a47b9/docs/07_risultati_m1a.md) §2–3): si tiene una modifica solo se rispetta i vincoli, alza il voto totale e non peggiora altri aspetti | Ricerca offline dei parametri dei pattern per le difficoltà basse (SEM-57): oggi a piedi nessun livello provato rispetta la regola proposta ([nota](research/M3_5_Reaction_Time.md) §3) | Voto di un livello da 34 a 89 su 100 in 320 tentativi | Quali aspetti misurare e con quali seed riservati. Il voto del ciclo è ottimistico: 0,913 contro 0,887 rimisurato. I vincoli di fairness vengono sempre prima del voto |
 | **Giocatore simulato con errori separati** ([codice](https://github.com/naturewhisp/dreamforge-engine/blob/5141a6becbe769e5b21d24ed425f6d06624a47b9/engine-core/web/src/game/playtest.ts)) | SEM-60 e la sua [ricerca](research/M4_Simulated_Player_Research.md) | Misura la quota di tentativi riusciti per ogni passaggio, con errori di tempo, direzione e spinta | Solo esempio di struttura: conosce tutto il livello, non reagisce in ritardo e **non è stato confrontato con persone**. Non soddisfa le prove del §6 di quella ricerca |
 
-Nell'altra direzione, Dreamforge riprende da qui le vie d'uscita, il tempo di reazione e il protocollo della prova D-M3-10. Voce del registro: S-M3-14 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
+Nell'altra direzione, Dreamforge riprende da qui le vie d'uscita, il tempo di reazione e il protocollo della prova D-M3-10. Voce del registro: S-M3-19 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
 
 ### 13.7 Aggiornamento del 2026-12-31: la musica come servizio, e una musica che dà il tempo
 
@@ -264,7 +264,7 @@ La prova di fattibilità è stata fatta **fuori da questo repository** ([ricerca
 
 Che cosa si sa finora ([ricerca 005](https://github.com/naturewhisp/dreamforge-engine/blob/e9c7d0b41a301b322e00ef92c1dd9046bbd37fa3/docs/ricerche/005_vista_e_ritmo.md)): su sette partite di una persona i salti **non** seguono alcun battito, perché quel livello non è costruito su un ritmo. Prima va costruito il livello a battiti, poi si chiede la musica. La prima prova si fa in Dreamforge con un battito semplice, senza CYMATICA: se non aiuta con la musica a tempo più che con la stessa musica spostata di mezzo battito, l'idea cade e qui non serve niente.
 
-Voce del registro: S-M3-15 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
+Voce del registro: S-M3-20 in [ADR-0011](adr/0011-m3-entry-decisions.md) §6.
 
 ## 14. Riferimenti verificati
 

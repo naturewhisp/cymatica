@@ -14,7 +14,7 @@ Before changing files:
 4. identify the active milestone and its acceptance criteria;
 5. read the «Punto di ripartenza» in `docs/progress.md`: it lists the next steps in order and the open findings.
 
-The project began at **Milestone 0**; the current milestone is recorded in `docs/progress.md` (at this revision M2 is complete, closed on 2026-12-09; M3 entry was authorized on 2026-12-09 and M3 is at its entry sub-phase M3.0, with the decisions D-M3-01..11 recorded in ADR-0011). Documentation changes do not advance implementation status. The minimal player contract `PlayerProfile_v1` was frozen in M1 (`docs/player_contract_m1.md`) for the dependent M3/M4 work; its empirical tuning and player-feel validation remain for M5/M7. An unresolved choice blocks only the work depending on it. Do not implement later-milestone work unless the user changes scope or the repository records that decision.
+The project began at **Milestone 0**; the current milestone is recorded in `docs/progress.md` (at this revision M3 is complete, closed on 2027-01-01, with the decisions D-M3-01..11 recorded in ADR-0011; M4 entry is not authorized yet). Documentation changes do not advance implementation status. The minimal player contract `PlayerProfile_v1` was frozen in M1 (`docs/player_contract_m1.md`) for the dependent M3/M4 work; its empirical tuning and player-feel validation remain for M5/M7. An unresolved choice blocks only the work depending on it. Do not implement later-milestone work unless the user changes scope or the repository records that decision.
 
 Prefer the smallest reversible change. Report unresolved ambiguity instead of inventing a permanent decision.
 
@@ -84,6 +84,12 @@ Do not commit generated build output, caches, large binaries, credentials, priva
 ## 5. Verification
 
 Run relevant builds and tests after implementation changes. For documentation-only changes, check links, examples, internal consistency and baseline provenance; report build/tests as not applicable when no build exists. Add focused tests for deterministic math, state transitions, data formats, pools, thread exchange, seed isolation and procedural constraints when applicable.
+
+**Giro completo solo quando serve** (titolare, 2026-12-25). Il giro completo è Release e Debug da zero, headless, `gpu`, `device`, `perf` e avvio con finestra:
+
+- **per una correzione** bastano la build incrementale e i test che la riguardano, con quelli che dimostrano che il resto non cambia (per esempio `--check-replay`);
+- **il giro completo** si fa una volta alla chiusura della milestone, su `main` (§5.1.1), oppure quando cambia codice con effetti ampi. Restano le regole d'integrazione di §6.3;
+- **i revisori** non ripetono i test già eseguiti sullo stesso commit. Il prompt dice cosa è stato eseguito, da chi e su quale commit; il revisore scrive «non eseguito» e non riporta quei numeri come suoi. Può sempre lanciare un test per dimostrare o escludere un sospetto.
 
 ### 5.1 Milestone completion
 

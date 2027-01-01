@@ -22,7 +22,7 @@
 #include <vector>
 
 // M3.2d: the pixels. These tests need a GPU (label gpu): mandatory here before M3 closes, excluded from the CI (NT-12).
-// The pool of the threats is the stand-in of hazard_pool_fake.cpp until M3.2b.
+// The pool of the threats is the one of the game (engine/gameplay/hazard_pool.h).
 using namespace cymatica;
 using graphics::AuxLight;
 using graphics::Layer;

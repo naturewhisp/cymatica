@@ -1,6 +1,6 @@
 # M3.5 — Piano del gate
 
-- **Data:** 2026-12-25. **Stato:** approvato dal titolare il 2026-12-25, regole G-1..G-5 comprese, a prova ancora chiusa. **Base:** `main` a `bc9c14e`.
+- **Data:** 2026-12-25. **Stato:** approvato dal titolare il 2026-12-25, regole G-1..G-5 comprese, a prova ancora chiusa. **Concluso** il 2027-01-01: tutti i passi fatti, M3 chiusa ([dossier](M3_5_Dossier.md)). **Base:** `main` a `bc9c14e`.
 - **Scopo:** raccogliere le prove che chiudono M3. Nessuna funzione nuova: si cambia il codice solo per correggere un difetto.
 - **Fanno fede:** specifica §32, Milestone 3; [D-M3-10](M3_0_Decisions_Proposal.md) §5; AGENTS §5.1 e §5.1.1; [note tecniche](M3_Entry_Proposal.md) §3.2.
 

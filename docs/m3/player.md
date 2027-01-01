@@ -97,7 +97,7 @@ Verdetto di Claude su `a37ffed`: **NON OK**, 6 difetti e 5 osservazioni. Verific
 | `Obs 2` | **Accolta** | `isValidBatchEntry` rifiuta `Dash` con `ActionState::Held` (`InvalidEntry`) e test aggiunto |
 | `Obs 3` | **Accolta** | Misurato in `[gameplay][perf]` il caso avversario di `128` archi rotanti a `0,01 u` dal taglio angolare (`p95 = 0,0485 ms`) |
 | `Obs 4` | **Accolta** | Aggiunto in `test_player.cpp` controllo di `touchesPlayer` contro la formula SDF dello shader di `arena_renderer.cpp` su `NT-23` |
-| `Obs 5` | **Accolta** | Preallocata capacità iniziale `4096` su `InputTrace::entries` nel costruttore e in `resetForNewRun` |
+| `Obs 5` | **Accolta** | Preallocata capacità iniziale `4096` (oggi `16 384`, `player_command_stream.cpp:10`) su `InputTrace::entries` nel costruttore e in `resetForNewRun` |
 
 ## 9. Registro revisione, Giro 2 (2026-12-17)
 
