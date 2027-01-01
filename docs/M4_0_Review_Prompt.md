@@ -64,3 +64,9 @@ Sei il revisore indipendente di **M4.0** di CYMATICA, secondo giro. Sola lettura
 4. **Difetti nuovi** portati dalle correzioni.
 
 **Risposta:** come nel giro 1. I difetti nuovi partono da `DIF-M40D-02`. Verdetto **OK** solo con zero difetti aperti.
+
+## Esito del giro 2
+
+Commit letto: `36a742b`. Verdetto di Gemini, ragionamento medio: **OK**, zero difetti aperti e nessuna osservazione nuova. `DIF-M40D-01` è chiuso.
+
+La revisione di M4.0 è finita. Dopo questo verdetto è cambiato solo questo file. M4.1 comincia solo con M4.0 su `main`.
