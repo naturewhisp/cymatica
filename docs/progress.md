@@ -30,7 +30,7 @@ M3 è chiusa. **M4 non è autorizzata:** serve il via del titolare. Per preparar
 
 | Ordine | Lavoro | Stato |
 |---|---|---|
-| 1 | Branch `m3/rimandi-dreamforge`, solo documenti: usa le sigle S-M3-14..16, già assegnate. Rinumerarle da S-M3-19, poi revisione e PR | da fare |
+| 1 | Branch `m3/rimandi-dreamforge`, solo documenti: sigle S-M3-14..16 rinumerate in S-M3-19..21, perché già assegnate | **fatto**, su `main` (PR 12) il 2027-01-01 |
 | 2 | Proposta d'ingresso di M4 (AGENTS §1.1): deliverable, criteri, decisioni, sotto-fasi | da autorizzare |
 | 3 | Esito di ogni voce della tabella M4 in [`deferred_decisions.md`](deferred_decisions.md) (AGENTS §1.2), con il promemoria sulle dinamiche del giocatore qui sotto | all'ingresso |
 
@@ -38,6 +38,7 @@ Da portare all'ingresso:
 - **richiesta del titolare per il validatore** (S-M3-14, SEM-57, SEM-02): un'uscita raggiungibile da qualunque punto libero, non solo lungo un percorso; va chiarito anche il testo di DESIGN §6.2.1, come osservato nella revisione finale;
 - **difficoltà** (S-M3-15 e S-M3-16, [tempi di reazione](research/M3_5_Reaction_Time.md)) e **giocatore simulato** (SEM-60, [ricerca](research/M4_Simulated_Player_Research.md)): proposte, non decise;
 - **casi di prova per il validatore:** seed 102, tick 1618–1621, e le C della [prova D-M3-10](research/experiments/m3_5_playtest/README.md); confronto con `escape_routes` (NT-36);
+- **da Dreamforge** (S-M3-19..21, [ADR-0011](adr/0011-m3-entry-decisions.md) §6): casi casuali con risposta nota per il validatore, ricerca offline dei parametri, giocatore simulato già provato là. Proposte, non decise; il confronto con una persona non è indipendente ([ricerca](research/M4_Simulated_Player_Research.md) §10);
 - **verifiche di chiusura** (titolare, 2027-01-01: da mettere nella proposta di M4): a ogni PR la CI di GitHub, come oggi; alla chiusura il giro completo sul PC, senza aspettare la CI completa, che gira già ogni notte se `main` è cambiato. Se fallisce, è un difetto da correggere. Motivo: rispetto alla CI della PR aggiunge solo i test lunghi in Debug, già eseguiti sul PC. Fino ad allora valgono le regole attuali.
 
 ## Punto di ripartenza (2026-12-09)
@@ -5010,3 +5011,7 @@ Ogni caso provato in repository usa e getta, con Windows PowerShell 5.1 e PowerS
 - **Da conservare, non versionato:** `artifacts/plays/` in `m3-core` e nel checkout principale, le partite del titolare.
 - **M3 chiusa dal titolare il 2027-01-01:** «Chiudi M3 se verde», con la CI completa verde.
 - **Prossimo:** ingresso di M4, quando il titolare lo autorizza.
+
+**Rimandi a Dreamforge su `main` (2027-01-01).** Solo documenti: tre metodi da studiare per M4 (S-M3-19), due idee del titolare sulla musica (S-M3-20), esiti del giocatore simulato provato in Dreamforge (S-M3-21). Nessun contratto, criterio o codice cambia.
+- **Integrazione:** PR [naturewhisp/cymatica#12](https://github.com/naturewhisp/cymatica/pull/12) su `68585b1`: [Windows CI 53140258302](https://github.com/naturewhisp/cymatica/actions/runs/53140258302), `success`. Unita su via libera del titolare: merge `6f0587e`, albero uguale a quello provato dalla CI.
+- **Controllato:** numeri principali e file citati, sui commit di Dreamforge indicati. Revisione incrociata non richiesta (AGENTS §6.1, soli documenti). Build e test sul PC non rifatti: il codice è quello di `e659a9b`.
